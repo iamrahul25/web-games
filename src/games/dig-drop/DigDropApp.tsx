@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { IconBack, IconLock, IconPlay, IconSound, Star } from "@/components/icons";
+import { track } from "@/lib/analytics";
 import { sfx } from "./audio";
 import { LEVELS } from "./engine/levels";
 import GameView, { DIFF_COLORS } from "./GameView";
@@ -46,8 +47,15 @@ export default function DigDropApp() {
     sfx.click();
     setAttempt({ n: 0, hint: false });
     setLevelId(id);
+    track("level_started", { game: "dig-drop", level: id });
   };
-  const restart = useCallback((hint: boolean) => setAttempt((a) => ({ n: a.n + 1, hint })), []);
+  const restart = useCallback(
+    (hint: boolean) => {
+      track("level_restarted", { game: "dig-drop", level: levelId, hint });
+      setAttempt((a) => ({ n: a.n + 1, hint }));
+    },
+    [levelId],
+  );
 
   return (
     <div className="relative h-dvh w-full overflow-hidden">
@@ -77,7 +85,10 @@ export default function DigDropApp() {
                 setLevelId(null);
               }}
               onNext={() => open(Math.min(LEVELS.length, level.id + 1))}
-              onWin={(stars) => setProgress((p) => saveStars(p, level.id, stars))}
+              onWin={(stars) => {
+                track("level_won", { game: "dig-drop", level: level.id, stars });
+                setProgress((p) => saveStars(p, level.id, stars));
+              }}
             />
           </motion.div>
         ) : (
