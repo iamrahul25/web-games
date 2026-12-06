@@ -4,12 +4,23 @@ import { GAMES } from "@/games/registry";
 import { SITE } from "@/lib/site";
 
 export default function Home() {
+  const liveGames = GAMES.filter((g) => g.status === "live");
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: SITE.name,
-    url: SITE.url,
-    description: SITE.description,
+    "@graph": [
+      { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: SITE.url, description: SITE.description, inLanguage: "en" },
+      { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url, logo: `${SITE.url}/apple-icon` },
+      {
+        "@type": "ItemList",
+        name: "Games",
+        itemListElement: liveGames.map((g, i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: g.title,
+          url: `${SITE.url}/games/${g.slug}`,
+        })),
+      },
+    ],
   };
 
   return (

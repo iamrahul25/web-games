@@ -11,7 +11,14 @@ export const metadata: Metadata = {
     title: "Dig & Drop: Sand Digging Ball Sort Puzzle",
     description: "Dig the sand, sort the balls. 10 brain-teasing levels, free in your browser.",
     url: "/games/dig-drop",
+    type: "website",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Dig & Drop: Sand Digging Ball Sort Puzzle",
+    description: "Dig the sand, sort the balls. 10 brain-teasing levels, free in your browser.",
+  },
+  keywords: ["dig and drop", "sand puzzle game", "ball sort puzzle", "physics puzzle", "free browser game"],
 };
 
 export default function DigDropPage() {
@@ -25,7 +32,10 @@ export default function DigDropPage() {
     gamePlatform: "Web browser",
     applicationCategory: "Game",
     operatingSystem: "Any",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    image: `${SITE.url}/games/dig-drop/opengraph-image`,
+    inLanguage: "en",
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
     publisher: { "@type": "Organization", name: SITE.name, url: SITE.url },
   };
   return (
