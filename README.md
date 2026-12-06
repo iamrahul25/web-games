@@ -1,36 +1,24 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Oolo Games
 
-## Getting Started
+Browser puzzle games built with Next.js. Intended for https://oolo.live.
 
-First, run the development server:
+## Run
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm run build        # production build
+npm run check:levels # plays every Dig & Drop level's solution headlessly and checks it wins
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Games
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Dig & Drop** (`/games/dig-drop`): drag to dig tunnels through sand so coloured balls roll into matching jars. 10 levels.
+  - Engine (pure TS, no DOM): `src/games/dig-drop/engine/`
+  - Levels: `src/games/dig-drop/engine/levels.ts`. Each level stores a known solution, which powers the hint button, the star targets and `check:levels`. Add `--jitter` to retry each solution with imprecise strokes.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Adding a game
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Build it under `src/games/<slug>/`.
+2. Add a page at `src/app/games/<slug>/page.tsx`.
+3. Add an entry to `src/games/registry.ts`. The home page and sitemap pick it up automatically.
