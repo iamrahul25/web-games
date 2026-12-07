@@ -13,7 +13,8 @@
     "check:trail": "tsx scripts/check-trail-levels.ts",
     "gen:twofold": "tsx scripts/gen-twofold-levels.ts",
     "gen:wordwind": "tsx scripts/gen-wordwind-levels.ts",
-    "gen:parcel": "tsx scripts/gen-parcel-levels.ts"
+    "gen:parcel": "tsx scripts/gen-parcel-levels.ts",
+    "gen:stardrop": "tsx scripts/gen-stardrop-levels.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

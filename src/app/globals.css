@@ -135,3 +135,18 @@ body {
     --t-accent: #fb923c;
   }
 }
+/* Stardrop: always a calm night sky, whatever the system theme (two classes beat the dark .puzzle rule). */
+.puzzle.stardrop {
+  color-scheme: dark;
+  --t-bg: #0b0a1f;
+  --t-surface: #16143a;
+  --t-surface-2: #1f1c4a;
+  --t-line: #2b2760;
+  --t-border: #34307a;
+  --t-text: #eeeaff;
+  --t-muted: #a39fd0;
+  --t-slot: #1f1c4a;
+  --t-accent: #f9c74f;
+  --t-accent-fg: #1a1440;
+  background: radial-gradient(120% 80% at 50% 0%, #2a2163 0%, #14113a 45%, #0b0a1f 100%) fixed;
+}

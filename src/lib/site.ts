@@ -33,6 +33,8 @@ export const SITE = {
     "word puzzle",
     "Parcel",
     "rectangle puzzle",
+    "Stardrop",
+    "merge game",
   ],
 };
 
@@ -56,6 +58,6 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What games can I play?",
-    a: "Right now you can play Dig & Drop, a physics puzzle where you dig tunnels through sand so coloured balls roll into matching jars (20 levels), Trail, a logic puzzle where you draw one line through every square of a grid, hitting the numbers in order (20 levels), Twofold, a number puzzle where you merge matching neighbours until one tile remains (20 levels), Wordwind, a word puzzle where you trace hidden themed words through every square of each region (20 levels), and Parcel, a logic puzzle where you split the grid into rectangles that each hold one clue (20 levels). More games are added regularly.",
+    a: "Right now you can play Dig & Drop, a physics puzzle where you dig tunnels through sand so coloured balls roll into matching jars (20 levels), Trail, a logic puzzle where you draw one line through every square of a grid, hitting the numbers in order (20 levels), Twofold, a number puzzle where you merge matching neighbours until one tile remains (20 levels), Wordwind, a word puzzle where you trace hidden themed words through every square of each region (20 levels), Parcel, a logic puzzle where you split the grid into rectangles that each hold one clue (20 levels), and Stardrop, a cosy drop-and-merge game where matching stars and planets grow all the way to the Sun (20 levels plus an endless Zen mode). More games are added regularly.",
   },
 ];

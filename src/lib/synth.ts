@@ -24,6 +24,16 @@ export class Synth {
     this.ensure();
   }
 
+  /** The audio context (created on demand), for subclasses that build their own graphs. */
+  protected context(): AudioContext | null {
+    return this.ensure();
+  }
+
+  protected output(): GainNode | null {
+    this.ensure();
+    return this.master;
+  }
+
   tone(freq: number, dur: number, type: OscillatorType = "sine", vol = 0.12, delay = 0, slideTo?: number) {
     const ctx = this.ensure();
     if (!ctx || !this.master || this.muted) return;

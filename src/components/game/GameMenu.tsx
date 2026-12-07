@@ -29,6 +29,12 @@ interface Props {
   /** Tailwind gradient classes for the Play button. */
   gradient: string;
   howTo: React.ReactNode;
+  /** Shown under the Play button (e.g. an extra mode). */
+  extra?: React.ReactNode;
+  /** How to show a level's saved best (defaults to a time). */
+  formatBest?: (best: number) => string;
+  /** Hide the grid-size note next to each difficulty heading. */
+  hideSizes?: boolean;
   onToggleMute: () => void;
   onOpen: (id: number) => void;
 }
@@ -78,6 +84,7 @@ export default function GameMenu(p: Props) {
         <IconPlay width={20} height={20} />
         {p.ready && solvedCount > 0 ? `Continue · Level ${p.unlocked}` : "Play"}
       </motion.button>
+      {p.extra}
 
       {GROUPS.map((g) => {
         const levels = p.levels.filter((l) => l.difficulty === g);
@@ -87,7 +94,7 @@ export default function GameMenu(p: Props) {
           <section key={g} className="mt-9">
             <div className="mb-3 flex items-center gap-2">
               <h2 className="text-sm font-semibold tracking-[0.14em] uppercase">{g}</h2>
-              <span className="text-xs text-(--t-muted)">{sizes.length > 1 ? `${sizes[0]} – ${sizes[sizes.length - 1]}` : sizes[0]}</span>
+              <span className={`text-xs text-(--t-muted) ${p.hideSizes ? "hidden" : ""}`}>{sizes.length > 1 ? `${sizes[0]} – ${sizes[sizes.length - 1]}` : sizes[0]}</span>
               <div className="h-px flex-1 bg-(--t-border)" />
             </div>
             <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
@@ -127,7 +134,7 @@ export default function GameMenu(p: Props) {
                         <GStar key={k} filled={k < s} size={12} />
                       ))}
                     </div>
-                    <div className="mt-1 h-3.5 text-[10px] text-(--t-muted) tabular-nums">{best !== undefined ? formatTime(best) : ""}</div>
+                    <div className="mt-1 h-3.5 text-[10px] text-(--t-muted) tabular-nums">{best !== undefined ? (p.formatBest ?? formatTime)(best) : ""}</div>
                   </motion.button>
                 );
               })}

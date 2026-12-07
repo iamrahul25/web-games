@@ -2,6 +2,7 @@ import Link from "next/link";
 import DigDropPreview from "@/components/DigDropPreview";
 import TrailPreview from "@/components/TrailPreview";
 import ParcelPreview from "@/components/ParcelPreview";
+import StardropPreview from "@/components/StardropPreview";
 import TwofoldPreview from "@/components/TwofoldPreview";
 import WordwindPreview from "@/components/WordwindPreview";
 import { GAMES } from "@/games/registry";
@@ -13,6 +14,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   twofold: TwofoldPreview,
   wordwind: WordwindPreview,
   parcel: ParcelPreview,
+  stardrop: StardropPreview,
 };
 
 export default function Home() {
