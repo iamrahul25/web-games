@@ -13,6 +13,7 @@ import NeonLinkPreview from "@/components/NeonLinkPreview";
 import LoopLinePreview from "@/components/LoopLinePreview";
 import StillBugPreview from "@/components/StillBugPreview";
 import FairSlicePreview from "@/components/FairSlicePreview";
+import CritterCratePreview from "@/components/CritterCratePreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -31,6 +32,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "loop-line": LoopLinePreview,
   "still-bug": StillBugPreview,
   "fair-slice": FairSlicePreview,
+  "critter-crate": CritterCratePreview,
 };
 
 export default function Home() {

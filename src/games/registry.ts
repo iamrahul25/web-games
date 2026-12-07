@@ -170,6 +170,17 @@ export const GAMES: GameEntry[] = [
     levels: 45,
   },
   {
+    slug: "critter-crate",
+    title: "Critter Crate",
+    tagline: "Pack the critters in the box.",
+    description:
+      "A block-fitting puzzle with squishy animal pieces: drag foxes, pandas, frogs and friends into the cardboard crate until every square is filled. 45 levels with bigger crates and critters you must turn.",
+    tags: ["Puzzle", "Block", "Cute"],
+    status: "live",
+    accent: "from-teal-200 via-amber-300 to-orange-500",
+    levels: 45,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
