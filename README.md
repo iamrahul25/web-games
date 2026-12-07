@@ -9,6 +9,7 @@ npm install
 npm run dev          # http://localhost:3000
 npm run build        # production build
 npm run check:levels # plays every Dig & Drop level's solution headlessly and checks it wins
+npm run icons        # regenerate favicon.ico + PNG app icons from src/app/icon.svg
 ```
 
 ## Games

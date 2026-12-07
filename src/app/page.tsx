@@ -1,23 +1,60 @@
 import Link from "next/link";
 import DigDropPreview from "@/components/DigDropPreview";
 import { GAMES } from "@/games/registry";
-import { SITE } from "@/lib/site";
+import { FAQ, SITE } from "@/lib/site";
 
 export default function Home() {
   const liveGames = GAMES.filter((g) => g.status === "live");
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: SITE.url, description: SITE.description, inLanguage: "en" },
-      { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url, logo: `${SITE.url}/apple-icon` },
+      {
+        "@type": "WebSite",
+        "@id": `${SITE.url}/#website`,
+        name: SITE.name,
+        alternateName: SITE.alternateNames,
+        url: SITE.url,
+        description: SITE.description,
+        inLanguage: "en",
+        publisher: { "@id": `${SITE.url}/#org` },
+      },
+      {
+        "@type": "Organization",
+        "@id": `${SITE.url}/#org`,
+        name: SITE.name,
+        alternateName: SITE.alternateNames,
+        url: SITE.url,
+        description: SITE.summary,
+        logo: { "@type": "ImageObject", url: `${SITE.url}${SITE.logo}`, width: 512, height: 512 },
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${SITE.url}/#webpage`,
+        url: SITE.url,
+        name: `${SITE.name}: Free Online Puzzle Games`,
+        description: SITE.description,
+        isPartOf: { "@id": `${SITE.url}/#website` },
+        about: { "@id": `${SITE.url}/#org` },
+        primaryImageOfPage: `${SITE.url}/opengraph-image`,
+        inLanguage: "en",
+      },
       {
         "@type": "ItemList",
-        name: "Games",
+        name: "Games on Oolo",
         itemListElement: liveGames.map((g, i) => ({
           "@type": "ListItem",
           position: i + 1,
           name: g.title,
           url: `${SITE.url}/games/${g.slug}`,
+        })),
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${SITE.url}/#faq`,
+        mainEntity: FAQ.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
         })),
       },
     ],
@@ -38,9 +75,12 @@ export default function Home() {
           </span>
           {SITE.name}
         </Link>
-        <nav className="text-sm text-white/70">
+        <nav aria-label="Main" className="flex text-sm text-white/70">
           <a href="#games" className="rounded-xl px-3 py-2 transition hover:bg-white/10 hover:text-white">
             Games
+          </a>
+          <a href="#about" className="rounded-xl px-3 py-2 transition hover:bg-white/10 hover:text-white">
+            About
           </a>
         </nav>
       </header>
@@ -55,7 +95,8 @@ export default function Home() {
             <span className="bg-gradient-to-r from-amber-200 via-orange-400 to-rose-400 bg-clip-text text-transparent">Big brain.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-lg text-white/70">
-            Hand-made puzzle games that take a minute to learn and a lot longer to master. New games are added regularly.
+            Free online puzzle games that take a minute to learn and a lot longer to master. Play instantly in your browser. New
+            games are added regularly.
           </p>
           <div className="mt-8 flex justify-center">
             <Link
@@ -120,10 +161,32 @@ export default function Home() {
             )}
           </div>
         </section>
+
+        <section id="about" aria-labelledby="about-heading" className="mt-20 scroll-mt-6">
+          <h2 id="about-heading" className="font-display text-3xl font-bold">
+            About {SITE.name}
+          </h2>
+          <p className="mt-3 max-w-3xl text-lg text-white/70">{SITE.summary}</p>
+
+          <h2 className="font-display mt-12 text-3xl font-bold">Frequently asked questions</h2>
+          <div className="mt-5 grid gap-3 lg:grid-cols-2">
+            {FAQ.map((f) => (
+              <details key={f.q} className="group rounded-2xl bg-white/[0.05] p-5 ring-1 ring-white/10 open:bg-white/[0.08]">
+                <summary className="font-display flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+                  <h3>{f.q}</h3>
+                  <span aria-hidden className="text-amber-300 transition group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="mt-3 text-white/70">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </main>
 
       <footer className="relative z-10 border-t border-white/5 py-8 text-center text-sm text-white/40">
-        {SITE.name} · {SITE.tagline}
+        © {SITE.name} · oolo.live · {SITE.tagline}
       </footer>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </div>

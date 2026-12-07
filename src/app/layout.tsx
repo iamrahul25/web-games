@@ -6,25 +6,44 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
 
+const HOME_TITLE = `${SITE.name}: Free Online Puzzle Games · oolo.live`;
+
+// Search-console ownership tokens. Set these in the hosting env (e.g. Vercel) once you have them.
+const verificationOther: Record<string, string> = {};
+if (process.env.BING_SITE_VERIFICATION) verificationOther["msvalidate.01"] = process.env.BING_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: `${SITE.name} · ${SITE.tagline}`, template: `%s · ${SITE.name}` },
+  title: { default: HOME_TITLE, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
-  keywords: ["puzzle games", "free online games", "brain games", "browser games", "physics puzzle", "Dig & Drop", "Oolo Games"],
+  keywords: SITE.keywords,
   authors: [{ name: SITE.name, url: SITE.url }],
   creator: SITE.name,
+  publisher: SITE.name,
+  category: "games",
+  classification: "Games / Puzzle",
   alternates: { canonical: "/" },
-  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: verificationOther,
+  },
+  appleWebApp: { capable: true, title: "Oolo", statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
     siteName: SITE.name,
     type: "website",
     url: SITE.url,
     locale: "en_US",
-    title: `${SITE.name} · ${SITE.tagline}`,
+    title: HOME_TITLE,
     description: SITE.description,
   },
-  twitter: { card: "summary_large_image", title: `${SITE.name} · ${SITE.tagline}`, description: SITE.description },
+  twitter: { card: "summary_large_image", title: HOME_TITLE, description: SITE.description },
 };
 
 export const viewport: Viewport = {
