@@ -126,6 +126,17 @@ export const GAMES: GameEntry[] = [
     levels: 30,
   },
   {
+    slug: "neon-link",
+    title: "Neon Link",
+    tagline: "Link every pair. Fill every cell.",
+    description:
+      "A connect-the-dots line puzzle: join each pair of matching dots with a glowing line, never cross, and fill the whole board. 30 levels up to 12×12 with walls, bridges and colour gates.",
+    tags: ["Puzzle", "Logic", "Brain"],
+    status: "live",
+    accent: "from-fuchsia-500 via-violet-600 to-cyan-400",
+    levels: 30,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

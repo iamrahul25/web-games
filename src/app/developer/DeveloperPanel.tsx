@@ -15,6 +15,7 @@ const GAMES = [
   { slug: "tumble-brick", title: "Tumble Brick", key: "tumble-brick-v1" },
   { slug: "glaze", title: "Glaze", key: "glaze-v1" },
   { slug: "sprout-splash", title: "Sprout Splash", key: "sprout-splash-v1" },
+  { slug: "neon-link", title: "Neon Link", key: "neon-link-v1" },
 ];
 
 export default function DeveloperPanel() {
