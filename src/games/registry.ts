@@ -82,6 +82,39 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "lumen-board",
+    title: "Lumen Board",
+    tagline: "Turn the wires. Light every bulb.",
+    description:
+      "A circuit puzzle: tap tiles to turn the copper wires and carry power from the plug to every light bulb. 20 levels from 3×3 to 8×9.",
+    tags: ["Puzzle", "Logic", "Circuit"],
+    status: "live",
+    accent: "from-emerald-400 via-teal-600 to-emerald-900",
+    levels: 20,
+  },
+  {
+    slug: "tumble-brick",
+    title: "Tumble Brick",
+    tagline: "Roll it. Stand it up. Drop it in.",
+    description:
+      "A 3D block-rolling puzzle: roll a tall brick across floating tiles and drop it upright into the hole, past fragile tiles, lava, switches, crumbling floors and portals. 25 levels.",
+    tags: ["Puzzle", "3D", "Logic"],
+    status: "live",
+    accent: "from-orange-200 via-orange-300 to-rose-400",
+    levels: 25,
+  },
+  {
+    slug: "glaze",
+    title: "Glaze",
+    tagline: "Turn the tiles. Close every loop.",
+    description:
+      "A relaxing loop puzzle: rotate tiles of curved lines until every end meets another and the pattern closes, then watch it fire into gold. 25 levels with pinned, double-turn and twin tiles.",
+    tags: ["Puzzle", "Relaxing", "Brain"],
+    status: "live",
+    accent: "from-sky-200 via-blue-400 to-blue-800",
+    levels: 25,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

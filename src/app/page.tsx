@@ -5,6 +5,9 @@ import ParcelPreview from "@/components/ParcelPreview";
 import StardropPreview from "@/components/StardropPreview";
 import TwofoldPreview from "@/components/TwofoldPreview";
 import WordwindPreview from "@/components/WordwindPreview";
+import LumenBoardPreview from "@/components/LumenBoardPreview";
+import TumbleBrickPreview from "@/components/TumbleBrickPreview";
+import GlazePreview from "@/components/GlazePreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -15,6 +18,9 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   wordwind: WordwindPreview,
   parcel: ParcelPreview,
   stardrop: StardropPreview,
+  "lumen-board": LumenBoardPreview,
+  "tumble-brick": TumbleBrickPreview,
+  glaze: GlazePreview,
 };
 
 export default function Home() {
