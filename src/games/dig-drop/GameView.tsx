@@ -16,6 +16,7 @@ const DIFF_COLORS: Record<LevelDef["difficulty"], string> = {
   Hard: "bg-orange-500/20 text-orange-200 ring-orange-300/30",
   "Very Hard": "bg-rose-500/20 text-rose-200 ring-rose-300/30",
   Insane: "bg-fuchsia-500/25 text-fuchsia-200 ring-fuchsia-300/40",
+  Master: "bg-gradient-to-r from-fuchsia-500/30 to-violet-500/30 text-violet-100 ring-violet-300/50",
 };
 
 export { DIFF_COLORS };

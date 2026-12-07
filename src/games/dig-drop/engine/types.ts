@@ -16,7 +16,7 @@ export interface PocketDef {
 export interface LevelDef {
   id: number;
   name: string;
-  difficulty: "Very Easy" | "Easy" | "Medium" | "Hard" | "Very Hard" | "Insane";
+  difficulty: "Very Easy" | "Easy" | "Medium" | "Hard" | "Very Hard" | "Insane" | "Master";
   tip: string;
   /** Jar colours from left to right. Positions come from jarSlots(). */
   jars: BallColor[];

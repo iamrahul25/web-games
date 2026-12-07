@@ -5,5 +5,5 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return ogImage("Dig & Drop", "Dig the sand. Sort the balls. 10 brain-teasing levels.", "Free puzzle game");
+  return ogImage("Dig & Drop", "Dig the sand. Sort the balls. 20 brain-teasing levels.", "Free puzzle game");
 }

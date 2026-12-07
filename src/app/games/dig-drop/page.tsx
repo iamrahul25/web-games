@@ -5,8 +5,8 @@ import { SITE } from "@/lib/site";
 
 const TITLE = "Dig & Drop: Sand Digging Ball Sort Puzzle";
 const DESCRIPTION =
-  "Dig tunnels through the sand and guide every coloured ball into the matching jar. A free physics puzzle game with 10 levels from very easy to insane. Play instantly in your browser.";
-const SHORT = "Dig the sand, sort the balls. 10 brain-teasing levels, free in your browser.";
+  "Dig tunnels through the sand and guide every coloured ball into the matching jar. A free physics puzzle game with 20 levels from very easy to master. Play instantly in your browser.";
+const SHORT = "Dig the sand, sort the balls. 20 brain-teasing levels, free in your browser.";
 const URL = `${SITE.url}/games/dig-drop`;
 
 export const metadata: Metadata = {
@@ -35,7 +35,7 @@ const HOW_TO = [
 
 const FAQ = [
   { q: "Is Dig & Drop free?", a: "Yes. Dig & Drop is free to play in your browser on oolo.live, with no download and no sign-up." },
-  { q: "How many levels does Dig & Drop have?", a: "There are 10 levels, from very easy to insane. Each level unlocks the next." },
+  { q: "How many levels does Dig & Drop have?", a: "There are 20 levels, from very easy to master. Each level unlocks the next." },
   { q: "Does Dig & Drop save my progress?", a: "Yes. Your stars and unlocked levels are saved in your browser on this device." },
   { q: "Can I play Dig & Drop on my phone?", a: "Yes. It works on phones, tablets and computers with touch or mouse." },
 ];

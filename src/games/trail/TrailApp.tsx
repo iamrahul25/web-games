@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { IconBack, IconLock, IconPlay, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
+import { loadUnlockAll } from "@/lib/dev-mode";
 import { loadMuted, saveMuted } from "@/lib/sound-pref";
 import { sfx } from "./audio";
 import type { Difficulty } from "./engine";
@@ -20,6 +21,7 @@ export default function TrailApp() {
   const [muted, setMuted] = useState(false);
   const [levelId, setLevelId] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
+  const [devUnlock, setDevUnlock] = useState(false);
 
   useEffect(() => {
     // Browser-only state: read after mount so the server render stays deterministic.
@@ -29,6 +31,7 @@ export default function TrailApp() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage once
     setProgress(p);
     setMuted(m);
+    setDevUnlock(loadUnlockAll());
     setReady(true);
   }, []);
 
@@ -138,7 +141,7 @@ export default function TrailApp() {
                     </div>
                     <div className="grid grid-cols-5 gap-2 sm:gap-2.5">
                       {levels.map((l) => {
-                        const locked = l.id > unlocked;
+                        const locked = !devUnlock && l.id > unlocked;
                         const s = progress.stars[l.id] ?? 0;
                         const best = progress.best[l.id];
                         const current = l.id === unlocked && !locked;

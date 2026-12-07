@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { IconBack, IconLock, IconPlay, IconSound, Star } from "@/components/icons";
 import { track } from "@/lib/analytics";
+import { loadUnlockAll } from "@/lib/dev-mode";
 import { sfx } from "./audio";
 import { LEVELS } from "./engine/levels";
 import GameView, { DIFF_COLORS } from "./GameView";
@@ -15,6 +16,7 @@ export default function DigDropApp() {
   const [muted, setMuted] = useState(false);
   const [levelId, setLevelId] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
+  const [devUnlock, setDevUnlock] = useState(false);
   const [attempt, setAttempt] = useState({ n: 0, hint: false });
 
   useEffect(() => {
@@ -25,6 +27,7 @@ export default function DigDropApp() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage once
     setProgress(p);
     setMuted(m);
+    setDevUnlock(loadUnlockAll());
     setReady(true);
   }, []);
 
@@ -148,7 +151,7 @@ export default function DigDropApp() {
 
               <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {LEVELS.map((l, i) => {
-                  const locked = l.id > unlocked;
+                  const locked = !devUnlock && l.id > unlocked;
                   const s = progress.stars[l.id] ?? 0;
                   return (
                     <motion.button
