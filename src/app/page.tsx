@@ -14,6 +14,7 @@ import LoopLinePreview from "@/components/LoopLinePreview";
 import StillBugPreview from "@/components/StillBugPreview";
 import FairSlicePreview from "@/components/FairSlicePreview";
 import CritterCratePreview from "@/components/CritterCratePreview";
+import SnipIslandPreview from "@/components/SnipIslandPreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -33,6 +34,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "still-bug": StillBugPreview,
   "fair-slice": FairSlicePreview,
   "critter-crate": CritterCratePreview,
+  "snip-island": SnipIslandPreview,
 };
 
 export default function Home() {

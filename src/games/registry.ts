@@ -181,6 +181,17 @@ export const GAMES: GameEntry[] = [
     levels: 45,
   },
   {
+    slug: "snip-island",
+    title: "Snip Island",
+    tagline: "Cut the island, save the lambs.",
+    description:
+      "A swipe-to-cut logic puzzle: snip the island into pieces so no wolf or fox is left with the animals it eats. 45 levels with rocks, foxes, chicks and animals that wander.",
+    tags: ["Puzzle", "Logic", "Cute"],
+    status: "live",
+    accent: "from-cyan-200 via-sky-400 to-lime-400",
+    levels: 45,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

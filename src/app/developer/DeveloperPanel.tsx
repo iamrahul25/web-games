@@ -20,6 +20,7 @@ const GAMES = [
   { slug: "still-bug", title: "Still Bug", key: "still-bug-v1" },
   { slug: "fair-slice", title: "Fair Slice", key: "fair-slice-v1" },
   { slug: "critter-crate", title: "Critter Crate", key: "critter-crate-v1" },
+  { slug: "snip-island", title: "Snip Island", key: "snip-island-v1" },
 ];
 
 export default function DeveloperPanel() {
