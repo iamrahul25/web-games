@@ -16,6 +16,7 @@ const GAMES = [
   { slug: "glaze", title: "Glaze", key: "glaze-v1" },
   { slug: "sprout-splash", title: "Sprout Splash", key: "sprout-splash-v1" },
   { slug: "neon-link", title: "Neon Link", key: "neon-link-v1" },
+  { slug: "loop-line", title: "Loop Line", key: "loop-line-v1" },
 ];
 
 export default function DeveloperPanel() {

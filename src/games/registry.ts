@@ -137,6 +137,17 @@ export const GAMES: GameEntry[] = [
     levels: 30,
   },
   {
+    slug: "loop-line",
+    title: "Loop Line",
+    tagline: "Draw the rails. Time the trains.",
+    description:
+      "A train timing puzzle: draw rails between matching stations, press Go and get every train home without a crash, drawing loops to make one wait. 25 levels with obstacles, express trains and patrols.",
+    tags: ["Puzzle", "Timing", "Brain"],
+    status: "live",
+    accent: "from-teal-200 via-sky-400 to-red-400",
+    levels: 25,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

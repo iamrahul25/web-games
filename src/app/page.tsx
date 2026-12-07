@@ -10,6 +10,7 @@ import TumbleBrickPreview from "@/components/TumbleBrickPreview";
 import GlazePreview from "@/components/GlazePreview";
 import SproutSplashPreview from "@/components/SproutSplashPreview";
 import NeonLinkPreview from "@/components/NeonLinkPreview";
+import LoopLinePreview from "@/components/LoopLinePreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -25,6 +26,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   glaze: GlazePreview,
   "sprout-splash": SproutSplashPreview,
   "neon-link": NeonLinkPreview,
+  "loop-line": LoopLinePreview,
 };
 
 export default function Home() {
