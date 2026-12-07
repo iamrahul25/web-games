@@ -159,6 +159,17 @@ export const GAMES: GameEntry[] = [
     levels: 30,
   },
   {
+    slug: "fair-slice",
+    title: "Fair Slice",
+    tagline: "Tap to cut. Make it fair.",
+    description:
+      "A cutting game: a knife circles the cake, pizza or roti and you tap to slice. Every piece must be the same size. 45 levels with 14 foods, reversing knives, spinning plates, off-centre cuts and candles to avoid.",
+    tags: ["Puzzle", "Timing", "Casual"],
+    status: "live",
+    accent: "from-amber-100 via-rose-300 to-red-500",
+    levels: 45,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
