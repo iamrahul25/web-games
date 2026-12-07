@@ -1,3 +1,4 @@
+import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Geist } from "next/font/google";
 import { SITE } from "@/lib/site";
@@ -57,6 +58,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geist.variable} ${fredoka.variable} h-full antialiased`}>
       <body className="min-h-full bg-[#0c0818] text-white">{children}</body>
+      {SITE.gaId && <GoogleAnalytics gaId={SITE.gaId} />}
     </html>
   );
 }
