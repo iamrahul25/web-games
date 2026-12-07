@@ -32,6 +32,17 @@ interface Floater {
 
 const WORDS = ["", "", "Lovely!", "Stellar!", "Cosmic!", "Heavenly!", "Supernova!"];
 
+/** Room around the play area for the glass walls, the rim and the dropper rail (world units). */
+export const PADX = 22;
+export const PADT = 18;
+export const PADB = 26;
+
+/** Map a client point over the canvas to world coordinates. */
+export function toWorld(clientX: number, clientY: number, rect: DOMRect, width: number) {
+  const k = (width + PADX * 2) / rect.width;
+  return { x: (clientX - rect.left) * k - PADX, y: (clientY - rect.top) * k - PADT };
+}
+
 /** Canvas renderer with per-tier sprite caching and soft merge effects. */
 export class Renderer {
   private ctx: CanvasRenderingContext2D;
@@ -42,6 +53,7 @@ export class Renderer {
   private rings: Ring[] = [];
   private floaters: Floater[] = [];
   private flash = 0;
+  private shake = 0;
   private time = 0;
   /** Canvas cannot read CSS variables, so resolve the display font family once. */
   private font = "ui-rounded, system-ui, sans-serif";
@@ -59,15 +71,10 @@ export class Renderer {
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
     this.canvas.width = Math.round(cssW * this.dpr);
     this.canvas.height = Math.round(cssH * this.dpr);
-    this.scale = cssW / this.width;
+    this.scale = cssW / (this.width + PADX * 2);
     this.cache.clear();
   }
 
-  /** world-unit x for a client x */
-  toWorldX(clientX: number): number {
-    const r = this.canvas.getBoundingClientRect();
-    return ((clientX - r.left) / r.width) * this.width;
-  }
 
   private sprite(kind: "base" | "surf" | "top", tier: number, awake = false): HTMLCanvasElement {
     const key = `${kind}${tier}${awake ? "a" : ""}`;
@@ -107,10 +114,10 @@ export class Renderer {
   burst(e: MergeEvent) {
     const [hi, body] = PALETTE[e.tier];
     const r = TIERS[e.tier].r;
-    const n = 10 + e.tier * 2;
+    const n = 16 + e.tier * 3;
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
-      const sp = 60 + Math.random() * 90 + e.tier * 8;
+      const sp = 90 + Math.random() * 140 + e.tier * 12;
       this.particles.push({
         x: e.x + Math.cos(a) * r * 0.6,
         y: e.y + Math.sin(a) * r * 0.6,
@@ -118,7 +125,7 @@ export class Renderer {
         vy: Math.sin(a) * sp - 40,
         life: 0,
         max: 0.6 + Math.random() * 0.5,
-        size: 2 + Math.random() * 3 + e.tier * 0.25,
+        size: 3 + Math.random() * 4 + e.tier * 0.45,
         color: i % 3 === 0 ? "#fff" : i % 2 ? hi : body,
         star: i % 4 === 0,
       });
@@ -129,12 +136,20 @@ export class Renderer {
     this.floaters.push({ x: tx, y: e.y - r * 0.3, text: `+${e.points}`, life: 0, size: 16 + Math.min(10, e.tier * 1.2), color: "#fff" });
     if (e.combo >= 2) this.floaters.push({ x: tx, y: e.y - r - 18, text: WORDS[Math.min(WORDS.length - 1, e.combo)], life: -0.05, size: 26, color: "#ffd166" });
     if (e.tier >= 7) this.flash = Math.min(0.35, 0.12 + e.tier * 0.02);
+    if (e.tier >= 5) this.shake = Math.min(9, 2 + e.tier * 0.6);
+  }
+
+  /** Smash effect for the hammer power-up. */
+  smash(x: number, y: number, tier: number) {
+    this.burst({ x, y, tier, points: 0, combo: 0 });
+    this.floaters.pop();
+    this.shake = 7;
   }
 
   frame(
     dt: number,
     world: World,
-    s: { aimX: number | null; cur: number; ready: number; danger: number; playing: boolean },
+    s: { aimX: number | null; cur: number; ready: number; danger: number; playing: boolean; hammer: boolean },
   ) {
     this.time += dt;
     const ctx = this.ctx;
@@ -142,37 +157,69 @@ export class Renderer {
     const px = this.scale * this.dpr;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    ctx.setTransform(px, 0, 0, px, 0, 0);
+    const sh = this.shake > 0.2 ? (Math.random() - 0.5) * this.shake : 0;
+    this.shake *= Math.pow(0.02, dt);
+    ctx.setTransform(px, 0, 0, px, (PADX + sh) * px, (PADT + sh * 0.6) * px);
 
-    // jar glass
-    const glass = ctx.createLinearGradient(0, 0, 0, JAR_H);
-    glass.addColorStop(0, "rgba(255,255,255,0.025)");
-    glass.addColorStop(0.15, "rgba(160,150,255,0.07)");
-    glass.addColorStop(1, "rgba(120,110,255,0.13)");
-    ctx.fillStyle = glass;
-    roundRect(ctx, 0, DANGER_Y - 30, W, JAR_H - DANGER_Y + 30, 26);
-    ctx.fill();
-    ctx.strokeStyle = "rgba(220,215,255,0.22)";
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    // inner reflection on the glass
-    ctx.strokeStyle = "rgba(255,255,255,0.08)";
-    ctx.lineWidth = 8;
+    // --- the glass box, seen from a little above ---
+    const T = DANGER_Y - 22;
+    const B = JAR_H + 10;
+    const L = -9;
+    const R = W + 9;
+    const ix = 20;
+    const iy = 26;
+    const bl = L + ix;
+    const br = R - ix;
+    const bt = T - iy;
+    const bb = B - 34;
+    const back = ctx.createLinearGradient(0, bt, 0, bb);
+    back.addColorStop(0, "rgba(150,118,236,0.30)");
+    back.addColorStop(1, "rgba(118,84,214,0.46)");
+    ctx.fillStyle = back;
+    ctx.fillRect(bl, bt, br - bl, bb - bt);
+    // floor of the box
+    ctx.fillStyle = "rgba(96,64,190,0.42)";
+    poly(ctx, [L, B, R, B, br, bb, bl, bb]);
+    // side walls
+    ctx.fillStyle = "rgba(176,146,246,0.26)";
+    poly(ctx, [L, T, bl, bt, bl, bb, L, B]);
+    poly(ctx, [R, T, br, bt, br, bb, R, B]);
+    // back edges
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(14, DANGER_Y + 10);
-    ctx.lineTo(14, JAR_H - 60);
+    ctx.moveTo(bl, bt);
+    ctx.lineTo(bl, bb);
+    ctx.lineTo(br, bb);
+    ctx.lineTo(br, bt);
+    ctx.moveTo(L, B);
+    ctx.lineTo(bl, bb);
+    ctx.moveTo(R, B);
+    ctx.lineTo(br, bb);
+    ctx.stroke();
+    // open top rim
+    ctx.fillStyle = "rgba(230,218,255,0.28)";
+    poly(ctx, [L, T, R, T, br, bt, bl, bt]);
+    ctx.strokeStyle = "#6d4bc4";
+    ctx.lineWidth = 4;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(L, T);
+    ctx.lineTo(bl, bt);
+    ctx.lineTo(br, bt);
+    ctx.lineTo(R, T);
     ctx.stroke();
 
     // danger line
     const warn = Math.min(1, s.danger / 1.2);
     const pulse = warn > 0 ? 0.5 + 0.5 * Math.sin(this.time * 12) : 0;
-    ctx.setLineDash([10, 10]);
+    ctx.setLineDash([12, 9]);
     ctx.lineDashOffset = -this.time * 12;
-    ctx.strokeStyle = warn > 0 ? `rgba(255,${120 - pulse * 60},${140 - pulse * 60},${0.5 + pulse * 0.5})` : "rgba(255,255,255,0.16)";
-    ctx.lineWidth = warn > 0 ? 3 : 2;
+    ctx.strokeStyle = warn > 0 ? `rgba(255,${70 - pulse * 40},${90 - pulse * 40},${0.75 + pulse * 0.25})` : "rgba(244,63,94,0.55)";
+    ctx.lineWidth = warn > 0 ? 4 : 3;
     ctx.beginPath();
-    ctx.moveTo(8, DANGER_Y);
-    ctx.lineTo(W - 8, DANGER_Y);
+    ctx.moveTo(2, DANGER_Y);
+    ctx.lineTo(W - 2, DANGER_Y);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -182,15 +229,36 @@ export class Renderer {
       const x = Math.min(W - r, Math.max(r, s.aimX));
       let floor = JAR_H;
       for (const b of world.bodies) if (Math.abs(b.x - x) < b.r) floor = Math.min(floor, b.y - Math.sqrt(b.r * b.r - (b.x - x) ** 2));
-      ctx.setLineDash([3, 9]);
+      ctx.setLineDash([2, 12]);
       ctx.lineCap = "round";
-      ctx.strokeStyle = "rgba(255,255,255,0.28)";
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.lineWidth = 5;
       ctx.beginPath();
-      ctx.moveTo(x, DROP_Y + r + 6);
-      ctx.lineTo(x, floor - 4);
+      ctx.moveTo(x, DROP_Y + r + 8);
+      ctx.lineTo(x, floor - 6);
       ctx.stroke();
       ctx.setLineDash([]);
+      // dropper: a golden clasp riding a rail above the box
+      ctx.strokeStyle = "rgba(109,75,196,0.55)";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(-4, -6);
+      ctx.lineTo(W + 4, -6);
+      ctx.stroke();
+      const cy = DROP_Y - r;
+      ctx.strokeStyle = "#a07a2a";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x, -6);
+      ctx.lineTo(x, cy + 2);
+      ctx.stroke();
+      ctx.fillStyle = "#ffd166";
+      ctx.strokeStyle = "#a07a2a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.roundRect(x - 16, -15, 32, 18, 9);
+      ctx.fill();
+      ctx.stroke();
       const k = Math.min(1, s.ready);
       if (k > 0) this.drawBody(s.cur, x, DROP_Y + Math.sin(this.time * 2.4) * 2, 0.6 + 0.4 * easeOut(k), 0, false);
     }
@@ -200,6 +268,32 @@ export class Renderer {
       const full = TIERS[b.tier].r;
       const pop = b.age < 0.45 ? 1 + Math.sin((b.age / 0.45) * Math.PI) * 0.12 : 1;
       this.drawBody(b.tier, b.x, b.y, (b.r / full) * pop, b.angle, b.age < 1.3);
+    }
+
+    // front glass: gloss streaks and a bold outline
+    ctx.fillStyle = "rgba(255,255,255,0.07)";
+    ctx.fillRect(L, T, R - L, B - T);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    poly(ctx, [L + 16, T + 30, L + 34, T + 30, L + 34, B - 70, L + 16, B - 50]);
+    poly(ctx, [L + 44, T + 30, L + 50, T + 30, L + 50, B - 90, L + 44, B - 80]);
+    ctx.strokeStyle = "#6d4bc4";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.roundRect(L, T, R - L, B - T, [4, 4, 14, 14]);
+    ctx.stroke();
+    if (s.hammer) {
+      ctx.fillStyle = `rgba(255,209,102,${0.10 + 0.06 * Math.sin(this.time * 6)})`;
+      ctx.fillRect(L, T, R - L, B - T);
+      for (const b of world.bodies) {
+        ctx.strokeStyle = "rgba(255,255,255,0.9)";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = this.time * 20;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r + 2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
     }
 
     // rings
@@ -255,7 +349,7 @@ export class Renderer {
     // soft flash for big merges
     if (this.flash > 0) {
       ctx.fillStyle = `rgba(255,240,200,${this.flash})`;
-      ctx.fillRect(0, 0, W, JAR_H);
+      ctx.fillRect(L, T, R - L, B - T);
       this.flash = Math.max(0, this.flash - dt * 0.9);
     }
   }
@@ -265,14 +359,12 @@ function easeOut(t: number) {
   return 1 - (1 - t) * (1 - t) * (1 - t);
 }
 
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+function poly(ctx: CanvasRenderingContext2D, p: number[]) {
   ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x, y + h - r);
-  ctx.quadraticCurveTo(x, y + h, x + r, y + h);
-  ctx.lineTo(x + w - r, y + h);
-  ctx.quadraticCurveTo(x + w, y + h, x + w, y + h - r);
-  ctx.lineTo(x + w, y);
+  ctx.moveTo(p[0], p[1]);
+  for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1]);
+  ctx.closePath();
+  ctx.fill();
 }
 
 function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, rot: number) {

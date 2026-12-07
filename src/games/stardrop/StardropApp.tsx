@@ -12,7 +12,7 @@ import { drawBody } from "./art";
 import { sfx } from "./audio";
 import { LEVELS } from "./levels";
 import StardropGame, { Chain, GRADIENT } from "./StardropGame";
-import Starfield from "./Starfield";
+import Sky from "./Sky";
 
 export const PROGRESS_KEY = "oolo.stardrop.progress.v1";
 
@@ -65,7 +65,7 @@ export default function StardropApp() {
 
   return (
     <div className="relative min-h-dvh w-full">
-      <Starfield />
+      <Sky />
       <div className="relative">
         <AnimatePresence mode="wait">
           {levelId !== null ? (
@@ -165,7 +165,7 @@ function MiniBodies({ items, arrow, line }: { items: [number, number, number, nu
         if (!ctx) return;
         ctx.setTransform(2, 0, 0, 2, 0, 0);
         ctx.clearRect(0, 0, 100, 80);
-        ctx.strokeStyle = "rgba(220,215,255,0.35)";
+        ctx.strokeStyle = "rgba(140,90,200,0.45)";
         ctx.lineWidth = 1.5;
         ctx.strokeRect(4, 14, 92, 64);
         if (line) {

@@ -5,7 +5,7 @@ import { SITE } from "@/lib/site";
 
 const TITLE = "Stardrop: Cosy Planet Merge Game";
 const DESCRIPTION =
-  "Drop little stars into a glass jar. When two of the same kind touch they merge into something bigger: stardust becomes a comet, a moon, planets and finally the Sun. A calm, satisfying merge game with 20 goal levels, an endless Zen mode and soft ambient sound. Play free in your browser.";
+  "Drop little stars into a glass jar. When two of the same kind touch they merge into something bigger: stardust becomes a comet, a moon, planets and finally the Sun. A bright, satisfying merge game with big juicy pieces, real physics, Hammer and Swap power-ups, 20 long goal levels, an endless Zen mode and soft ambient sound. Play free in your browser.";
 const SHORT = "Drop, merge and grow from stardust to the Sun. 20 levels and an endless Zen mode, free in your browser.";
 const URL = `${SITE.url}/games/stardrop`;
 
@@ -30,7 +30,8 @@ const HOW_TO = [
   "When two pieces of the same kind touch, they merge into the next one in the chain: Stardust, Comet, Moon, Mercury, Mars, Venus, Earth, Neptune, Uranus, Saturn, Jupiter and the Sun.",
   "Each level has a goal, such as making a Saturn or reaching a score, within a set number of drops.",
   "Keep the pile below the dashed line. If it stays over the line, the jar overflows and you can try again.",
-  "Finish a level in fewer drops for up to three stars.",
+  "Stuck? Each level gives you 3 Hammers to smash any piece and 3 Swaps to trade the current piece with the next one.",
+  "Finish a level in fewer drops for up to three stars. Levels run from about 50 to several hundred drops, so a good run lasts 5 to 15 minutes.",
   "Zen mode has no goals and no drop limit. Just merge and relax, and try to beat your best score.",
 ];
 
@@ -38,6 +39,7 @@ const FAQ = [
   { q: "Is Stardrop free?", a: "Yes. Stardrop is free to play in your browser on oolo.live, with no download and no sign-up." },
   { q: "How many levels does Stardrop have?", a: "There are 20 goal levels in four groups: Easy, Medium, Hard and Expert, plus an endless Zen mode. Each level unlocks the next." },
   { q: "Can every Stardrop level be won?", a: "Yes. Each level's piece order is fixed, and every level was beaten by a computer player using the same physics before the drop limit was set." },
+  { q: "What do the Hammer and Swap do?", a: "The Hammer smashes one piece of your choice out of the jar, handy when a small piece is stuck under big ones or the pile is close to the line. Swap trades the piece you are holding with the next one. You get 3 of each per level." },
   { q: "Does Stardrop save my progress?", a: "Yes. Your stars, fewest drops and unlocked levels, plus your Zen best score, are saved in your browser on this device." },
   { q: "Can I play Stardrop on my phone?", a: "Yes. It works on phones, tablets and computers with touch, mouse or keyboard (arrow keys to aim, Space to drop)." },
 ];

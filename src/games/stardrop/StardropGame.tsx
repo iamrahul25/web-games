@@ -2,16 +2,16 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { GStar, IconButton } from "@/components/game/kit";
+import { GStar } from "@/components/game/kit";
 import { IconBack, IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
 import { paintIcon } from "./art";
 import { sfx } from "./audio";
-import type { Goal, Level } from "./levels-def";
+import { type Goal, HAMMERS, type Level, SWAPS } from "./levels-def";
 import { JAR_H, nextTier, rng, TIERS, World } from "./physics";
-import { Renderer } from "./renderer";
+import { PADB, PADT, PADX, Renderer, toWorld } from "./renderer";
 
-export const GRADIENT = "from-indigo-500 via-violet-500 to-fuchsia-500 shadow-violet-500/30";
+export const GRADIENT = "from-orange-400 via-pink-500 to-fuchsia-500 shadow-pink-500/30";
 const ZEN_KEY = "oolo.stardrop.zen.best";
 const ZEN_WIDTH = 420;
 
@@ -37,6 +37,7 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
   const width = level?.width ?? ZEN_WIDTH;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
+  const rendererRef = useRef<Renderer | null>(null);
   const [runId, setRunId] = useState(0);
 
   // HUD state (updated on events, not every frame)
@@ -49,6 +50,9 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
   const [lostWhy, setLostWhy] = useState<"overflow" | "drops">("overflow");
   const [zenBest, setZenBest] = useState(0);
   const [danger, setDanger] = useState(false);
+  const [hammers, setHammers] = useState(HAMMERS);
+  const [swaps, setSwaps] = useState(SWAPS);
+  const [hammerOn, setHammerOn] = useState(false);
 
   // Mutable game state for the animation loop.
   const g = useRef({
@@ -63,6 +67,7 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
     endAt: 0,
     lastDropAt: 0,
     warned: false,
+    hammer: false,
   });
 
   const limit = level?.drops ?? Infinity;
@@ -94,6 +99,7 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
     st.status = "play";
     st.endAt = 0;
     st.warned = false;
+    st.hammer = false;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset HUD when a run starts
     setScore(0);
     setMade(new Array(TIERS.length).fill(0));
@@ -102,6 +108,9 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
     setNext(st.next);
     setStatus("play");
     setDanger(false);
+    setHammers(HAMMERS);
+    setSwaps(SWAPS);
+    setHammerOn(false);
   }, [runId, level, width]);
 
   // Ambient pad while playing.
@@ -115,6 +124,7 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
     const canvas = canvasRef.current!;
     const box = boxRef.current!;
     const ren = new Renderer(canvas, width);
+    rendererRef.current = ren;
     const fit = () => {
       const r = box.getBoundingClientRect();
       ren.resize(r.width, r.height);
@@ -198,7 +208,8 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
         cur: st.cur,
         ready: st.status === "play" && st.used < limit ? Math.max(0, 1 - (st.readyAt - now) / 450) : 0,
         danger: w.danger,
-        playing: st.status === "play" && st.used < limit,
+        playing: st.status === "play" && st.used < limit && !st.hammer,
+        hammer: st.hammer,
       });
       raf = requestAnimationFrame(tick);
     };
@@ -212,7 +223,7 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
   const drop = () => {
     const st = g.current;
     const now = performance.now();
-    if (st.status !== "play" || now < st.readyAt || st.used >= limit || st.aimX === null) return;
+    if (st.status !== "play" || st.hammer || now < st.readyAt || st.used >= limit || st.aimX === null) return;
     sfx.unlock();
     st.world.drop(st.aimX, st.cur);
     st.used++;
@@ -227,9 +238,50 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
 
   const aim = (clientX: number) => {
     const c = canvasRef.current;
-    if (!c) return;
-    const r = c.getBoundingClientRect();
-    g.current.aimX = ((clientX - r.left) / r.width) * width;
+    if (!c || g.current.hammer) return;
+    g.current.aimX = Math.min(width, Math.max(0, toWorld(clientX, 0, c.getBoundingClientRect(), width).x));
+  };
+
+  /** Hammer mode: the next tap smashes the piece under the finger. */
+  const toggleHammer = () => {
+    const st = g.current;
+    if (st.status !== "play" || (!st.hammer && hammers <= 0)) return;
+    sfx.click();
+    st.hammer = !st.hammer;
+    setHammerOn(st.hammer);
+  };
+  const smashAt = (clientX: number, clientY: number) => {
+    const c = canvasRef.current;
+    const st = g.current;
+    if (!c || !st.hammer) return;
+    const p = toWorld(clientX, clientY, c.getBoundingClientRect(), width);
+    let hit: (typeof st.world.bodies)[number] | null = null;
+    let bestD = Infinity;
+    for (const b of st.world.bodies) {
+      const d = Math.hypot(b.x - p.x, b.y - p.y) - b.r;
+      if (d < 14 && d < bestD) {
+        bestD = d;
+        hit = b;
+      }
+    }
+    if (!hit) return;
+    st.world.remove(hit.id);
+    rendererRef.current?.smash(hit.x, hit.y, hit.tier);
+    sfx.merge(Math.max(3, hit.tier), 0);
+    if (!sfx.muted && navigator.vibrate) navigator.vibrate(30);
+    st.hammer = false;
+    setHammerOn(false);
+    setHammers((h) => h - 1);
+    track("booster_used", { game: "stardrop", kind: "hammer" });
+  };
+  const swap = () => {
+    const st = g.current;
+    if (st.status !== "play" || swaps <= 0 || st.hammer) return;
+    sfx.click();
+    [st.cur, st.next] = [st.next, st.cur];
+    setNext(st.next);
+    setSwaps((n) => n - 1);
+    track("booster_used", { game: "stardrop", kind: "swap" });
   };
 
   useEffect(() => {
@@ -238,6 +290,9 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
         st.aimX = Math.min(width, Math.max(0, (st.aimX ?? width / 2) + (e.key === "ArrowLeft" ? -14 : 14)));
+      } else if (e.key === "Escape" && st.hammer) {
+        st.hammer = false;
+        setHammerOn(false);
       } else if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown") {
         e.preventDefault();
         drop();
@@ -256,63 +311,85 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
   const goalNow = goal ? (goal.kind === "score" ? Math.min(score, goal.value) : Math.min(made[goal.tier], goal.count)) : 0;
   const goalMax = goal ? (goal.kind === "score" ? goal.value : goal.count) : 1;
   const left = level ? Math.max(0, level.drops - used) : null;
+  const aspect = (width + PADX * 2) / (JAR_H + PADT + PADB);
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pt-3 pb-8">
-      <div className="flex items-center justify-between gap-3">
-        <IconButton label="Back to levels" onClick={onExit}>
+    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-3 pt-3 pb-6 sm:px-4">
+      {/* top bar */}
+      <div className="flex items-center justify-between gap-2">
+        <ChunkyButton label="Back to levels" onClick={onExit}>
           <IconBack />
-        </IconButton>
-        <div className="min-w-0 text-center">
-          <div className="text-xs font-semibold tracking-[0.18em] text-(--t-muted) uppercase">{level ? `Stardrop · Level ${level.id}` : "Stardrop · Zen"}</div>
-          <div className="truncate text-lg font-semibold">{level ? level.name : "Endless sky"}</div>
+        </ChunkyButton>
+        <div className="min-w-0 rounded-full bg-white/85 px-4 py-1 text-center shadow-[0_3px_0_rgba(120,60,160,0.25)] ring-2 ring-white">
+          <div className="text-[10px] font-bold tracking-[0.18em] text-fuchsia-500 uppercase">{level ? `Level ${level.id}` : "Zen mode"}</div>
+          <div className="font-display -mt-0.5 truncate text-base font-bold text-[#4a2a6a]">{level ? level.name : "Endless sky"}</div>
         </div>
-        <IconButton label={muted ? "Unmute" : "Mute"} onClick={onToggleMute}>
+        <ChunkyButton label={muted ? "Unmute" : "Mute"} onClick={onToggleMute}>
           <IconSound muted={muted} />
-        </IconButton>
+        </ChunkyButton>
       </div>
 
-      {/* HUD */}
-      <div className="mt-3 grid grid-cols-[1fr_auto_auto] items-center gap-2">
-        <div className="flex min-w-0 items-center gap-2 rounded-2xl bg-(--t-surface) px-3 py-2 ring-1 ring-(--t-border)">
-          {goal ? (
-            <>
-              <TierIcon tier={goal.kind === "make" ? goal.tier : 0} size={30} />
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-xs text-(--t-muted)">{goalText(goal)}</div>
-                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-(--t-surface-2)">
-                  <motion.div className={`h-full rounded-full bg-gradient-to-r ${GRADIENT}`} initial={{ width: 0 }} animate={{ width: `${(goalNow / goalMax) * 100}%` }} transition={{ type: "spring", stiffness: 200, damping: 26 }} />
-                </div>
-              </div>
-              <div className="text-sm font-semibold tabular-nums">
-                {goalNow}/{goalMax}
-              </div>
-            </>
-          ) : (
-            <>
-              <TierIcon tier={highest} size={30} />
-              <div className="min-w-0">
-                <div className="text-xs text-(--t-muted)">Best ever</div>
-                <div className="text-sm font-semibold tabular-nums">{zenBest}</div>
-              </div>
-            </>
-          )}
+      {/* score cloud + next */}
+      <div className="mt-3 flex items-stretch gap-2">
+        <div className="relative flex flex-1 items-center gap-2 rounded-[22px] bg-white px-3 py-1.5 shadow-[0_4px_0_rgba(120,60,160,0.22)] ring-2 ring-white">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-b from-amber-300 to-orange-400 shadow-inner">
+            <GStar filled size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10px] font-bold tracking-widest text-[#9a7cb8] uppercase">{level ? "Score" : `Score · best ${zenBest}`}</div>
+            <motion.div key={score} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="font-display origin-left text-2xl leading-7 font-bold text-[#4a2a6a] tabular-nums">
+              {score}
+            </motion.div>
+          </div>
         </div>
-        <div className="rounded-2xl bg-(--t-surface) px-3 py-1.5 text-center ring-1 ring-(--t-border)">
-          <div className="text-[10px] tracking-widest text-(--t-muted) uppercase">Score</div>
-          <motion.div key={score} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="font-display text-xl leading-6 font-bold tabular-nums">
-            {score}
-          </motion.div>
-        </div>
-        <div className="flex flex-col items-center rounded-2xl bg-(--t-surface) px-2.5 py-1 ring-1 ring-(--t-border)">
-          <div className="text-[10px] tracking-widest text-(--t-muted) uppercase">Next</div>
-          <TierIcon tier={next} size={30} />
+        <div className="flex items-center gap-1.5 rounded-[22px] bg-gradient-to-b from-fuchsia-400 to-pink-500 py-1 pr-1.5 pl-3 shadow-[0_4px_0_rgba(150,30,110,0.35)] ring-2 ring-white">
+          <span className="text-xs font-black tracking-wider text-white uppercase">Next</span>
+          <span className="grid h-11 w-11 place-items-center rounded-full bg-white/90">
+            <AnimatePresence mode="popLayout">
+              <motion.span key={`${next}-${used}-${swaps}`} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 20 }}>
+                <TierIcon tier={next} size={36} />
+              </motion.span>
+            </AnimatePresence>
+          </span>
         </div>
       </div>
+
+      {/* goal progress with a gift at the end */}
+      {goal && (
+        <div className="mt-2.5 flex items-center gap-2 rounded-full bg-white/80 py-1 pr-1 pl-1 shadow-[0_3px_0_rgba(120,60,160,0.2)] ring-2 ring-white">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white">
+            <TierIcon tier={goal.kind === "make" ? goal.tier : Math.max(highest, 3)} size={28} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex justify-between text-[11px] font-bold text-[#6b4a8a]">
+              <span className="truncate">{goalText(goal)}</span>
+              <span className="tabular-nums">
+                {goalNow}/{goalMax}
+              </span>
+            </div>
+            <div className="mt-0.5 h-2.5 overflow-hidden rounded-full bg-[#ecdff7] ring-1 ring-[#dcc6ef]">
+              <motion.div
+                className="h-full rounded-full bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-400"
+                initial={{ width: 0 }}
+                animate={{ width: `${(goalNow / goalMax) * 100}%` }}
+                transition={{ type: "spring", stiffness: 200, damping: 26 }}
+              />
+            </div>
+          </div>
+          <motion.span
+            aria-hidden
+            className="grid h-8 w-8 shrink-0 place-items-center text-xl"
+            animate={goalNow >= goalMax ? { rotate: [0, -12, 12, 0], scale: [1, 1.2, 1] } : { rotate: [0, -6, 6, 0] }}
+            transition={{ repeat: Infinity, duration: goalNow >= goalMax ? 0.6 : 2.4 }}
+          >
+            🎁
+          </motion.span>
+        </div>
+      )}
 
       {/* jar */}
       <div
-        className="relative mt-3 flex-1 touch-none select-none"
+        className={`relative mt-2 flex flex-1 touch-none items-start justify-center select-none ${hammerOn ? "cursor-crosshair" : "cursor-pointer"}`}
         onPointerDown={(e) => {
           (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
           sfx.unlock();
@@ -320,11 +397,12 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
         }}
         onPointerMove={(e) => aim(e.clientX)}
         onPointerUp={(e) => {
+          if (g.current.hammer) return smashAt(e.clientX, e.clientY);
           aim(e.clientX);
           drop();
         }}
       >
-        <div ref={boxRef} className="relative mx-auto w-full" style={{ aspectRatio: `${width} / ${JAR_H}`, maxWidth: `min(100%, ${(64 * width) / JAR_H}dvh)` }}>
+        <div ref={boxRef} className="relative w-full" style={{ aspectRatio: `${aspect}`, maxWidth: `min(100%, ${(70 * aspect).toFixed(1)}dvh)` }}>
           <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
           <AnimatePresence>
             {danger && status === "play" && (
@@ -332,30 +410,54 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
                 initial={{ opacity: 0, y: -4 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[11%] left-1/2 -translate-x-1/2 rounded-full bg-rose-500/90 px-3 py-0.5 text-xs font-semibold text-white"
+                className="pointer-events-none absolute top-[13%] left-1/2 -translate-x-1/2 rounded-full bg-rose-500 px-3 py-0.5 text-xs font-bold text-white shadow-lg ring-2 ring-white"
               >
                 Too high!
+              </motion.div>
+            )}
+            {hammerOn && (
+              <motion.div
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="pointer-events-none absolute bottom-[8%] left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold whitespace-nowrap text-[#5a3200] shadow-lg ring-2 ring-white"
+              >
+                Tap a piece to smash it
               </motion.div>
             )}
           </AnimatePresence>
         </div>
       </div>
 
-      {/* footer: drops + chain */}
-      <div className="mt-3 flex items-center justify-between text-xs text-(--t-muted)">
-        <span>{level ? `${left} drop${left === 1 ? "" : "s"} left` : `${used} drops`}</span>
-        {level && (
-          <span className="flex items-center gap-1">
-            <GStar filled size={12} />
-            <GStar filled size={12} />
-            <GStar filled size={12} />
-            within {level.par3} drops
-          </span>
-        )}
-        <button type="button" onClick={restart} className="flex items-center gap-1 rounded-lg px-2 py-1 font-semibold text-(--t-text) hover:bg-(--t-surface-2)">
-          <IconRestart width={14} height={14} /> Restart
+      {/* boosters + drops */}
+      <div className="mt-2 grid grid-cols-4 gap-2">
+        <Booster label="Hammer" count={hammers} active={hammerOn} onClick={toggleHammer} disabled={status !== "play" || (hammers <= 0 && !hammerOn)} hue="from-amber-300 to-orange-400">
+          <HammerIcon />
+        </Booster>
+        <Booster label="Swap" count={swaps} onClick={swap} disabled={status !== "play" || swaps <= 0 || hammerOn} hue="from-sky-300 to-indigo-400">
+          <SwapIcon />
+        </Booster>
+        <div className="flex flex-col items-center justify-center rounded-2xl bg-white/85 px-1 py-1 text-center shadow-[0_4px_0_rgba(120,60,160,0.22)] ring-2 ring-white">
+          <div className={`font-display text-xl leading-6 font-bold tabular-nums ${left !== null && left <= 10 ? "text-rose-500" : "text-[#4a2a6a]"}`}>{level ? left : used}</div>
+          <div className="text-[10px] font-bold tracking-wide text-[#9a7cb8] uppercase">{level ? "drops left" : "drops"}</div>
+        </div>
+        <button
+          type="button"
+          onClick={restart}
+          className="flex flex-col items-center justify-center rounded-2xl bg-white/85 py-1 text-[#4a2a6a] shadow-[0_4px_0_rgba(120,60,160,0.22)] ring-2 ring-white transition active:translate-y-0.5 active:shadow-none"
+        >
+          <IconRestart width={20} height={20} />
+          <span className="text-[10px] font-bold tracking-wide text-[#9a7cb8] uppercase">Restart</span>
         </button>
       </div>
+      {level && (
+        <div className="mt-2 flex items-center justify-center gap-1 text-xs font-semibold text-[#6b4a8a]">
+          <GStar filled size={13} />
+          <GStar filled size={13} />
+          <GStar filled size={13} />
+          <span className="ml-1">win within {level.par3} drops</span>
+        </div>
+      )}
       <Chain highest={highest} />
 
       <AnimatePresence>
@@ -377,6 +479,72 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+function ChunkyButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      onClick={onClick}
+      className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-b from-white to-[#f3e8ff] text-[#6b3fa0] shadow-[0_4px_0_rgba(120,60,160,0.3)] ring-2 ring-white transition active:translate-y-1 active:shadow-none"
+    >
+      {children}
+    </button>
+  );
+}
+
+function Booster({
+  label,
+  count,
+  active,
+  disabled,
+  hue,
+  onClick,
+  children,
+}: {
+  label: string;
+  count: number;
+  active?: boolean;
+  disabled?: boolean;
+  hue: string;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-pressed={active}
+      aria-label={`${label} (${count} left)`}
+      className={`relative flex flex-col items-center justify-center rounded-2xl bg-gradient-to-b py-1 text-white shadow-[0_4px_0_rgba(90,40,120,0.35)] ring-2 transition active:translate-y-1 active:shadow-none disabled:opacity-45 disabled:grayscale-[0.4] ${hue} ${
+        active ? "animate-pulse ring-yellow-200" : "ring-white"
+      }`}
+    >
+      {children}
+      <span className="text-[10px] font-black tracking-wide uppercase drop-shadow">{active ? "Cancel" : label}</span>
+      <span className="absolute -top-2 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-black text-white ring-2 ring-white">{count}</span>
+    </button>
+  );
+}
+
+function HammerIcon() {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" aria-hidden>
+      <rect x="10.6" y="9" width="2.8" height="12.5" rx="1.2" fill="#8a4b1f" stroke="#5a2f10" strokeWidth="1" transform="rotate(-35 12 12)" />
+      <rect x="5" y="3.5" width="12" height="6.5" rx="2" fill="#f1f5f9" stroke="#475569" strokeWidth="1.3" transform="rotate(-35 12 12)" />
+    </svg>
+  );
+}
+
+function SwapIcon() {
+  return (
+    <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 8h13l-3.5-3.5" />
+      <path d="M20 16H7l3.5 3.5" />
+    </svg>
   );
 }
 
