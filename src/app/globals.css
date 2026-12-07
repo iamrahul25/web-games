@@ -127,3 +127,11 @@ body {
 .puzzle-shake {
   animation: puzzle-shake 0.38s ease-in-out;
 }
+.puzzle.parcel {
+  --t-accent: #ea580c;
+}
+@media (prefers-color-scheme: dark) {
+  .puzzle.parcel {
+    --t-accent: #fb923c;
+  }
+}

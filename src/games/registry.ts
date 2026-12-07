@@ -60,6 +60,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "parcel",
+    title: "Parcel",
+    tagline: "Split the grid. One clue per patch.",
+    description:
+      "A logic puzzle: split the grid into rectangles so each holds exactly one clue, matching the clue's shape and size. 20 levels from 5×5 to 9×10.",
+    tags: ["Puzzle", "Logic", "Brain"],
+    status: "live",
+    accent: "from-amber-300 via-orange-500 to-rose-500",
+    levels: 20,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

@@ -9,6 +9,7 @@ const GAMES = [
   { slug: "trail", title: "Trail", key: "oolo.trail.progress.v1" },
   { slug: "twofold", title: "Twofold", key: "oolo.twofold.progress.v1" },
   { slug: "wordwind", title: "Wordwind", key: "oolo.wordwind.progress.v1" },
+  { slug: "parcel", title: "Parcel", key: "oolo.parcel.progress.v1" },
 ];
 
 export default function DeveloperPanel() {
