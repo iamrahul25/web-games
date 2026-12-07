@@ -148,6 +148,17 @@ export const GAMES: GameEntry[] = [
     levels: 25,
   },
   {
+    slug: "still-bug",
+    title: "Still Bug",
+    tagline: "Every bug twitches. Except one.",
+    description:
+      "An observation game: a board full of detailed, twitching insects, and one that never moves. Find it before the clock runs out. 30 levels with decoys, tiny bugs, a drifting camera and crawling insects.",
+    tags: ["Puzzle", "Observation", "Brain"],
+    status: "live",
+    accent: "from-stone-200 via-amber-300 to-red-500",
+    levels: 30,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
