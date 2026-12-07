@@ -27,6 +27,10 @@ export const SITE = {
     "Trail",
     "number path puzzle",
     "logic puzzle",
+    "Twofold",
+    "merge numbers puzzle",
+    "Wordwind",
+    "word puzzle",
   ],
 };
 
@@ -50,6 +54,6 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What games can I play?",
-    a: "Right now you can play Dig & Drop, a physics puzzle where you dig tunnels through sand so coloured balls roll into matching jars (20 levels), and Trail, a logic puzzle where you draw one line through every square of a grid, hitting the numbers in order (20 levels). More games are added regularly.",
+    a: "Right now you can play Dig & Drop, a physics puzzle where you dig tunnels through sand so coloured balls roll into matching jars (20 levels), Trail, a logic puzzle where you draw one line through every square of a grid, hitting the numbers in order (20 levels), Twofold, a number puzzle where you merge matching neighbours until one tile remains (20 levels), and Wordwind, a word puzzle where you trace hidden themed words through every square of each region (20 levels). More games are added regularly.",
   },
 ];

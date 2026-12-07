@@ -1,10 +1,17 @@
 import Link from "next/link";
 import DigDropPreview from "@/components/DigDropPreview";
 import TrailPreview from "@/components/TrailPreview";
+import TwofoldPreview from "@/components/TwofoldPreview";
+import WordwindPreview from "@/components/WordwindPreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
-const PREVIEWS: Record<string, React.ComponentType> = { "dig-drop": DigDropPreview, trail: TrailPreview };
+const PREVIEWS: Record<string, React.ComponentType> = {
+  "dig-drop": DigDropPreview,
+  trail: TrailPreview,
+  twofold: TwofoldPreview,
+  wordwind: WordwindPreview,
+};
 
 export default function Home() {
   const liveGames = GAMES.filter((g) => g.status === "live");

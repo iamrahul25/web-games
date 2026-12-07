@@ -7,6 +7,8 @@ import { loadUnlockAll, saveUnlockAll } from "@/lib/dev-mode";
 const GAMES = [
   { slug: "dig-drop", title: "Dig & Drop", key: "oolo.dig-drop.progress.v1" },
   { slug: "trail", title: "Trail", key: "oolo.trail.progress.v1" },
+  { slug: "twofold", title: "Twofold", key: "oolo.twofold.progress.v1" },
+  { slug: "wordwind", title: "Wordwind", key: "oolo.wordwind.progress.v1" },
 ];
 
 export default function DeveloperPanel() {

@@ -76,3 +76,54 @@ body {
 .trail-hint-seg {
   animation: trail-hint 0.9s ease-in-out 3;
 }
+
+/* Shared light/dark theme for the grid puzzles (Twofold, Wordwind). Same tokens as Trail. */
+.puzzle {
+  color-scheme: light;
+  --t-bg: #f6f5fb;
+  --t-surface: #ffffff;
+  --t-surface-2: #eeedf5;
+  --t-line: #e4e2ee;
+  --t-border: #d9d6e6;
+  --t-text: #17132b;
+  --t-muted: #625d7a;
+  --t-slot: #e9e7f2;
+  --t-accent: #7c3aed;
+  --t-accent-fg: #ffffff;
+  background: var(--t-bg);
+  color: var(--t-text);
+  font-family: var(--font-sans);
+}
+.puzzle.wordwind {
+  --t-accent: #0d9488;
+  --t-region: #2a2640;
+}
+@media (prefers-color-scheme: dark) {
+  .puzzle {
+    color-scheme: dark;
+    --t-bg: #0d0b16;
+    --t-surface: #16131f;
+    --t-surface-2: #201c2c;
+    --t-line: #29243a;
+    --t-border: #332d45;
+    --t-text: #ece9f6;
+    --t-muted: #958fab;
+    --t-slot: #1d1928;
+    --t-accent: #a78bfa;
+    --t-accent-fg: #0d0b16;
+  }
+  .puzzle.wordwind {
+    --t-accent: #2dd4bf;
+    --t-region: #e9e6f5;
+  }
+}
+@keyframes puzzle-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.puzzle-shake {
+  animation: puzzle-shake 0.38s ease-in-out;
+}

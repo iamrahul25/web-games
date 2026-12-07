@@ -38,13 +38,35 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "twofold",
+    title: "Twofold",
+    tagline: "Merge the pairs. Fold it to one.",
+    description:
+      "A number puzzle: drag a tile onto a matching neighbour to merge them into one tile of double value, until the whole board folds into a single tile. 20 levels from 3×3 to 6×5.",
+    tags: ["Puzzle", "Numbers", "Brain"],
+    status: "live",
+    accent: "from-fuchsia-400 via-violet-500 to-indigo-600",
+    levels: 20,
+  },
+  {
+    slug: "wordwind",
+    title: "Wordwind",
+    tagline: "Find the words. Wind through every square.",
+    description:
+      "A word puzzle: each outlined region hides one themed word. Trace it so it winds through every square of its region. 20 themed levels from 4×4 to 7×7.",
+    tags: ["Puzzle", "Words", "Brain"],
+    status: "live",
+    accent: "from-emerald-300 via-teal-500 to-cyan-600",
+    levels: 20,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
     description: "",
     tags: ["Arcade"],
     status: "soon",
-    accent: "from-emerald-300 via-teal-500 to-cyan-600",
+    accent: "from-slate-400 via-slate-500 to-slate-700",
   },
 ];
 

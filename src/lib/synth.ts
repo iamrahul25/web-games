@@ -1,0 +1,56 @@
+"use client";
+
+/** Tiny Web Audio synth shared by the puzzle games. No audio files. */
+export class Synth {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  muted = false;
+
+  private ensure(): AudioContext | null {
+    if (typeof window === "undefined") return null;
+    if (!this.ctx) {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AC) return null;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.45;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === "suspended") void this.ctx.resume();
+    return this.ctx;
+  }
+
+  unlock() {
+    this.ensure();
+  }
+
+  tone(freq: number, dur: number, type: OscillatorType = "sine", vol = 0.12, delay = 0, slideTo?: number) {
+    const ctx = this.ensure();
+    if (!ctx || !this.master || this.muted) return;
+    const t = ctx.currentTime + delay;
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.master);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  }
+
+  click() {
+    this.tone(660, 0.05, "sine", 0.08);
+  }
+
+  reject() {
+    this.tone(180, 0.14, "triangle", 0.12);
+  }
+
+  win() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.32, "sine", 0.16, i * 0.09));
+    this.tone(1567.98, 0.5, "sine", 0.06, 0.38);
+  }
+}
