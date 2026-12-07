@@ -8,6 +8,7 @@ import WordwindPreview from "@/components/WordwindPreview";
 import LumenBoardPreview from "@/components/LumenBoardPreview";
 import TumbleBrickPreview from "@/components/TumbleBrickPreview";
 import GlazePreview from "@/components/GlazePreview";
+import SproutSplashPreview from "@/components/SproutSplashPreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -21,6 +22,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "lumen-board": LumenBoardPreview,
   "tumble-brick": TumbleBrickPreview,
   glaze: GlazePreview,
+  "sprout-splash": SproutSplashPreview,
 };
 
 export default function Home() {

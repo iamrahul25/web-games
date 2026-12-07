@@ -115,6 +115,17 @@ export const GAMES: GameEntry[] = [
     levels: 25,
   },
   {
+    slug: "sprout-splash",
+    title: "Sprout Splash",
+    tagline: "Dig the dirt. Guide the water.",
+    description:
+      "A water physics puzzle: dig tunnels so the flowing water reaches a thirsty sprout, collecting flowers on the way, past moss, toxic ooze, gates and lava. 30 levels.",
+    tags: ["Puzzle", "Physics", "Brain"],
+    status: "live",
+    accent: "from-sky-300 via-blue-500 to-orange-400",
+    levels: 30,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

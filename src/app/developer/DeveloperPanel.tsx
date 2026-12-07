@@ -14,6 +14,7 @@ const GAMES = [
   { slug: "lumen-board", title: "Lumen Board", key: "lumen-board-v1" },
   { slug: "tumble-brick", title: "Tumble Brick", key: "tumble-brick-v1" },
   { slug: "glaze", title: "Glaze", key: "glaze-v1" },
+  { slug: "sprout-splash", title: "Sprout Splash", key: "sprout-splash-v1" },
 ];
 
 export default function DeveloperPanel() {
