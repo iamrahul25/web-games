@@ -25,3 +25,54 @@ body {
     transform: translateY(-8px);
   }
 }
+
+/* Trail: clean light/dark theme that follows the device setting. */
+.trail {
+  color-scheme: light;
+  --t-bg: #f4f5f8;
+  --t-surface: #ffffff;
+  --t-surface-2: #eceef3;
+  --t-line: #e3e6ed;
+  --t-border: #d5dae3;
+  --t-text: #0f172a;
+  --t-muted: #5b6577;
+  --t-wall: #111827;
+  --t-num: #111827;
+  --t-num-fg: #ffffff;
+  --t-accent: #4f46e5;
+  background: var(--t-bg);
+  color: var(--t-text);
+  font-family: var(--font-sans);
+}
+@media (prefers-color-scheme: dark) {
+  .trail {
+    color-scheme: dark;
+    --t-bg: #0b0f17;
+    --t-surface: #141a24;
+    --t-surface-2: #1c2331;
+    --t-line: #232c3c;
+    --t-border: #2c3649;
+    --t-text: #e7ecf3;
+    --t-muted: #8d99ab;
+    --t-wall: #eef2f7;
+    --t-num: #f3f5f9;
+    --t-num-fg: #0b0f17;
+    --t-accent: #a5b4fc;
+  }
+}
+@keyframes trail-pulse {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+.trail-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: trail-pulse 1.4s ease-out infinite;
+}
+@keyframes trail-hint {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.trail-hint-seg {
+  animation: trail-hint 0.9s ease-in-out 3;
+}

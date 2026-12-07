@@ -24,6 +24,9 @@ export const SITE = {
     "no download games",
     "physics puzzle",
     "Dig & Drop",
+    "Trail",
+    "number path puzzle",
+    "logic puzzle",
   ],
 };
 
@@ -47,6 +50,6 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What games can I play?",
-    a: "Right now you can play Dig & Drop, a physics puzzle where you dig tunnels through sand so coloured balls roll into matching jars. It has 10 levels from very easy to insane. More games are added regularly.",
+    a: "Right now you can play Dig & Drop, a physics puzzle where you dig tunnels through sand so coloured balls roll into matching jars (10 levels), and Trail, a logic puzzle where you draw one line through every square of a grid, hitting the numbers in order (20 levels). More games are added regularly.",
   },
 ];

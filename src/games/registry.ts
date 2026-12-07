@@ -27,13 +27,15 @@ export const GAMES: GameEntry[] = [
     levels: 10,
   },
   {
-    slug: "coming-soon-1",
-    title: "Coming soon",
-    tagline: "A new brain teaser is on the way.",
-    description: "",
-    tags: ["Puzzle"],
-    status: "soon",
-    accent: "from-sky-400 via-indigo-500 to-violet-600",
+    slug: "trail",
+    title: "Trail",
+    tagline: "One line. Every square. In order.",
+    description:
+      "A logic puzzle: draw one line that fills every square of the grid and passes through the numbers in order, around the walls. 20 levels from 4×4 to 8×8.",
+    tags: ["Puzzle", "Logic", "Brain"],
+    status: "live",
+    accent: "from-teal-300 via-sky-500 to-violet-600",
+    levels: 20,
   },
   {
     slug: "coming-soon-2",

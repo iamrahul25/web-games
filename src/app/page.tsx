@@ -1,7 +1,10 @@
 import Link from "next/link";
 import DigDropPreview from "@/components/DigDropPreview";
+import TrailPreview from "@/components/TrailPreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
+
+const PREVIEWS: Record<string, React.ComponentType> = { "dig-drop": DigDropPreview, trail: TrailPreview };
 
 export default function Home() {
   const liveGames = GAMES.filter((g) => g.status === "live");
@@ -98,12 +101,18 @@ export default function Home() {
             Free online puzzle games that take a minute to learn and a lot longer to master. Play instantly in your browser. New
             games are added regularly.
           </p>
-          <div className="mt-8 flex justify-center">
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link
               href="/games/dig-drop"
               className="font-display rounded-3xl bg-gradient-to-b from-amber-300 to-amber-500 px-8 py-4 text-xl font-bold text-stone-900 shadow-[0_8px_0_#92400e,0_20px_40px_-10px_rgba(0,0,0,0.7)] ring-1 ring-amber-200 transition hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_4px_0_#92400e]"
             >
               ▶ Play Dig &amp; Drop
+            </Link>
+            <Link
+              href="/games/trail"
+              className="font-display rounded-3xl bg-white/10 px-8 py-4 text-xl font-bold text-white ring-1 ring-white/20 transition hover:-translate-y-0.5 hover:bg-white/15"
+            >
+              ▶ Play Trail
             </Link>
           </div>
         </section>
@@ -123,7 +132,10 @@ export default function Home() {
                 >
                   <div className={`relative aspect-[13/10] overflow-hidden bg-gradient-to-br ${g.accent}`}>
                     <div className="absolute inset-3 overflow-hidden rounded-2xl shadow-inner ring-1 ring-black/20 transition duration-500 group-hover:scale-[1.03]">
-                      <DigDropPreview />
+                      {(() => {
+                        const Preview = PREVIEWS[g.slug];
+                        return Preview ? <Preview /> : null;
+                      })()}
                     </div>
                     <span className="absolute top-5 left-5 rounded-full bg-black/50 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white uppercase backdrop-blur">
                       New

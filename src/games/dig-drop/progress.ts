@@ -1,7 +1,6 @@
 "use client";
 
 const KEY = "oolo.dig-drop.progress.v1";
-const MUTE_KEY = "oolo.sound.muted";
 
 export interface Progress {
   /** Best stars per level id. */
@@ -38,18 +37,4 @@ export function unlockedUpTo(p: Progress, total: number): number {
   return n;
 }
 
-export function loadMuted(): boolean {
-  try {
-    return localStorage.getItem(MUTE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
-export function saveMuted(m: boolean) {
-  try {
-    localStorage.setItem(MUTE_KEY, m ? "1" : "0");
-  } catch {
-    /* ignore */
-  }
-}
+export { loadMuted, saveMuted } from "@/lib/sound-pref";

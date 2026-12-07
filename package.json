@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "check:levels": "tsx scripts/check-levels.ts",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "gen:trail": "tsx scripts/gen-trail-levels.ts",
+    "check:trail": "tsx scripts/check-trail-levels.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
