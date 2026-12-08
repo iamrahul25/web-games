@@ -20,6 +20,7 @@ import BrickBreachPreview from "@/components/BrickBreachPreview";
 import DoubleTakePreview from "@/components/DoubleTakePreview";
 import CableFixPreview from "@/components/CableFixPreview";
 import SizzleSortPreview from "@/components/SizzleSortPreview";
+import PrismPopPreview from "@/components/PrismPopPreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -45,6 +46,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "double-take": DoubleTakePreview,
   "cable-fix": CableFixPreview,
   "sizzle-sort": SizzleSortPreview,
+  "prism-pop": PrismPopPreview,
 };
 
 export default function Home() {

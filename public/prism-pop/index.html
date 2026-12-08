@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prism Pop</title>
+<meta name="description" content="Prism Pop is a block puzzle: drag glowing blocks onto an 8×8 board and fill rows or columns to clear them. Chain clears for combos in endless Classic, or collect gems across 40 Adventure levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="cv" aria-label="Board: drag a block from the tray onto the board"></canvas>
+
+<section class="home" id="home">
+  <div class="logo" id="logo" aria-label="Prism Pop"></div>
+  <p class="tag">Fill a row or column to make it pop</p>
+  <div class="modes">
+    <button class="mode classic" id="bClassic" type="button">
+      <span class="mi"><svg viewBox="0 0 48 48"><path d="M24 4l5.8 12.2L43 18l-9.6 9.2L35.8 41 24 34.6 12.2 41l2.4-13.8L5 18l13.2-1.8z" fill="#ffd23a" stroke="#7a4a00" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 17.5l3-.4 2-4.5" stroke="#fff6b0" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+      <span class="mt"><b>Classic</b><small id="homeBest">Best 0</small></span>
+      <span class="resume" id="resumeTag" hidden>Resume</span>
+    </button>
+    <button class="mode adv" id="bAdventure" type="button">
+      <span class="mi"><svg viewBox="0 0 48 48"><path d="M10 18l8-10h12l8 10-14 22z" fill="#5ee0ff" stroke="#0b3a66" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 18h28M18 8l6 10 6-10M24 18v22" stroke="#0b3a66" stroke-width="2" fill="none" stroke-linejoin="round"/><path d="M14 17l5-6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="mt"><b>Adventure</b><small id="homeLevel">Level 1</small></span>
+    </button>
+  </div>
+  <div class="homeRow">
+    <button class="chip" id="bLevelsHome" type="button">Levels</button>
+    <button class="chip tgl" id="bSoundH" type="button" aria-pressed="true">Sound</button>
+    <button class="chip tgl" id="bMusicH" type="button" aria-pressed="true">Music</button>
+  </div>
+</section>
+
+<header class="hud" id="hud" hidden>
+  <button class="ib" id="bMenu" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div class="best" id="bestBox"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffd23a" stroke="#7a4a00" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="bestNum">0</span></div>
+  <div class="lvlTag" id="lvlTag" hidden>Level 1</div>
+  <div class="score"><span id="scoreNum">0</span></div>
+  <div class="goals" id="goals" hidden></div>
+</header>
+
+<div class="sheet" id="pauseSheet" hidden>
+  <div class="card">
+    <h2>Paused</h2>
+    <button class="btn green" id="bResume" type="button">Resume</button>
+    <button class="btn" id="bRestart" type="button">Restart</button>
+    <button class="btn" id="bHome" type="button">Home</button>
+    <div class="row">
+      <button class="btn tgl small" id="bSound" type="button" aria-pressed="true">Sound</button>
+      <button class="btn tgl small" id="bMusic" type="button" aria-pressed="true">Music</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end" id="endCard">
+    <div class="rays"></div>
+    <div class="kick" id="endKick">Game over</div>
+    <h2 id="endTitle">No space left</h2>
+    <div class="big" id="endScore">0</div>
+    <div class="sub" id="endSub"></div>
+    <div class="stars" id="endStars"></div>
+    <div class="row" id="endRow"></div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card wide">
+    <div class="head"><h2>Adventure</h2><button class="ib light" id="bCloseLv" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="banner" id="banner" hidden><div class="bt" id="banText"></div><div class="bs" id="banSub"></div></div>
+<script src="game.js"></script>
+</body>
+</html>

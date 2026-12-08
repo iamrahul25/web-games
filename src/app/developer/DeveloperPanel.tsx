@@ -26,6 +26,7 @@ const GAMES = [
   { slug: "double-take", title: "Double Take", key: "double-take-v1" },
   { slug: "cable-fix", title: "Cable Fix", key: "cable-fix-v1" },
   { slug: "sizzle-sort", title: "Sizzle Sort", key: "sizzle-sort-v1" },
+  { slug: "prism-pop", title: "Prism Pop", key: "prism-pop-v1" },
 ];
 
 export default function DeveloperPanel() {

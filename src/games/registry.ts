@@ -247,6 +247,17 @@ export const GAMES: GameEntry[] = [
     levels: 60,
   },
   {
+    slug: "prism-pop",
+    title: "Prism Pop",
+    tagline: "Fill the line. Watch it pop.",
+    description:
+      "A block puzzle: drag glossy blocks onto an 8×8 board and fill rows or columns to clear them. Chain clears for combos in endless Classic, or collect gems across 40 Adventure levels.",
+    tags: ["Puzzle", "Blocks", "Relaxing"],
+    status: "live",
+    accent: "from-indigo-500 via-fuchsia-500 to-amber-300",
+    levels: 40,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
