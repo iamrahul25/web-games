@@ -225,6 +225,17 @@ export const GAMES: GameEntry[] = [
     levels: 40,
   },
   {
+    slug: "cable-fix",
+    title: "Cable Fix",
+    tagline: "Rejoin the wires. Never cross.",
+    description:
+      "A wire-connecting puzzle: join each pin of a cut cable to the pin of the same colour without crossing wires. Some wires must go the long way round. 40 levels.",
+    tags: ["Puzzle", "Logic", "Satisfying"],
+    status: "live",
+    accent: "from-slate-700 via-sky-500 to-amber-300",
+    levels: 40,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

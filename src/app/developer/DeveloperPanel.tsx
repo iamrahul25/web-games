@@ -24,6 +24,7 @@ const GAMES = [
   { slug: "picto-sums", title: "Picto Sums", key: "picto-sums-v1" },
   { slug: "brick-breach", title: "Brick Breach", key: "brick-breach-v1" },
   { slug: "double-take", title: "Double Take", key: "double-take-v1" },
+  { slug: "cable-fix", title: "Cable Fix", key: "cable-fix-v1" },
 ];
 
 export default function DeveloperPanel() {

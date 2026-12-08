@@ -18,6 +18,7 @@ import SnipIslandPreview from "@/components/SnipIslandPreview";
 import PictoSumsPreview from "@/components/PictoSumsPreview";
 import BrickBreachPreview from "@/components/BrickBreachPreview";
 import DoubleTakePreview from "@/components/DoubleTakePreview";
+import CableFixPreview from "@/components/CableFixPreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -41,6 +42,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "picto-sums": PictoSumsPreview,
   "brick-breach": BrickBreachPreview,
   "double-take": DoubleTakePreview,
+  "cable-fix": CableFixPreview,
 };
 
 export default function Home() {
