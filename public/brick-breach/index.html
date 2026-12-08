@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brick Breach</title>
+<meta name="description" content="Brick Breach is a brick-breaker with 30 levels. Bounce the ball through a narrow gap into a channel carved in a giant wall of tiny bricks, smash the yellow key bricks and watch the ball chew through everything inside.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <button class="ib" id="bLevels" type="button" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+    <div class="title"><h1>Brick Breach</h1><p id="sub">Level 1</p></div>
+    <button class="ib" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+  </header>
+  <div class="bar">
+    <div class="lives" id="lives" aria-label="Balls left"></div>
+    <div class="prog" aria-label="Bricks cleared"><i id="progFill"></i><span id="progText">0%</span></div>
+    <button class="boost b2" id="bX2" type="button" aria-label="Double every ball"><b>×2</b><span id="nX2">2</span></button>
+    <button class="boost b3" id="bX3" type="button" aria-label="Triple every ball"><b>×3</b><span id="nX3">1</span></button>
+  </div>
+  <section class="stage" id="stage">
+    <canvas id="view" aria-label="A wall of bricks with a channel carved into it. Move the paddle and bounce the ball through the gap."></canvas>
+    <div class="tip" id="tip" hidden><b id="tipTitle"></b><span id="tipText"></span></div>
+    <div class="toast" id="toast" hidden></div>
+  </section>
+</main>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end">
+    <div class="kicker" id="endKicker">Level 1</div>
+    <h2 id="endTitle">Wall cleared!</h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endNote"></p>
+    <div class="row">
+      <button class="secondary" id="bAgain" type="button">Replay</button>
+      <button class="primary" id="bNext" type="button">Next level</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card">
+    <div class="head"><h2>Levels</h2><button class="ib" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="note" id="totalStars"></p>
+    <div class="grid" id="levelGrid"></div>
+  </div>
+</div>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

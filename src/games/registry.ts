@@ -203,6 +203,17 @@ export const GAMES: GameEntry[] = [
     levels: 100,
   },
   {
+    slug: "brick-breach",
+    title: "Brick Breach",
+    tagline: "Hit the gap, carve the wall.",
+    description:
+      "A satisfying brick-breaker: bounce the ball through a narrow gap into a channel carved in a giant wall, slip past the yellow keys and watch it carve through every brick. 30 levels.",
+    tags: ["Arcade", "Brick breaker", "Satisfying"],
+    status: "live",
+    accent: "from-teal-300 via-rose-500 to-fuchsia-700",
+    levels: 30,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
