@@ -145,8 +145,7 @@ function segFree(L, st, block, ax, ay, bx, by, col, wires) {
 
 function route(L, st, block, col, wires, pen, jit) {
   const ps = L.pins.filter((p) => p.c === col), [A, B] = ps;
-  const near = (p) => { const plen = (p) => p.reduce((q, v, i) => (i ? q + Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1]) : 0), 0);
-const out = []; const ci = Math.round(p.x / S), cj = Math.round(p.y / S); for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) { if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const x = i * S, y = j * S, d = Math.hypot(x - p.x, y - p.y); if (d > 12) continue; if (!freeAt(st, block, x, y)) continue; if (!segFree(L, st, block, p.x, p.y, x, y, col, wires)) continue; out.push([j * NX + i, d]); } return out; };
+  const near = (p) => { const out = []; const ci = Math.round(p.x / S), cj = Math.round(p.y / S); for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) { if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const x = i * S, y = j * S, d = Math.hypot(x - p.x, y - p.y); if (d > 12) continue; if (!freeAt(st, block, x, y)) continue; if (!segFree(L, st, block, p.x, p.y, x, y, col, wires)) continue; out.push([j * NX + i, d]); } return out; };
   const sA = near(A), sB = new Map(near(B));
   if (!sA.length || !sB.size) return null;
   const dist = new Float64Array(NX * NY).fill(Infinity), prev = new Int32Array(NX * NY).fill(-1);
@@ -241,6 +240,7 @@ function fixedLevel() {
 }
 
 const PLAN = process.env.ONLY ? [PLAN0[+process.env.ONLY - 1]] : PLAN0;
+const plen = (p) => p.reduce((q, v, i) => (i ? q + Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1]) : 0), 0);
 const out = [];
 const t0 = Date.now();
 const CACHE = process.env.CACHE;

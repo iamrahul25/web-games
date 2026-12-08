@@ -1,6 +1,6 @@
 /** Card scene for Cable Fix: two cut cable ends joined by coloured wires. */
 const PINS_A: [number, number, string][] = [[62, 112, "#22c55e"], [86, 128, "#22c3ee"], [70, 146, "#ff3b3b"], [96, 152, "#2f6bff"]];
-const PINS_B: [number, number, string][] = [[176, 54, "#2f6bff"], [200, 66, "#22c3ee"], [190, 92, "#22c55e"], [212, 40, "#ff3b3b"]];
+const PINS_B: [number, number, string][] = [[176, 54, "#22c3ee"], [200, 66, "#2f6bff"], [212, 40, "#22c55e"], [190, 92, "#ff3b3b"]];
 
 function Wire({ d, c }: { d: string; c: string }) {
   return (
@@ -40,11 +40,11 @@ export default function CableFixPreview() {
       <rect width="260" height="200" fill="url(#cf-bg)" />
       <End x={78} y={132} a={140} pins={PINS_A} />
       <End x={194} y={66} a={-40} pins={PINS_B} />
-      <Wire c="#22c3ee" d="M86 128 C120 118 160 84 200 66" />
-      <Wire c="#2f6bff" d="M96 152 C140 150 150 70 176 54" />
-      <Wire c="#22c55e" d="M62 112 C70 70 120 40 150 40 C170 40 172 100 190 92" />
-      <Wire c="#ff3b3b" d="M70 146 C80 190 220 180 240 120 C250 80 236 40 212 40" />
-      <path d="M128 24l-8 14h7l-4 12 12-16h-7l5-10z" fill="#ffd640" stroke="#b47d0e" strokeWidth="1.2" strokeLinejoin="round" />
+      <Wire c="#22c3ee" d="M86 128 C120 118 150 70 176 54" />
+      <Wire c="#2f6bff" d="M96 152 C140 150 170 84 200 66" />
+      <Wire c="#22c55e" d="M62 112 C70 70 120 26 160 24 C190 22 204 28 212 40" />
+      <Wire c="#ff3b3b" d="M70 146 C80 190 220 184 234 132 C240 108 212 98 190 92" />
+      <path d="M120 62l-8 14h7l-4 12 12-16h-7l5-10z" fill="#ffd640" stroke="#b47d0e" strokeWidth="1.2" strokeLinejoin="round" />
     </svg>
   );
 }
