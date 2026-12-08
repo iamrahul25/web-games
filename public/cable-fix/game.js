@@ -65,9 +65,11 @@
   // ---------- state ----------
   let L = null, levelId = 1, wires = {}, drag = null, hints = 3, hintsUsed = 0, cuts = 0, t0 = 0, won = false, winT = 0;
   let parts = [], flashes = [], ghosts = [], lastBuzz = 0, tickN = 0, tickAcc = 0;
+  let endTimer = 0;
   const pinsOf = (c) => L.pins.filter((p) => p.c === c);
 
   function load(id) {
+    clearTimeout(endTimer);
     levelId = id; L = LV[id - 1];
     wires = {}; drag = null; parts = []; flashes = []; ghosts = [];
     for (const lk of L.locked) wires[lk.c] = { pts: lk.p.map((p) => p.slice()), done: true, locked: true, t: -9 };
@@ -394,7 +396,7 @@
     prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
     save();
-    setTimeout(() => { confetti(); showEnd(stars, secs); }, 1700);
+    endTimer = setTimeout(() => { confetti(); showEnd(stars, secs); }, 1700);
   }
   const TITLES = ['Power restored!', 'Fully wired!', 'Spark-tastic!', 'Clean splice!', 'All lit up!'];
   function showEnd(stars, secs) {

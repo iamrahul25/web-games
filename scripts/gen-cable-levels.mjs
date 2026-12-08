@@ -145,7 +145,8 @@ function segFree(L, st, block, ax, ay, bx, by, col, wires) {
 
 function route(L, st, block, col, wires, pen, jit) {
   const ps = L.pins.filter((p) => p.c === col), [A, B] = ps;
-  const near = (p) => { const out = []; const ci = Math.round(p.x / S), cj = Math.round(p.y / S); for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) { if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const x = i * S, y = j * S, d = Math.hypot(x - p.x, y - p.y); if (d > 12) continue; if (!freeAt(st, block, x, y)) continue; if (!segFree(L, st, block, p.x, p.y, x, y, col, wires)) continue; out.push([j * NX + i, d]); } return out; };
+  const near = (p) => { const plen = (p) => p.reduce((q, v, i) => (i ? q + Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1]) : 0), 0);
+const out = []; const ci = Math.round(p.x / S), cj = Math.round(p.y / S); for (let j = cj - 3; j <= cj + 3; j++) for (let i = ci - 3; i <= ci + 3; i++) { if (i < 0 || j < 0 || i >= NX || j >= NY) continue; const x = i * S, y = j * S, d = Math.hypot(x - p.x, y - p.y); if (d > 12) continue; if (!freeAt(st, block, x, y)) continue; if (!segFree(L, st, block, p.x, p.y, x, y, col, wires)) continue; out.push([j * NX + i, d]); } return out; };
   const sA = near(A), sB = new Map(near(B));
   if (!sA.length || !sB.size) return null;
   const dist = new Float64Array(NX * NY).fill(Infinity), prev = new Int32Array(NX * NY).fill(-1);
@@ -261,7 +262,8 @@ for (let li = 0; li < PLAN.length; li++) {
     if (!s) { if (process.env.DBG2) console.log("unsolved", c); continue; }
     const f = naive(L, st, r);
     const len = Object.values(s.sol).reduce((a, p) => a + p.reduce((q, v, i) => (i ? q + Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1]) : 0), 0), 0);
-    const score = -Math.abs(f - target) * 3 + len / 3000;
+    const ratio = Math.max(...Object.values(s.sol).map((p) => plen(p) / Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1])));
+    const score = -Math.abs(f - target) * 3 + len / 3000 + Math.min(ratio, 2.6) * 1.5;
     if (!best || score > best.score) best = { L, sol: s.sol, f, score, st, r };
   }
   if (!best) {
@@ -282,7 +284,9 @@ for (let li = 0; li < PLAN.length; li++) {
   const { L } = best;
   // lock the longest solution wires
   if (spec.lk) {
-    const lens = Object.entries(best.sol).map(([c, p]) => [+c, p.reduce((q, v, i) => (i ? q + Math.hypot(v[0] - p[i - 1][0], v[1] - p[i - 1][1]) : 0), 0)]).sort((a, b) => b[1] - a[1]);
+    // clip fairly direct wires in place, never the detour that is the heart of the puzzle
+    const rat = (p) => plen(p) / Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]);
+    const lens = Object.entries(best.sol).map(([c, p]) => [+c, plen(p) / Math.pow(rat(p), 3)]).sort((a, b) => b[1] - a[1]);
     for (let i = 0; i < spec.lk; i++) L.locked.push({ c: lens[i][0], p: best.sol[lens[i][0]] });
   }
   delete L.k;
