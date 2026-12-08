@@ -15,6 +15,7 @@ import StillBugPreview from "@/components/StillBugPreview";
 import FairSlicePreview from "@/components/FairSlicePreview";
 import CritterCratePreview from "@/components/CritterCratePreview";
 import SnipIslandPreview from "@/components/SnipIslandPreview";
+import PictoSumsPreview from "@/components/PictoSumsPreview";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -35,6 +36,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "fair-slice": FairSlicePreview,
   "critter-crate": CritterCratePreview,
   "snip-island": SnipIslandPreview,
+  "picto-sums": PictoSumsPreview,
 };
 
 export default function Home() {

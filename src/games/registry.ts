@@ -192,6 +192,17 @@ export const GAMES: GameEntry[] = [
     levels: 45,
   },
   {
+    slug: "picto-sums",
+    title: "Picto Sums",
+    tagline: "What is each picture worth?",
+    description:
+      "Picture maths brain teasers: work out what each fruit, sweet or critter is worth, then solve the last line. Count carefully and do × first. 100 levels from Easy to Genius.",
+    tags: ["Puzzle", "Math", "Brain"],
+    status: "live",
+    accent: "from-amber-200 via-rose-400 to-violet-500",
+    levels: 100,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
