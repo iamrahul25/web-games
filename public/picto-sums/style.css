@@ -45,7 +45,7 @@ h1 { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
 .op { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: calc(var(--s) * .62); line-height: 1; color: var(--ink); width: calc(var(--s) * .3); text-align: center; flex: none; }
 .op.x { color: #e8445a; } .op.m { color: #2a7de1; }
 .res { font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: calc(var(--s) * .7); line-height: 1; text-align: left; padding-left: 2px; color: var(--ink); flex: none; }
-.slot { min-width: calc(var(--s) * 1.2); height: calc(var(--s) * .95); border-radius: 16px; border: 3px dashed var(--accent); background: #fff; display: grid; place-items: center; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: calc(var(--s) * .66); color: var(--accent); padding: 0 8px; flex: none; animation: glow 1.6s ease-in-out infinite; transition: background .2s, color .2s, border-color .2s; }
+.slot { min-width: calc(var(--s) * 1.5); height: calc(var(--s) * .95); border-radius: 16px; border: 3px dashed var(--accent); background: #fff; display: flex; align-items: center; justify-content: center; white-space: nowrap; letter-spacing: -.02em; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800; font-size: calc(var(--s) * .66); color: var(--accent); padding: 0 8px; flex: none; animation: glow 1.6s ease-in-out infinite; transition: background .2s, color .2s, border-color .2s; }
 .slot .ph { animation: bob 1.2s ease-in-out infinite; display: inline-block; }
 .slot .d { display: inline-block; animation: digit .25s cubic-bezier(.3,1.8,.5,1); }
 @keyframes digit { from { transform: scale(0) translateY(10px); } }

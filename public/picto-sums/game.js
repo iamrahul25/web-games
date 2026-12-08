@@ -170,7 +170,7 @@
   function press(d) {
     if (solved) return;
     hideTip();
-    if (input.length >= 4) return;
+    if (input.length >= 3) return;
     if (input === '0') input = '';
     input += d; sfx.key(+d); updateSlot();
   }
