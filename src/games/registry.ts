@@ -214,6 +214,17 @@ export const GAMES: GameEntry[] = [
     levels: 30,
   },
   {
+    slug: "double-take",
+    title: "Double Take",
+    tagline: "Spot every difference.",
+    description:
+      "A relaxing spot-the-difference game with 40 hand-drawn scenes, from 3 differences to 10: missing things, new colours, tiny details and sneaky flips.",
+    tags: ["Puzzle", "Relaxing", "Cute"],
+    status: "live",
+    accent: "from-orange-200 via-pink-300 to-sky-300",
+    levels: 40,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

@@ -23,6 +23,7 @@ const GAMES = [
   { slug: "snip-island", title: "Snip Island", key: "snip-island-v1" },
   { slug: "picto-sums", title: "Picto Sums", key: "picto-sums-v1" },
   { slug: "brick-breach", title: "Brick Breach", key: "brick-breach-v1" },
+  { slug: "double-take", title: "Double Take", key: "double-take-v1" },
 ];
 
 export default function DeveloperPanel() {
