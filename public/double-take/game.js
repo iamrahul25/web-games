@@ -106,10 +106,29 @@
   }
 
   let uid = 0;
+  // ---------- shading helpers ----------
+  const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const toHex = (a) => '#' + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  const mixC = (c, t, k) => { const a = hx(c), b = hx(t); return toHex(a.map((v, i) => v + (b[i] - v) * k)); };
+  const FLY = new Set(['cloud', 'sun', 'bird', 'balloon', 'kite', 'star', 'planet', 'moon', 'ufo', 'rocket', 'fish', 'lamp', 'clock', 'frame']);
+  const FLAT = new Set(['candy', 'picnic', 'desk']);
+  function shade(svg, u, grads) {
+    return svg.replace(/fill="(#[0-9a-fA-F]{6})"/g, (m, c) => {
+      const k = c.slice(1).toLowerCase();
+      if (k === '3b2f2f') return m;
+      if (!grads.has(k)) grads.set(k, `<linearGradient id="g${u}-${k}" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${mixC(c, '#ffffff', 0.32)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mixC(c, '#1a1030', 0.24)}"/></linearGradient>`);
+      return `fill="url(#g${u}-${k})"`;
+    });
+  }
+
   function sceneSVG(lv, bottom) {
     const u = ++uid;
     const r = rng(lv.seed + 99);
-    let s = `<g${lv.flip ? ' transform="translate(400 0) scale(-1 1)"' : ''}>${BG[THEMES[lv.theme].bg](r, u)}</g>`;
+    const th = THEMES[lv.theme];
+    const flat = FLAT.has(lv.theme), noGround = lv.theme === 'space' || lv.theme === 'sea';
+    const grads = new Map();
+    let s = `<g${lv.flip ? ' transform="translate(400 0) scale(-1 1)"' : ''}>${BG[th.bg](r, u)}</g>`;
+    let objs = '';
     for (const o of lv.objs) {
       if (bottom ? !o.bot : !o.top) continue;
       const p = { c: o.c, c2: o.c2, f: { ...o.f } };
@@ -121,9 +140,13 @@
         if (m.flag) p.f[m.flag] = !p.f[m.flag];
         if (m.kind === 'flip') fx = !fx;
       }
-      s += `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${(fx ? -o.s : o.s).toFixed(3)} ${o.s.toFixed(3)})">${OBJ[o.type].draw(p)}</g>`;
+      if (!flat && !noGround && !FLY.has(o.type)) objs += `<ellipse cx="${o.x.toFixed(1)}" cy="${(o.y + 45 * o.s).toFixed(1)}" rx="${(36 * o.s).toFixed(1)}" ry="${(7.5 * o.s).toFixed(1)}" fill="url(#gs${u})"/>`;
+      objs += `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${(fx ? -o.s : o.s).toFixed(3)} ${o.s.toFixed(3)})">${shade(OBJ[o.type].draw(p), u, grads)}</g>`;
     }
-    return s;
+    const defs = `<defs>${[...grads.values()].join('')}<radialGradient id="gs${u}"><stop offset="0" stop-color="#1a1030" stop-opacity=".32"/><stop offset=".6" stop-color="#1a1030" stop-opacity=".16"/><stop offset="1" stop-color="#1a1030" stop-opacity="0"/></radialGradient><filter id="ds${u}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="2.5" dy="4" stdDeviation="2.5" flood-color="#1a1030" flood-opacity=".28"/></filter><filter id="gn${u}x" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${lv.seed % 97}"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .22  0 0 0 .55 0"/></filter><radialGradient id="vg${u}" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#1a1030" stop-opacity="0"/><stop offset="1" stop-color="#1a1030" stop-opacity=".28"/></radialGradient><linearGradient id="lt${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".22"/><stop offset=".5" stop-color="#fff6d8" stop-opacity="0"/></linearGradient></defs>`;
+    s += flat ? `<g filter="url(#ds${u})">${objs}</g>` : objs;
+    s += `<g pointer-events="none"><rect width="400" height="300" fill="url(#lt${u})"/><rect width="400" height="300" filter="url(#gn${u}x)" opacity=".16"/><rect width="400" height="300" fill="url(#vg${u})"/></g>`;
+    return defs + s;
   }
 
   // ---------- state ----------
