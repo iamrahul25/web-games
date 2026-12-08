@@ -236,6 +236,17 @@ export const GAMES: GameEntry[] = [
     levels: 40,
   },
   {
+    slug: "sizzle-sort",
+    title: "Sizzle Sort",
+    tagline: "Three on the grill. Order up!",
+    description:
+      "A night-market grill-sorting puzzle: drag skewers between grills and line up three of a kind to serve them before the clock runs out. Covered grills, ice, charcoal and foil surprises. 60 levels.",
+    tags: ["Puzzle", "Match 3", "Sorting"],
+    status: "live",
+    accent: "from-orange-400 via-rose-500 to-fuchsia-700",
+    levels: 60,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
