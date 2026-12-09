@@ -12,7 +12,7 @@ export const SITE = {
     "Oolo Games, at oolo.live, is a website of free puzzle games that you play in your web browser on phone, tablet or computer, with no download or account.",
   logo: "/icon-512.png",
   /** Google Analytics 4 measurement ID (public by design). Override with NEXT_PUBLIC_GA_ID. */
-  gaId: process.env.NEXT_PUBLIC_GA_ID ?? "G-Y2LK545JSN",
+  gaId: process.env.NEXT_PUBLIC_GA_ID ?? "G-9NVRLDTTTY",
   keywords: [
     "Oolo Games",
     "oolo.live",
