@@ -1,6 +1,6 @@
 "use client";
 
-const KEY = "oolo.trail.progress.v1";
+export const PROGRESS_KEY = "oolo.trail.progress.v1";
 
 export interface Progress {
   /** Best stars per level id. */
@@ -11,7 +11,7 @@ export interface Progress {
 
 export function loadProgress(): Progress {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(PROGRESS_KEY);
     if (raw) {
       const p = JSON.parse(raw) as Progress;
       if (p && typeof p.stars === "object") return { stars: p.stars, best: p.best ?? {} };
@@ -29,7 +29,7 @@ export function saveResult(p: Progress, levelId: number, stars: number, ms: numb
     best: { ...p.best, [levelId]: prevBest === undefined ? ms : Math.min(prevBest, ms) },
   };
   try {
-    localStorage.setItem(KEY, JSON.stringify(next));
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
   } catch {
     /* ignore */
   }

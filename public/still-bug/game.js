@@ -325,6 +325,7 @@
     if (L) { bgCanvas = background(L.bg); for (const b of bugs.concat(walkers)) sprites(b); }
   }
   window.addEventListener('resize', () => { fit(); });
+  GS.onResize(() => { if (L) fit(); });
 
   function sprites(b) {
     const px = scale * dpr * b.size;
@@ -690,6 +691,7 @@
     mode = 'intro';
     prog.last = id; save();
     $('lvl').textContent = id; $('count').textContent = L.count;
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL}`, title: L.name, tag: GS.diff(id - 1, TOTAL) });
     $('foot').textContent = 'Watch closely. Tap the one bug that never moves.';
     const prev = id > 1 ? LEVELS[id - 2] : null;
     $('introKicker').textContent = `Level ${id} of ${TOTAL}`;
@@ -749,7 +751,7 @@
   $('bAgain').onclick = () => { $('endSheet').hidden = true; intro(L.id); };
   $('bLevels').onclick = () => { sfx.tap(); openLevels(); };
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); if (!soundOn) stopHum(); else if (mode === 'play') startHum(); };
   syncSound();
   document.addEventListener('visibilitychange', () => {

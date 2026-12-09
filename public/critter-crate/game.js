@@ -318,6 +318,9 @@
 
   function fit() {
     const r = $('stage').getBoundingClientRect();
+    // The frame can be 0 high for a moment while the page around it lays out. A 0-size canvas makes
+    // drawImage throw, so wait: the ResizeObserver below calls fit again once the stage has a size.
+    if (r.width < 1 || r.height < 1) return;
     scale = Math.min(r.width / BW, r.height / BH);
     dpr = Math.min(2, window.devicePixelRatio || 1);
     vw = Math.floor(r.width); vh = Math.floor(r.height);
@@ -327,6 +330,8 @@
     if (L) { scene = drawScene(); for (const p of pieces) p.sprite = bodySprite(p); }
   }
   window.addEventListener('resize', fit);
+  // The stage can change size without a window resize (fonts loading, the frame being sized late).
+  if (window.ResizeObserver) new ResizeObserver(() => { if (L) fit(); }).observe($('stage'));
 
   function bodySprite(p) {
     const [w, h] = dims(p.base), pad = 0.8, k = cs * scale * dpr;
@@ -433,7 +438,7 @@
     drag = null; particles = []; won = false; started = false; t0 = 0; hints = 0; introAt = now;
     prog.last = id; save();
     $('endSheet').hidden = true;
-    $('sub').textContent = `Level ${id} of ${TOTAL}`;
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL}`, title: `Level ${id}`, tag: GS.diff(id - 1, TOTAL) });
     $('foot').textContent = L.rotate ? (id === firstRotate() ? 'New: tap a critter to turn it.' : 'Drag critters in. Tap one to turn it.') : 'Drag every critter into the crate.';
     fit(); hud();
   }
@@ -639,7 +644,9 @@
   function frame(now) {
     const dt = Math.min(0.05, (now - (frame.last || now)) / 1000);
     frame.last = now;
-    if (L && scene) {
+    // Schedule the next frame first, so one bad frame can never stop the loop for good.
+    requestAnimationFrame(frame);
+    if (L && scene && scene.width && scene.height) {
       const k = scale * dpr;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(scene, 0, 0);
@@ -690,13 +697,12 @@
         ctx.restore();
       }
     }
-    requestAnimationFrame(frame);
   }
 
   // ---------- menus ----------
   $('bLevels').onclick = () => { sfx.tap(); openLevels(); };
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); };
   syncSound();
   function unlockAll() { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } }

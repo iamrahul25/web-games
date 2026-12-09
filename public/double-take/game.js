@@ -163,6 +163,7 @@
     for (const id of ['wrapA', 'wrapB']) { const el = $(id); el.style.width = w + 'px'; el.style.height = (w * 3) / 4 + 'px'; }
   }
   window.addEventListener('resize', layout);
+  GS.onResize(() => { if (lv) layout(); });
 
   function load(id) {
     levelId = id; lv = makeLevel(id);
@@ -170,7 +171,7 @@
     pics[0].innerHTML = sceneSVG(lv, false) + '<g class="marks"></g>';
     pics[1].innerHTML = sceneSVG(lv, true) + '<g class="marks"></g>';
     for (const w of ['wrapA', 'wrapB']) { const el = $(w); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
-    $('sub').textContent = `Level ${id} of ${TOTAL} · ${lv.diffs.length} differences`;
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL} · ${lv.diffs.length} differences`, title: `Level ${id}`, tag: GS.diff(id - 1, TOTAL) });
     $('endSheet').hidden = true;
     prog.last = id; save();
     layout(); hud(); showTip();
@@ -321,7 +322,7 @@
   $('bAgain').onclick = () => { sfx.tap(); load(levelId); };
   $('bLevels').onclick = () => { sfx.tap(); openLevels(); };
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); };
   syncSound();
   function unlockAll() { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } }
@@ -387,6 +388,6 @@
   $('bPlay').onclick = () => { A(); sfx.tap(); hideStart(); load(startId()); };
   $('bStartLevels').onclick = () => { A(); sfx.tap(); openLevels(); };
 
+  // Open straight into the next level; levels are picked from the popup.
   load(startId());
-  showStart();
 }

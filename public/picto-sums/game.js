@@ -91,6 +91,7 @@
     }
   }
   window.addEventListener('resize', fit);
+  GS.onResize(fit);
 
   const OPC = { '+': '', '−': 'm', '×': 'x' };
   function rowHTML(terms, ops, res, isQ, delay) {
@@ -109,7 +110,7 @@
     input = ''; mistakes = 0; hints = 0; solved = false; wrongTips = {};
     document.body.dataset.theme = L.th;
     $('endSheet').hidden = true;
-    $('sub').textContent = `Level ${id} of ${TOTAL}`;
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL}`, title: `Level ${id}` });
     const d = DIFF(id); $('diff').textContent = d; $('diff').dataset.d = d;
     $('rows').innerHTML = L.rows.map((r, i) => rowHTML(r.t, r.o, r.r, false, i * 0.09)).join('') + rowHTML(L.q.t, L.q.o, null, true, L.rows.length * 0.09 + 0.05);
     $('known').innerHTML = '';
@@ -280,7 +281,7 @@
   $('bAgain').onclick = () => { sfx.tap(); load(levelId); };
   $('bLevels').onclick = () => { sfx.tap(); openLevels(); };
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); };
   syncSound();
   function unlockAll() { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } }

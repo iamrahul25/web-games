@@ -1,0 +1,754 @@
+/*
+ * Oolo game shell for the standalone HTML games: the same header, stat chips, control bar, popups, colours and
+ * layout as the React games (src/components/game/GameShell.tsx, .gshell in globals.css). Load it after a game's own
+ * style.css. A game sets only its accent, on <html>:  style="--g-accent:light-dark(#..,#..);--g-accent-fg:..;--g-accent-soft:.."
+ *
+ * Markup:
+ *   <main class="app gs">
+ *     <header class="gs-head"> .gs-eye  .gs-info(h1.gs-title + .gs-tag)  .gs-stats(.gs-chip > span + b)  p.gs-tip </header>
+ *     <section class="gs-stage"> board </section>
+ *     <div class="gs-meter"> optional status strip </div>
+ *     <nav class="gs-ctrl"> button.btn > svg + text </nav>
+ *   </main>
+ * The board sits in .gs-stage, which has a fixed size from the layout, so a game sizes its board from the stage.
+ */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Geist:wght@400;500;600;700&display=swap");
+
+:root {
+  color-scheme: light;
+  --g-bg: #f4f3ef;
+  --g-surface: #ffffff;
+  --g-surface-2: #ecebe6;
+  --g-line: #e0ded7;
+  --g-text: #17171a;
+  --g-muted: #686770;
+  --g-scrim: rgba(23, 23, 26, 0.45);
+  --g-star: #f5a524;
+  --g-star-off: #dcdad3;
+  --g-shadow: 0 1px 2px rgba(23, 23, 26, 0.06), 0 8px 24px -12px rgba(23, 23, 26, 0.18);
+  --g-danger: #dc2626;
+  --g-font: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --g-display: "Fredoka", "Geist", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --g-bg: #0f0f12;
+    --g-surface: #18181c;
+    --g-surface-2: #212127;
+    --g-line: #2b2b32;
+    --g-text: #f2f2f4;
+    --g-muted: #9d9ca6;
+    --g-scrim: rgba(0, 0, 0, 0.6);
+    --g-star-off: #34343c;
+    --g-danger: #f87171;
+    --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --g-bg: #0f0f12;
+  --g-surface: #18181c;
+  --g-surface-2: #212127;
+  --g-line: #2b2b32;
+  --g-text: #f2f2f4;
+  --g-muted: #9d9ca6;
+  --g-scrim: rgba(0, 0, 0, 0.6);
+  --g-star-off: #34343c;
+  --g-danger: #f87171;
+  --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--g-bg) !important;
+  color: var(--g-text);
+}
+body {
+  font: 15px/1.45 var(--g-font);
+  -webkit-font-smoothing: antialiased;
+}
+body::before,
+body::after {
+  content: none !important;
+}
+
+/* ---------- layout: one column on phones, board left + 320px panel right in landscape ---------- */
+.app.gs {
+  --g-pad: 16px;
+  box-sizing: border-box;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  max-width: none;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 12px var(--g-pad) 16px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "head" "stage" "meter" "ctrl";
+  background: none;
+  overflow: hidden;
+}
+.gs > * {
+  margin: 0;
+}
+.gs-head {
+  grid-area: head;
+}
+.gs-stage {
+  grid-area: stage;
+  position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+.gs-meter {
+  grid-area: meter;
+}
+.gs-ctrl {
+  grid-area: ctrl;
+}
+.gs-meter:empty {
+  display: none;
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  .app.gs {
+    --g-pad: 24px;
+    width: min(100%, 1180px);
+    padding: 24px var(--g-pad);
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "stage head" "stage meter" "stage ctrl" "stage .";
+    column-gap: 48px;
+    row-gap: 16px;
+  }
+}
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 520px) {
+  .app.gs {
+    padding-block: 12px;
+    column-gap: 24px;
+    row-gap: 10px;
+  }
+}
+
+/* ---------- level header ---------- */
+.gs-head {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eye eye" "info stats" "tip tip";
+  align-items: center;
+  gap: 6px 12px;
+  animation: gs-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.gs-eye {
+  grid-area: eye;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 600 11.5px/1 var(--g-font);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g-muted);
+  white-space: nowrap;
+}
+.gs-eye b {
+  color: var(--g-accent);
+  font-weight: 700;
+}
+.gs-eye i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.gs-info {
+  grid-area: info;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.gs-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 26px/1.15 var(--g-display) !important;
+  letter-spacing: -0.01em;
+  color: var(--g-text);
+}
+.gs-tag {
+  flex: none;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--g-accent-soft);
+  color: var(--g-accent);
+  font: 600 12px/1.2 var(--g-font);
+}
+.gs-tag:empty {
+  display: none;
+}
+.gs-tip {
+  grid-area: tip;
+  margin: 0;
+  min-height: 1.45em;
+  color: var(--g-muted);
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+@media (max-height: 720px) {
+  .gs-tip {
+    -webkit-line-clamp: 1;
+  }
+}
+
+/* stat chips: one joined chip on phones, separate boxes in the side panel */
+.gs-stats {
+  grid-area: stats;
+  display: flex;
+  border-radius: 12px;
+  background: var(--g-surface);
+  box-shadow: 0 0 0 1px var(--g-line);
+}
+.gs-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 44px;
+  min-width: 56px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+}
+.gs-chip + .gs-chip {
+  border-left: 1px solid var(--g-line);
+}
+.gs-chip > span {
+  display: block;
+  font: 600 10.5px/1 var(--g-font);
+  letter-spacing: 0.02em;
+  color: var(--g-muted);
+  white-space: nowrap;
+}
+.gs-chip > b {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  font: 700 17px/1 var(--g-font) !important;
+  font-variant-numeric: tabular-nums;
+  color: var(--g-text);
+  white-space: nowrap;
+}
+.gs-chip > b.bump {
+  animation: gs-bump 0.3s;
+}
+@media (orientation: landscape) and (min-width: 640px) {
+  .gs-head {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "eye" "info" "tip" "stats";
+  }
+  .gs-stats {
+    margin-top: 8px;
+    gap: 8px;
+    background: none;
+    box-shadow: none;
+  }
+  .gs-chip {
+    flex: 1 1 0;
+    height: 56px;
+    gap: 4px;
+    border-radius: 12px;
+    background: var(--g-surface);
+    box-shadow: 0 0 0 1px var(--g-line);
+  }
+  .gs-chip + .gs-chip {
+    border-left: 0;
+  }
+  .gs-chip > span {
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .gs-chip > b {
+    height: 22px;
+    font-size: 20px !important;
+  }
+}
+
+/* status strip under the board */
+.gs-meter {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 6px 14px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--g-surface) !important;
+  box-shadow: 0 0 0 1px var(--g-line);
+  color: var(--g-text);
+  font: 600 13px/1.2 var(--g-font) !important;
+  font-variant-numeric: tabular-nums;
+  animation: gs-in 0.4s 0.05s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* ---------- control bar ---------- */
+.gs-ctrl {
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px !important;
+  margin: 0 !important;
+  animation: gs-in 0.4s 0.1s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.gs-ctrl button {
+  position: relative;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px !important;
+  width: auto !important;
+  height: 56px !important;
+  min-height: 0 !important;
+  min-width: 0;
+  padding: 0 4px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--g-surface) !important;
+  box-shadow: 0 0 0 1px var(--g-line) !important;
+  color: var(--g-text) !important;
+  font: 600 12px/1 var(--g-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  cursor: pointer;
+  transition: transform 0.15s cubic-bezier(0.3, 1.5, 0.5, 1), background-color 0.15s, opacity 0.15s;
+}
+.gs-ctrl button svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (hover: hover) {
+  .gs-ctrl button:not(:disabled):hover {
+    background: var(--g-surface-2) !important;
+    transform: translateY(-2px);
+  }
+}
+.gs-ctrl button:not(:disabled):active {
+  transform: scale(0.94);
+}
+.gs-ctrl button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.gs-ctrl button:focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 2px;
+}
+.gs-ctrl button.on,
+.gs-ctrl button[aria-pressed="true"].toggle {
+  background: var(--g-accent-soft) !important;
+  box-shadow: 0 0 0 1px var(--g-accent) !important;
+}
+/* hint counters and similar badges */
+.gs-ctrl button .badge,
+.gs-ctrl button sup {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--g-accent);
+  color: var(--g-accent-fg);
+  font: 700 10.5px/1 var(--g-font);
+}
+/* the sound button shows its state through its label */
+.gs-ctrl #bSound[aria-pressed="false"] svg path:nth-child(n + 2) {
+  opacity: 0;
+}
+
+/* ---------- popups ---------- */
+.sheet {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 50 !important;
+  display: grid !important;
+  place-items: center !important;
+  align-items: center !important;
+  padding: 16px !important;
+  background: var(--g-scrim) !important;
+  backdrop-filter: blur(3px);
+  animation: gs-fade 0.2s ease both;
+}
+.sheet[hidden] {
+  display: none !important;
+}
+.sheet .card {
+  box-sizing: border-box;
+  width: min(460px, 100%) !important;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  margin: 0 !important;
+  padding: 20px !important;
+  border: 0 !important;
+  border-radius: 24px !important;
+  background: var(--g-bg) !important;
+  box-shadow: 0 0 0 1px var(--g-line), 0 30px 60px -20px rgba(0, 0, 0, 0.45) !important;
+  color: var(--g-text) !important;
+  text-align: center;
+  animation: gs-rise 0.35s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@media (min-width: 640px) {
+  .sheet .card {
+    padding: 24px !important;
+  }
+}
+.sheet .card::before,
+.sheet .card::after {
+  content: none !important;
+}
+.sheet h2,
+.sheet .title {
+  margin: 0;
+  font: 700 26px/1.15 var(--g-display) !important;
+  letter-spacing: -0.01em;
+  color: var(--g-text) !important;
+  text-shadow: none !important;
+}
+.sheet .kicker {
+  font: 600 11.5px/1 var(--g-font) !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+  color: var(--g-accent) !important;
+}
+.sheet .note,
+.sheet p {
+  color: var(--g-muted) !important;
+  font-size: 14.5px !important;
+}
+.sheet .head,
+.sheet .card-head {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px !important;
+  text-align: left;
+}
+#bClose {
+  display: grid !important;
+  place-items: center;
+  flex: none;
+  width: 40px !important;
+  height: 40px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--g-surface) !important;
+  box-shadow: 0 0 0 1px var(--g-line) !important;
+  color: var(--g-text) !important;
+  cursor: pointer;
+}
+#bClose svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+/* level grid */
+#levelGrid,
+#levelGroups .grid {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+#levelGrid > button,
+#levelGroups button {
+  position: relative;
+  aspect-ratio: 1;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  background: var(--g-surface) !important;
+  box-shadow: 0 0 0 1px var(--g-line) !important;
+  color: var(--g-text) !important;
+  font: 700 20px/1 var(--g-display) !important;
+  text-shadow: none !important;
+  cursor: pointer;
+  animation: gs-pop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+#levelGrid > button:nth-child(5n + 2) { animation-delay: 0.02s; }
+#levelGrid > button:nth-child(5n + 3) { animation-delay: 0.04s; }
+#levelGrid > button:nth-child(5n + 4) { animation-delay: 0.06s; }
+#levelGrid > button:nth-child(5n + 5) { animation-delay: 0.08s; }
+@media (hover: hover) {
+  #levelGrid > button:not(:disabled):hover,
+  #levelGroups button:not(:disabled):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 0 1px var(--g-accent) !important;
+  }
+}
+#levelGrid > button:disabled,
+#levelGroups button:disabled,
+#levelGrid > button.locked,
+#levelGroups button.locked {
+  background: var(--g-surface-2) !important;
+  color: var(--g-muted) !important;
+  cursor: default;
+  transform: none;
+}
+#levelGrid > button.cur,
+#levelGrid > button.current,
+#levelGrid > button[aria-current="true"],
+#levelGroups button.cur,
+#levelGroups button.current {
+  background: var(--g-accent) !important;
+  color: var(--g-accent-fg) !important;
+  box-shadow: 0 0 0 1px var(--g-accent) !important;
+}
+#levelGrid > button *,
+#levelGroups button * {
+  color: inherit;
+  text-shadow: none !important;
+}
+#levelGrid > button small,
+#levelGroups button small {
+  font: 600 11px/1 var(--g-font);
+  letter-spacing: 1px;
+  opacity: 0.55;
+}
+#levelGrid > button small b,
+#levelGroups button small b {
+  color: var(--g-star);
+  opacity: 1;
+}
+#levelGrid > button.cur small b,
+#levelGrid > button.current small b {
+  color: inherit;
+}
+#levelGrid > button svg,
+#levelGroups button svg {
+  max-width: 34%;
+  max-height: 30%;
+}
+#totalStars {
+  margin: 14px 0 0 !important;
+  text-align: center;
+}
+
+/* result stars */
+.sheet .stars {
+  display: flex !important;
+  justify-content: center;
+  gap: 8px !important;
+  margin: 14px 0 6px !important;
+}
+.sheet .stars svg {
+  width: 44px !important;
+  height: 44px !important;
+  fill: var(--g-star-off) !important;
+  stroke: none !important;
+  filter: none !important;
+}
+.sheet .stars svg.got,
+.sheet .stars svg.on,
+.sheet .stars svg.lit,
+.sheet .stars .got svg,
+.sheet .stars .on svg {
+  fill: var(--g-star) !important;
+  animation: gs-pop 0.45s cubic-bezier(0.3, 1.8, 0.5, 1) both;
+}
+
+/* popup buttons */
+.sheet .row {
+  display: grid !important;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px !important;
+  margin-top: 18px !important;
+}
+.sheet .row button,
+.sheet button.primary,
+.sheet button.secondary,
+.sheet .btn.wide,
+#bPlay,
+#bStart,
+#bIntro,
+#bResume,
+#bRestart {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px !important;
+  min-height: 0 !important;
+  width: auto;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--g-surface) !important;
+  box-shadow: 0 0 0 1px var(--g-line) !important;
+  color: var(--g-text) !important;
+  font: 600 15px/1 var(--g-font) !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+.sheet .row button.primary,
+.sheet button.primary,
+#bPlay,
+#bStart,
+#bIntro,
+#bResume {
+  background: var(--g-accent) !important;
+  box-shadow: none !important;
+  color: var(--g-accent-fg) !important;
+}
+.sheet button:not(:disabled):active {
+  transform: scale(0.97);
+}
+@media (hover: hover) {
+  .sheet .row button:hover {
+    filter: brightness(1.06);
+  }
+}
+.sheet button svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* toast */
+.toast {
+  background: var(--g-text) !important;
+  color: var(--g-bg) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: var(--g-shadow) !important;
+  font: 600 14px/1.3 var(--g-font) !important;
+  text-shadow: none !important;
+}
+
+/* ---------- motion ---------- */
+@keyframes gs-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes gs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes gs-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+@keyframes gs-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes gs-bump {
+  50% {
+    transform: scale(1.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gs-head,
+  .gs-meter,
+  .gs-ctrl,
+  .sheet,
+  .sheet .card,
+  #levelGrid > button {
+    animation: none !important;
+  }
+}
+
+/* progress bars inside the status strip: flat accent fill */
+.gs-meter {
+  width: auto !important;
+}
+.gs-meter .bar,
+.gs-meter .mbar,
+.gs-meter .prog {
+  flex: 1;
+  height: 8px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: var(--g-surface-2) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+}
+.gs-meter .bar > i,
+.gs-meter .mbar > i,
+.gs-meter .prog > i,
+.gs-meter [id$="fill"],
+.gs-meter [id$="Fill"] {
+  background: var(--g-accent) !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+.gs-ctrl button span {
+  display: inline !important;
+}
+.gs-head .gs-title {
+  color: var(--g-text) !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+  paint-order: normal !important;
+  background: none !important;
+  text-transform: none !important;
+}

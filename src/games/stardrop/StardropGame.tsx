@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { GStar } from "@/components/game/kit";
-import { IconBack, IconRestart, IconSound } from "@/components/icons";
+import { ACCENTS } from "@/components/game/accents";
+import { BoardFit, GameShell, ResultSheet, SheetButton, ShellButton, ShellMeter, ShellStar, StatChip } from "@/components/game/GameShell";
+import { IconGrid, IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
 import { paintIcon } from "./art";
 import { sfx } from "./audio";
@@ -11,7 +12,6 @@ import { type Goal, HAMMERS, type Level, SWAPS } from "./levels-def";
 import { JAR_H, nextTier, rng, TIERS, World } from "./physics";
 import { PADB, PADT, PADX, Renderer, toWorld } from "./renderer";
 
-export const GRADIENT = "from-orange-400 via-pink-500 to-fuchsia-500 shadow-pink-500/30";
 const ZEN_KEY = "oolo.stardrop.zen.best";
 const ZEN_WIDTH = 420;
 
@@ -20,9 +20,10 @@ interface Props {
   level: Level | null;
   total: number;
   bestDrops?: number;
+  bestStars: number;
   muted: boolean;
   onToggleMute: () => void;
-  onExit: () => void;
+  onLevels: () => void;
   onNext: () => void;
   onWin: (stars: number, drops: number) => void;
 }
@@ -33,7 +34,7 @@ export function goalText(g: Goal): string {
   return g.kind === "score" ? `Score ${g.value}` : `Make ${g.count > 1 ? `${g.count} ` : "a "}${TIERS[g.tier].name}${g.count > 1 && !TIERS[g.tier].name.endsWith("s") ? "s" : ""}`;
 }
 
-export default function StardropGame({ level, total, bestDrops, muted, onToggleMute, onExit, onNext, onWin }: Props) {
+export default function StardropGame({ level, total, bestDrops, bestStars, muted, onToggleMute, onLevels, onNext, onWin }: Props) {
   const width = level?.width ?? ZEN_WIDTH;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -127,6 +128,8 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
     rendererRef.current = ren;
     const fit = () => {
       const r = box.getBoundingClientRect();
+      // The shell sizes the jar after the first layout; skip the zero-size pass.
+      if (r.width < 1 || r.height < 1) return;
       ren.resize(r.width, r.height);
     };
     fit();
@@ -313,220 +316,197 @@ export default function StardropGame({ level, total, bestDrops, muted, onToggleM
   const left = level ? Math.max(0, level.drops - used) : null;
   const aspect = (width + PADX * 2) / (JAR_H + PADT + PADB);
 
-  return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-3 pt-3 pb-6 sm:px-4">
-      {/* top bar */}
-      <div className="flex items-center justify-between gap-2">
-        <ChunkyButton label="Back to levels" onClick={onExit}>
-          <IconBack />
-        </ChunkyButton>
-        <div className="min-w-0 rounded-full bg-white/85 px-4 py-1 text-center shadow-[0_3px_0_rgba(120,60,160,0.25)] ring-2 ring-white">
-          <div className="text-[10px] font-bold tracking-[0.18em] text-fuchsia-500 uppercase">{level ? `Level ${level.id}` : "Zen mode"}</div>
-          <div className="font-display -mt-0.5 truncate text-base font-bold text-[#4a2a6a]">{level ? level.name : "Endless sky"}</div>
-        </div>
-        <ChunkyButton label={muted ? "Unmute" : "Mute"} onClick={onToggleMute}>
-          <IconSound muted={muted} />
-        </ChunkyButton>
-      </div>
+  const won = status === "won";
+  const stars = won && level ? (used <= level.par3 ? 3 : used <= level.par2 ? 2 : 1) : 0;
+  const isLast = !!level && level.id >= total;
+  const resultTitle = !level ? "The jar is full" : won ? (isLast ? "Galaxy complete!" : stars === 3 ? "Perfect!" : "Wonderful!") : lostWhy === "overflow" ? "The jar overflowed" : "Out of drops";
+  const bestNow = bestDrops !== undefined ? Math.min(bestDrops, won ? used : bestDrops) : won ? used : undefined;
 
-      {/* score cloud + next */}
-      <div className="mt-3 flex items-stretch gap-2">
-        <div className="relative flex flex-1 items-center gap-2 rounded-[22px] bg-white px-3 py-1.5 shadow-[0_4px_0_rgba(120,60,160,0.22)] ring-2 ring-white">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-b from-amber-300 to-orange-400 shadow-inner">
-            <GStar filled size={22} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="text-[10px] font-bold tracking-widest text-[#9a7cb8] uppercase">{level ? "Score" : `Score · best ${zenBest}`}</div>
-            <motion.div key={score} initial={{ scale: 1.25 }} animate={{ scale: 1 }} className="font-display origin-left text-2xl leading-7 font-bold text-[#4a2a6a] tabular-nums">
-              {score}
-            </motion.div>
-          </div>
-        </div>
-        <div className="flex items-center gap-1.5 rounded-[22px] bg-gradient-to-b from-fuchsia-400 to-pink-500 py-1 pr-1.5 pl-3 shadow-[0_4px_0_rgba(150,30,110,0.35)] ring-2 ring-white">
-          <span className="text-xs font-black tracking-wider text-white uppercase">Next</span>
-          <span className="grid h-11 w-11 place-items-center rounded-full bg-white/90">
+  return (
+    <GameShell
+      aspect={aspect}
+      style={ACCENTS.stardrop}
+      game="Stardrop"
+      eyebrow={level ? `Level ${level.id} of ${total}` : "Zen mode"}
+      title={level ? level.name : "Endless sky"}
+      tag={level?.difficulty}
+      tip={
+        level ? (
+          <>
+            <b className="font-semibold text-(--g-accent)">{goalText(level.goal)}</b> in {level.drops} drops · 3 stars within {level.par3}
+            {bestStars > 0 && <> · best {"★".repeat(bestStars)}</>}
+          </>
+        ) : (
+          <>No goals, no limit. Best score {zenBest}.</>
+        )
+      }
+      stats={
+        <>
+          <StatChip label="Score" bump={score}>
+            {score}
+          </StatChip>
+          <StatChip label={level ? "Left" : "Drops"}>
+            <span className={left !== null && left <= 10 ? "text-(--g-danger)" : ""}>{level ? left : used}</span>
+          </StatChip>
+          <StatChip label="Next">
             <AnimatePresence mode="popLayout">
-              <motion.span key={`${next}-${used}-${swaps}`} initial={{ scale: 0.3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.3, opacity: 0 }} transition={{ type: "spring", stiffness: 380, damping: 20 }}>
-                <TierIcon tier={next} size={36} />
+              <motion.span
+                key={`${next}-${used}-${swaps}`}
+                className="grid"
+                initial={{ scale: 0.3, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.3, opacity: 0 }}
+                transition={{ type: "spring", stiffness: 380, damping: 20 }}
+              >
+                <TierIcon tier={next} size={22} />
               </motion.span>
             </AnimatePresence>
-          </span>
+          </StatChip>
+        </>
+      }
+      meter={
+        <div className="flex flex-col gap-2">
+          {goal && (
+            <ShellMeter
+              label="Goal"
+              end={
+                <span className="text-[13px] font-semibold tabular-nums">
+                  {goalNow}/{goalMax}
+                </span>
+              }
+            >
+              <div className="h-2 overflow-hidden rounded-full bg-(--g-surface-2)">
+                <motion.div
+                  className="h-full rounded-full bg-(--g-accent)"
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(goalNow / goalMax) * 100}%` }}
+                  transition={{ type: "spring", stiffness: 200, damping: 26 }}
+                />
+              </div>
+            </ShellMeter>
+          )}
+          <Chain highest={highest} />
         </div>
-      </div>
-
-      {/* goal progress with a gift at the end */}
-      {goal && (
-        <div className="mt-2.5 flex items-center gap-2 rounded-full bg-white/80 py-1 pr-1 pl-1 shadow-[0_3px_0_rgba(120,60,160,0.2)] ring-2 ring-white">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white">
-            <TierIcon tier={goal.kind === "make" ? goal.tier : Math.max(highest, 3)} size={28} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <div className="flex justify-between text-[11px] font-bold text-[#6b4a8a]">
-              <span className="truncate">{goalText(goal)}</span>
-              <span className="tabular-nums">
-                {goalNow}/{goalMax}
-              </span>
-            </div>
-            <div className="mt-0.5 h-2.5 overflow-hidden rounded-full bg-[#ecdff7] ring-1 ring-[#dcc6ef]">
-              <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-lime-400 via-emerald-400 to-teal-400"
-                initial={{ width: 0 }}
-                animate={{ width: `${(goalNow / goalMax) * 100}%` }}
-                transition={{ type: "spring", stiffness: 200, damping: 26 }}
-              />
-            </div>
-          </div>
-          <motion.span
-            aria-hidden
-            className="grid h-8 w-8 shrink-0 place-items-center text-xl"
-            animate={goalNow >= goalMax ? { rotate: [0, -12, 12, 0], scale: [1, 1.2, 1] } : { rotate: [0, -6, 6, 0] }}
-            transition={{ repeat: Infinity, duration: goalNow >= goalMax ? 0.6 : 2.4 }}
-          >
-            🎁
-          </motion.span>
-        </div>
-      )}
-
-      {/* jar */}
-      <div
-        className={`relative mt-2 flex flex-1 touch-none items-start justify-center select-none ${hammerOn ? "cursor-crosshair" : "cursor-pointer"}`}
-        onPointerDown={(e) => {
-          (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-          sfx.unlock();
-          aim(e.clientX);
-        }}
-        onPointerMove={(e) => aim(e.clientX)}
-        onPointerUp={(e) => {
-          if (g.current.hammer) return smashAt(e.clientX, e.clientY);
-          aim(e.clientX);
-          drop();
-        }}
-      >
-        <div ref={boxRef} className="relative w-full" style={{ aspectRatio: `${aspect}`, maxWidth: `min(100%, ${(70 * aspect).toFixed(1)}dvh)` }}>
-          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
-          <AnimatePresence>
-            {danger && status === "play" && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="pointer-events-none absolute top-[13%] left-1/2 -translate-x-1/2 rounded-full bg-rose-500 px-3 py-0.5 text-xs font-bold text-white shadow-lg ring-2 ring-white"
-              >
-                Too high!
-              </motion.div>
-            )}
-            {hammerOn && (
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="pointer-events-none absolute bottom-[8%] left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold whitespace-nowrap text-[#5a3200] shadow-lg ring-2 ring-white"
-              >
-                Tap a piece to smash it
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* boosters + drops */}
-      <div className="mt-2 grid grid-cols-4 gap-2">
-        <Booster label="Hammer" count={hammers} active={hammerOn} onClick={toggleHammer} disabled={status !== "play" || (hammers <= 0 && !hammerOn)} hue="from-amber-300 to-orange-400">
-          <HammerIcon />
-        </Booster>
-        <Booster label="Swap" count={swaps} onClick={swap} disabled={status !== "play" || swaps <= 0 || hammerOn} hue="from-sky-300 to-indigo-400">
-          <SwapIcon />
-        </Booster>
-        <div className="flex flex-col items-center justify-center rounded-2xl bg-white/85 px-1 py-1 text-center shadow-[0_4px_0_rgba(120,60,160,0.22)] ring-2 ring-white">
-          <div className={`font-display text-xl leading-6 font-bold tabular-nums ${left !== null && left <= 10 ? "text-rose-500" : "text-[#4a2a6a]"}`}>{level ? left : used}</div>
-          <div className="text-[10px] font-bold tracking-wide text-[#9a7cb8] uppercase">{level ? "drops left" : "drops"}</div>
-        </div>
-        <button
-          type="button"
-          onClick={restart}
-          className="flex flex-col items-center justify-center rounded-2xl bg-white/85 py-1 text-[#4a2a6a] shadow-[0_4px_0_rgba(120,60,160,0.22)] ring-2 ring-white transition active:translate-y-0.5 active:shadow-none"
-        >
-          <IconRestart width={20} height={20} />
-          <span className="text-[10px] font-bold tracking-wide text-[#9a7cb8] uppercase">Restart</span>
-        </button>
-      </div>
-      {level && (
-        <div className="mt-2 flex items-center justify-center gap-1 text-xs font-semibold text-[#6b4a8a]">
-          <GStar filled size={13} />
-          <GStar filled size={13} />
-          <GStar filled size={13} />
-          <span className="ml-1">win within {level.par3} drops</span>
-        </div>
-      )}
-      <Chain highest={highest} />
-
-      <AnimatePresence>
-        {status !== "play" && (
-          <ResultCard
-            key={`r${runId}`}
-            won={status === "won"}
-            level={level}
-            lostWhy={lostWhy}
-            used={used}
-            score={score}
-            zenBest={zenBest}
-            bestDrops={bestDrops}
-            isLast={!!level && level.id >= total}
-            onRetry={restart}
-            onNext={onNext}
-            onLevels={onExit}
+      }
+      controls={
+        <>
+          <ShellButton icon={<IconGrid />} label="Levels" onClick={onLevels} />
+          <ShellButton
+            icon={<HammerIcon />}
+            label={hammerOn ? "Cancel" : "Hammer"}
+            badge={hammers}
+            active={hammerOn}
+            onClick={toggleHammer}
+            disabled={status !== "play" || (hammers <= 0 && !hammerOn)}
           />
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
-function ChunkyButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-b from-white to-[#f3e8ff] text-[#6b3fa0] shadow-[0_4px_0_rgba(120,60,160,0.3)] ring-2 ring-white transition active:translate-y-1 active:shadow-none"
+          <ShellButton icon={<SwapIcon />} label="Swap" badge={swaps} onClick={swap} disabled={status !== "play" || swaps <= 0 || hammerOn} />
+          <ShellButton icon={<IconRestart />} label="Restart" onClick={restart} />
+          <ShellButton icon={<IconSound muted={muted} />} label={muted ? "Muted" : "Sound"} onClick={onToggleMute} />
+        </>
+      }
     >
-      {children}
-    </button>
-  );
-}
+      <BoardFit aspect={aspect}>
+        <div
+          className={`relative h-full w-full touch-none select-none ${hammerOn ? "cursor-crosshair" : "cursor-pointer"}`}
+          onPointerDown={(e) => {
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+            sfx.unlock();
+            aim(e.clientX);
+          }}
+          onPointerMove={(e) => aim(e.clientX)}
+          onPointerUp={(e) => {
+            if (g.current.hammer) return smashAt(e.clientX, e.clientY);
+            aim(e.clientX);
+            drop();
+          }}
+        >
+          <div ref={boxRef} className="relative h-full w-full">
+            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+            <AnimatePresence>
+              {danger && status === "play" && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="pointer-events-none absolute top-[13%] left-1/2 -translate-x-1/2 rounded-full bg-rose-500 px-3 py-0.5 text-xs font-bold text-white shadow-lg ring-2 ring-white"
+                >
+                  Too high!
+                </motion.div>
+              )}
+              {hammerOn && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  className="pointer-events-none absolute bottom-[8%] left-1/2 -translate-x-1/2 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold whitespace-nowrap text-[#5a3200] shadow-lg ring-2 ring-white"
+                >
+                  Tap a piece to smash it
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </BoardFit>
 
-function Booster({
-  label,
-  count,
-  active,
-  disabled,
-  hue,
-  onClick,
-  children,
-}: {
-  label: string;
-  count: number;
-  active?: boolean;
-  disabled?: boolean;
-  hue: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      aria-pressed={active}
-      aria-label={`${label} (${count} left)`}
-      className={`relative flex flex-col items-center justify-center rounded-2xl bg-gradient-to-b py-1 text-white shadow-[0_4px_0_rgba(90,40,120,0.35)] ring-2 transition active:translate-y-1 active:shadow-none disabled:opacity-45 disabled:grayscale-[0.4] ${hue} ${
-        active ? "animate-pulse ring-yellow-200" : "ring-white"
-      }`}
-    >
-      {children}
-      <span className="text-[10px] font-black tracking-wide uppercase drop-shadow">{active ? "Cancel" : label}</span>
-      <span className="absolute -top-2 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-rose-500 px-1 text-[11px] font-black text-white ring-2 ring-white">{count}</span>
-    </button>
+      <ResultSheet
+        open={status !== "play"}
+        tone={won || !level ? "win" : "lose"}
+        badge={won ? <ShellStar filled size={34} /> : <IconRestart width={30} height={30} />}
+        title={resultTitle}
+        stars={won && level ? stars : undefined}
+        onStar={() => sfx.click()}
+        note={
+          level ? (
+            won ? (
+              <>
+                Drops <b className="text-(--g-text) tabular-nums">{used}</b>
+                {bestNow !== undefined && (
+                  <>
+                    {" · "}
+                    {bestDrops === undefined || used < bestDrops ? (
+                      "New best!"
+                    ) : (
+                      <>
+                        Best <b className="text-(--g-text) tabular-nums">{bestNow}</b>
+                      </>
+                    )}
+                  </>
+                )}
+              </>
+            ) : lostWhy === "overflow" ? (
+              "Keep the pile below the dashed line. Merge small ones early."
+            ) : (
+              `You need to ${goalText(level.goal).toLowerCase()} within ${level.drops} drops.`
+            )
+          ) : (
+            <>
+              Score <b className="text-(--g-text) tabular-nums">{score}</b> · {score >= zenBest ? "New best!" : <>Best <b className="text-(--g-text) tabular-nums">{zenBest}</b></>}
+            </>
+          )
+        }
+        actions={
+          won && level && !isLast ? (
+            <>
+              <SheetButton icon={<IconRestart />} onClick={restart}>
+                Replay
+              </SheetButton>
+              <SheetButton onClick={onNext} primary>
+                Next level
+              </SheetButton>
+            </>
+          ) : (
+            <>
+              <SheetButton icon={<IconGrid />} onClick={onLevels}>
+                Levels
+              </SheetButton>
+              <SheetButton icon={<IconRestart />} onClick={restart} primary>
+                {won || !level ? "Play again" : "Try again"}
+              </SheetButton>
+            </>
+          )
+        }
+      />
+    </GameShell>
   );
 }
 
@@ -560,94 +540,12 @@ export function TierIcon({ tier, size, dim = false }: { tier: number; size: numb
 /** The full growth chain, lit up to the biggest body made so far. */
 export function Chain({ highest }: { highest: number }) {
   return (
-    <div className="mt-2 flex items-end justify-between gap-0.5 rounded-2xl bg-(--t-surface)/70 px-2 py-2 ring-1 ring-(--t-border)">
+    <div className="flex items-end justify-between gap-0.5 rounded-xl bg-(--g-surface) px-2 py-1.5 ring-1 ring-(--g-line)">
       {TIERS.map((t, i) => (
         <div key={t.name} className="flex flex-1 justify-center" title={t.name}>
           <TierIcon tier={i} size={Math.round(14 + i * 1.6)} dim={i > Math.max(highest, 4)} />
         </div>
       ))}
     </div>
-  );
-}
-
-function ResultCard({
-  won,
-  level,
-  lostWhy,
-  used,
-  score,
-  zenBest,
-  bestDrops,
-  isLast,
-  onRetry,
-  onNext,
-  onLevels,
-}: {
-  won: boolean;
-  level: Level | null;
-  lostWhy: "overflow" | "drops";
-  used: number;
-  score: number;
-  zenBest: number;
-  bestDrops?: number;
-  isLast: boolean;
-  onRetry: () => void;
-  onNext: () => void;
-  onLevels: () => void;
-}) {
-  const stars = won && level ? (used <= level.par3 ? 3 : used <= level.par2 ? 2 : 1) : 0;
-  const title = !level ? "The jar is full" : won ? (isLast ? "Galaxy complete!" : "Wonderful!") : lostWhy === "overflow" ? "The jar overflowed" : "Out of drops";
-  return (
-    <motion.div className="fixed inset-0 z-50 grid place-items-end bg-black/50 p-4 backdrop-blur-[3px] sm:place-items-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-      <motion.div
-        role="dialog"
-        aria-label={title}
-        className="w-full max-w-sm rounded-3xl bg-(--t-surface) p-6 text-center shadow-2xl ring-1 ring-(--t-border)"
-        initial={{ y: 40, scale: 0.96 }}
-        animate={{ y: 0, scale: 1 }}
-        transition={{ type: "spring", stiffness: 260, damping: 22 }}
-      >
-        <div className="text-xs font-semibold tracking-[0.2em] text-(--t-muted) uppercase">{level ? (won ? "Level complete" : "Try again") : "Zen mode"}</div>
-        <div className="font-display mt-1 text-3xl font-bold tracking-tight">{title}</div>
-        {won && level && (
-          <div className="mt-4 flex justify-center gap-2">
-            {[0, 1, 2].map((k) => (
-              <motion.div key={k} initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.25 + k * 0.15, type: "spring", stiffness: 320, damping: 14 }}>
-                <GStar filled={k < stars} size={44} />
-              </motion.div>
-            ))}
-          </div>
-        )}
-        {!won && level && (
-          <p className="mt-2 text-sm text-(--t-muted)">
-            {lostWhy === "overflow" ? "Keep the pile below the dashed line. Merge small ones early." : `You need to ${goalText(level.goal).toLowerCase()} within ${level.drops} drops.`}
-          </p>
-        )}
-        <div className="mt-5 grid grid-cols-2 gap-2 text-sm">
-          <div className="rounded-2xl bg-(--t-surface-2) px-3 py-2.5">
-            <div className="text-xs text-(--t-muted)">{level ? "Drops" : "Score"}</div>
-            <div className="text-xl font-semibold tabular-nums">{level ? used : score}</div>
-          </div>
-          <div className="rounded-2xl bg-(--t-surface-2) px-3 py-2.5">
-            <div className="text-xs text-(--t-muted)">{level ? (won && (bestDrops === undefined || used < bestDrops) ? "New best!" : "Best") : score >= zenBest ? "New best!" : "Best"}</div>
-            <div className="text-xl font-semibold tabular-nums">{level ? (bestDrops !== undefined ? Math.min(bestDrops, won ? used : bestDrops) : won ? used : "–") : zenBest}</div>
-          </div>
-        </div>
-        <div className="mt-5 flex flex-col gap-2">
-          {won && level && !isLast ? (
-            <button type="button" onClick={onNext} autoFocus className={`h-12 rounded-xl bg-gradient-to-r font-semibold text-white shadow-lg transition hover:brightness-110 active:scale-[0.98] ${GRADIENT}`}>
-              Next level
-            </button>
-          ) : (
-            <button type="button" onClick={onRetry} autoFocus className={`h-12 rounded-xl bg-gradient-to-r font-semibold text-white shadow-lg transition hover:brightness-110 active:scale-[0.98] ${GRADIENT}`}>
-              {won ? "Play again" : "Try again"}
-            </button>
-          )}
-          <button type="button" onClick={onLevels} className="h-12 rounded-xl font-semibold text-(--t-text) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)">
-            All levels
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
   );
 }

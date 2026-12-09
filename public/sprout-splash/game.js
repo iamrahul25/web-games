@@ -229,6 +229,7 @@
     scale = (cw * dpr) / W;
   }
   window.addEventListener('resize', fit);
+  GS.onResize(() => { if (level) fit(); });
 
   const HINTS = {
     1: 'Drag to dig a tunnel from the water down to the thirsty sprout.',
@@ -252,12 +253,10 @@
     blurTerrain(0, 0, W - 1, H - 1);
     paintTerrain(0, 0, W - 1, H - 1);
     fluBox = null; flu32.fill(0); fluX.clearRect(0, 0, TW, TH);
-    $('lvl').textContent = `Level ${level.id}`;
-    $('name').textContent = level.name;
+    GS.head({ eyebrow: `Level ${level.id} of ${LEVELS.length}`, title: level.name, tag: GS.diff(level.id - 1, LEVELS.length), tip: (HINTS[level.id] || 'Dig through the dirt and guide the water to the sprout.').replace(/<[^>]+>/g, '') });
     prog.last = level.id; save();
     renderFlowers();
     updateMeter();
-    if (HINTS[level.id]) toast(HINTS[level.id], 4200);
   }
 
   const FLOWER = (on) => `<svg viewBox="0 0 24 24" class="${on ? 'on' : ''}">${[0, 1, 2, 3, 4, 5].map((k) => `<ellipse cx="12" cy="6.2" rx="3.2" ry="4.6" transform="rotate(${k * 60} 12 12)" fill="${on ? '#ffd23f' : '#ead8bf'}" stroke="${on ? '#e8a200' : '#d2bb9b'}" stroke-width="1"/>`).join('')}<circle cx="12" cy="12" r="3.6" fill="${on ? '#ff8a3d' : '#d9c3a3'}"/></svg>`;
@@ -630,7 +629,7 @@
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
   $('bReset').onclick = () => { sfx.tap(); closeEnd(); load(levelIdx); };
   $('bAgain').onclick = () => { closeEnd(); load(levelIdx); };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); sfx.tap(); };
   syncSound();
   window.addEventListener('keydown', (e) => { if (e.key === 'r' || e.key === 'R') load(levelIdx); });

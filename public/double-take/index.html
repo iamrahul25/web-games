@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--g-accent:light-dark(#db2777,#f472b6);--g-accent-fg:light-dark(#ffffff,#2a0717);--g-accent-soft:light-dark(#fce1ef,#3d1428)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,31 +9,39 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
 </head>
 <body>
 <div class="bokeh" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<main class="app">
-  <header class="top">
-    <button class="ib" id="bLevels" type="button" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <div class="title"><h1>Double Take</h1><p id="sub">Level 1</p></div>
-    <button class="ib" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Double Take</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Level 1</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Time</span><b id="time">0:00</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Spot every difference between the two pictures. Tap them on the lower one.</p>
   </header>
-  <div class="bar">
-    <div class="found" id="found" aria-live="polite"></div>
-    <span class="grow"></span>
-    <span class="time" id="time">0:00</span>
-    <button class="tb hint" id="bHint" type="button" aria-label="Hint"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg><span id="nHint">3</span></button>
-  </div>
-  <section class="pics" id="pics">
+
+  <section class="pics gs-stage" id="pics">
     <div class="pic" id="wrapA"><svg id="picA" viewBox="0 0 400 300" aria-label="Original picture"></svg></div>
     <div class="pic" id="wrapB"><svg id="picB" viewBox="0 0 400 300" aria-label="Changed picture: tap the differences"></svg></div>
     <div class="tip" id="tip" hidden><b id="tipTitle"></b><span id="tipText"></span></div>
     <div class="toast" id="toast" hidden></div>
   </section>
+
+  <div class="gs-meter"><span style="color:var(--g-muted)">Found</span><div class="found" id="found" aria-live="polite"></div></div>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn" id="bHint" type="button" aria-label="Hint"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>Hint<span class="badge" id="nHint">3</span></button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
 </main>
+<style>.gs-stage.pics { gap: 10px !important; } .gs-stage.pics.side { flex-direction: row; }</style>
 <canvas id="fx" aria-hidden="true"></canvas>
 
-<section class="start" id="start" aria-labelledby="startTitle">
+<section class="start" id="start" aria-labelledby="startTitle" hidden>
   <div class="startCard">
     <div class="logo" aria-hidden="true">
       <span class="lg a"></span><span class="lg b"></span>
@@ -85,6 +93,7 @@
     <div class="grid" id="levelGrid"></div>
   </div>
 </div>
+<script src="/shared/gshell.js"></script>
 <script src="art.js"></script>
 <script src="game.js"></script>
 </body>

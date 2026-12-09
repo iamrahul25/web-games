@@ -560,6 +560,7 @@
     if (L) buildSprites();
   }
   window.addEventListener('resize', fit);
+  GS.onResize(() => { if (L) fit(); });
 
   function buildSprites() {
     const k = scale * dpr, pad = 30;
@@ -625,6 +626,7 @@
     const f = FOODS[L.food], prev = LEVELS.slice(0, L.id - 1);
     $('rKicker').textContent = `Level ${L.id} of ${TOTAL}`;
     $('rTitle').textContent = `${f.emoji} Cut the ${f.name} into ${L.n}`;
+    GS.head({ eyebrow: `Level ${L.id} of ${TOTAL} · ${L.n} slices`, title: f.name.charAt(0).toUpperCase() + f.name.slice(1), tag: GS.diff(L.id - 1, TOTAL) });
     let text = L.mode === 'radial'
       ? 'The knife circles the plate. Tap to cut from the edge to the middle.'
       : 'The knife slides along the board. Tap to cut straight down.';
@@ -922,7 +924,7 @@
   $('bAgain').onclick = () => { $('endSheet').hidden = true; load(L.id); };
   $('bLevels').onclick = () => { sfx.tap(); openLevels(); };
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); };
   syncSound();
 

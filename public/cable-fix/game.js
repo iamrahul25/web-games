@@ -61,6 +61,7 @@
     if (L) drawStatic();
   }
   window.addEventListener('resize', layout);
+  GS.onResize(layout);
 
   // ---------- state ----------
   let L = null, levelId = 1, wires = {}, drag = null, hints = 3, hintsUsed = 0, cuts = 0, t0 = 0, won = false, winT = 0;
@@ -75,7 +76,7 @@
     for (const lk of L.locked) wires[lk.c] = { pts: lk.p.map((p) => p.slice()), done: true, locked: true, t: -9 };
     for (const c in wires) measure(wires[c]);
     hints = 3; hintsUsed = 0; cuts = 0; won = false; t0 = performance.now();
-    $('sub').textContent = `Level ${id} of ${TOTAL}`;
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL}`, title: `Level ${id}`, tag: GS.diff(id - 1, TOTAL) });
     $('endSheet').hidden = true;
     prog.last = id; save();
     const wrap = $('boardWrap'); wrap.classList.add('again'); void wrap.offsetWidth; wrap.classList.remove('again');
@@ -544,7 +545,7 @@
     drag = null; pid = null;
     if (any) { SFX.cut(); hud(); }
   };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(prog.sound)); $('bSound').setAttribute('aria-label', prog.sound ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(prog.sound)); if ($('soundLabel')) $('soundLabel').textContent = prog.sound ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', prog.sound ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { prog.sound = !prog.sound; save(); syncSound(); };
   syncSound();
 

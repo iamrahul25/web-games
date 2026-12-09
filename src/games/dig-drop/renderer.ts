@@ -220,10 +220,11 @@ export class Renderer {
     grad.addColorStop(1, "#1f120a");
     g.fillStyle = grad;
     g.fillRect(0, FLOOR_Y * s, this.w, (WORLD_H - FLOOR_Y) * s);
-    // side walls
+    // side walls and top edge, so the sand sits in a frame on all four sides
     g.fillStyle = "#3b2416";
     g.fillRect(0, 0, 4 * s, FLOOR_Y * s);
     g.fillRect(this.w - 4 * s, 0, 4 * s, FLOOR_Y * s);
+    g.fillRect(0, 0, this.w, 4 * s);
     // shelf lip
     g.fillStyle = "rgba(255,220,170,0.12)";
     g.fillRect(0, FLOOR_Y * s, this.w, 2 * s);

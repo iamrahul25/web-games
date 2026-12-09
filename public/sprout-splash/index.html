@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--g-accent:light-dark(#0284c7,#38bdf8);--g-accent-fg:light-dark(#ffffff,#04202b);--g-accent-soft:light-dark(#dbeffa,#0f2f3d)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,33 +9,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <button class="btn icon" id="bLevels" type="button" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <div class="title">
-      <div class="lvl" id="lvl">Level 1</div>
-      <div class="name" id="name">First Sip</div>
-    </div>
-    <div class="flowers" id="flowers" aria-label="Flowers collected"></div>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Sprout Splash</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">First Sip</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats"><div class="gs-chip"><span>Flowers</span><b class="flowers" id="flowers" aria-label="Flowers collected"></b></div></div>
+    <p class="gs-tip" id="gsTip">Dig through the dirt and guide the water to the sprout.</p>
   </header>
 
-  <div class="meter" aria-label="Water for the sprout">
-    <svg viewBox="0 0 24 24" class="drop" aria-hidden="true"><path d="M12 2.5C9 7 6 10.4 6 14a6 6 0 0 0 12 0c0-3.6-3-7-6-11.5z"/></svg>
+  <section class="stage gs-stage" id="stage">
+    <canvas id="view" aria-label="Dig through the dirt to guide the water"></canvas>
+  </section>
+
+  <div class="gs-meter" aria-label="Water for the sprout">
+    <span style="color:var(--g-muted)">Water</span>
     <div class="bar"><i id="bar"></i></div>
     <b id="pct">0%</b>
   </div>
 
-  <section class="stage" id="stage">
-    <canvas id="view" aria-label="Dig through the dirt to guide the water"></canvas>
-  </section>
-
-  <nav class="controls">
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
     <button class="btn" id="bReset" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Restart</button>
-    <button class="btn icon" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
   </nav>
 </main>
+<style>.gs-chip .flowers { gap: 1px; } .gs-chip .flowers svg { width: 16px; height: 16px; }</style>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -60,6 +61,7 @@
   </div>
 </div>
 
+<script src="/shared/gshell.js"></script>
 <script src="engine.js"></script>
 <script src="levels.js"></script>
 <script src="game.js"></script>

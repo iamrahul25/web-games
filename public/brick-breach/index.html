@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--g-accent:light-dark(#0d9488,#19c3a6);--g-accent-fg:light-dark(#ffffff,#04201d);--g-accent-soft:light-dark(#d3f2ee,#123430)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,26 +9,37 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <button class="ib" id="bLevels" type="button" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <div class="title"><h1>Brick Breach</h1><p id="sub">Level 1</p></div>
-    <button class="ib" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Brick Breach</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Straight Shot</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    
+    <p class="gs-tip" id="gsTip">Bounce the ball through the gap and break the wall.</p>
   </header>
-  <div class="bar">
-    <div class="lives" id="lives" aria-label="Balls left"></div>
-    <div class="prog" aria-label="Bricks cleared"><i id="progFill"></i><span id="progText">0%</span></div>
-    <button class="boost b2" id="bX2" type="button" aria-label="Double every ball"><b>×2</b><span id="nX2">2</span></button>
-    <button class="boost b3" id="bX3" type="button" aria-label="Triple every ball"><b>×3</b><span id="nX3">1</span></button>
-  </div>
-  <section class="stage" id="stage">
+
+  <section class="stage gs-stage" id="stage">
     <canvas id="view" aria-label="A wall of bricks with a channel carved into it. Move the paddle and bounce the ball through the gap."></canvas>
     <div class="tip" id="tip" hidden><b id="tipTitle"></b><span id="tipText"></span></div>
     <div class="toast" id="toast" hidden></div>
   </section>
+
+  <div class="gs-meter">
+    <div class="lives" id="lives" aria-label="Balls left"></div>
+    <div class="prog" aria-label="Bricks cleared"><i id="progFill"></i></div>
+    <span id="progText">0%</span>
+  </div>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn" id="bX2" type="button" aria-label="Double every ball"><b class="bb-x">×2</b>Double<span class="badge" id="nX2">2</span></button>
+    <button class="btn" id="bX3" type="button" aria-label="Triple every ball"><b class="bb-x">×3</b>Triple<span class="badge" id="nX3">1</span></button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
 </main>
+<style>.gs-meter .lives i{background:var(--g-accent);box-shadow:none}.gs-meter .lives i.off{background:var(--g-line);opacity:1}.bb-x{font:700 17px/20px var(--g-display);height:20px;color:var(--g-accent)}.gs-ctrl button.flash{background:var(--g-accent-soft)!important}</style>
 
 <div class="sheet" id="endSheet" hidden>
   <div class="card end">
@@ -50,6 +61,7 @@
     <div class="grid" id="levelGrid"></div>
   </div>
 </div>
+<script src="/shared/gshell.js"></script>
 <script src="levels.js"></script>
 <script src="game.js"></script>
 </body>

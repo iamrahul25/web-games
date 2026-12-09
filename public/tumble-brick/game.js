@@ -218,7 +218,7 @@
       place(st.b);
       sync(true);
       prog.last = idx; save();
-      $('lvName').textContent = `Level ${idx + 1} · ${L.name}`;
+      GS.head({ eyebrow: `Level ${idx + 1} of ${TOTAL}`, title: L.name, tag: GS.diff(idx, TOTAL) });
       $('par').textContent = L.par;
       $('winSheet').hidden = true;
       hud(); fit(); tip();
@@ -391,7 +391,7 @@
     const CAMDIR = new T.Vector3(0.42, 1.35, 1).normalize();
     function fit() {
       if (!M) return;
-      const W = innerWidth, H = innerHeight;
+      const st = GS.stage(), W = Math.max(1, st.w), H = Math.max(1, st.h);
       renderer.setSize(W, H, false);
       const cx = M.w / 2, cz = M.h / 2;
       cam.position.set(cx, 0, cz).addScaledVector(CAMDIR, 40);
@@ -403,8 +403,8 @@
         const v = new T.Vector3(px, py, pz).applyMatrix4(inv);
         x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
       }
-      const top = $('hudTop').offsetHeight + 8, bot = $('hudBottom').offsetHeight + 8;
-      const side = W < 600 ? 10 : 40;
+      const top = 4, bot = 4;
+      const side = 4;
       const s = Math.min((W - side * 2) / (x1 - x0), (H - top - bot) / (y1 - y0), 90);
       const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, sh = (top - bot) / 2 / s;
       cam.left = mx - W / 2 / s; cam.right = mx + W / 2 / s;
@@ -422,9 +422,10 @@
     }
     function screenDir(d) {
       const c = new T.Vector3(M.w / 2, 0, M.h / 2), a = c.clone().project(cam), b = c.clone().add(DV[d]).project(cam);
-      return { x: b.x - a.x, y: -(b.y - a.y) * (innerHeight / innerWidth) };
+      const st = GS.stage();
+      return { x: b.x - a.x, y: -(b.y - a.y) * (st.h / Math.max(1, st.w)) };
     }
-    addEventListener('resize', fit);
+    GS.onResize(fit);
 
     // ---------- loop ----------
     let last = performance.now(), clock = 0;
@@ -507,7 +508,7 @@
     });
     $('bReplay').onclick = () => load(idx);
     $('bNext').onclick = () => load(idx === TOTAL - 1 ? 0 : idx + 1);
-    const setSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+    const setSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
     $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); setSound(); };
     setSound();
     window.__tumble = { load, tryMove, get state() { return { st, moves, won, busy, idx }; } };

@@ -75,17 +75,17 @@
     view.width = Math.round(w * dpr); view.height = Math.round(h * dpr);
   }
   window.addEventListener('resize', fit);
+  GS.onResize(() => { if (lv) fit(); });
 
   function load(i) {
     idx = i; lv = LEVELS[i];
     raw = lv.trains.map(() => null); tracks = raw.slice(); undo = [];
     mode = 'edit'; t = 0; hints = 0; ghost = -1; drawing = null; crash = null; particles = []; arrived = lv.trains.map(() => false);
     clearTimeout(endTimer);
-    $('lvl').textContent = `Level ${lv.id}`; $('name').textContent = lv.name;
+    GS.head({ eyebrow: `Level ${lv.id} of ${LEVELS.length}`, title: lv.name, tag: GS.diff(i, LEVELS.length), tip: (INTRO[lv.id] || 'Drag from a station to the station of the same colour, then press Go.').replace(/<[^>]+>/g, '') });
     $('endSheet').hidden = true;
     prog.last = lv.id; save();
     fit(); ui();
-    if (INTRO[lv.id]) toast(INTRO[lv.id], 4800);
   }
 
   // ---------- ui ----------
@@ -537,7 +537,7 @@
     ui();
   };
   $('bFast').onclick = () => { fast = !fast; sfx.tap(); ui(); };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); sfx.tap(); };
   syncSound();
   $('bEdit').onclick = () => { $('endSheet').hidden = true; if (mode === 'won') { load(idx); } else stop(); };

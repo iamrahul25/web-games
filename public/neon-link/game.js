@@ -52,10 +52,11 @@
     idx = i; lv = LEVELS[i]; L = E.prepare(lv);
     paths = lv.dots.map(() => []); undo = []; moves = 0; lastColor = -1; hints = 0; won = false; drag = null;
     particles = []; linkedPulse = lv.dots.map(() => 0);
-    $('lvl').textContent = `Level ${lv.id}`; $('name').textContent = lv.name; $('par').textContent = lv.dots.length;
+    $('par').textContent = lv.dots.length;
+    GS.head({ eyebrow: `Level ${lv.id} of ${TOTAL} · ${lv.w}×${lv.h ?? lv.w}`, title: lv.name, tag: GS.diff(i, TOTAL), tip: (HINTS[lv.id] || 'Drag from a dot to its twin. Fill every cell.').replace(/<[^>]+>/g, '') });
     prog.last = lv.id; save();
     fit(); hud();
-    if (HINTS[lv.id]) toast(HINTS[lv.id], 4500);
+
   }
 
   function fit() {
@@ -67,7 +68,7 @@
     pad = Math.max(6, size * 0.02);
     cs = (size - pad * 2) / lv.w;
   }
-  window.addEventListener('resize', () => lv && fit());
+  GS.onResize(() => lv && fit());
 
   const shown = () => (drag ? drag.view : paths);
   function hud() {
@@ -382,7 +383,7 @@
     toast(`Hint: the ${E.NAMES[c % E.NAMES.length]} line goes like this.`);
     hud(); checkWin();
   };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); sfx.tap(); };
   syncSound();
   $('bReplay').onclick = () => { $('winSheet').hidden = true; load(idx); };

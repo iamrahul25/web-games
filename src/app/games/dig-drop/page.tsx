@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import GameAbout from "@/components/game/GameAbout";
+import GameTopBar from "@/components/game/GameTopBar";
 import DigDropApp from "@/games/dig-drop/DigDropApp";
+import { DIG_DROP_ACCENT } from "@/games/dig-drop/theme";
 import { SITE } from "@/lib/site";
 
 const TITLE = "Dig & Drop: Sand Digging Ball Sort Puzzle";
@@ -82,46 +84,13 @@ export default function DigDropPage() {
   };
 
   return (
-    <main>
+    <main className="min-h-dvh">
       <h1 className="sr-only">Dig &amp; Drop: sand digging ball sort puzzle</h1>
-      <DigDropApp />
-
-      <article className="relative border-t border-(--s-line) bg-(--s-bg) px-5 py-14 text-(--s-text)">
-        <div className="mx-auto max-w-3xl">
-          <nav aria-label="Breadcrumb" className="text-sm text-(--s-sub)">
-            <Link href="/" className="hover:text-(--s-text)">
-              {SITE.name}
-            </Link>{" "}
-            / <span className="text-(--s-text)">Dig &amp; Drop</span>
-          </nav>
-
-          <h2 className="font-display mt-4 text-3xl font-bold">About Dig &amp; Drop</h2>
-          <p className="mt-3 text-lg text-(--s-sub)">{DESCRIPTION}</p>
-
-          <h2 className="font-display mt-10 text-2xl font-bold">How to play</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-6 text-(--s-sub)">
-            {HOW_TO.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-
-          <h2 className="font-display mt-10 text-2xl font-bold">FAQ</h2>
-          <dl className="mt-3 space-y-4">
-            {FAQ.map((f) => (
-              <div key={f.q}>
-                <dt className="font-semibold">{f.q}</dt>
-                <dd className="mt-1 text-(--s-sub)">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="mt-10">
-            <Link href="/#games" className="font-semibold text-(--s-accent) hover:underline">
-              ← More free games on {SITE.name}
-            </Link>
-          </p>
-        </div>
-      </article>
+      <div className="gshell" style={DIG_DROP_ACCENT}>
+        <GameTopBar name="Dig & Drop" />
+        <DigDropApp />
+      </div>
+      <GameAbout name="Dig & Drop" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </main>

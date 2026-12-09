@@ -2,27 +2,31 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { IconBack, IconBulb, IconRestart, IconSound } from "@/components/icons";
+import { ACCENTS } from "@/components/game/accents";
+import { BestChip, BoardFit, GameShell, ShellButton, ShellMeter, StatChip, TimedWinSheet } from "@/components/game/GameShell";
+import { UndoIcon } from "@/components/game/kit";
+import { IconBulb, IconGrid, IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
 import { sfx } from "./audio";
 import Board, { levelColor } from "./Board";
 import { buildAdjacency, checkpointMap, isSolved, type Level } from "./engine";
 import { dragTo } from "./input";
 import { formatTime, parTimes, starsFor } from "./progress";
-import { DIFF_STYLE, HowToPlay, TStar } from "./ui";
 
 interface Props {
   level: Level;
   total: number;
   bestMs?: number;
+  bestStars: number;
   muted: boolean;
   onToggleMute: () => void;
-  onExit: () => void;
+  onLevels: () => void;
+  onReplay: () => void;
   onNext: () => void;
   onWin: (stars: number, ms: number) => void;
 }
 
-export default function TrailGame({ level, total, bestMs, muted, onToggleMute, onExit, onNext, onWin }: Props) {
+export default function TrailGame({ level, total, bestMs, bestStars, muted, onToggleMute, onLevels, onReplay, onNext, onWin }: Props) {
   const N = level.w * level.h;
   const adj = useMemo(() => buildAdjacency(level), [level]);
   const numAt = useMemo(() => checkpointMap(level), [level]);
@@ -234,115 +238,73 @@ export default function TrailGame({ level, total, bestMs, muted, onToggleMute, o
         : "Fill the rest";
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pt-3 pb-10">
-      {/* top bar */}
-      <div className="flex items-center justify-between gap-3">
-        <IconButton label="Back to levels" onClick={onExit}>
-          <IconBack />
-        </IconButton>
-        <div className="min-w-0 text-center">
-          <div className="text-xs font-semibold tracking-[0.18em] text-(--t-muted) uppercase">Trail · Level {level.id}</div>
-          <div className="truncate text-lg font-semibold">{level.name}</div>
-        </div>
-        <IconButton label={muted ? "Unmute" : "Mute"} onClick={onToggleMute}>
-          <IconSound muted={muted} />
-        </IconButton>
-      </div>
+    <GameShell
+      aspect={level.w / level.h}
+      style={ACCENTS.trail}
+      game="Trail"
+      eyebrow={`Level ${level.id} of ${total} · ${level.w}×${level.h}`}
+      title={level.name}
+      tag={level.difficulty}
+      tip={
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span key={message ?? status} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={message ? "font-medium text-(--g-accent)" : ""}>
+            {message ?? status}
+          </motion.span>
+        </AnimatePresence>
+      }
+      stats={
+        <>
+          <StatChip label="Time">{formatTime(elapsed)}</StatChip>
+          <BestChip stars={bestStars} />
+        </>
+      }
+      meter={
+        <ShellMeter
+          label="Filled"
+          end={
+            <span className="text-[13px] font-semibold tabular-nums">
+              {filled}/{N}
+            </span>
+          }
+        >
+          <div className="h-2 overflow-hidden rounded-full bg-(--g-surface-2)" title={usedHint ? "Hint used: this run can earn 1 star" : `3 stars under ${formatTime(par3)}, 2 under ${formatTime(par2)}`}>
+            <motion.div
+              className="h-full rounded-full"
+              style={{ backgroundColor: levelColor(level.id) }}
+              initial={{ width: 0 }}
+              animate={{ width: `${(filled / N) * 100}%` }}
+              transition={{ type: "spring", stiffness: 260, damping: 30 }}
+            />
+          </div>
+        </ShellMeter>
+      }
+      controls={
+        <>
+          <ShellButton icon={<IconGrid />} label="Levels" onClick={onLevels} />
+          <ShellButton icon={<UndoIcon />} label="Undo" onClick={undo} disabled={solved || history.length === 0} />
+          <ShellButton icon={<IconBulb />} label="Hint" onClick={hint} disabled={solved} />
+          <ShellButton icon={<IconRestart />} label="Restart" onClick={reset} disabled={solved || path.length === 0} />
+          <ShellButton icon={<IconSound muted={muted} />} label={muted ? "Muted" : "Sound"} onClick={onToggleMute} />
+        </>
+      }
+    >
+      <BoardFit aspect={level.w / level.h}>
+        <motion.div className="h-full w-full" animate={solved ? { scale: [1, 1.025, 1] } : { scale: 1 }} transition={{ duration: 0.5 }}>
+          <Board puzzle={level} color={levelColor(level.id)} path={path} solved={solved} flash={flash} hintFrom={hintFrom} onPointer={onPointer} />
+        </motion.div>
+      </BoardFit>
 
-      {/* status row */}
-      <div className="mt-4 flex items-center justify-between text-sm">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${DIFF_STYLE[level.difficulty]}`}>
-          {level.difficulty} · {level.w}×{level.h}
-        </span>
-        <div className="flex items-center gap-3">
-          <span className="hidden items-center gap-1 text-xs text-(--t-muted) sm:flex" title="Finish under these times for stars">
-            <TStar filled size={13} />
-            <TStar filled size={13} />
-            <TStar filled size={13} />
-            &lt; {formatTime(par3)}
-          </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-(--t-surface) px-3 py-1 font-semibold tabular-nums ring-1 ring-(--t-border)">
-            <ClockIcon />
-            {formatTime(elapsed)}
-          </span>
-        </div>
-      </div>
-
-      {/* board */}
-      <div className="relative mt-4">
-        <div className="mx-auto w-full" style={{ aspectRatio: `${level.w} / ${level.h}`, maxWidth: "min(100%, 62dvh)" }}>
-          <motion.div
-            className="h-full w-full"
-            animate={solved ? { scale: [1, 1.025, 1] } : { scale: 1 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Board puzzle={level} color={levelColor(level.id)} path={path} solved={solved} flash={flash} hintFrom={hintFrom} onPointer={onPointer} />
-          </motion.div>
-        </div>
-      </div>
-
-      {/* progress + message */}
-      <div className="mt-4">
-        <div className="flex items-center justify-between text-xs text-(--t-muted)">
-          <span>{status}</span>
-          <span className="tabular-nums">
-            {filled}/{N} squares
-          </span>
-        </div>
-        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-(--t-surface-2)">
-          <motion.div
-            className="h-full rounded-full"
-            style={{ backgroundColor: levelColor(level.id) }}
-            initial={{ width: 0 }}
-            animate={{ width: `${(filled / N) * 100}%` }}
-            transition={{ type: "spring", stiffness: 260, damping: 30 }}
-          />
-        </div>
-        <div className="mt-2 h-5 text-center text-sm font-medium" aria-live="polite">
-          <AnimatePresence mode="wait">
-            {message && (
-              <motion.span key={message} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-(--t-accent)">
-                {message}
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-
-      {/* controls */}
-      <div className="mt-2 grid grid-cols-3 gap-2.5">
-        <ControlButton onClick={undo} disabled={solved || history.length === 0} label="Undo">
-          <svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round">
-            <path d="M9 14L4 9l5-5" />
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-          </svg>
-        </ControlButton>
-        <ControlButton onClick={hint} disabled={solved} label="Hint">
-          <IconBulb width={18} height={18} />
-        </ControlButton>
-        <ControlButton onClick={reset} disabled={solved || path.length === 0} label="Reset">
-          <IconRestart width={18} height={18} />
-        </ControlButton>
-      </div>
-      <p className="mt-2 text-center text-xs text-(--t-muted)">
-        {usedHint ? "Hint used: this run can earn 1 star." : `3 stars under ${formatTime(par3)} · 2 stars under ${formatTime(par2)}`}
-      </p>
-
-      <HowToPlay className="mt-6" defaultOpen={level.id <= 2} />
-
-      <AnimatePresence>
-        {result && (
-          <WinCard
-            key="win"
-            result={result}
-            bestMs={bestMs}
-            isLast={level.id >= total}
-            onNext={onNext}
-            onLevels={onExit}
-          />
-        )}
-      </AnimatePresence>
-    </div>
+      <TimedWinSheet
+        result={result}
+        bestMs={bestMs}
+        isLast={level.id >= total}
+        finalTitle="Summit reached!"
+        onStar={() => sfx.click()}
+        onReplay={onReplay}
+        onNext={onNext}
+        onLevels={onLevels}
+      />
+    </GameShell>
   );
 }
 
@@ -353,118 +315,4 @@ function nextNumber(path: number[], numAt: Int16Array): number {
 
 function isNeighbour(a: number, b: number, w: number) {
   return (Math.abs(a - b) === 1 && Math.floor(a / w) === Math.floor(b / w)) || Math.abs(a - b) === w;
-}
-
-function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-(--t-surface) text-(--t-text) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2) active:scale-95"
-    >
-      {children}
-    </button>
-  );
-}
-
-function ControlButton({ label, onClick, disabled, children }: { label: string; onClick: () => void; disabled?: boolean; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="flex h-12 items-center justify-center gap-2 rounded-xl bg-(--t-surface) text-sm font-semibold text-(--t-text) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2) active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40"
-    >
-      {children}
-      {label}
-    </button>
-  );
-}
-
-function ClockIcon() {
-  return (
-    <svg width={14} height={14} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" className="text-(--t-muted)">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
-  );
-}
-
-function WinCard({
-  result,
-  bestMs,
-  isLast,
-  onNext,
-  onLevels,
-}: {
-  result: { stars: number; ms: number; newBest: boolean };
-  bestMs?: number;
-  isLast: boolean;
-  onNext: () => void;
-  onLevels: () => void;
-}) {
-  const best = bestMs === undefined ? result.ms : Math.min(bestMs, result.ms);
-  return (
-    <motion.div
-      className="fixed inset-0 z-50 grid place-items-end bg-black/40 p-4 backdrop-blur-[2px] sm:place-items-center"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ delay: 0.45 }}
-    >
-      <motion.div
-        role="dialog"
-        aria-label="Level solved"
-        className="w-full max-w-sm rounded-3xl bg-(--t-surface) p-6 text-center shadow-2xl ring-1 ring-(--t-border)"
-        initial={{ y: 40, scale: 0.96 }}
-        animate={{ y: 0, scale: 1 }}
-        transition={{ delay: 0.5, type: "spring", stiffness: 260, damping: 22 }}
-      >
-        <div className="text-xs font-semibold tracking-[0.2em] text-(--t-muted) uppercase">{isLast ? "Final level" : "Level complete"}</div>
-        <div className="mt-1 text-3xl font-bold tracking-tight">{isLast ? "Summit reached!" : "Solved!"}</div>
-        <div className="mt-4 flex justify-center gap-2">
-          {[0, 1, 2].map((k) => (
-            <motion.div
-              key={k}
-              initial={{ scale: 0, rotate: -30 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ delay: 0.75 + k * 0.15, type: "spring", stiffness: 320, damping: 14 }}
-            >
-              <TStar filled={k < result.stars} size={44} />
-            </motion.div>
-          ))}
-        </div>
-        <div className="mt-5 grid grid-cols-2 gap-2 text-sm">
-          <div className="rounded-2xl bg-(--t-surface-2) px-3 py-2.5">
-            <div className="text-xs text-(--t-muted)">Time</div>
-            <div className="text-xl font-semibold tabular-nums">{formatTime(result.ms)}</div>
-          </div>
-          <div className="rounded-2xl bg-(--t-surface-2) px-3 py-2.5">
-            <div className="text-xs text-(--t-muted)">{result.newBest ? "New best!" : "Best"}</div>
-            <div className="text-xl font-semibold tabular-nums">{formatTime(best)}</div>
-          </div>
-        </div>
-        <div className="mt-5 flex flex-col gap-2">
-          {!isLast && (
-            <button
-              type="button"
-              onClick={onNext}
-              autoFocus
-              className="h-12 rounded-xl bg-[#3b82f6] font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110 active:scale-[0.98]"
-            >
-              Next level
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onLevels}
-            className="h-12 rounded-xl font-semibold text-(--t-text) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)"
-          >
-            All levels
-          </button>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--g-accent:light-dark(#7c3aed,#a78bfa);--g-accent-fg:light-dark(#ffffff,#160a2e);--g-accent-soft:light-dark(#ede4ff,#2a1f45)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,28 +9,39 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
 </head>
 <body data-theme="0">
 <div class="bg" id="bg" aria-hidden="true"></div>
-<main class="app">
-  <header class="top">
-    <button class="ib" id="bLevels" type="button" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <div class="title"><h1>Picto Sums</h1><p id="sub">Level 1</p></div>
-    <button class="ib" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Picto Sums</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Level 1</h1><span class="gs-tag" id="diff">Easy</span></div>
+    <div class="known gs-known" id="known"></div>
+    <p class="gs-tip" id="gsTip">Work out what each picture is worth, then answer the last line.</p>
   </header>
-  <div class="bar">
-    <span class="pill" id="diff">Easy</span>
-    <div class="known" id="known"></div>
-    <span class="grow"></span>
-    <button class="tb hint" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Hint</span></button>
-  </div>
-  <section class="board" id="board" aria-live="polite">
+
+  <section class="board gs-stage" id="board" aria-live="polite">
     <div class="tip" id="tip" hidden><b id="tipTitle"></b><span id="tipText"></span></div>
     <div class="rows" id="rows"></div>
     <div class="toast" id="toast" hidden></div>
   </section>
-  <section class="pad" id="pad" aria-label="Number pad"></section>
+
+  <section class="pad ps-pad" id="pad" aria-label="Number pad"></section>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
 </main>
+<style>
+  #bg { display: none !important; }
+  .gs-known { grid-area: stats; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .gs-known:empty { display: none; }
+  .ps-pad { grid-area: meter; margin: 0 !important; }
+  .gs-stage .rows { flex: 1; width: 100%; min-height: 0; }
+</style>
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <div class="sheet" id="endSheet" hidden>
@@ -54,6 +65,7 @@
     <div id="levelGroups"></div>
   </div>
 </div>
+<script src="/shared/gshell.js"></script>
 <script src="levels.js"></script>
 <script src="game.js"></script>
 </body>

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--g-accent:light-dark(#e11d48,#fb7185);--g-accent-fg:light-dark(#ffffff,#2a0510);--g-accent-soft:light-dark(#fde2e7,#3d1420)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,21 +9,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <button class="ib" id="bLevels" type="button" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <div class="title"><h1>Fair Slice</h1><p id="sub">Cut it into equal pieces</p></div>
-    <button class="ib" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Fair Slice</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Cut the cake</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Slices</span><b id="slices">2</b></div>
+      <div class="gs-chip"><span>Best</span><b id="best">–</b></div>
+    </div>
+    <p class="gs-tip" id="foot">Tap anywhere to cut.</p>
   </header>
-  <div class="status">
-    <div class="pill"><span>Level</span><b id="lvl">1</b></div>
-    <div class="pill"><span>Slices</span><b id="slices">2</b></div>
-    <div class="pill"><span>Best</span><b id="best">–</b></div>
-    <button class="hint" id="bHint" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span>Guide</span></button>
-  </div>
-  <section class="stage" id="stage">
+
+  <section class="stage gs-stage" id="stage">
     <canvas id="view" aria-label="The food and the knife. Tap to cut."></canvas>
     <div class="ready" id="ready">
       <div class="kicker" id="rKicker">Level 1</div>
@@ -33,9 +33,17 @@
       <div class="go">Tap to start</div>
     </div>
   </section>
-  <div class="dots" id="dots" aria-label="Cuts left"></div>
-  <p class="foot" id="foot">Tap anywhere to cut.</p>
+
+  <div class="gs-meter"><span style="color:var(--g-muted)">Cuts</span><div class="dots" id="dots" aria-label="Cuts left"></div></div>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn toggle" id="bHint" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Guide</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+  <b id="lvl" hidden>1</b>
 </main>
+<style>.gs-meter .dots { margin: 0 !important; }</style>
 
 <div class="sheet bottom" id="endSheet" hidden>
   <div class="card end">
@@ -56,6 +64,7 @@
     <div class="grid" id="levelGrid"></div>
   </div>
 </div>
+<script src="/shared/gshell.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

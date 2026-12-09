@@ -256,6 +256,7 @@
     if (L) for (const p of pieces) p.sprite = pieceSprite(p);
   }
   window.addEventListener('resize', fit);
+  GS.onResize(() => { if (L) fit(); });
 
   function makeWater() {
     const cv = document.createElement('canvas'); cv.width = view.width; cv.height = view.height;
@@ -358,7 +359,7 @@
     state = 'play'; cutsLeft = L.cuts; cutsUsed = 0; hints = 0; hintLine = null; draw = null; cutAnim = null; particles = []; marks = [];
     prog.last = id; save();
     $('endSheet').hidden = true;
-    $('sub').textContent = `Level ${id} of ${TOTAL}`;
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL} · ${L.cuts} cut${L.cuts > 1 ? 's' : ''}`, title: `Level ${id}`, tag: GS.diff(id - 1, TOTAL) });
     moods();
     hud();
     showTip();
@@ -714,7 +715,7 @@
   };
   $('bLevels').onclick = () => { sfx.tap(); openLevels(); };
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); };
   syncSound();
   function unlockAll() { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } }

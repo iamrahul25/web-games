@@ -72,8 +72,8 @@
     boardEl.innerHTML = L.tiles.map(tileHTML).join('');
     tileEls = [...boardEl.children];
     pcb.classList.remove('won');
-    $('lvl').textContent = i + 1;
     $('par').textContent = L.par;
+    GS.head({ eyebrow: `Level ${i + 1} of ${TOTAL} · ${L.cols}×${L.rows}`, title: `Level ${i + 1}`, tag: GS.diff(i, TOTAL) });
     $('silkL').textContent = 'LB-' + String(i + 1).padStart(2, '0');
     $('silkR').textContent = L.cols + '×' + L.rows + ' · ' + L.bulbs + ' lamp' + (L.bulbs > 1 ? 's' : '');
     $('meterBulbs').innerHTML = '<i></i>'.repeat(L.bulbs);
@@ -196,14 +196,11 @@
     if (!L) return;
     const cs = getComputedStyle(pcb);
     const pad = parseFloat(cs.paddingLeft) * 2;
-    const appW = Math.min(document.querySelector('.app').clientWidth - 32, 728);
-    const chrome = document.querySelector('.top').offsetHeight + document.querySelector('.controls').offsetHeight + 150;
-    const availH = Math.max(240, window.innerHeight - chrome);
-    const tile = Math.floor(Math.min((appW - pad) / L.cols, (availH - pad) / L.rows, 86));
+    const st = GS.stage();
+    const tile = Math.max(20, Math.floor(Math.min((st.w - pad - 10) / L.cols, (st.h - pad - 10) / L.rows, 86)));
     boardEl.style.setProperty('--bw', tile * L.cols + 'px');
   }
-  const ro = new ResizeObserver(fit);
-  ro.observe(document.body);
+  GS.onResize(fit);
 
   // ---------- effects ----------
   const fx = $('fx'), ctx = fx.getContext('2d');
@@ -306,6 +303,7 @@
   const setSound = () => {
     $('bSound').setAttribute('aria-pressed', String(soundOn));
     $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off');
+    $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted';
   };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); setSound(); if (soundOn) sfx.turn(); };
   document.addEventListener('keydown', (e) => {

@@ -65,8 +65,8 @@
     tileEls = [...boardEl.children];
     const cx = (L.cols - 1) / 2, cy = (L.rows - 1) / 2;
     tileEls.forEach((el, k) => el.style.setProperty('--wd', Math.hypot(k % L.cols - cx, Math.floor(k / L.cols) - cy) * 0.06 + 's'));
-    $('lvl').textContent = i + 1;
     $('par').textContent = L.par;
+    GS.head({ eyebrow: `Level ${i + 1} of ${TOTAL} · ${L.cols}×${L.rows}`, title: `Level ${i + 1}`, tag: GS.diff(i, TOTAL) });
     $('winSheet').hidden = true;
     fit(); refresh(true); hud(); tip();
   }
@@ -83,7 +83,7 @@
     const el = $('toast'); el.innerHTML = html; el.classList.add('show');
     clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
   }
-  function tip() { if (TIPS[L.index]) toast(TIPS[L.index], 6000); }
+  function tip() { GS.head({ tip: TIPS[L.index] ? TIPS[L.index].replace(/<[^>]+>/g, '') : 'Tap a tile to turn it. Close every loop: no loose ends.' }); }
 
   function hud(bump) {
     const m = $('moves'); m.textContent = moves;
@@ -191,14 +191,11 @@
   function fit() {
     if (!L) return;
     const pad = parseFloat(getComputedStyle(plate).paddingLeft) * 2 + 28;
-    const appW = Math.min(document.querySelector('.app').clientWidth - 32, 728);
-    const chrome = document.querySelector('.top').offsetHeight + document.querySelector('.controls').offsetHeight + 150;
-    const availH = Math.max(260, innerHeight - chrome);
-    const tile = Math.floor(Math.min((appW - pad) / L.cols, (availH - pad) / L.rows, 84));
+    const st = GS.stage();
+    const tile = Math.max(20, Math.floor(Math.min((st.w - pad) / L.cols, (st.h - pad) / L.rows, 84)));
     boardEl.style.setProperty('--bw', tile * L.cols + 'px');
   }
-  const ro = new ResizeObserver(fit);
-  ro.observe(document.body);
+  GS.onResize(fit);
 
   // ---------- gold flakes ----------
   const fx = $('fx'), ctx = fx.getContext('2d');
@@ -265,7 +262,7 @@
   });
   $('bReplay').onclick = () => load(L.index);
   $('bNext').onclick = () => load(L.index === TOTAL - 1 ? 0 : L.index + 1);
-  const setSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const setSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); setSound(); };
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') $('levelSheet').hidden = true;

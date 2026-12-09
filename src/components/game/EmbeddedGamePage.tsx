@@ -1,7 +1,6 @@
-import Link from "next/link";
-import ThemeToggle from "@/components/ThemeToggle";
-import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { SITE } from "@/lib/site";
+import GameAbout from "./GameAbout";
+import GameTopBar from "./GameTopBar";
 import ThemedFrame from "./ThemedFrame";
 
 /** A game built as a standalone HTML/CSS/JS page under public/<dir>/, shown full-screen in a frame. */
@@ -63,57 +62,10 @@ export default function EmbeddedGamePage({ game }: { game: EmbeddedGame }) {
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">{game.heading}</h1>
-      <div className="flex h-11 items-center justify-between gap-3 border-b border-(--s-line) bg-(--s-bg) px-4 text-sm text-(--s-text)">
-        <Link href="/#games" className="rounded-lg px-2 py-1 text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)">
-          ← {SITE.name}
-        </Link>
-        <span className="font-display truncate font-bold">{game.name}</span>
-        <div className="flex items-center gap-1">
-          <a href="#about" className="rounded-lg px-2 py-1 text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)">
-            How to play
-          </a>
-          <InstallAppButton size={18} labelClassName="sr-only" className="h-8 w-8 rounded-lg text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)" />
-          <ThemeToggle size={18} className="h-8 w-8 rounded-lg text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)" />
-        </div>
-      </div>
-      <ThemedFrame src={game.src} title={`${game.name} game`} className="block h-[calc(100dvh-2.75rem)] w-full border-0 bg-(--s-bg)" />
+      <GameTopBar name={game.name} />
+      <ThemedFrame src={game.src} title={`${game.name} game`} className="block h-[calc(100dvh-3.5rem)] w-full border-0 bg-(--s-bg)" />
 
-      <article id="about" className="scroll-mt-4 border-t border-(--s-line) bg-(--s-bg) px-5 py-14 text-(--s-text)">
-        <div className="mx-auto max-w-2xl">
-          <nav aria-label="Breadcrumb" className="text-sm text-(--s-sub)">
-            <Link href="/" className="hover:text-(--s-text)">
-              {SITE.name}
-            </Link>{" "}
-            / <span className="text-(--s-text)">{game.name}</span>
-          </nav>
-
-          <h2 className="mt-4 text-3xl font-bold tracking-tight">About {game.name}</h2>
-          <p className="mt-3 text-lg text-(--s-sub)">{game.description}</p>
-
-          <h2 className="mt-10 text-2xl font-bold tracking-tight">How to play</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-6 text-(--s-sub)">
-            {game.howTo.map((s) => (
-              <li key={s}>{s}</li>
-            ))}
-          </ol>
-
-          <h2 className="mt-10 text-2xl font-bold tracking-tight">FAQ</h2>
-          <dl className="mt-3 space-y-4">
-            {game.faq.map((f) => (
-              <div key={f.q}>
-                <dt className="font-semibold">{f.q}</dt>
-                <dd className="mt-1 text-(--s-sub)">{f.a}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="mt-10">
-            <Link href="/#games" className="font-semibold text-(--s-accent) hover:underline">
-              ← More free games on {SITE.name}
-            </Link>
-          </p>
-        </div>
-      </article>
+      <GameAbout name={game.name} description={game.description} howTo={game.howTo} faq={game.faq} />
 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </main>

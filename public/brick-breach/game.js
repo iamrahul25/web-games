@@ -98,6 +98,7 @@
     if (grid) paintLayer();
   }
   window.addEventListener('resize', fit);
+  GS.onResize(fit);
 
   function paintLayer() {
     const k = scale * dpr;
@@ -134,7 +135,7 @@
     newBall();
     state = 'ready';
     $('endSheet').hidden = true;
-    $('sub').textContent = `Level ${id} · ${L.name}`;
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL}`, title: L.name, tag: GS.diff(id - 1, TOTAL) });
     prog.last = id; save();
     fit(); hud(); showTip();
   }
@@ -393,7 +394,7 @@
   $('bAgain').onclick = () => { sfx.tap(); load(levelId); };
   $('bLevels').onclick = () => { sfx.tap(); openLevels(); };
   $('bClose').onclick = () => { $('levelSheet').hidden = true; };
-  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
+  const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); };
   syncSound();
   function unlockAll() { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } }

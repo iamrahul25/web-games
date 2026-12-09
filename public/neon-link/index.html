@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--g-accent:light-dark(#c026d3,#ff4fd8);--g-accent-fg:light-dark(#ffffff,#1a0420);--g-accent-soft:light-dark(#f7e1fb,#3a1240)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,29 +9,33 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <h1>Neon <span>Link</span></h1>
-    <div class="sub"><b id="lvl">Level 1</b> · <span id="name">Spark</span></div>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Neon Link</b><i></i><span>Level 1 of 20</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Spark</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Pairs</span><b id="pairs">0/4</b></div>
+      <div class="gs-chip"><span>Filled</span><b id="fill">0%</b></div>
+      <div class="gs-chip"><span>Moves</span><b id="moves">0</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Drag from a dot to its twin. Fill every cell.</p>
   </header>
-  <div class="chips">
-    <div class="chip"><b id="pairs">0/4</b><span>pairs</span></div>
-    <div class="chip"><b id="fill">0%</b><span>filled</span></div>
-    <div class="chip"><b id="moves">0</b><span>moves · best <i id="par">4</i></span></div>
-  </div>
-  <section class="stage" id="stage">
+
+  <section class="stage gs-stage" id="stage">
     <canvas id="board" aria-label="Puzzle board: draw lines between matching dots"></canvas>
   </section>
-  <p class="tip" id="tip">Drag from a dot to its twin. Fill every cell.</p>
-  <nav class="controls">
-    <button class="btn" id="bLevels" type="button" aria-label="Levels"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
-    <button class="btn" id="bUndo" type="button" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/></svg></button>
-    <button class="btn" id="bHint" type="button" aria-label="Hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></button>
-    <button class="btn" id="bReset" type="button" aria-label="Clear board"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
-    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+
+  <nav class="controls gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
+    <button class="btn" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
+    <button class="btn" id="bReset" type="button" aria-label="Clear board"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Restart</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
   </nav>
+  <i id="par" hidden></i>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sheet" id="levelSheet" hidden>
@@ -53,6 +57,7 @@
     </div>
   </div>
 </div>
+<script src="/shared/gshell.js"></script>
 <script src="engine.js"></script>
 <script src="levels.js"></script>
 <script src="game.js"></script>

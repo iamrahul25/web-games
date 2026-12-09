@@ -192,7 +192,10 @@ export class Game {
 
   private acc = 0;
   private endAt = -1;
-  private stillFor = 0;
+  /** When the sand budget hit zero (-1 while some is left). */
+  private emptyAt = -1;
+  /** Free-ball positions at the last "are they stuck?" check, taken once a second after the sand runs out. */
+  private stuckCheck: { at: number; pos: number[] } | null = null;
   private lastCaptureAt = -10;
   private combo = 0;
   private grid = new Map<number, Ball[]>();
@@ -288,14 +291,28 @@ export class Game {
     if (this.status === "playing") {
       const allIn = this.balls.every((b) => b.jar >= 0);
       if (allIn && this.endAt < 0) this.endAt = this.time + 0.7;
-      if (this.endAt < 0 && this.remaining <= 0 && maxSpeed < 6) {
-        this.stillFor += dt;
-        if (this.stillFor > 1.4) {
+      // Out of sand: end the level as soon as the balls stop getting anywhere. Balls resting in a pocket jiggle,
+      // so speed alone never reads as "still"; instead, once a second, check how far each free ball has travelled.
+      // Backstop: nothing has landed in a jar for 4 s.
+      if (this.endAt < 0 && this.remaining <= 0) {
+        if (this.emptyAt < 0) this.emptyAt = this.time;
+        const pos = free.flatMap((b) => [b.x, b.y]);
+        const prev = this.stuckCheck;
+        let stuck = false;
+        if (!prev || prev.pos.length !== pos.length) this.stuckCheck = { at: this.time, pos };
+        else if (this.time - prev.at >= 1) {
+          let moved = 0;
+          for (let i = 0; i < pos.length; i += 2) moved = Math.max(moved, Math.hypot(pos[i] - prev.pos[i], pos[i + 1] - prev.pos[i + 1]));
+          stuck = moved < 4;
+          this.stuckCheck = { at: this.time, pos };
+        }
+        const quietFor = this.time - Math.max(this.emptyAt, this.lastCaptureAt);
+        if (stuck || quietFor > 4) {
           this.status = "lost";
           this.lostReason = "outOfSand";
           this.events.push({ type: "lost", reason: "outOfSand" });
         }
-      } else this.stillFor = 0;
+      }
       if (this.endAt >= 0 && this.time >= this.endAt) {
         if (this.lostReason === "wrongJar") {
           this.status = "lost";

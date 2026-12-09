@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="--g-accent:light-dark(#2563eb,#7aa7ff);--g-accent-fg:light-dark(#ffffff,#0b1630);--g-accent-soft:light-dark(#e0e9fd,#1a2848)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,34 +9,34 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <div class="brand">
-      <h1>Glaze</h1>
-      <p class="how" id="how">Tap a tile to turn it. Close every loop: no loose ends.</p>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Glaze</b><i></i><span>Level 1 of 20</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Level 1</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Moves</span><b id="moves">0</b></div>
+      <div class="gs-chip"><span>Par</span><b id="par">0</b></div>
     </div>
-    <div class="stats">
-      <div class="stat"><span>Level</span><b id="lvl">1</b></div>
-      <div class="stat"><span>Moves</span><b id="moves">0</b></div>
-      <div class="stat"><span>Par</span><b id="par">0</b></div>
-    </div>
+    <p class="gs-tip" id="gsTip">Tap a tile to turn it. Close every loop: no loose ends.</p>
   </header>
 
-  <section class="stage">
+  <section class="stage gs-stage">
     <div class="plate" id="plate">
       <div class="board" id="board" role="grid" aria-label="Puzzle board"></div>
     </div>
-    <div class="meter"><div class="bar"><i id="bar"></i></div><span id="meterText">0% joined</span></div>
   </section>
 
-  <nav class="controls">
+  <div class="meter gs-meter"><div class="bar" style="flex:1"><i id="bar"></i></div><span id="meterText">0% joined</span></div>
+
+  <nav class="controls gs-ctrl">
     <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
     <button class="btn" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/></svg>Undo</button>
-    <button class="btn" id="bReset" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Restart</button>
     <button class="btn" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
-    <button class="btn icon" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+    <button class="btn" id="bReset" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>Restart</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
   </nav>
 </main>
 
@@ -64,6 +64,7 @@
 </div>
 
 <canvas id="fx" aria-hidden="true"></canvas>
+<script src="/shared/gshell.js"></script>
 <script src="engine.js"></script>
 <script src="game.js"></script>
 </body>

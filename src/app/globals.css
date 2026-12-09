@@ -727,3 +727,202 @@ html[data-theme="dark"] .home .home-soon-pill { background: #fdd535; color: #0b0
     transition: none !important;
   }
 }
+
+/*
+ * Game shell: the one look every game page shares around its board (title, stats, controls, level and result
+ * popups). Flat colours only. Light by default; dark with the device setting or the site toggle.
+ * A game sets its own accent with --g-accent / --g-accent-fg / --g-accent-soft on the .gshell element.
+ */
+.gshell {
+  color-scheme: light;
+  --g-bg: #f4f3ef;
+  --g-surface: #ffffff;
+  --g-surface-2: #ecebe6;
+  --g-line: #e0ded7;
+  --g-text: #17171a;
+  --g-muted: #686770;
+  --g-scrim: rgba(23, 23, 26, 0.45);
+  --g-star: #f5a524;
+  --g-star-off: #dcdad3;
+  --g-shadow: 0 1px 2px rgba(23, 23, 26, 0.06), 0 8px 24px -12px rgba(23, 23, 26, 0.18);
+  --g-danger: #dc2626;
+  --g-accent: #c2410c;
+  --g-accent-fg: #ffffff;
+  --g-accent-soft: #fbe7dc;
+  background: var(--g-bg);
+  color: var(--g-text);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .gshell {
+    color-scheme: dark;
+    --g-bg: #0f0f12;
+    --g-surface: #18181c;
+    --g-surface-2: #212127;
+    --g-line: #2b2b32;
+    --g-text: #f2f2f4;
+    --g-muted: #9d9ca6;
+    --g-scrim: rgba(0, 0, 0, 0.6);
+    --g-star-off: #34343c;
+    --g-danger: #f87171;
+    --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+    --g-accent: #fb923c;
+    --g-accent-fg: #1a0d05;
+    --g-accent-soft: #3a2115;
+  }
+}
+html[data-theme="dark"] .gshell {
+  color-scheme: dark;
+  --g-bg: #0f0f12;
+  --g-surface: #18181c;
+  --g-surface-2: #212127;
+  --g-line: #2b2b32;
+  --g-text: #f2f2f4;
+  --g-muted: #9d9ca6;
+  --g-scrim: rgba(0, 0, 0, 0.6);
+  --g-star-off: #34343c;
+  --g-danger: #f87171;
+  --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+  --g-accent: #fb923c;
+  --g-accent-fg: #1a0d05;
+  --g-accent-soft: #3a2115;
+}
+html:has(.gshell),
+html:has(.gshell) body {
+  background: var(--s-bg);
+}
+
+/*
+ * Shell layout. One column that is exactly as wide as the board, so the level header, board, sand/status meter
+ * and controls share the same left and right edges. On any landscape screen from 640px wide (desktop, tablet
+ * on its side, phone on its side) the board sits left and an info panel sits right, top-aligned with the board.
+ * --g-aspect is the board's width / height, set by the game.
+ */
+.gshell { --gbar-h: 3.5rem; }
+.gshell-screen { height: calc(100dvh - var(--gbar-h)); }
+.gshell-layout {
+  --g-pad: 16px;
+  display: grid;
+  height: 100%;
+  margin-inline: auto;
+  padding: 14px var(--g-pad) max(14px, env(safe-area-inset-bottom));
+  width: min(100%, max(340px + 2 * var(--g-pad), calc((100dvh - var(--gbar-h) - 270px) * var(--g-aspect, 1) + 2 * var(--g-pad))));
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "head" "stage" "meter" "ctrl";
+  row-gap: 12px;
+}
+.gshell-head { grid-area: head; }
+.gshell-stage { grid-area: stage; }
+.gshell-meter { grid-area: meter; }
+.gshell-ctrl { grid-area: ctrl; }
+.gshell-headgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eye eye" "info stats" "tip tip";
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 6px;
+}
+.gshell-eye { grid-area: eye; }
+.gshell-info { grid-area: info; }
+.gshell-stats { grid-area: stats; }
+
+/*
+ * Stat chips. On a phone (stacked layout) they join into one compact two-part chip beside the level name; in the
+ * side panel they are separate, taller boxes that share the panel's width.
+ */
+.gshell-stats {
+  display: flex;
+  border-radius: 12px;
+  background: var(--g-surface);
+  box-shadow: 0 0 0 1px var(--g-line);
+}
+.gshell-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 44px;
+  min-width: 60px;
+  padding: 0 12px;
+}
+.gshell-chip + .gshell-chip { border-left: 1px solid var(--g-line); }
+.gshell-chip-label { font-size: 10.5px; line-height: 1; font-weight: 600; letter-spacing: 0.02em; color: var(--g-muted); }
+.gshell-chip-value { display: flex; align-items: center; gap: 2px; height: 18px; font-size: 17px; line-height: 1; font-weight: 700; }
+.gshell-chip-value svg { width: 14px; height: 14px; }
+.gshell-tip { grid-area: tip; }
+@media (orientation: landscape) and (min-width: 640px) {
+  .gshell-layout {
+    --g-pad: 24px;
+    padding: 24px var(--g-pad);
+    width: min(100%, calc((100dvh - var(--gbar-h) - 48px) * var(--g-aspect, 1) + 320px + 48px + 2 * var(--g-pad)));
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas: "stage head" "stage meter" "stage ctrl" "stage .";
+    column-gap: 48px;
+    row-gap: 16px;
+  }
+  .gshell-headgrid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "eye" "info" "tip" "stats";
+    row-gap: 8px;
+  }
+  .gshell-stats { margin-top: 8px; gap: 8px; background: none; box-shadow: none; }
+  .gshell-chip { flex: 1 1 0; height: 56px; gap: 4px; border-radius: 12px; background: var(--g-surface); box-shadow: 0 0 0 1px var(--g-line); }
+  .gshell-chip + .gshell-chip { border-left: 0; }
+  .gshell-chip-label { font-size: 11px; font-weight: 500; }
+  .gshell-chip-value { height: 22px; font-size: 20px; }
+  .gshell-chip-value svg { width: 16px; height: 16px; }
+}
+@media (orientation: landscape) and (min-width: 640px) and (max-height: 520px) {
+  .gshell-layout { padding-block: 12px; column-gap: 24px; row-gap: 10px; }
+  .gshell-headgrid { row-gap: 4px; }
+  .gshell-stats { margin-top: 2px; }
+}
+/* The per-level tip shrinks to one line on short screens so the board keeps its room. */
+@media (max-height: 720px) {
+  .gshell-tip { -webkit-line-clamp: 1; }
+}
+
+/* Game page bar: same colours as the game below it. */
+.gbar { background: var(--s-bg); border-color: var(--s-line); color: var(--s-text); --gbar-sub: var(--s-sub); --gbar-hover: var(--s-surface); }
+.gshell .gbar { background: var(--g-bg); border-color: var(--g-line); color: var(--g-text); --gbar-sub: var(--g-muted); --gbar-hover: var(--g-surface-2); }
+.gbar-btn { color: var(--gbar-sub); transition: background-color 0.15s, color 0.15s; }
+.gbar-btn:hover { background: var(--gbar-hover); color: inherit; }
+
+/* Oolo logo that swaps with the theme, anywhere on the site. */
+.site-logo-dark { display: none; }
+html[data-theme="dark"] .site-logo-light { display: none; }
+html[data-theme="dark"] .site-logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .site-logo-light { display: none; }
+  html:not([data-theme="light"]) .site-logo-dark { display: block; }
+}
+
+@keyframes gshell-bump {
+  40% { transform: scale(1.18); }
+}
+.gshell-bump { animation: gshell-bump 0.32s ease-out; }
+/* A short sideways nudge, e.g. when the sand runs out. */
+@keyframes gshell-nudge {
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.gshell-nudge { animation: gshell-nudge 0.4s ease-in-out; }
+@keyframes gshell-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--g-accent) 45%, transparent); }
+  100% { box-shadow: 0 0 0 10px transparent; }
+}
+.gshell-pulse { animation: gshell-pulse 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .gshell *, .gshell *::before, .gshell *::after { animation: none !important; }
+}
+
+/* "How to play" in the game bar glides down to the guide instead of jumping. */
+html:has(#about) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(#about) { scroll-behavior: auto; }
+}

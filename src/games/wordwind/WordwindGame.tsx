@@ -1,15 +1,16 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ClockIcon, ControlButton, DIFF_STYLE, GStar, IconButton, UndoIcon, useClock, WinCard } from "@/components/game/kit";
-import { IconBack, IconBulb, IconRestart, IconSound } from "@/components/icons";
+import { ACCENTS } from "@/components/game/accents";
+import { BestChip, BoardFit, GameShell, ShellButton, StatChip, TimedWinSheet } from "@/components/game/GameShell";
+import { UndoIcon, useClock } from "@/components/game/kit";
+import { IconBulb, IconGrid, IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
 import { formatTime, starsFor } from "@/lib/level-progress";
 import { sfx } from "./audio";
 import Board, { regionColor } from "./Board";
 import { isAdjacent, isCorrect, type Level, regionMap, spell } from "./engine";
-import { HowToPlay } from "./HowToPlay";
 
 /** Event-time clock read (kept out of render). */
 const nowMs = () => performance.now();
@@ -18,9 +19,11 @@ interface Props {
   level: Level;
   total: number;
   bestMs?: number;
+  bestStars: number;
   muted: boolean;
   onToggleMute: () => void;
-  onExit: () => void;
+  onLevels: () => void;
+  onReplay: () => void;
   onNext: () => void;
   onWin: (stars: number, ms: number) => void;
 }
@@ -33,7 +36,7 @@ export function parTimes(letters: number) {
 
 type Active = { k: number; path: number[] } | null;
 
-export default function WordwindGame({ level, total, bestMs, muted, onToggleMute, onExit, onNext, onWin }: Props) {
+export default function WordwindGame({ level, total, bestMs, bestStars, muted, onToggleMute, onLevels, onReplay, onNext, onWin }: Props) {
   const region = useMemo(() => regionMap(level), [level]);
   const letters = level.words.reduce((a, wd) => a + wd.word.length, 0);
   const { par3, par2 } = parTimes(letters);
@@ -206,137 +209,101 @@ export default function WordwindGame({ level, total, bestMs, muted, onToggleMute
 
   const tracing = active ? spell(level, active.path) : "";
 
+  const isLast = level.id >= total;
+
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-4 pt-3 pb-10">
-      <div className="flex items-center justify-between gap-3">
-        <IconButton label="Back to levels" onClick={onExit}>
-          <IconBack />
-        </IconButton>
-        <div className="min-w-0 text-center">
-          <div className="text-xs font-semibold tracking-[0.18em] text-(--t-muted) uppercase">Wordwind · Level {level.id}</div>
-          <div className="truncate text-lg font-semibold">{level.name}</div>
-        </div>
-        <IconButton label={muted ? "Unmute" : "Mute"} onClick={onToggleMute}>
-          <IconSound muted={muted} />
-        </IconButton>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between text-sm">
-        <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ${DIFF_STYLE[level.difficulty]}`}>
-          {level.difficulty} · {level.w}×{level.h}
-        </span>
-        <div className="flex items-center gap-3">
-          <span className="hidden items-center gap-1 text-xs text-(--t-muted) sm:flex">
-            <GStar filled size={13} />
-            <GStar filled size={13} />
-            <GStar filled size={13} />
-            &lt; {formatTime(par3)}
+    <GameShell
+      aspect={level.w / level.h}
+      style={ACCENTS.wordwind}
+      game="Wordwind"
+      eyebrow={`Level ${level.id} of ${total}`}
+      title={level.name}
+      tag={level.difficulty}
+      tip={
+        tracing ? (
+          <span className="inline-flex gap-0.5 align-middle" aria-live="polite">
+            {tracing.split("").map((ch, i) => (
+              <motion.span
+                key={`${i}${ch}`}
+                initial={{ scale: 0.5, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                className="font-display grid h-5 w-4.5 place-items-center rounded bg-(--g-accent) text-[13px] font-bold text-(--g-accent-fg)"
+              >
+                {ch}
+              </motion.span>
+            ))}
           </span>
-          <span className="flex items-center gap-1.5 rounded-full bg-(--t-surface) px-3 py-1 font-semibold tabular-nums ring-1 ring-(--t-border)">
-            <ClockIcon />
-            {formatTime(elapsed)}
-          </span>
+        ) : (
+          <>
+            Theme <b className="font-semibold text-(--g-accent)">{level.theme}</b>
+            {level.hiddenStart && " · first letters hidden"}
+            {message ? <span className="text-(--g-text)"> · {message}</span> : solved.size === 0 && " · press a letter and drag to trace a word"}
+          </>
+        )
+      }
+      stats={
+        <>
+          <StatChip label="Time">{formatTime(elapsed)}</StatChip>
+          <BestChip stars={bestStars} />
+        </>
+      }
+      meter={
+        <div
+          className="flex min-h-10 flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-xl bg-(--g-surface) px-3 py-2 ring-1 ring-(--g-line)"
+          title={usedHint ? "Hint used: this run can earn 1 star" : `3 stars under ${formatTime(par3)}, 2 under ${formatTime(par2)}`}
+        >
+          {level.words.map((wd, k) => {
+            const found = solved.has(k);
+            const [col] = regionColor(k);
+            return (
+              <motion.div
+                key={k}
+                className="flex gap-0.5"
+                animate={lastFound === k && found ? { y: [0, -5, 0] } : {}}
+                transition={{ duration: 0.4 }}
+                aria-label={found ? wd.word : `${wd.word.length} letter word`}
+              >
+                {wd.word.split("").map((ch, i) => (
+                  <span
+                    key={i}
+                    className="font-display grid h-6 w-5 place-items-center rounded-[5px] text-[13px] font-bold text-white transition-colors"
+                    style={{ background: found ? col : "var(--g-surface-2)", transitionDelay: `${i * 40}ms` }}
+                  >
+                    {found ? ch : ""}
+                  </span>
+                ))}
+              </motion.div>
+            );
+          })}
         </div>
-      </div>
+      }
+      controls={
+        <>
+          <ShellButton icon={<IconGrid />} label="Levels" onClick={onLevels} />
+          <ShellButton icon={<UndoIcon />} label="Undo" onClick={undo} disabled={done || history.length === 0} />
+          <ShellButton icon={<IconBulb />} label="Hint" onClick={hint} disabled={done} />
+          <ShellButton icon={<IconRestart />} label="Restart" onClick={reset} disabled={done || (solved.size === 0 && !active)} />
+          <ShellButton icon={<IconSound muted={muted} />} label={muted ? "Muted" : "Sound"} onClick={onToggleMute} />
+        </>
+      }
+    >
+      <BoardFit aspect={level.w / level.h}>
+        <motion.div className="h-full w-full overflow-hidden rounded-2xl shadow-sm" animate={done ? { scale: [1, 1.03, 1] } : { scale: 1 }} transition={{ duration: 0.5 }}>
+          <Board level={level} region={region} solved={solved} active={active} wrong={wrong} flashStart={flashStart} hinted={hinted} done={done} onPointer={onPointer} />
+        </motion.div>
+      </BoardFit>
 
-      <div className="mt-4 flex items-center justify-center gap-2 text-sm">
-        <span className="text-(--t-muted)">Theme</span>
-        <span className="font-display rounded-full bg-(--t-accent) px-3 py-0.5 text-base font-semibold text-(--t-accent-fg)">{level.theme}</span>
-        {level.hiddenStart && <span className="text-xs text-(--t-muted)">· first letters hidden</span>}
-      </div>
-
-      <div className="relative mt-3">
-        <div className="mx-auto w-full" style={{ aspectRatio: `${level.w} / ${level.h}`, maxWidth: `min(100%, ${(54 * level.w) / level.h}dvh)` }}>
-          <motion.div className="h-full w-full overflow-hidden rounded-2xl shadow-sm" animate={done ? { scale: [1, 1.03, 1] } : { scale: 1 }} transition={{ duration: 0.5 }}>
-            <Board level={level} region={region} solved={solved} active={active} wrong={wrong} flashStart={flashStart} hinted={hinted} done={done} onPointer={onPointer} />
-          </motion.div>
-        </div>
-      </div>
-
-      {/* word being traced */}
-      <div className="mt-3 flex h-9 items-center justify-center gap-1" aria-live="polite">
-        {tracing.split("").map((ch, i) => (
-          <motion.span
-            key={`${i}${ch}`}
-            initial={{ scale: 0.5, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="font-display grid h-8 w-7 place-items-center rounded-md bg-(--t-accent) text-lg font-bold text-(--t-accent-fg)"
-          >
-            {ch}
-          </motion.span>
-        ))}
-        {!tracing && <span className="text-sm text-(--t-muted)">{message ?? (solved.size === 0 ? "Press a letter and drag to trace a word" : "")}</span>}
-      </div>
-
-      {/* word list */}
-      <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2.5">
-        {level.words.map((wd, k) => {
-          const found = solved.has(k);
-          const [col] = regionColor(k);
-          return (
-            <motion.div
-              key={k}
-              className="flex gap-0.5"
-              animate={lastFound === k && found ? { y: [0, -6, 0] } : {}}
-              transition={{ duration: 0.4 }}
-              aria-label={found ? wd.word : `${wd.word.length} letter word`}
-            >
-              {wd.word.split("").map((ch, i) => (
-                <span
-                  key={i}
-                  className="font-display grid h-7 w-6 place-items-center rounded-[5px] text-sm font-bold text-white transition-colors"
-                  style={{ background: found ? col : "var(--t-slot)", transitionDelay: `${i * 40}ms` }}
-                >
-                  {found ? ch : ""}
-                </span>
-              ))}
-            </motion.div>
-          );
-        })}
-      </div>
-
-      <div className="mt-2 h-5 text-center text-sm font-medium">
-        <AnimatePresence mode="wait">
-          {message && tracing && (
-            <motion.span key={message} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="text-(--t-accent)">
-              {message}
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </div>
-
-      <div className="mt-2 grid grid-cols-3 gap-2.5">
-        <ControlButton onClick={undo} disabled={done || history.length === 0} label="Undo">
-          <UndoIcon />
-        </ControlButton>
-        <ControlButton onClick={hint} disabled={done} label="Hint">
-          <IconBulb width={18} height={18} />
-        </ControlButton>
-        <ControlButton onClick={reset} disabled={done || (solved.size === 0 && !active)} label="Restart">
-          <IconRestart width={18} height={18} />
-        </ControlButton>
-      </div>
-      <p className="mt-2 text-center text-xs text-(--t-muted)">
-        {usedHint ? "Hint used: this run can earn 1 star." : `3 stars under ${formatTime(par3)} · 2 stars under ${formatTime(par2)}`}
-      </p>
-
-      <HowToPlay className="mt-6" defaultOpen={level.id <= 2} />
-
-      <AnimatePresence>
-        {result && (
-          <WinCard
-            key="win"
-            result={result}
-            bestMs={bestMs}
-            isLast={level.id >= total}
-            gradient={GRADIENT}
-            finalTitle="Wordsmith!"
-            extra={<div className="mt-2 text-sm text-(--t-muted)">{level.words.map((x) => x.word).join(" · ")}</div>}
-            onNext={onNext}
-            onLevels={onExit}
-          />
-        )}
-      </AnimatePresence>
-    </div>
+      <TimedWinSheet
+        result={result}
+        bestMs={bestMs}
+        isLast={isLast}
+        finalTitle="Wordsmith!"
+        extra={level.words.map((x) => x.word).join(" · ")}
+        onStar={() => sfx.click()}
+        onReplay={onReplay}
+        onNext={onNext}
+        onLevels={onLevels}
+      />
+    </GameShell>
   );
 }
