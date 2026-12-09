@@ -1,3 +1,5 @@
+import { LIVE_GAMES } from "@/games/registry";
+
 export const SITE = {
   name: "Oolo Games",
   /** Other names people search for. Used in structured data so search engines connect them to this site. */
@@ -18,23 +20,14 @@ export const SITE = {
     "oolo.live",
     "Oolo Live",
     "free online games",
+    "free puzzle games",
     "puzzle games",
     "brain games",
+    "logic puzzles",
     "browser games",
     "no download games",
-    "physics puzzle",
-    "Dig & Drop",
-    "Trail",
-    "number path puzzle",
-    "logic puzzle",
-    "Twofold",
-    "merge numbers puzzle",
-    "Wordwind",
-    "word puzzle",
-    "Parcel",
-    "rectangle puzzle",
-    "Stardrop",
-    "merge game",
+    "games to play on phone",
+    ...LIVE_GAMES.map((g) => g.title),
   ],
 };
 
@@ -58,6 +51,12 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What games can I play?",
-    a: "Right now you can play Dig & Drop, a physics puzzle where you dig tunnels through sand so coloured balls roll into matching jars (20 levels), Trail, a logic puzzle where you draw one line through every square of a grid, hitting the numbers in order (20 levels), Twofold, a number puzzle where you merge matching neighbours until one tile remains (20 levels), Wordwind, a word puzzle where you trace hidden themed words through every square of each region (20 levels), Parcel, a logic puzzle where you split the grid into rectangles that each hold one clue (20 levels), and Stardrop, a cosy drop-and-merge game where matching stars and planets grow all the way to the Sun (20 levels plus an endless Zen mode). More games are added regularly.",
+    a: `There are ${LIVE_GAMES.length} free games right now: ${LIVE_GAMES.map(
+      (g) => `${g.title} (${g.tags.slice(0, 2).join(", ").toLowerCase()}${g.levels ? `, ${g.levels} levels` : ""})`,
+    ).join("; ")}. More games are added regularly.`,
+  },
+  {
+    q: "What kinds of games are on Oolo?",
+    a: "Mostly puzzle and brain games: logic puzzles, number and maths puzzles, word puzzles, physics puzzles, spot-the-difference and observation games, plus a few relaxing merge and arcade games. Every game has levels that get harder as you go and saves your stars on your device.",
   },
 ];

@@ -1,19 +1,42 @@
 import Link from "next/link";
+import { LIVE_GAMES } from "@/games/registry";
+import { GAME_SEO } from "@/games/seo";
 import { SITE } from "@/lib/site";
 import BackToTop from "./BackToTop";
+import { fullFaq } from "./gameJsonLd";
 
-/** The "About / How to play / FAQ" section under every game, in one shared style. */
+/** Up to `n` other live games, most shared tags first (ties keep registry order). */
+function relatedGames(slug: string, n = 4) {
+  const self = LIVE_GAMES.find((g) => g.slug === slug);
+  const tags = new Set(self?.tags.filter((t) => t !== "Puzzle" && t !== "Brain") ?? []);
+  return LIVE_GAMES.filter((g) => g.slug !== slug)
+    .map((g, i) => ({ g, i, score: g.tags.filter((t) => tags.has(t)).length }))
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, n)
+    .map((x) => x.g);
+}
+
+const H2 = "font-display mt-12 text-2xl font-bold tracking-tight";
+
+/** The "About / Features / How to play / Tips / FAQ / More games" section under every game, in one shared style. */
 export default function GameAbout({
+  slug,
   name,
   description,
   howTo,
   faq,
 }: {
+  slug: string;
   name: string;
   description: string;
   howTo: string[];
   faq: { q: string; a: string }[];
 }) {
+  const seo = GAME_SEO[slug];
+  const questions = fullFaq(slug, faq);
+  const related = relatedGames(slug);
+  const entry = LIVE_GAMES.find((g) => g.slug === slug);
+
   return (
     <article id="about" className="scroll-mt-4 border-t border-(--s-line) bg-(--s-bg) px-5 py-14 text-(--s-text)">
       <div className="mx-auto max-w-2xl">
@@ -25,9 +48,45 @@ export default function GameAbout({
         </nav>
 
         <h2 className="font-display mt-4 text-3xl font-bold tracking-tight">About {name}</h2>
+        {seo && <p className="mt-2 text-sm font-semibold tracking-wide text-(--s-accent) uppercase">Free online {seo.kind}</p>}
         <p className="mt-3 text-lg text-(--s-sub)">{description}</p>
+        {seo?.intro.map((p) => (
+          <p key={p} className="mt-4 text-(--s-sub)">
+            {p}
+          </p>
+        ))}
 
-        <h2 className="font-display mt-10 text-2xl font-bold tracking-tight">How to play</h2>
+        {entry && (
+          <dl className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              ["Price", "Free"],
+              ["Levels", entry.levels ? String(entry.levels) : "Many"],
+              ["Players", "1"],
+              ["Plays on", "Phone, tablet, PC"],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-xl bg-(--s-surface) px-4 py-3 ring-1 ring-(--s-line)">
+                <dt className="text-xs text-(--s-sub)">{k}</dt>
+                <dd className="font-display mt-0.5 font-bold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        {seo && (
+          <>
+            <h2 className={H2}>Features</h2>
+            <ul className="mt-4 space-y-2">
+              {seo.features.map((f) => (
+                <li key={f} className="flex gap-3 text-(--s-sub)">
+                  <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-(--s-accent)" />
+                  <span>{f}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <h2 className={H2}>How to play {name}</h2>
         <ol className="mt-4 space-y-3">
           {howTo.map((s, i) => (
             <li key={s} className="flex gap-3 text-(--s-sub)">
@@ -40,9 +99,22 @@ export default function GameAbout({
         </ol>
         <BackToTop />
 
-        <h2 className="font-display mt-10 text-2xl font-bold tracking-tight">FAQ</h2>
+        {seo && (
+          <>
+            <h2 className={H2}>Tips and strategy</h2>
+            <ul className="mt-4 space-y-3">
+              {seo.tips.map((t) => (
+                <li key={t} className="rounded-xl bg-(--s-surface) px-4 py-3 text-(--s-sub) ring-1 ring-(--s-line)">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <h2 className={H2}>{name} FAQ</h2>
         <dl className="mt-4 divide-y divide-(--s-line) rounded-2xl ring-1 ring-(--s-line)">
-          {faq.map((f) => (
+          {questions.map((f) => (
             <div key={f.q} className="px-5 py-4">
               <dt className="font-semibold">{f.q}</dt>
               <dd className="mt-1 text-(--s-sub)">{f.a}</dd>
@@ -50,9 +122,28 @@ export default function GameAbout({
           ))}
         </dl>
 
+        {related.length > 0 && (
+          <>
+            <h2 className={H2}>More games like {name}</h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {related.map((g) => (
+                <li key={g.slug}>
+                  <Link
+                    href={`/games/${g.slug}`}
+                    className="block h-full rounded-xl bg-(--s-surface) px-4 py-3 ring-1 ring-(--s-line) transition hover:ring-(--s-accent)"
+                  >
+                    <span className="font-display font-bold text-(--s-text)">{g.title}</span>
+                    <span className="mt-1 block text-sm text-(--s-sub)">{g.tagline}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
         <p className="mt-10">
           <Link href="/#games" className="font-semibold text-(--s-accent) hover:underline">
-            ← More free games on {SITE.name}
+            ← All free games on {SITE.name}
           </Link>
         </p>
       </div>

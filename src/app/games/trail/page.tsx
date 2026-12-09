@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ACCENTS } from "@/components/game/accents";
 import GameAbout from "@/components/game/GameAbout";
+import { gameJsonLd } from "@/components/game/gameJsonLd";
 import GameTopBar from "@/components/game/GameTopBar";
 import TrailApp from "@/games/trail/TrailApp";
 import { SITE } from "@/lib/site";
@@ -9,7 +10,6 @@ const TITLE = "Trail: Number Path Puzzle";
 const DESCRIPTION =
   "Draw one line that fills every square of the grid and passes through the numbers in order. A free logic puzzle with 20 levels from 4×4 to 8×8, walls, hints and a timer. Play instantly in your browser.";
 const SHORT = "Draw one line through every square, hitting the numbers in order. 20 levels, free in your browser.";
-const URL = `${SITE.url}/games/trail`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -45,46 +45,6 @@ const FAQ = [
 ];
 
 export default function TrailPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "VideoGame",
-        "@id": `${URL}#game`,
-        name: "Trail",
-        url: URL,
-        description: "A logic puzzle: draw one line that fills every square of the grid and passes through the numbers in order.",
-        genre: ["Puzzle", "Logic"],
-        gamePlatform: ["Web browser", "Mobile", "Desktop"],
-        playMode: "SinglePlayer",
-        numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
-        applicationCategory: "Game",
-        operatingSystem: "Any",
-        image: `${URL}/opengraph-image`,
-        inLanguage: "en",
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
-        publisher: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
-          { "@type": "ListItem", position: 2, name: "Trail", item: URL },
-        ],
-      },
-      {
-        "@type": "HowTo",
-        name: "How to play Trail",
-        step: HOW_TO.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-      },
-    ],
-  };
-
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">Trail: number path puzzle</h1>
@@ -94,9 +54,14 @@ export default function TrailPage() {
           <TrailApp />
         </div>
       </div>
-      <GameAbout name="Trail" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
+      <GameAbout slug="trail" name="Trail" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: gameJsonLd({ slug: "trail", name: "Trail", description: "A logic puzzle: draw one line that fills every square of the grid and passes through the numbers in order.", genre: ["Puzzle", "Logic"], howTo: HOW_TO, faq: FAQ }),
+        }}
+      />
     </main>
   );
 }

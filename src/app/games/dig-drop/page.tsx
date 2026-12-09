@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import GameAbout from "@/components/game/GameAbout";
+import { gameJsonLd } from "@/components/game/gameJsonLd";
 import GameTopBar from "@/components/game/GameTopBar";
 import DigDropApp from "@/games/dig-drop/DigDropApp";
 import { DIG_DROP_ACCENT } from "@/games/dig-drop/theme";
@@ -9,7 +10,6 @@ const TITLE = "Dig & Drop: Sand Digging Ball Sort Puzzle";
 const DESCRIPTION =
   "Dig tunnels through the sand and guide every coloured ball into the matching jar. A free physics puzzle game with 20 levels from very easy to master. Play instantly in your browser.";
 const SHORT = "Dig the sand, sort the balls. 20 brain-teasing levels, free in your browser.";
-const URL = `${SITE.url}/games/dig-drop`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -43,46 +43,6 @@ const FAQ = [
 ];
 
 export default function DigDropPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "VideoGame",
-        "@id": `${URL}#game`,
-        name: "Dig & Drop",
-        url: URL,
-        description: "A physics puzzle game: dig tunnels in the sand so every coloured ball rolls into the matching jar.",
-        genre: ["Puzzle", "Physics"],
-        gamePlatform: ["Web browser", "Mobile", "Desktop"],
-        playMode: "SinglePlayer",
-        numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
-        applicationCategory: "Game",
-        operatingSystem: "Any",
-        image: `${URL}/opengraph-image`,
-        inLanguage: "en",
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
-        publisher: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
-          { "@type": "ListItem", position: 2, name: "Dig & Drop", item: URL },
-        ],
-      },
-      {
-        "@type": "HowTo",
-        name: "How to play Dig & Drop",
-        step: HOW_TO.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-      },
-    ],
-  };
-
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">Dig &amp; Drop: sand digging ball sort puzzle</h1>
@@ -90,9 +50,14 @@ export default function DigDropPage() {
         <GameTopBar name="Dig & Drop" />
         <DigDropApp />
       </div>
-      <GameAbout name="Dig & Drop" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
+      <GameAbout slug="dig-drop" name="Dig & Drop" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: gameJsonLd({ slug: "dig-drop", name: "Dig & Drop", description: "A physics puzzle game: dig tunnels in the sand so every coloured ball rolls into the matching jar.", genre: ["Puzzle", "Physics"], howTo: HOW_TO, faq: FAQ }),
+        }}
+      />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ACCENTS } from "@/components/game/accents";
 import GameAbout from "@/components/game/GameAbout";
+import { gameJsonLd } from "@/components/game/gameJsonLd";
 import GameTopBar from "@/components/game/GameTopBar";
 import StardropApp from "@/games/stardrop/StardropApp";
 import { SITE } from "@/lib/site";
@@ -9,7 +10,6 @@ const TITLE = "Stardrop: Cosy Planet Merge Game";
 const DESCRIPTION =
   "Drop little stars into a glass jar. When two of the same kind touch they merge into something bigger: stardust becomes a comet, a moon, planets and finally the Sun. A bright, satisfying merge game with big juicy pieces, real physics, Hammer and Swap power-ups, 20 long goal levels, an endless Zen mode and soft ambient sound. Play free in your browser.";
 const SHORT = "Drop, merge and grow from stardust to the Sun. 20 levels and an endless Zen mode, free in your browser.";
-const URL = `${SITE.url}/games/stardrop`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -47,46 +47,6 @@ const FAQ = [
 ];
 
 export default function StardropPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "VideoGame",
-        "@id": `${URL}#game`,
-        name: "Stardrop",
-        url: URL,
-        description: "A relaxing drop-and-merge physics game: combine matching stars and planets to grow from stardust to the Sun.",
-        genre: ["Puzzle", "Casual"],
-        gamePlatform: ["Web browser", "Mobile", "Desktop"],
-        playMode: "SinglePlayer",
-        numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
-        applicationCategory: "Game",
-        operatingSystem: "Any",
-        image: `${URL}/opengraph-image`,
-        inLanguage: "en",
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
-        publisher: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
-          { "@type": "ListItem", position: 2, name: "Stardrop", item: URL },
-        ],
-      },
-      {
-        "@type": "HowTo",
-        name: "How to play Stardrop",
-        step: HOW_TO.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-      },
-    ],
-  };
-
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">Stardrop: cosy planet merge game</h1>
@@ -96,9 +56,14 @@ export default function StardropPage() {
           <StardropApp />
         </div>
       </div>
-      <GameAbout name="Stardrop" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
+      <GameAbout slug="stardrop" name="Stardrop" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: gameJsonLd({ slug: "stardrop", name: "Stardrop", description: "A relaxing drop-and-merge physics game: combine matching stars and planets to grow from stardust to the Sun.", genre: ["Puzzle", "Casual"], howTo: HOW_TO, faq: FAQ }),
+        }}
+      />
     </main>
   );
 }

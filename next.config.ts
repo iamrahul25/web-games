@@ -19,6 +19,12 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // The standalone game pages under public/<game>/ are only shown inside /games/<slug>. Keep the bare files out
+        // of search results (thin duplicates) while still letting their content count for the page that embeds them.
+        source: "/:dir/index.html",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, indexifembedded" }],
+      },
+      {
         // The service worker must never be served stale, or installed apps keep an old copy.
         source: "/sw.js",
         headers: [

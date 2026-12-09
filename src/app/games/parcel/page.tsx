@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ACCENTS } from "@/components/game/accents";
 import GameAbout from "@/components/game/GameAbout";
+import { gameJsonLd } from "@/components/game/gameJsonLd";
 import GameTopBar from "@/components/game/GameTopBar";
 import ParcelApp from "@/games/parcel/ParcelApp";
 import { SITE } from "@/lib/site";
@@ -9,7 +10,6 @@ const TITLE = "Parcel: Rectangle Split Puzzle";
 const DESCRIPTION =
   "Split the grid into rectangles so each one holds exactly one clue. Clues show the shape (square, tall, wide or any) and sometimes the size. A free logic puzzle with 20 levels from 5×5 to 9×10, hints and a timer. Play instantly in your browser.";
 const SHORT = "Split the grid into rectangles, one clue in each. 20 levels, free in your browser.";
-const URL = `${SITE.url}/games/parcel`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -45,46 +45,6 @@ const FAQ = [
 ];
 
 export default function ParcelPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "VideoGame",
-        "@id": `${URL}#game`,
-        name: "Parcel",
-        url: URL,
-        description: "A logic puzzle: split the grid into rectangles so each holds exactly one clue matching its shape and size.",
-        genre: ["Puzzle", "Logic"],
-        gamePlatform: ["Web browser", "Mobile", "Desktop"],
-        playMode: "SinglePlayer",
-        numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
-        applicationCategory: "Game",
-        operatingSystem: "Any",
-        image: `${URL}/opengraph-image`,
-        inLanguage: "en",
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
-        publisher: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
-          { "@type": "ListItem", position: 2, name: "Parcel", item: URL },
-        ],
-      },
-      {
-        "@type": "HowTo",
-        name: "How to play Parcel",
-        step: HOW_TO.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-      },
-    ],
-  };
-
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">Parcel: rectangle split puzzle</h1>
@@ -94,9 +54,14 @@ export default function ParcelPage() {
           <ParcelApp />
         </div>
       </div>
-      <GameAbout name="Parcel" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
+      <GameAbout slug="parcel" name="Parcel" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: gameJsonLd({ slug: "parcel", name: "Parcel", description: "A logic puzzle: split the grid into rectangles so each holds exactly one clue matching its shape and size.", genre: ["Puzzle", "Logic"], howTo: HOW_TO, faq: FAQ }),
+        }}
+      />
     </main>
   );
 }

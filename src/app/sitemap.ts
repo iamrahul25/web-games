@@ -3,7 +3,7 @@ import { LIVE_GAMES } from "@/games/registry";
 import { SITE } from "@/lib/site";
 
 // Bump when site content meaningfully changes (a static lastmod is better than a fake "now").
-const LAST_UPDATED = new Date("2026-12-07");
+const LAST_UPDATED = new Date("2026-12-10");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [

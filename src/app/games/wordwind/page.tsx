@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ACCENTS } from "@/components/game/accents";
 import GameAbout from "@/components/game/GameAbout";
+import { gameJsonLd } from "@/components/game/gameJsonLd";
 import GameTopBar from "@/components/game/GameTopBar";
 import WordwindApp from "@/games/wordwind/WordwindApp";
 import { SITE } from "@/lib/site";
@@ -9,7 +10,6 @@ const TITLE = "Wordwind: Word Path Puzzle";
 const DESCRIPTION =
   "Every outlined region of the grid hides one word from the level theme. Trace each word letter by letter so it winds through every square of its region. A free word puzzle with 20 themed levels from 4×4 to 7×7, hints and a timer. Play instantly in your browser.";
 const SHORT = "Trace a hidden themed word through every square of each region. 20 levels, free in your browser.";
-const URL = `${SITE.url}/games/wordwind`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -45,46 +45,6 @@ const FAQ = [
 ];
 
 export default function WordwindPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "VideoGame",
-        "@id": `${URL}#game`,
-        name: "Wordwind",
-        url: URL,
-        description: "A word puzzle: trace a hidden themed word through every square of each outlined region of a letter grid.",
-        genre: ["Puzzle", "Word"],
-        gamePlatform: ["Web browser", "Mobile", "Desktop"],
-        playMode: "SinglePlayer",
-        numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
-        applicationCategory: "Game",
-        operatingSystem: "Any",
-        image: `${URL}/opengraph-image`,
-        inLanguage: "en",
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
-        publisher: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
-          { "@type": "ListItem", position: 2, name: "Wordwind", item: URL },
-        ],
-      },
-      {
-        "@type": "HowTo",
-        name: "How to play Wordwind",
-        step: HOW_TO.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-      },
-    ],
-  };
-
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">Wordwind: word path puzzle</h1>
@@ -94,9 +54,14 @@ export default function WordwindPage() {
           <WordwindApp />
         </div>
       </div>
-      <GameAbout name="Wordwind" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
+      <GameAbout slug="wordwind" name="Wordwind" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: gameJsonLd({ slug: "wordwind", name: "Wordwind", description: "A word puzzle: trace a hidden themed word through every square of each outlined region of a letter grid.", genre: ["Puzzle", "Word"], howTo: HOW_TO, faq: FAQ }),
+        }}
+      />
     </main>
   );
 }

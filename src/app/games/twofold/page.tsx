@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ACCENTS } from "@/components/game/accents";
 import GameAbout from "@/components/game/GameAbout";
+import { gameJsonLd } from "@/components/game/gameJsonLd";
 import GameTopBar from "@/components/game/GameTopBar";
 import TwofoldApp from "@/games/twofold/TwofoldApp";
 import { SITE } from "@/lib/site";
@@ -9,7 +10,6 @@ const TITLE = "Twofold: Merge Numbers Puzzle";
 const DESCRIPTION =
   "Drag a tile onto a matching neighbour to merge them into one tile of double value. Plan your merges so the whole board folds into a single tile. A free number puzzle with 20 levels from 3×3 to 6×5, hints and a timer. Play instantly in your browser.";
 const SHORT = "Merge matching neighbours until one tile remains. 20 levels, free in your browser.";
-const URL = `${SITE.url}/games/twofold`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -45,46 +45,6 @@ const FAQ = [
 ];
 
 export default function TwofoldPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "VideoGame",
-        "@id": `${URL}#game`,
-        name: "Twofold",
-        url: URL,
-        description: "A number puzzle: merge matching neighbouring tiles, doubling their value, until one tile remains.",
-        genre: ["Puzzle", "Logic"],
-        gamePlatform: ["Web browser", "Mobile", "Desktop"],
-        playMode: "SinglePlayer",
-        numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
-        applicationCategory: "Game",
-        operatingSystem: "Any",
-        image: `${URL}/opengraph-image`,
-        inLanguage: "en",
-        isAccessibleForFree: true,
-        offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
-        publisher: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
-      },
-      {
-        "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
-          { "@type": "ListItem", position: 2, name: "Twofold", item: URL },
-        ],
-      },
-      {
-        "@type": "HowTo",
-        name: "How to play Twofold",
-        step: HOW_TO.map((text, i) => ({ "@type": "HowToStep", position: i + 1, text })),
-      },
-      {
-        "@type": "FAQPage",
-        mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
-      },
-    ],
-  };
-
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">Twofold: merge numbers puzzle</h1>
@@ -94,9 +54,14 @@ export default function TwofoldPage() {
           <TwofoldApp />
         </div>
       </div>
-      <GameAbout name="Twofold" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
+      <GameAbout slug="twofold" name="Twofold" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />
 
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: gameJsonLd({ slug: "twofold", name: "Twofold", description: "A number puzzle: merge matching neighbouring tiles, doubling their value, until one tile remains.", genre: ["Puzzle", "Logic"], howTo: HOW_TO, faq: FAQ }),
+        }}
+      />
     </main>
   );
 }

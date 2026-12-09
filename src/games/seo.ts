@@ -1,0 +1,541 @@
+/**
+ * Long-form, crawlable content shown under each game (and mirrored in its structured data).
+ * Keep it factual: describe only what the game really does. Every game in the registry should have an entry.
+ */
+export interface GameSeo {
+  /** What kind of game this is, in a few words, e.g. "logic puzzle". Used in headings and structured data. */
+  kind: string;
+  /** Two or three short paragraphs that go beyond the meta description. */
+  intro: string[];
+  features: string[];
+  tips: string[];
+  /** Extra questions, added after the page's own FAQ. */
+  faq: { q: string; a: string }[];
+}
+
+export const GAME_SEO: Record<string, GameSeo> = {
+  "dig-drop": {
+    kind: "physics puzzle",
+    intro: [
+      "Dig & Drop is a sand-digging puzzle where gravity does the work. Each level starts with coloured balls resting in a bank of sand and matching jars waiting below. Your finger is the shovel: carve a tunnel and the balls roll, bounce and drop along the path you leave behind.",
+      "The challenge is routing. Two colours often share the same slope, so a careless tunnel can send a red ball into the blue jar. Good runs use short, clean tunnels that split the colours apart at just the right moment.",
+    ],
+    features: [
+      "20 hand-made levels, from very easy warm-ups to master puzzles",
+      "Real ball physics: balls roll, bounce and pile up in the tunnels you dig",
+      "Up to three stars per level for digging as little sand as possible",
+      "Hint button that shows a path that works",
+      "Plays with touch or mouse on phone, tablet and computer",
+    ],
+    tips: [
+      "Look at where every ball will end up before you dig. The first cut often decides the whole level.",
+      "Dig in short strokes. A small gap lets one ball through while the others wait.",
+      "Use slopes rather than straight drops when you need a ball to travel sideways.",
+      "For three stars, aim for the shortest tunnel that still works. Restart and try a tighter route once you know the solution.",
+    ],
+    faq: [
+      { q: "What kind of game is Dig & Drop?", a: "It is a physics puzzle game, in the family of sand-digging and ball-sorting puzzles, where you dig tunnels so coloured balls roll into matching jars." },
+      { q: "Is Dig & Drop good for kids?", a: "Yes. The early levels are simple enough for children, and there is no chat, no text input and no account." },
+    ],
+  },
+
+  trail: {
+    kind: "number path logic puzzle",
+    intro: [
+      "Trail is a one-line logic puzzle. Start on the 1 and draw a single path that visits every square of the grid exactly once, passing through 2, 3, 4 and onwards in order, and finishing on the highest number.",
+      "It sounds simple, but the numbers and walls quickly force your hand. Corners, dead ends and narrow corridors each allow only a few ways in and out, and spotting those forced moves is the heart of the puzzle. Every level has exactly one solution.",
+    ],
+    features: [
+      "20 levels in four groups: Easy, Medium, Hard and Expert",
+      "Grids from 4×4 up to 8×8, with walls on harder boards",
+      "Every puzzle checked by a solver to have exactly one answer",
+      "Timer, hints and up to three stars per level",
+      "Arrow-key controls on a computer, drag controls on touch screens",
+    ],
+    tips: [
+      "Start with corners. A corner square has only two neighbours, so the path must go in one side and out the other.",
+      "Count the squares between consecutive numbers. If 4 and 5 are far apart, the path between them has to wander.",
+      "Walls create corridors. A square boxed in on three sides must be the end of a turn, so plan around it early.",
+      "Don't leave single squares stranded. If a move cuts off a pocket the trail can't come back to, undo it.",
+    ],
+    faq: [
+      { q: "What kind of puzzle is Trail?", a: "Trail is a number path puzzle, sometimes called a one-line or Hamiltonian path puzzle: you draw one line through every square while visiting the numbers in order." },
+      { q: "Is Trail hard?", a: "The Easy levels take a minute or two. Expert levels on 8×8 grids with walls are a real logic test for puzzle fans." },
+    ],
+  },
+
+  twofold: {
+    kind: "number merge puzzle",
+    intro: [
+      "Twofold is a calm number puzzle about folding a board down to one tile. Drag a tile onto a neighbour that shows the same number and they merge into a single tile worth double. The square you dragged from is left empty, and tiles never slide to fill the gaps.",
+      "Because nothing moves on its own, the order of your merges matters. Merge the wrong pair first and a lonely tile can end up stranded with no matching neighbour. Each level is a small planning problem that rewards thinking two or three moves ahead.",
+    ],
+    features: [
+      "20 levels on boards from 3×3 to 6×5",
+      "Every level can be solved, and Hint shows a winning next merge",
+      "Undo and restart at any time",
+      "Timer and up to three stars per level",
+      "Drag or tap controls on phone, tablet and computer",
+    ],
+    tips: [
+      "Look for tiles with only one possible partner and merge those first.",
+      "Keep empty squares in mind: a gap can cut a tile off from the rest of the board.",
+      "Work from the edges inward. Tiles in the middle have more neighbours, so they stay flexible for longer.",
+      "Think about the final tile. Big tiles need to end up next to each other, so build them close together.",
+    ],
+    faq: [
+      { q: "Is Twofold like 2048?", a: "Both games double numbers by merging matching tiles, but Twofold is a fixed puzzle with no random new tiles and no sliding. Each level has a set board that you must fold into one tile." },
+      { q: "Is Twofold good for practising maths?", a: "It is a light way to practise doubling and powers of two, and mostly a planning puzzle." },
+    ],
+  },
+
+  wordwind: {
+    kind: "themed word puzzle",
+    intro: [
+      "Wordwind mixes a word search with a path puzzle. The grid is split into outlined regions, and each region hides one word from the level's theme. Trace the word letter by letter so it winds through every square of its region exactly once.",
+      "Knowing the theme helps you guess the word, and the shape of the region helps you find the route. On Expert levels the starting letters are no longer circled, so you also have to work out where each word begins.",
+    ],
+    features: [
+      "20 themed levels on grids from 4×4 to 7×7",
+      "Every word follows its region's shape, moving up, down, left or right",
+      "Expert levels with hidden starting letters",
+      "Hints, a timer and up to three stars per level",
+      "Plays with touch or mouse on any device",
+    ],
+    tips: [
+      "Read the theme first, then count the squares in each region. That tells you the word's length.",
+      "Find rare letters like Q, Z, X or J. They usually narrow the word down fast.",
+      "Narrow parts of a region often force the path. Trace those sections in your head before you start.",
+      "If a word shakes and clears, the letters were right but the route was wrong. Try entering the region from another side.",
+    ],
+    faq: [
+      { q: "Is Wordwind good for vocabulary?", a: "Yes. Each level has a theme, so you practise spelling and recalling related words while you solve." },
+      { q: "What language is Wordwind in?", a: "Wordwind is in English." },
+    ],
+  },
+
+  parcel: {
+    kind: "rectangle logic puzzle",
+    intro: [
+      "Parcel is a grid-dividing logic puzzle. Split the whole board into rectangles so that each rectangle holds exactly one clue. A clue's outline tells you the patch shape (square, tall, wide or any) and a number, when shown, gives its exact size in squares.",
+      "The fun is in deduction. Clues near the edges or close together leave only a few possible rectangles, and each patch you place removes options for its neighbours. Every level has exactly one solution, so careful logic always finds it without guessing.",
+    ],
+    features: [
+      "20 levels on grids from 5×5 up to 9×10",
+      "Shape clues and size clues that combine in tricky ways",
+      "Every puzzle has exactly one answer",
+      "Hints, a timer and up to three stars per level",
+      "Drag to draw rectangles on touch screens or with a mouse",
+    ],
+    tips: [
+      "Start with clues that have a size and are boxed in by the edge or other clues. They often have only one fit.",
+      "A square clue with a number like 9 must be exactly 3×3. Use that to place big patches early.",
+      "Look for squares that only one clue can reach. Those squares belong to that clue's patch.",
+      "Tall and wide clues can't be squares, which rules out more options than you might expect.",
+    ],
+    faq: [
+      { q: "What kind of puzzle is Parcel?", a: "Parcel is a rectangle-division logic puzzle, related to puzzles known as Shikaku, with extra shape clues for square, tall and wide patches." },
+      { q: "Do I need to guess in Parcel?", a: "No. Every level has one solution that you can reach by logic alone." },
+    ],
+  },
+
+  "lumen-board": {
+    kind: "circuit rotation puzzle",
+    intro: [
+      "Lumen Board is a circuit puzzle on a glowing green board. Each tile carries a piece of copper wire. Tap a tile to turn it and route power from the plug through the wires until every light bulb switches on.",
+      "Powered wires glow with flowing current and bulbs light up with a burst of sparks, so you always see how far the power reaches. Later boards add spare wires that lead nowhere, put there to mislead you, so finding the one true circuit takes real thought.",
+    ],
+    features: [
+      "20 levels on boards from 3×3 up to 8×9",
+      "Live current: powered wires glow so you can follow the circuit",
+      "Undo and hints that turn one wrong tile into place",
+      "Par move counts and up to three stars per level",
+      "Tap to turn clockwise, right-click to turn the other way",
+    ],
+    tips: [
+      "Start at the plug and work outward. Only the tiles touching live wire matter at first.",
+      "Bulbs are dead ends. Each one needs exactly one wire pointing into it, which often fixes its neighbour.",
+      "Edge and corner tiles can't point off the board, so they have fewer useful positions.",
+      "Ignore spare wires until the end. If a tile can't help power any bulb, it is probably a decoy.",
+    ],
+    faq: [
+      { q: "What kind of game is Lumen Board?", a: "It is a rotate-the-tiles circuit puzzle, similar to pipe and wire-connecting puzzles, where you turn wire tiles to carry power to every bulb." },
+      { q: "Can I turn tiles the other way?", a: "Yes. A tap or left-click turns a tile clockwise, and a right-click on a computer turns it anticlockwise." },
+    ],
+  },
+
+  "tumble-brick": {
+    kind: "3D block-rolling puzzle",
+    intro: [
+      "Tumble Brick is a 3D block-rolling puzzle. You control a tall brick on a floating path of tiles. Each move tips it over onto its next side, so it alternates between standing up on one tile and lying down across two. Drop it into the glowing hole standing upright to clear the level.",
+      "That simple tipping rule makes every move count. You need to arrive at the hole in exactly the right orientation, and later levels add fragile tiles that crack under a standing brick, lava, crumbling sand, one-way arrows, switches that flip bridges and portals.",
+    ],
+    features: [
+      "25 levels of rolling, tipping and planning in 3D",
+      "Fragile tiles, lava, crumbling floors, one-way arrows, switches and portals",
+      "Falling off only takes you back one step, so mistakes are cheap",
+      "Arrow keys, WASD, swipes or an on-screen pad",
+      "Plays on phone, tablet and computer",
+    ],
+    tips: [
+      "Work backwards from the hole. Ask which tile and which orientation you need to be on one move before.",
+      "Rolling a lying brick along its long side keeps it lying down. Use that to adjust your position without standing up.",
+      "Stay lying down on cracked orange tiles. Only a standing brick breaks them.",
+      "Before stepping on a switch, check which bridges it flips, and remember X switches only work when the brick lands standing up.",
+    ],
+    faq: [
+      { q: "What kind of game is Tumble Brick?", a: "It is a 3D block-rolling puzzle: you tip a tall brick across tiles and drop it upright into a hole." },
+      { q: "What controls does Tumble Brick use?", a: "Use the arrow keys or WASD on a keyboard, swipe on a touch screen, or tap the on-screen pad." },
+    ],
+  },
+
+  glaze: {
+    kind: "relaxing loop puzzle",
+    intro: [
+      "Glaze is a slow, calming puzzle with the look of painted blue-and-white porcelain. Every tile carries a piece of curved cobalt line. Rotate the tiles until each line end meets another and the whole pattern forms closed loops, and the plate fires into gold.",
+      "Lines with a loose end are drawn lighter, so you can see at a glance what is still unfinished. Later plates add pinned tiles that can't turn, tiles that spin half a circle per tap, and twin tiles that turn together.",
+    ],
+    features: [
+      "25 plates on grids from 3×4 up to 8×12",
+      "Pinned, double-turn and twin tiles in later levels",
+      "Loose ends drawn lighter so progress is easy to read",
+      "Every level built from a finished pattern, so every level is solvable",
+      "Par move counts and up to three stars per level",
+    ],
+    tips: [
+      "Start at the edges. A line can never point off the plate, which fixes many edge tiles straight away.",
+      "Watch the lighter lines. They show exactly which ends are still loose, so you know where to look next.",
+      "Solve pinned tiles' neighbours first, since a pinned tile tells you exactly where its lines must go.",
+      "For twin tiles, find a turn that suits both tiles before you tap.",
+    ],
+    faq: [
+      { q: "What kind of game is Glaze?", a: "Glaze is a rotate-the-tiles loop puzzle: you turn tiles of curved lines until every line joins into a closed loop." },
+      { q: "Is Glaze timed?", a: "No. There is no clock. Stars come from matching the par move count without hints." },
+    ],
+  },
+
+  "sprout-splash": {
+    kind: "water physics puzzle",
+    intro: [
+      "Sprout Splash is a water-flow puzzle. A thirsty sprout waits in a pot at the bottom of the dirt and a pool of water sits above it. Drag your finger to dig a tunnel and the water starts flowing the moment your tunnel reaches it.",
+      "Water only runs down and sideways, so the route has to slope the right way around solid rock. Collect golden flowers along the path for extra stars, and steer clear of hazards: moss that soaks up water, toxic ooze that wilts the sprout, and lava that turns water to stone.",
+    ],
+    features: [
+      "30 levels that grow steadily harder",
+      "Flowing water physics that follows the tunnels you dig",
+      "Golden flowers to collect for up to three stars",
+      "Moss, toxic ooze, tap-to-open gates and lava",
+      "Plays with touch or mouse on any device",
+    ],
+    tips: [
+      "Plan the full route before you touch the water. Once it flows, it doesn't wait.",
+      "Avoid empty caves and dead ends. They fill with water before any reaches the pot.",
+      "Dig a gentle downward slope past each flower instead of a straight drop.",
+      "Keep tunnels away from moss and ooze, and close gates until the water is ready to go through.",
+    ],
+    faq: [
+      { q: "How many levels does Sprout Splash have?", a: "There are 30 levels. New hazards such as moss, ooze, gates and lava are added as you go." },
+      { q: "How do I get three stars in Sprout Splash?", a: "Fill the sprout's pot and lead the water past all three golden flowers on the way." },
+    ],
+  },
+
+  "neon-link": {
+    kind: "connect-the-dots line puzzle",
+    intro: [
+      "Neon Link is a glowing connect-the-dots puzzle. Draw a line between each pair of matching coloured dots, without letting lines cross, until every pair is linked and every cell on the board is filled.",
+      "Boards grow from a gentle 5×5 to a dense 12×12. Later levels add dark holes you can't use, walls between cells, bridges where one line passes over another, and colour gates that let only one colour through.",
+    ],
+    features: [
+      "30 levels on boards from 5×5 up to 12×12",
+      "Walls, holes, bridges and colour gates in later levels",
+      "Every level checked to be solvable",
+      "Bright neon look with smooth drawing on touch screens",
+      "Up to three stars for drawing each line once with no hints",
+    ],
+    tips: [
+      "Connect pairs that sit next to each other or along an edge first. They rarely have more than one good route.",
+      "Run lines along the border. Hugging the edge leaves more room in the middle.",
+      "Every cell must be filled, so if a line leaves an empty pocket no other line can reach, reroute it.",
+      "On bridges, remember both directions must be used. Plan which colour goes over and which goes under.",
+    ],
+    faq: [
+      { q: "What kind of puzzle is Neon Link?", a: "Neon Link is a connect-the-dots line puzzle, related to the classic Numberlink puzzle, where matching pairs are joined by lines that fill the whole board." },
+      { q: "Do I have to fill every cell?", a: "Yes. A level is solved only when every pair is connected and no empty cell is left." },
+    ],
+  },
+
+  "loop-line": {
+    kind: "train timing puzzle",
+    intro: [
+      "Loop Line is a puzzle about timing trains. Draw rails from each numbered station to the station of the same colour, then press Go. Every train sets off at the same moment and at the same speed, and none of them may touch.",
+      "Rails are allowed to cross, so the real puzzle is time. If two trains would reach a crossing together, draw a loop or a longer route to make one of them wait. Later levels add rocks, trees and ponds, express and slow trains, and grey patrol trains that circle forever.",
+    ],
+    features: [
+      "25 levels of track drawing and timing",
+      "Train length matters: longer trains take longer to clear a crossing",
+      "Express and slow trains, obstacles and patrol trains",
+      "Arrival times shown next to each destination",
+      "Fewer rails for more stars, and a crash just sends you back to edit",
+    ],
+    tips: [
+      "Draw the most direct route first, press Go, and watch where the crash happens.",
+      "Delay the shorter train, not the longer one. A small loop adds just enough time.",
+      "Check the arrival times. If two trains reach a crossing at the same time, one needs a detour.",
+      "Patrol trains repeat the same circuit, so time your crossings for when they are on the far side.",
+    ],
+    faq: [
+      { q: "Can trains cross each other's tracks in Loop Line?", a: "Yes. Rails may cross, but two trains must never touch, so you have to time when each train passes each crossing." },
+      { q: "What do the numbers on the stations mean?", a: "The number is the train's length. Longer trains take longer to pass through a crossing." },
+    ],
+  },
+
+  "still-bug": {
+    kind: "observation game",
+    intro: [
+      "Still Bug is an observation game that tests your attention. The board is covered with detailed insects: houseflies, ladybugs, ants, beetles, bees and mosquitoes. Every one of them twitches, flicks an antenna, buzzes its wings or cleans its legs, except one. Find the bug that never moves before the clock runs out.",
+      "Moving bugs pause between movements, so a quick glance isn't enough. Later levels add decoys that barely move, tiny bugs, a drifting camera, crawling insects and moments when every bug freezes at once.",
+    ],
+    features: [
+      "30 levels with big and tiny insects",
+      "Near-still decoys, a drifting camera and crawling bugs",
+      "Moments where every bug freezes at once",
+      "A hint that circles the area the still bug is in",
+      "Up to three stars for finding it quickly",
+    ],
+    tips: [
+      "Don't tap straight away. Watch the board for a few seconds and let the moving bugs show themselves.",
+      "Scan in sections, such as row by row, instead of looking at the whole board at once.",
+      "Watch legs and antennae, not just wings. Decoys often move only one small part.",
+      "A wrong tap costs 5 seconds, so be sure before you tap.",
+    ],
+    faq: [
+      { q: "What kind of game is Still Bug?", a: "It is an observation and attention game, a kind of spot-the-odd-one-out where you find the one insect that never moves." },
+      { q: "Is Still Bug scary for people who dislike insects?", a: "The insects are drawn in a friendly, detailed style and stay small on the board, but every level is full of bugs, so it may not suit everyone." },
+    ],
+  },
+
+  "fair-slice": {
+    kind: "timing and cutting game",
+    intro: [
+      "Fair Slice is a tap-to-cut timing game. A knife circles a cake, pizza or roti, and you tap to slice where the knife is. The goal is to make every piece the same size. When you finish, each piece shows its share so you see exactly how fair you were.",
+      "There are 14 foods and 45 levels, from two slices to ten. Later levels add reversing and speeding knives, spinning plates, off-centre cuts, cut lines that disappear, candles you must not cut, and shapes like a heart cake and a cheese wedge.",
+    ],
+    features: [
+      "45 levels with 14 different foods",
+      "From 2 slices up to 10",
+      "Reversing and speeding knives, spinning plates and off-centre cuts",
+      "Each piece's share shown at the end",
+      "A Guide option with dashed cut lines for practice",
+    ],
+    tips: [
+      "For round foods, divide 360° by the number of slices. Four slices means a cut every quarter turn.",
+      "Watch one full lap of the knife first to get a feel for its speed before you tap.",
+      "Use your first cut as a reference point and count the gaps from there.",
+      "On off-centre levels, slices near the pin need wider angles than slices far from it.",
+    ],
+    faq: [
+      { q: "What foods are in Fair Slice?", a: "There are 14 foods, including cakes, pizza and roti, plus special shapes such as a heart cake and a cheese wedge." },
+      { q: "Is Fair Slice a timing game or a puzzle?", a: "Both. You need good timing to tap at the right moment, and later levels need thought about angles and areas." },
+    ],
+  },
+
+  "critter-crate": {
+    kind: "cute block-fitting puzzle",
+    intro: [
+      "Critter Crate is a block-fitting puzzle with a cuddly twist. Every piece is a squishy animal: foxes, pandas, frogs, piggies, penguins, tigers and more. Drag them off the shelf and into the cardboard crate until every square is filled.",
+      "The critters blink, watch your finger, squish when they land and fall asleep once they're settled. Puzzles grow from three critters to twelve, with bigger crates and, from level 16, critters you need to turn to fit.",
+    ],
+    features: [
+      "45 levels, from 3 critters up to 12",
+      "Animated animal pieces that react as you play",
+      "Bigger crates and turnable critters in later levels",
+      "Every level checked to be solvable",
+      "Hints that place one critter in its spot",
+    ],
+    tips: [
+      "Place the biggest and most awkward critters first. Small ones fill gaps at the end.",
+      "Fill corners and edges early. Open space in the middle is easier to work with.",
+      "Look for squares only one critter can fit into, and place that critter first.",
+      "If a single empty square is left, at least one critter is in the wrong place. Move a neighbour, not just the last piece.",
+    ],
+    faq: [
+      { q: "What kind of puzzle is Critter Crate?", a: "It is a block-fitting or polyomino puzzle, like a jigsaw made of animal-shaped blocks that must fill a box exactly." },
+      { q: "Is Critter Crate good for kids?", a: "Yes. The cute animals and simple drag-and-drop controls suit children, while the later levels challenge adults too." },
+    ],
+  },
+
+  "snip-island": {
+    kind: "swipe-to-cut logic puzzle",
+    intro: [
+      "Snip Island is a logic puzzle you solve with a swipe. Wolves and foxes share a little island with lambs, bunnies and chicks. Swipe across the sea to cut the island into pieces, so no hungry predator is left on the same piece as something it eats.",
+      "Wolves eat lambs and bunnies, and foxes eat chicks and bunnies. You can't cut through an animal or a rock, and you only have a few cuts, so each line has to separate as many animals as possible. Later levels add animals that wander.",
+    ],
+    features: [
+      "45 levels, from one cut to four",
+      "Wolves, foxes, lambs, bunnies and chicks with different food rules",
+      "Rocks to cut around and animals that wander",
+      "Every level checked to be solvable",
+      "Three stars for the fewest cuts with no hint",
+    ],
+    tips: [
+      "Find each predator's prey first. Animals that are safe together can stay on the same piece.",
+      "Look for one long cut that separates several pairs at once.",
+      "Bunnies are eaten by both wolves and foxes, so they usually need a piece of their own.",
+      "Cuts can be angled. A diagonal line often slips between animals a straight one would hit.",
+    ],
+    faq: [
+      { q: "Which animals eat which in Snip Island?", a: "Wolves eat lambs and bunnies. Foxes eat chicks and bunnies. All other pairs are safe together." },
+      { q: "How do I cut the island?", a: "Swipe across the island, starting and ending in the water. The line turns red if it would pass through an animal or a rock." },
+    ],
+  },
+
+  "picto-sums": {
+    kind: "picture maths brain teaser",
+    intro: [
+      "Picto Sums is a collection of picture maths brain teasers. Fruits, sweets, critters, toys and plants each stand for a number. Use the equations to work out what each picture is worth, then solve the final line.",
+      "Like the puzzles that go viral online, they hide small tricks: a picture of two bananas is worth twice as much as one, and × comes before +. With 100 levels from Easy to Genius, it's a quick daily workout for logic and arithmetic.",
+    ],
+    features: [
+      "100 levels from Easy to Genius",
+      "Fruits, sweets, critters, toys and plants as number symbols",
+      "Hidden tricks like counting groups and order of operations",
+      "On-screen number pad for answers",
+      "Three stars for solving in one or two tries without hints",
+    ],
+    tips: [
+      "Start with the line that uses only one kind of picture. It gives you a value straight away.",
+      "Count carefully. Pictures can show two or three of something, and that changes their value.",
+      "Do × and ÷ before + and −, just like real maths.",
+      "Check the last line closely. It often uses a slightly different picture from the ones above.",
+    ],
+    faq: [
+      { q: "Is Picto Sums good for kids learning maths?", a: "Yes. The Easy levels use simple addition with pictures, and later levels practise multiplication and order of operations." },
+      { q: "What is the trick in picture maths puzzles?", a: "Most tricks are counting the items in each picture carefully and doing multiplication before addition." },
+    ],
+  },
+
+  "brick-breach": {
+    kind: "satisfying brick-breaker",
+    intro: [
+      "Brick Breach is a brick-breaker with a twist. A giant wall of tiny bricks has a channel carved into it, shaped like a letter or a number, with a narrow gap at the door. Bounce the ball through the gap, past the yellow key bricks, and watch it carve lines through the whole wall.",
+      "Getting in is the skill. Once the ball is through, it smashes every brick it passes for a very satisfying clear. Split it with ×2 and ×3 boosters, and take on narrower doors, roof hatches and trickier shapes across 30 levels.",
+    ],
+    features: [
+      "30 levels with letter and number shaped channels",
+      "Giant walls of tiny bricks that shatter in long lines",
+      "×2 and ×3 ball-splitting boosters",
+      "Narrow doors and roof hatches in later levels",
+      "Smooth paddle control with touch or mouse",
+    ],
+    tips: [
+      "Hit the ball with the edge of the paddle for a sharper angle into the narrow gap.",
+      "Save ×2 and ×3 until a ball is inside the wall. Split balls inside do far more damage.",
+      "Watch the ball's path out of the channel. Keep the paddle under where it will come back down.",
+      "For three stars, focus on not dropping a ball rather than clearing fast.",
+    ],
+    faq: [
+      { q: "What kind of game is Brick Breach?", a: "It is an arcade brick-breaker, a breakout-style game where you bounce a ball with a paddle to clear a wall of bricks." },
+      { q: "What do ×2 and ×3 do?", a: "They split every ball on screen into two or three. They work best once a ball is already inside the wall." },
+    ],
+  },
+
+  "double-take": {
+    kind: "spot-the-difference game",
+    intro: [
+      "Double Take is a relaxing spot-the-difference game with 40 hand-drawn scenes: a sunny park, a cosy kitchen, a candy table, the beach, outer space, a farm, a picnic, under the sea, a bedroom, a town street, a desk and a train station.",
+      "Compare the two pictures and tap each change you find. The first scenes have three differences and the last have up to ten, including missing things, new colours, tiny details and sneaky flips.",
+    ],
+    features: [
+      "40 hand-drawn scenes in 12 settings",
+      "From 3 differences up to 10 per picture",
+      "Missing objects, new colours, small details and mirrored flips",
+      "A magnifier hint that circles one difference",
+      "Tap either picture to mark a difference in both",
+    ],
+    tips: [
+      "Split the picture into quarters and compare one quarter at a time.",
+      "Check colours separately from shapes. Colour changes are easy to miss when you look for missing objects.",
+      "Look for flips: objects that face the other way, like a cup handle or a bird.",
+      "Look at the edges and the background. Differences often hide away from the main subject.",
+    ],
+    faq: [
+      { q: "Is Double Take good for kids?", a: "Yes. The bright, friendly scenes and simple tap controls suit all ages, and the early pictures have only three differences." },
+      { q: "What kinds of differences are there?", a: "Missing or extra objects, changed colours, small details and things flipped to face the other way." },
+    ],
+  },
+
+  "cable-fix": {
+    kind: "wire-connecting puzzle",
+    intro: [
+      "Cable Fix is a wire-connecting puzzle. A cable has been cut in two, and each pin on one end needs to be joined to the pin of the same colour. Draw wires to rejoin them, without crossing other wires, touching the wrong pin or passing through the cable.",
+      "The catch is space. Pins sit in tight rows, so some wires have to go the long way around the outside of a cable end. Later levels bring up to four cables and eight colours, four-way junctions, metal plates and clipped wires that can't be moved.",
+    ],
+    features: [
+      "40 levels with up to 8 colours and 4 cables",
+      "Junctions, metal plates and fixed clipped wires",
+      "Every level checked to be solvable",
+      "Hint draws one wire of the solution",
+      "Three stars for no hints and 2 redraws or fewer",
+    ],
+    tips: [
+      "Connect the pins closest to each other first. Short wires rarely block anything.",
+      "Pins in the middle of a row usually need to go around the outside. Leave room for them.",
+      "Route long wires wide. Hugging the cable leaves no space for the wires that come later.",
+      "Count the colours on each side. If a colour is trapped between others, decide its route before theirs.",
+    ],
+    faq: [
+      { q: "What kind of puzzle is Cable Fix?", a: "It is a wire-connecting line puzzle, like connect-the-colours puzzles, where you join matching pins without crossing wires." },
+      { q: "Can wires cross in Cable Fix?", a: "No. Wires can't cross each other, touch a pin of another colour or pass through a cable, bolt or plate." },
+    ],
+  },
+
+  "sizzle-sort": {
+    kind: "match-3 sorting puzzle",
+    intro: [
+      "Sizzle Sort is a sorting puzzle set at a busy night-market grill. Drag skewers from grill to grill and line up three of the same food to serve them before the clock runs out. When a grill is cleared, the next plate of food slides up onto it.",
+      "With 60 levels, the grills fill up with surprises: covered grills that open when you serve the food on their tag, frozen skewers, charcoal and foil-wrapped food. Helpers like tongs, a side grill and iced tea that freezes the clock get you out of a tight spot.",
+    ],
+    features: [
+      "60 levels of grill sorting against the clock",
+      "Covered grills, ice, charcoal and foil surprises",
+      "Helpers: tongs, a side grill and iced tea to freeze the clock",
+      "Combos for serving matches quickly in a row",
+      "Drag or tap controls",
+    ],
+    tips: [
+      "Check the plates under each grill. They show what's coming next, so plan space for it.",
+      "Keep one grill as empty as you can. A free spot makes every move easier.",
+      "Serve matches next to ice, charcoal and foil to break them early.",
+      "Save iced tea for the end of a level, when the board is busiest.",
+    ],
+    faq: [
+      { q: "What kind of game is Sizzle Sort?", a: "It is a match-3 sorting puzzle: move skewers between grills to group three of the same food and serve them." },
+      { q: "Is Sizzle Sort timed?", a: "Yes. Each level has a clock. Iced tea freezes it for a short time when you need a breather." },
+    ],
+  },
+
+  stardrop: {
+    kind: "drop-and-merge game",
+    intro: [
+      "Stardrop is a cosy drop-and-merge game with real physics. Drop little stars into a glass jar. When two pieces of the same kind touch they merge into the next one up: stardust becomes a comet, then a moon, then planets from Mercury to Jupiter, and finally the Sun.",
+      "Each of the 20 goal levels asks for something like making a Saturn or reaching a score within a set number of drops. Hammer and Swap power-ups help when the jar gets crowded. When you just want to relax, Zen mode has no goals and no drop limit.",
+    ],
+    features: [
+      "20 long goal levels plus an endless Zen mode",
+      "12 pieces from Stardust to the Sun",
+      "Real physics with big, bouncy pieces",
+      "3 Hammers and 3 Swaps per level",
+      "Soft ambient sound and a relaxing pace",
+    ],
+    tips: [
+      "Keep the biggest pieces in one corner and build smaller ones next to them, like a staircase.",
+      "Check the next piece before you drop. Swap it if it would land in the wrong place.",
+      "Don't drop small pieces on top of big ones. They get stuck and block merges.",
+      "Use a Hammer to clear a single blocking piece instead of letting the pile reach the line.",
+    ],
+    faq: [
+      { q: "What is the merge order in Stardrop?", a: "Stardust, Comet, Moon, Mercury, Mars, Venus, Earth, Neptune, Uranus, Saturn, Jupiter and finally the Sun." },
+      { q: "What is Zen mode in Stardrop?", a: "Zen mode is an endless mode with no goals and no drop limit, where you merge and try to beat your best score." },
+    ],
+  },
+};
