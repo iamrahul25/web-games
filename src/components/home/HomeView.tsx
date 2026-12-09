@@ -27,6 +27,7 @@ import SizzleSortPreview from "@/components/SizzleSortPreview";
 import HeroHeadline from "@/components/home/HeroHeadline";
 import ThemeToggle from "@/components/ThemeToggle";
 import FullscreenToggle from "@/components/FullscreenToggle";
+import InstallAppButton, { InstallBanner } from "@/components/pwa/InstallAppButton";
 import { readResume } from "@/lib/resume";
 import { GAMES, type GameEntry } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
@@ -209,6 +210,10 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
         <div className="flex flex-none items-center gap-1.5 sm:gap-4">
           <ThemeToggle className="home-field home-press h-9 w-9 flex-none rounded-[10px] border sm:h-10 sm:w-10" />
           <FullscreenToggle className="home-field home-press h-9 w-9 flex-none rounded-[10px] border sm:h-10 sm:w-10" />
+          <InstallAppButton
+            labelClassName="hidden lg:inline"
+            className="home-field home-press hidden! h-10 w-10 flex-none rounded-[10px] border text-[15px] font-semibold whitespace-nowrap sm:flex! lg:w-auto lg:px-4"
+          />
           {searchField("home-search", "hidden w-[200px] sm:flex xl:w-[240px]")}
           <button
             type="button"
@@ -235,6 +240,8 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
         </div>
         {mobileSearch && <div className="order-4 w-full pb-2 sm:hidden">{searchField("home-search-m", "flex w-full")}</div>}
       </header>
+      {/* Phones have no room in the header, so the install offer is a dismissible banner instead. */}
+      <InstallBanner className="sm:hidden" />
 
       <main>
         <section

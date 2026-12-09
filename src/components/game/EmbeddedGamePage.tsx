@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ThemeToggle from "@/components/ThemeToggle";
+import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { SITE } from "@/lib/site";
 import ThemedFrame from "./ThemedFrame";
 
@@ -71,6 +72,7 @@ export default function EmbeddedGamePage({ game }: { game: EmbeddedGame }) {
           <a href="#about" className="rounded-lg px-2 py-1 text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)">
             How to play
           </a>
+          <InstallAppButton size={18} labelClassName="sr-only" className="h-8 w-8 rounded-lg text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)" />
           <ThemeToggle size={18} className="h-8 w-8 rounded-lg text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)" />
         </div>
       </div>

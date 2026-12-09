@@ -2,6 +2,8 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata, Viewport } from "next";
 import { Fredoka, Geist } from "next/font/google";
 import { SITE } from "@/lib/site";
+import { PWA_INIT } from "@/lib/pwa";
+import PwaShell from "@/components/pwa/PwaShell";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -62,8 +64,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" suppressHydrationWarning className={`${geist.variable} ${fredoka.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: PWA_INIT }} />
       </head>
-      <body className="min-h-full bg-[#0c0818] text-white">{children}</body>
+      <body className="min-h-full bg-[#0c0818] text-white">
+        {children}
+        <PwaShell />
+      </body>
       {SITE.gaId && <GoogleAnalytics gaId={SITE.gaId} />}
     </html>
   );
