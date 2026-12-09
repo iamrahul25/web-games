@@ -40,10 +40,10 @@ function OfflineScreen() {
           </svg>
         </div>
         <h2 id="oolo-offline-title" className="font-display mb-2 text-[26px] font-bold">
-          Internet required
+          Connect to the internet to play
         </h2>
         <p id="oolo-offline-text" className="mb-6 leading-relaxed text-[#a1a1aa]">
-          Oolo games need an internet connection. Check your Wi-Fi or mobile data, then try again.
+          You&apos;re offline. Oolo games need an internet connection. Turn on Wi-Fi or mobile data, then tap Try again.
         </p>
         <button
           type="button"

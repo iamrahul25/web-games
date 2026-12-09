@@ -13,6 +13,56 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/*
+ * App-like cursors: an arrow over plain text instead of the text I-beam, a hand on anything clickable, and no
+ * blinking text caret left behind after clicking a link or a heading. Text fields keep the normal text cursor and
+ * caret. In the base layer so Tailwind classes such as cursor-pointer / select-text still win where they are used.
+ */
+@layer base {
+  body {
+    cursor: default;
+    caret-color: transparent;
+  }
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  /* Buttons, links and bars aren't text to select: a quick double tap shouldn't highlight them. */
+  a,
+  button,
+  [role="button"],
+  summary,
+  header,
+  nav {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable="false"]) {
+    cursor: text;
+    caret-color: auto;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  input[type="checkbox"],
+  input[type="radio"],
+  input[type="range"],
+  input[type="color"],
+  input[type="file"],
+  input[type="submit"],
+  input[type="button"] {
+    cursor: pointer;
+  }
+}
+
 /* One thin page scrollbar (its colours follow the theme, below). */
 html {
   scrollbar-width: thin;

@@ -59,12 +59,19 @@ export const viewport: Viewport = {
 /** Applies the home page's saved light/dark choice before first paint (no saved choice: follow the device). */
 const THEME_INIT = `try{var t=localStorage.getItem("oolo:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
+/**
+ * No stray text caret: a click (or an in-page jump like "#trending") outside a text field must not leave a blinking
+ * text cursor in the page, which Chrome does when caret browsing (F7) is on. Real selections and text fields are left alone.
+ */
+const NO_STRAY_CARET = `(function(){function c(){var s=getSelection();if(!s||s.type!=="Caret")return;var n=s.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement);if(e&&e.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;s.removeAllRanges()}function l(){setTimeout(c,0)}document.addEventListener("pointerup",l,true);document.addEventListener("click",l,true);document.addEventListener("keyup",l,true);addEventListener("hashchange",l);addEventListener("focus",l)})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" suppressHydrationWarning className={`${geist.variable} ${fredoka.variable} h-full antialiased`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <script dangerouslySetInnerHTML={{ __html: PWA_INIT }} />
+        <script dangerouslySetInnerHTML={{ __html: NO_STRAY_CARET }} />
       </head>
       <body className="min-h-full bg-[#0c0818] text-white">
         {children}

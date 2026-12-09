@@ -5,7 +5,7 @@
  * as an app, and so that opening a page with no connection shows a friendly "Internet required" screen instead of
  * the browser's error page. Bump VERSION when this file changes so open tabs pick up the new worker.
  */
-const VERSION = "oolo-sw-v1";
+const VERSION = "oolo-sw-v2";
 
 const OFFLINE_HTML = `<!doctype html>
 <html lang="en">
@@ -13,7 +13,7 @@ const OFFLINE_HTML = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c0818">
-<title>Internet required · Oolo</title>
+<title>No internet · Oolo</title>
 <style>
   :root { color-scheme: dark light; }
   * { box-sizing: border-box; }
@@ -37,8 +37,8 @@ const OFFLINE_HTML = `<!doctype html>
         <path d="M2 8.8a15 15 0 0 1 4.2-2.6M10 5.1A15 15 0 0 1 22 8.8M5 12.5a10 10 0 0 1 3.9-2.2M15.5 10.5A10 10 0 0 1 19 12.5M8.5 16a5 5 0 0 1 6.2-.5M12 19.5h.01M3 3l18 18"/>
       </svg>
     </div>
-    <h1>Internet required</h1>
-    <p>Oolo games need an internet connection. Check your Wi-Fi or mobile data, then try again.</p>
+    <h1>Connect to the internet to play</h1>
+    <p>You're offline. Oolo games need an internet connection. Turn on Wi-Fi or mobile data, then tap Try again.</p>
     <button type="button" onclick="location.reload()">Try again</button>
   </div>
   <script>window.addEventListener("online", function () { location.reload(); });</script>
