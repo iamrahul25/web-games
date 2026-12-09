@@ -1,5 +1,6 @@
 "use client";
 
+import ThemeToggle from "@/components/ThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -96,14 +97,17 @@ export default function TrailApp() {
                 >
                   <IconBack /> All games
                 </Link>
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={muted ? "Unmute" : "Mute"}
-                  className="grid h-11 w-11 place-items-center rounded-xl bg-(--t-surface) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)"
-                >
-                  <IconSound muted={muted} />
-                </button>
+                <div className="flex items-center gap-2">
+                  <ThemeToggle className="h-11 w-11 rounded-xl bg-(--t-surface) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)" />
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={muted ? "Unmute" : "Mute"}
+                    className="grid h-11 w-11 place-items-center rounded-xl bg-(--t-surface) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)"
+                  >
+                    <IconSound muted={muted} />
+                  </button>
+                </div>
               </div>
 
               <header className="mt-10 flex flex-col items-center text-center">
@@ -121,7 +125,7 @@ export default function TrailApp() {
                 type="button"
                 whileTap={{ scale: 0.98 }}
                 onClick={() => open(unlocked)}
-                className="mt-4 flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-teal-500 via-blue-500 to-violet-500 text-lg font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110"
+                className="mt-4 flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-[#3b82f6] text-lg font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110"
               >
                 <IconPlay width={20} height={20} />
                 {ready && solvedCount > 0 ? `Continue · Level ${unlocked}` : "Play"}
@@ -217,15 +221,8 @@ function Stat({ label, value, of, icon }: { label: string; value: string; of: nu
 export function Logo({ size = 64 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <defs>
-        <linearGradient id="trail-logo" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#14b8a6" />
-          <stop offset="0.5" stopColor="#3b82f6" />
-          <stop offset="1" stopColor="#8b5cf6" />
-        </linearGradient>
-      </defs>
       <rect width="64" height="64" rx="16" fill="var(--t-surface)" stroke="var(--t-border)" strokeWidth="1.5" />
-      <path d="M16 48 V16 H32 V48 H48 V16" fill="none" stroke="url(#trail-logo)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M16 48 V16 H32 V48 H48 V16" fill="none" stroke="#3b82f6" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
       <circle cx="16" cy="48" r="5.5" fill="var(--t-num)" />
       <circle cx="48" cy="16" r="5.5" fill="var(--t-num)" />
     </svg>

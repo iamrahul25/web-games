@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { IconBack, IconLock, IconPlay, IconSound } from "@/components/icons";
 import { formatTime, type Progress } from "@/lib/level-progress";
+import ThemeToggle from "@/components/ThemeToggle";
 import { type Difficulty, DIFF_STYLE, GStar } from "./kit";
 
 const GROUPS: Difficulty[] = ["Easy", "Medium", "Hard", "Expert"];
@@ -35,6 +36,8 @@ interface Props {
   formatBest?: (best: number) => string;
   /** Hide the grid-size note next to each difficulty heading. */
   hideSizes?: boolean;
+  /** Show the light/dark switch (off for games with a fixed look). Defaults to true. */
+  themeToggle?: boolean;
   onToggleMute: () => void;
   onOpen: (id: number) => void;
 }
@@ -52,14 +55,17 @@ export default function GameMenu(p: Props) {
         >
           <IconBack /> All games
         </Link>
-        <button
-          type="button"
-          onClick={p.onToggleMute}
-          aria-label={p.muted ? "Unmute" : "Mute"}
-          className="grid h-11 w-11 place-items-center rounded-xl bg-(--t-surface) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)"
-        >
-          <IconSound muted={p.muted} />
-        </button>
+        <div className="flex items-center gap-2">
+          {p.themeToggle !== false && <ThemeToggle className="h-11 w-11 rounded-xl bg-(--t-surface) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)" />}
+          <button
+            type="button"
+            onClick={p.onToggleMute}
+            aria-label={p.muted ? "Unmute" : "Mute"}
+            className="grid h-11 w-11 place-items-center rounded-xl bg-(--t-surface) ring-1 ring-(--t-border) transition hover:bg-(--t-surface-2)"
+          >
+            <IconSound muted={p.muted} />
+          </button>
+        </div>
       </div>
 
       <header className="mt-10 flex flex-col items-center text-center">

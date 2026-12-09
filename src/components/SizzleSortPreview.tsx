@@ -1,4 +1,6 @@
-/** Card scene for Sizzle Sort: two glowing grills under a market awning, with a corn triple being served. */
+/** Card scene for Sizzle Sort: two grills under a market awning; a corn skewer moves over to make three of a kind, and they are served. */
+const DUR = "5.5s";
+
 function Grill({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y})`}>
@@ -58,21 +60,51 @@ export default function SizzleSortPreview() {
       ))}
       {[30, 95, 165, 230].map((x, i) => (
         <g key={x}>
-          <circle cx={x} cy="56" r="13" fill="url(#ss-glow)" opacity=".5" />
+          <circle cx={x} cy="56" r="13" fill="url(#ss-glow)" opacity=".5">
+            <animate attributeName="opacity" values=".35;.65;.4;.55;.35" dur={`${1.6 + i * 0.3}s`} repeatCount="indefinite" />
+          </circle>
           <ellipse cx={x} cy="56" rx="6" ry="7" fill={["#ff4f3a", "#ffb21e", "#ff7ac0", "#7fd36a"][i]} stroke="#2a120a" strokeWidth="1" />
         </g>
       ))}
       <Grill x={18} y={92} />
       <Grill x={142} y={92} />
+      {/* Smoke curling up off both grills. */}
+      {[[50, 0], [100, -1.2], [170, -0.6], [214, -1.8]].map(([x, d]) => (
+        <circle key={x} cx={x} cy="96" r="4" fill="#fff" opacity="0">
+          <animate attributeName="cy" values="96;60" dur="2.4s" begin={`${d}s`} repeatCount="indefinite" />
+          <animate attributeName="r" values="3;9" dur="2.4s" begin={`${d}s`} repeatCount="indefinite" />
+          <animate attributeName="opacity" values="0;.35;0" dur="2.4s" begin={`${d}s`} repeatCount="indefinite" />
+        </circle>
+      ))}
       <Sausage x={46} y={100} />
-      <Corn x={68} y={98} />
       <Sausage x={90} y={100} />
-      <circle cx="192" cy="118" r="40" fill="url(#ss-glow)" opacity=".55" />
-      <Corn x={172} y={98} />
-      <Corn x={192} y={92} />
-      <Corn x={212} y={98} />
-      {[[160, 86], [226, 84], [192, 72], [240, 120], [146, 124]].map(([x, y]) => (
-        <path key={x} d={`M${x} ${y - 6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z`} fill="#fff3a0" />
+      <circle cx="192" cy="118" r="40" fill="url(#ss-glow)" opacity="0">
+        <animate attributeName="opacity" values="0;0;.8;.8;0;0" keyTimes="0;0.45;0.5;0.62;0.72;1" dur={DUR} repeatCount="indefinite" />
+      </circle>
+      {/* Once three match, they are served: they pop up off the grill and vanish. */}
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -16;0 -16;0 0" keyTimes="0;0.6;0.7;0.95;1" dur={DUR} repeatCount="indefinite" />
+        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.62;0.7;0.95;1" dur={DUR} repeatCount="indefinite" />
+        <Corn x={172} y={98} />
+        <Corn x={212} y={98} />
+      </g>
+      {/* The corn on the left grill is moved over to finish the matching three. */}
+      <g>
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values="68 98;68 98;68 78;130 40;192 82;192 92;192 92;192 76;192 76;68 98;68 98"
+          keyTimes="0;0.15;0.22;0.32;0.42;0.46;0.6;0.7;0.95;0.96;1"
+          dur={DUR}
+          repeatCount="indefinite"
+        />
+        <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.62;0.7;0.96;1" dur={DUR} repeatCount="indefinite" />
+        <Corn x={0} y={0} />
+      </g>
+      {[[160, 86], [226, 84], [192, 72], [240, 120], [146, 124]].map(([x, y], i) => (
+        <path key={x} d={`M${x} ${y - 6}l1.8 4.2 4.2 1.8-4.2 1.8-1.8 4.2-1.8-4.2-4.2-1.8 4.2-1.8z`} fill="#fff3a0" opacity="0">
+          <animate attributeName="opacity" values="0;0;1;0;1;0;0" keyTimes={`0;${(0.46 + i * 0.02).toFixed(2)};${(0.52 + i * 0.02).toFixed(2)};0.6;0.66;0.74;1`} dur={DUR} repeatCount="indefinite" />
+        </path>
       ))}
     </svg>
   );

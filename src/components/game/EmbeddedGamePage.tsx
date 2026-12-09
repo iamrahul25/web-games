@@ -1,5 +1,7 @@
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import { SITE } from "@/lib/site";
+import ThemedFrame from "./ThemedFrame";
 
 /** A game built as a standalone HTML/CSS/JS page under public/<dir>/, shown full-screen in a frame. */
 export interface EmbeddedGame {
@@ -60,36 +62,34 @@ export default function EmbeddedGamePage({ game }: { game: EmbeddedGame }) {
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">{game.heading}</h1>
-      <div className="flex h-11 items-center justify-between gap-3 border-b border-white/10 bg-[#0c0818] px-4 text-sm">
-        <Link href="/#games" className="rounded-lg px-2 py-1 text-white/70 transition hover:bg-white/10 hover:text-white">
+      <div className="flex h-11 items-center justify-between gap-3 border-b border-(--s-line) bg-(--s-bg) px-4 text-sm text-(--s-text)">
+        <Link href="/#games" className="rounded-lg px-2 py-1 text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)">
           ← {SITE.name}
         </Link>
         <span className="font-display truncate font-bold">{game.name}</span>
-        <a href="#about" className="rounded-lg px-2 py-1 text-white/70 transition hover:bg-white/10 hover:text-white">
-          How to play
-        </a>
+        <div className="flex items-center gap-1">
+          <a href="#about" className="rounded-lg px-2 py-1 text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)">
+            How to play
+          </a>
+          <ThemeToggle size={18} className="h-8 w-8 rounded-lg text-(--s-sub) transition hover:bg-(--s-surface) hover:text-(--s-text)" />
+        </div>
       </div>
-      <iframe
-        src={game.src}
-        title={`${game.name} game`}
-        className="block h-[calc(100dvh-2.75rem)] w-full border-0 bg-[#0c0818]"
-        allow="fullscreen; autoplay"
-      />
+      <ThemedFrame src={game.src} title={`${game.name} game`} className="block h-[calc(100dvh-2.75rem)] w-full border-0 bg-(--s-bg)" />
 
-      <article id="about" className="scroll-mt-4 border-t border-white/10 px-5 py-14">
+      <article id="about" className="scroll-mt-4 border-t border-(--s-line) bg-(--s-bg) px-5 py-14 text-(--s-text)">
         <div className="mx-auto max-w-2xl">
-          <nav aria-label="Breadcrumb" className="text-sm text-white/60">
-            <Link href="/" className="hover:text-white">
+          <nav aria-label="Breadcrumb" className="text-sm text-(--s-sub)">
+            <Link href="/" className="hover:text-(--s-text)">
               {SITE.name}
             </Link>{" "}
-            / <span className="text-white">{game.name}</span>
+            / <span className="text-(--s-text)">{game.name}</span>
           </nav>
 
           <h2 className="mt-4 text-3xl font-bold tracking-tight">About {game.name}</h2>
-          <p className="mt-3 text-lg text-white/70">{game.description}</p>
+          <p className="mt-3 text-lg text-(--s-sub)">{game.description}</p>
 
           <h2 className="mt-10 text-2xl font-bold tracking-tight">How to play</h2>
-          <ol className="mt-3 list-decimal space-y-2 pl-6 text-white/70">
+          <ol className="mt-3 list-decimal space-y-2 pl-6 text-(--s-sub)">
             {game.howTo.map((s) => (
               <li key={s}>{s}</li>
             ))}
@@ -100,13 +100,13 @@ export default function EmbeddedGamePage({ game }: { game: EmbeddedGame }) {
             {game.faq.map((f) => (
               <div key={f.q}>
                 <dt className="font-semibold">{f.q}</dt>
-                <dd className="mt-1 text-white/70">{f.a}</dd>
+                <dd className="mt-1 text-(--s-sub)">{f.a}</dd>
               </div>
             ))}
           </dl>
 
           <p className="mt-10">
-            <Link href="/#games" className="font-semibold text-amber-300 hover:underline">
+            <Link href="/#games" className="font-semibold text-(--s-accent) hover:underline">
               ← More free games on {SITE.name}
             </Link>
           </p>

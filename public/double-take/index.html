@@ -33,6 +33,37 @@
 </main>
 <canvas id="fx" aria-hidden="true"></canvas>
 
+<section class="start" id="start" aria-labelledby="startTitle">
+  <div class="startCard">
+    <div class="logo" aria-hidden="true">
+      <span class="lg a"></span><span class="lg b"></span>
+      <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+    </div>
+    <h1 class="startTitle" id="startTitle">Double Take</h1>
+    <p class="tag">Two pictures. A few sneaky changes. Can you spot them all?</p>
+
+    <div class="demo" aria-hidden="true">
+      <div class="dpic"><svg id="demoA" viewBox="0 0 400 300"></svg></div>
+      <div class="dpic"><svg id="demoB" viewBox="0 0 400 300"></svg><span class="glass"></span></div>
+    </div>
+
+    <ol class="steps">
+      <li><span class="sn">1</span><b>Compare</b><small>Look at both pictures</small></li>
+      <li><span class="sn">2</span><b>Tap</b><small>Tap each change you see</small></li>
+      <li><span class="sn">3</span><b>Win stars</b><small>Be quick, use few hints</small></li>
+    </ol>
+
+    <div class="prog">
+      <span><b id="sLevel">1</b>Level</span>
+      <span><b id="sStars">0</b>Stars</span>
+      <span><b id="sDone">0</b>Solved</span>
+    </div>
+
+    <button class="primary play" id="bPlay" type="button"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><span id="playLabel">Play</span></button>
+    <button class="secondary" id="bStartLevels" type="button">Choose a level</button>
+  </div>
+</section>
+
 <div class="sheet" id="endSheet" hidden>
   <div class="card end">
     <div class="kicker" id="endKicker">Level 1</div>

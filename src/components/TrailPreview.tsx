@@ -13,13 +13,6 @@ const D = CELLS.map((c, i) => `${i ? "L" : "M"}${pt(c)[0]} ${pt(c)[1]}`).join(" 
 export default function TrailPreview() {
   return (
     <svg viewBox="0 0 260 200" className="h-full w-full bg-[#f4f5f8]" aria-hidden>
-      <defs>
-        <linearGradient id="tp-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#14b8a6" />
-          <stop offset="0.5" stopColor="#3b82f6" />
-          <stop offset="1" stopColor="#8b5cf6" />
-        </linearGradient>
-      </defs>
       <rect x={30} y={0} width={200} height={200} rx={14} fill="#fff" stroke="#d5dae3" strokeWidth={2} />
       {[1, 2, 3].map((k) => (
         <g key={k} stroke="#e3e6ed" strokeWidth={1.5}>
@@ -30,7 +23,7 @@ export default function TrailPreview() {
       <motion.path
         d={D}
         fill="none"
-        stroke="url(#tp-grad)"
+        stroke="#3b82f6"
         strokeWidth={30}
         strokeLinecap="round"
         strokeLinejoin="round"

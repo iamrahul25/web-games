@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IconBack, IconBulb, IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
 import { sfx } from "./audio";
-import Board from "./Board";
+import Board, { levelColor } from "./Board";
 import { buildAdjacency, checkpointMap, isSolved, type Level } from "./engine";
 import { dragTo } from "./input";
 import { formatTime, parTimes, starsFor } from "./progress";
@@ -276,7 +276,7 @@ export default function TrailGame({ level, total, bestMs, muted, onToggleMute, o
             animate={solved ? { scale: [1, 1.025, 1] } : { scale: 1 }}
             transition={{ duration: 0.5 }}
           >
-            <Board puzzle={level} path={path} solved={solved} flash={flash} hintFrom={hintFrom} onPointer={onPointer} />
+            <Board puzzle={level} color={levelColor(level.id)} path={path} solved={solved} flash={flash} hintFrom={hintFrom} onPointer={onPointer} />
           </motion.div>
         </div>
       </div>
@@ -291,7 +291,8 @@ export default function TrailGame({ level, total, bestMs, muted, onToggleMute, o
         </div>
         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-(--t-surface-2)">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-teal-500 via-blue-500 to-violet-500"
+            className="h-full rounded-full"
+            style={{ backgroundColor: levelColor(level.id) }}
             initial={{ width: 0 }}
             animate={{ width: `${(filled / N) * 100}%` }}
             transition={{ type: "spring", stiffness: 260, damping: 30 }}
@@ -450,7 +451,7 @@ function WinCard({
               type="button"
               onClick={onNext}
               autoFocus
-              className="h-12 rounded-xl bg-gradient-to-r from-teal-500 via-blue-500 to-violet-500 font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110 active:scale-[0.98]"
+              className="h-12 rounded-xl bg-[#3b82f6] font-semibold text-white shadow-lg shadow-blue-500/25 transition hover:brightness-110 active:scale-[0.98]"
             >
               Next level
             </button>

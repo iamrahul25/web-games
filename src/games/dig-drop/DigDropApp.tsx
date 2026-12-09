@@ -61,7 +61,7 @@ export default function DigDropApp() {
   );
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden">
+    <div className={`relative w-full overflow-hidden ${level ? "h-dvh" : "min-h-dvh"}`}>
       <Backdrop />
       <AnimatePresence mode="wait">
         {level ? (
@@ -101,9 +101,9 @@ export default function DigDropApp() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="relative z-10 h-full overflow-y-auto"
+            className="relative z-10"
           >
-            <div className="mx-auto flex min-h-full max-w-2xl flex-col px-4 pt-4 pb-10">
+            <div className="mx-auto flex min-h-dvh max-w-2xl flex-col px-4 pt-4 pb-10">
               <div className="flex items-center justify-between">
                 <Link
                   href="/"

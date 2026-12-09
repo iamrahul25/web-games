@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { trailColor } from "./Board";
+import { TRAIL_BLUE } from "./Board";
 import type { Difficulty } from "./engine";
 
 export const DIFF_STYLE: Record<Difficulty, string> = {
@@ -75,7 +75,7 @@ function MiniBoard({ w, h, path, nums, walls = [] }: { w: number; h: number; pat
     <svg viewBox={`-2 -2 ${w * U + 4} ${h * U + 4}`} className="h-full max-w-full" aria-hidden>
       <rect width={w * U} height={h * U} rx={5} fill="var(--t-surface-2)" stroke="var(--t-border)" />
       {path.slice(1).map((c, i) => (
-        <line key={i} x1={cx(path[i])} y1={cy(path[i])} x2={cx(c)} y2={cy(c)} stroke={trailColor((i + 0.5) / (path.length - 1))} strokeWidth={12} strokeLinecap="round" />
+        <line key={i} x1={cx(path[i])} y1={cy(path[i])} x2={cx(c)} y2={cy(c)} stroke={TRAIL_BLUE} strokeWidth={12} strokeLinecap="round" />
       ))}
       {walls.map(([a]) => (
         <line key={a} x1={(a % w) * U - 1} y1={(Math.floor(a / w) + 1) * U} x2={(a % w) * U + U + 1} y2={(Math.floor(a / w) + 1) * U} stroke="var(--t-wall)" strokeWidth={2.6} strokeLinecap="round" />

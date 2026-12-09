@@ -5,15 +5,17 @@
   --font-display: var(--font-fredoka), ui-rounded, system-ui, sans-serif;
 }
 
-:root {
-  color-scheme: dark;
-}
 
 html,
 body {
   background: #0c0818;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* One thin page scrollbar (its colours follow the theme, below). */
+html {
+  scrollbar-width: thin;
 }
 
 @keyframes float-y {
@@ -26,7 +28,7 @@ body {
   }
 }
 
-/* Trail: clean light/dark theme that follows the device setting. */
+/* Trail: clean light/dark theme that follows the site theme toggle, else the device setting. */
 .trail {
   color-scheme: light;
   --t-bg: #f4f5f8;
@@ -45,7 +47,7 @@ body {
   font-family: var(--font-sans);
 }
 @media (prefers-color-scheme: dark) {
-  .trail {
+  html:not([data-theme="light"]) .trail {
     color-scheme: dark;
     --t-bg: #0b0f17;
     --t-surface: #141a24;
@@ -59,6 +61,20 @@ body {
     --t-num-fg: #0b0f17;
     --t-accent: #a5b4fc;
   }
+}
+html[data-theme="dark"] .trail {
+  color-scheme: dark;
+  --t-bg: #0b0f17;
+  --t-surface: #141a24;
+  --t-surface-2: #1c2331;
+  --t-line: #232c3c;
+  --t-border: #2c3649;
+  --t-text: #e7ecf3;
+  --t-muted: #8d99ab;
+  --t-wall: #eef2f7;
+  --t-num: #f3f5f9;
+  --t-num-fg: #0b0f17;
+  --t-accent: #a5b4fc;
 }
 @keyframes trail-pulse {
   0% { opacity: 0.9; transform: scale(1); }
@@ -99,7 +115,7 @@ body {
   --t-region: #2a2640;
 }
 @media (prefers-color-scheme: dark) {
-  .puzzle {
+  html:not([data-theme="light"]) .puzzle {
     color-scheme: dark;
     --t-bg: #0d0b16;
     --t-surface: #16131f;
@@ -112,10 +128,27 @@ body {
     --t-accent: #a78bfa;
     --t-accent-fg: #0d0b16;
   }
-  .puzzle.wordwind {
+  html:not([data-theme="light"]) .puzzle.wordwind {
     --t-accent: #2dd4bf;
     --t-region: #e9e6f5;
   }
+}
+html[data-theme="dark"] .puzzle {
+  color-scheme: dark;
+  --t-bg: #0d0b16;
+  --t-surface: #16131f;
+  --t-surface-2: #201c2c;
+  --t-line: #29243a;
+  --t-border: #332d45;
+  --t-text: #ece9f6;
+  --t-muted: #958fab;
+  --t-slot: #1d1928;
+  --t-accent: #a78bfa;
+  --t-accent-fg: #0d0b16;
+}
+html[data-theme="dark"] .puzzle.wordwind {
+  --t-accent: #2dd4bf;
+  --t-region: #e9e6f5;
 }
 @keyframes puzzle-shake {
   0%, 100% { transform: translateX(0); }
@@ -131,12 +164,15 @@ body {
   --t-accent: #ea580c;
 }
 @media (prefers-color-scheme: dark) {
-  .puzzle.parcel {
+  html:not([data-theme="light"]) .puzzle.parcel {
     --t-accent: #fb923c;
   }
 }
-/* Stardrop: always a calm night sky, whatever the system theme (two classes beat the dark .puzzle rule). */
-.puzzle.stardrop {
+html[data-theme="dark"] .puzzle.parcel {
+  --t-accent: #fb923c;
+}
+/* Stardrop: always its own bright sky, whatever the theme (:root raises it above the dark .puzzle rules). */
+:root .puzzle.stardrop {
   color-scheme: light;
   --t-bg: #ffe9f6;
   --t-surface: #ffffff;
@@ -150,4 +186,494 @@ body {
   --t-accent-fg: #ffffff;
   color: var(--t-text);
   background: linear-gradient(180deg, #7fd3ff 0%, #b9e7ff 32%, #ffd9ee 70%, #ffc6a8 100%) fixed;
+}
+
+/* Home page: light theme by default, dark when the device prefers it or the toggle picks it. */
+.home {
+  color-scheme: light;
+  --h-bg: #ffffff;
+  --h-text: #0b0b0f;
+  --h-sub: #3f3f4a;
+  --h-muted: #6b6b75;
+  --h-line: #eeeef0;
+  --h-field: #ffffff;
+  --h-field-line: #d4d4da;
+  --h-card: #ffffff;
+  --h-chip: #f1f2f5;
+  --h-hero: linear-gradient(90deg, #fbfbfb 0%, #f8f8fa 50%, #f1f4f9 100%);
+  --h-link-hover: #1072ed;
+  background: var(--h-bg);
+  color: var(--h-text);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .home {
+    color-scheme: dark;
+    --h-bg: #0a0a0b;
+    --h-text: #f4f4f5;
+    --h-sub: #a1a1aa;
+    --h-muted: #8b8b93;
+    --h-line: #1f1f24;
+    --h-field: #151518;
+    --h-field-line: #2a2a31;
+    --h-card: #111114;
+    --h-chip: #1c1c21;
+    --h-hero: linear-gradient(90deg, #0a0a0b, #101013 55%, #141418);
+    --h-link-hover: #7db4ff;
+  }
+}
+html[data-theme="dark"] .home {
+  color-scheme: dark;
+  --h-bg: #0a0a0b;
+  --h-text: #f4f4f5;
+  --h-sub: #a1a1aa;
+  --h-muted: #8b8b93;
+  --h-line: #1f1f24;
+  --h-field: #151518;
+  --h-field-line: #2a2a31;
+  --h-card: #111114;
+  --h-chip: #1c1c21;
+  --h-hero: linear-gradient(90deg, #0a0a0b, #101013 55%, #141418);
+  --h-link-hover: #7db4ff;
+}
+.home .home-line { border-color: var(--h-line); }
+.home .home-field { background: var(--h-field); border-color: var(--h-field-line); color: var(--h-text); }
+.home .home-card { background: var(--h-card); border-color: var(--h-line); }
+.home .home-chip { background: var(--h-chip); color: var(--h-sub); }
+.home .home-sub { color: var(--h-sub); }
+.home .home-hero { background: var(--h-hero); }
+.home .home-outline { border-color: var(--h-text); color: var(--h-text); background: var(--h-field); }
+.home .home-link:hover, .home .home-cat:hover { color: var(--h-link-hover); }
+.home .home-cat[aria-pressed="true"] { color: var(--h-link-hover); }
+.home .home-cat[aria-pressed="true"] img { outline: 2px solid var(--h-link-hover); outline-offset: 2px; border-radius: 9999px; }
+
+/* Swap logo, hero art and toggle icon with the theme. */
+.home .home-logo-dark { display: none; }
+html[data-theme="dark"] .home .home-logo-light { display: none; }
+html[data-theme="dark"] .home .home-logo-dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .home .home-logo-light { display: none; }
+  html:not([data-theme="light"]) .home .home-logo-dark { display: block; }
+}
+
+/*
+ * Site theme. Light by default; dark when the device prefers it, unless the toggle picked light (html[data-theme]).
+ * --s-* colours are for site chrome outside the games: game page bars, "About" sections, 404, developer page.
+ */
+:root {
+  --s-bg: #ffffff;
+  --s-surface: #f5f6f8;
+  --s-text: #0b0b0f;
+  --s-sub: #4a4a55;
+  --s-line: #e6e7eb;
+  --s-accent: #1072ed;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --s-bg: #0a0a0b;
+    --s-surface: #141418;
+    --s-text: #f4f4f5;
+    --s-sub: #a1a1aa;
+    --s-line: #24242a;
+    --s-accent: #7db4ff;
+  }
+}
+html[data-theme="dark"] {
+  --s-bg: #0a0a0b;
+  --s-surface: #141418;
+  --s-text: #f4f4f5;
+  --s-sub: #a1a1aa;
+  --s-line: #24242a;
+  --s-accent: #7db4ff;
+}
+
+/* The page scrollbar follows the theme on every page. */
+html {
+  color-scheme: light;
+  scrollbar-color: rgba(11, 11, 15, 0.28) #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+    scrollbar-color: rgba(255, 255, 255, 0.22) #0a0a0b;
+  }
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  scrollbar-color: rgba(255, 255, 255, 0.22) #0a0a0b;
+}
+/* Home: the overscroll background matches the page too. */
+html:has(.home),
+html:has(.home) body {
+  background: var(--s-bg);
+}
+
+/* Theme toggle icon: moon in light mode, sun in dark mode. */
+.theme-toggle { display: inline-grid; place-items: center; }
+.theme-toggle svg { transition: rotate 0.5s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.theme-toggle:hover svg { rotate: 25deg; }
+.theme-icon-sun { display: none; }
+html[data-theme="dark"] .theme-icon-moon { display: none; }
+html[data-theme="dark"] .theme-icon-sun { display: block; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .theme-icon-moon { display: none; }
+  html:not([data-theme="light"]) .theme-icon-sun { display: block; }
+}
+
+/* ---------- Home page motion ---------- */
+@keyframes home-rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes home-tile-in {
+  from { opacity: 0; scale: 0.6; rotate: -8deg; }
+  70% { scale: 1.05; }
+}
+@keyframes home-glow-drift {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-46%, -54%) scale(1.12); }
+}
+@keyframes home-dice-roll {
+  to { rotate: 360deg; }
+}
+@keyframes home-pop {
+  0% { scale: 1; }
+  40% { scale: 1.18; }
+  100% { scale: 1.08; }
+}
+@keyframes home-swap {
+  from { opacity: 0; transform: translateX(-10px); }
+}
+
+/* Sticky header with a solid background, so nothing shows through when scrolling. */
+.home .home-header {
+  background: var(--h-bg);
+}
+
+/* Nav links: underline grows from the centre. */
+/* The phone nav can swipe sideways, but never shows a scrollbar. */
+.home .home-noscroll { scrollbar-width: none; }
+.home .home-noscroll::-webkit-scrollbar { display: none; }
+.home .home-navlink { position: relative; padding-block: 4px; }
+.home .home-navlink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--h-link-hover);
+  scale: 0 1;
+  transition: scale 0.25s ease;
+}
+.home .home-navlink:hover::after { scale: 1 1; }
+
+/* Buttons: lift on hover, press on click. */
+.home .home-press {
+  transition: translate 0.2s ease, scale 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease, filter 0.2s ease;
+}
+.home .home-press:hover { translate: 0 -2px; box-shadow: 0 8px 18px -8px rgba(16, 40, 90, 0.35); }
+.home .home-press:active { scale: 0.96; translate: 0 0; box-shadow: none; }
+.home .home-cta:hover { box-shadow: 0 10px 24px -8px rgba(16, 114, 237, 0.6); }
+.home .home-random:hover .home-dice { animation: home-dice-roll 0.6s ease; }
+
+/* Hero: staggered entrance for the copy, pop-in then float for the tiles, a soft glow behind them. */
+.home .home-rise { animation: home-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.home .home-tile {
+  filter: drop-shadow(0 14px 14px rgba(30, 40, 70, 0.16));
+  animation:
+    home-tile-in 0.8s cubic-bezier(0.2, 0.8, 0.3, 1.2) both,
+    float-y 6s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 120ms + 150ms), var(--fd, 0s);
+  transition: scale 0.3s ease, rotate 0.3s ease;
+}
+.home .home-tile:hover { scale: 1.06; rotate: -3deg; }
+.home .home-glow {
+  position: absolute;
+  left: 55%;
+  top: 50%;
+  width: 80%;
+  aspect-ratio: 1;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(16, 114, 237, 0.18), rgba(253, 213, 53, 0.12) 45%, transparent 70%);
+  filter: blur(20px);
+  animation: home-glow-drift 9s ease-in-out infinite;
+  pointer-events: none;
+}
+html[data-theme="dark"] .home .home-tile { filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55)); }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .home .home-tile { filter: drop-shadow(0 14px 16px rgba(0, 0, 0, 0.55)); }
+}
+
+/* Category icons: springy lift and tilt on hover, a pop when picked. */
+.home .home-cat-icon {
+  border-radius: 9999px;
+  transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), rotate 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), box-shadow 0.3s ease;
+}
+.home .home-cat:hover .home-cat-icon {
+  translate: 0 -6px;
+  rotate: -8deg;
+  scale: 1.1;
+  box-shadow: 0 12px 22px -10px rgba(16, 40, 90, 0.45);
+}
+.home .home-cat:nth-child(even):hover .home-cat-icon { rotate: 8deg; }
+.home .home-cat:active .home-cat-icon { scale: 0.94; }
+.home .home-cat[aria-pressed="true"] .home-cat-icon { animation: home-pop 0.4s ease both; }
+
+/* Game tiles in "New this week": a light sweep on hover. */
+.home .home-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.35) 50%, transparent 65%);
+  translate: -100% 0;
+  transition: translate 0s;
+  pointer-events: none;
+}
+.home .home-shine:hover::after { translate: 100% 0; transition: translate 0.7s ease; }
+.home .home-shine { transition: translate 0.25s ease, box-shadow 0.25s ease; }
+.home .home-shine:hover { translate: 0 -4px; box-shadow: 0 16px 28px -14px rgba(0, 0, 0, 0.45); }
+
+/* Game cards: lift, deeper shadow, play button slides in. */
+.home .home-gamecard { transition: translate 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
+.home .home-gamecard:hover { translate: 0 -5px; box-shadow: 0 18px 32px -16px rgba(16, 40, 90, 0.4); border-color: var(--h-link-hover); }
+.home .home-play { opacity: 0; translate: 0 10px; scale: 0.8; transition: opacity 0.25s ease, translate 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.home .home-gamecard:hover .home-play { opacity: 1; translate: 0 0; scale: 1; }
+
+/* Filter heading slides in when the filter changes; FAQ answers fade in. */
+.home .home-swap { animation: home-swap 0.35s ease both; }
+.home .home-faq[open] .home-faq-a { animation: home-rise 0.35s ease both; }
+
+/* Continue playing card: lifts on hover, the Resume button pulses gently to invite a tap. */
+@keyframes home-resume-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(16, 114, 237, 0.45); }
+  70%, 100% { box-shadow: 0 0 0 12px rgba(16, 114, 237, 0); }
+}
+.home .home-continue {
+  background:
+    linear-gradient(90deg, color-mix(in srgb, #1072ed 7%, transparent), transparent 60%),
+    var(--h-card);
+  transition: translate 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.home .home-continue:hover { translate: 0 -3px; border-color: var(--h-link-hover); box-shadow: 0 16px 30px -18px rgba(16, 40, 90, 0.45); }
+.home .home-resume { animation: home-resume-pulse 2.2s ease-out infinite; transition: background-color 0.2s ease, scale 0.2s ease; }
+.home .home-continue:hover .home-resume { background: #0b63d4; scale: 1.05; }
+
+/* Scroll reveal, where the browser supports scroll-driven animations (elsewhere everything simply shows). */
+@supports (animation-timeline: view()) {
+  .home .home-reveal {
+    animation: home-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 30%;
+  }
+}
+
+/* ---------- Hero headline ---------- */
+@keyframes home-word-up {
+  from { transform: translateY(105%); }
+}
+@keyframes home-marker {
+  from { scale: 0 1; }
+}
+@keyframes home-draw {
+  from { stroke-dashoffset: 1; }
+}
+@keyframes home-live {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+  100% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+}
+@keyframes home-cta-shine {
+  0%, 65% { translate: -120% 0; }
+  100% { translate: 220% 0; }
+}
+
+/* Each word rises out of a clipping mask; padding keeps descenders (g, y) from being cut. */
+.home .home-word { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.home .home-word-in { display: inline-block; animation: home-word-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: var(--d, 0ms); }
+.home .home-count { font-variant-numeric: tabular-nums; }
+
+/* "free": a highlighter stroke swipes in behind the word. */
+.home .home-marker { position: relative; z-index: 0; }
+.home .home-marker::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -0.06em;
+  right: -0.06em;
+  bottom: 0.1em;
+  height: 0.36em;
+  border-radius: 0.12em;
+  background: #fdd535;
+  transform-origin: left;
+  rotate: -1.5deg;
+  animation: home-marker 0.6s cubic-bezier(0.6, 0, 0.2, 1) 0.95s both;
+}
+/* Dark: a translucent yellow turns olive on black, so use the solid brand yellow, set a little lower so the
+   white letters stay readable on top of it. */
+html[data-theme="dark"] .home .home-marker::before { background: #fdd535; bottom: 0.04em; height: 0.28em; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .home .home-marker::before { background: #fdd535; bottom: 0.04em; height: 0.28em; }
+}
+
+
+
+
+/* "click": brand blue, with a hand-drawn squiggle underneath. */
+.home .home-click {
+  position: relative;
+  display: inline-block;
+  color: #1072ed;
+  transform-origin: 50% 80%;
+  animation: home-click-press 2.8s ease-in-out 1.8s infinite;
+}
+html[data-theme="dark"] .home .home-click { color: #5b9bff; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .home .home-click { color: #5b9bff; }
+}
+/* The word presses in like a button, in time with the cursor's tap. */
+@keyframes home-click-press {
+  0%, 56% { scale: 1; translate: 0 0; }
+  61% { scale: 0.9 0.86; translate: 0 0.05em; }
+  69% { scale: 1.06; translate: 0 -0.02em; }
+  76%, 100% { scale: 1; translate: 0 0; }
+}
+.home .home-word:has(.home-click) { overflow: visible; position: relative; z-index: 2; }
+.home .home-squiggle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.12em;
+  width: 100%;
+  height: 0.22em;
+  overflow: visible;
+}
+.home .home-squiggle path { stroke-dasharray: 1; animation: home-draw 0.7s cubic-bezier(0.6, 0, 0.2, 1) 1.15s both; }
+
+/* "click" effects: a cursor that taps the word, with a ripple. */
+@keyframes home-ripple {
+  0%, 55% { opacity: 0; scale: 0.2; }
+  60% { opacity: 0.9; scale: 0.4; }
+  100% { opacity: 0; scale: 1.9; }
+}
+/* The cursor glides up from the empty space below, then taps. */
+@keyframes home-cursor-tap {
+  0%, 50% { translate: 0.04em 0.22em; scale: 1; }
+  58% { translate: 0 0; scale: 1; }
+  63% { translate: 0 0; scale: 0.82; }
+  70%, 100% { translate: 0 0; scale: 1; }
+}
+/*
+ * --cursor-size sets how big the cursor is (set by HeroHeadline's cursorSize prop).
+ * "click" keeps a gap after it sized to the cursor, so the cursor sits in white space and never covers "away.".
+ */
+.home .home-click-wrap { position: relative; margin-right: calc(var(--cursor-size, 0.55em) * 0.9); }
+.home .home-click-fx { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.home .home-ripple {
+  position: absolute;
+  left: calc(100% + 0.02em + var(--cursor-size, 0.55em) * 0.21);
+  top: calc(52% + var(--cursor-size, 0.55em) * 0.125);
+  width: calc(var(--cursor-size, 0.55em) * 0.8);
+  height: calc(var(--cursor-size, 0.55em) * 0.8);
+  translate: -50% -50%;
+  border-radius: 9999px;
+  border: 0.045em solid #7c4dff;
+  opacity: 0;
+  animation: home-ripple 2.8s ease-out 1.8s infinite;
+}
+.home .home-cursor {
+  position: absolute;
+  left: calc(100% + 0.02em);
+  top: 52%;
+  width: var(--cursor-size, 0.55em);
+  height: var(--cursor-size, 0.55em);
+  transform-origin: 21% 12.5%;
+  filter: drop-shadow(0 0.04em 0.06em rgba(0, 0, 0, 0.3));
+  animation: home-cursor-tap 2.8s ease-in-out 1.8s infinite both;
+}
+
+/* "More games coming soon" pill with a live dot. */
+.home .home-badge { border-color: var(--h-field-line); background: var(--h-field); color: var(--h-sub); }
+.home .home-live { width: 8px; height: 8px; border-radius: 9999px; background: #22c55e; animation: home-live 1.6s ease-out infinite; }
+
+/* Start Playing: a light glint passes over every few seconds. */
+.home .home-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+  translate: -120% 0;
+  animation: home-cta-shine 3.6s ease-in-out 1.6s infinite;
+  pointer-events: none;
+}
+
+/* Hero tiles follow the pointer at different depths. */
+.home .home-tile {
+  translate: calc(var(--mx, 0) * var(--depth, 10) * 1px) calc(var(--my, 0) * var(--depth, 10) * 1px);
+  transition: scale 0.3s ease, rotate 0.3s ease, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Wordwind card: the game's light and dark looks, following the site theme. */
+.ww-card {
+  --ww-bg: #f6f5fb; --ww-cell: #ffffff; --ww-grid: #e4e2ee; --ww-text: #17132b; --ww-wall: #2a2640;
+  --ww-muted: #6b6585; --ww-accent: #0d9488; --ww-accent-fg: #ffffff; --ww-finger: #17132b;
+}
+html[data-theme="dark"] .ww-card {
+  --ww-bg: #0d0b16; --ww-cell: #16131f; --ww-grid: #29243a; --ww-text: #ece9f6; --ww-wall: #ece9f6;
+  --ww-muted: #958fab; --ww-accent: #2dd4bf; --ww-accent-fg: #0d0b16; --ww-finger: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .ww-card {
+    --ww-bg: #0d0b16; --ww-cell: #16131f; --ww-grid: #29243a; --ww-text: #ece9f6; --ww-wall: #ece9f6;
+    --ww-muted: #958fab; --ww-accent: #2dd4bf; --ww-accent-fg: #0d0b16; --ww-finger: #ffffff;
+  }
+}
+
+/* "Continue playing": the level pill. */
+.home .home-level { background: rgba(16, 114, 237, 0.1); color: #1072ed; }
+html[data-theme="dark"] .home .home-level { background: rgba(125, 180, 255, 0.14); color: #7db4ff; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .home .home-level { background: rgba(125, 180, 255, 0.14); color: #7db4ff; }
+}
+
+/* "Coming soon" card: a present that wiggles its lid, with twinkling sparkles. */
+.home .home-soon {
+  background:
+    radial-gradient(circle, rgba(16, 114, 237, 0.13) 1.2px, transparent 1.6px) 0 0 / 16px 16px,
+    linear-gradient(160deg, #f3f7ff, #eaf0fb);
+}
+.home .home-soon-pill { background: #0b0b0f; color: #fff; }
+html[data-theme="dark"] .home .home-soon {
+  background:
+    radial-gradient(circle, rgba(125, 180, 255, 0.14) 1.2px, transparent 1.6px) 0 0 / 16px 16px,
+    linear-gradient(160deg, #17191f, #101116);
+}
+html[data-theme="dark"] .home .home-soon-pill { background: #fdd535; color: #0b0b0f; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .home .home-soon {
+    background:
+      radial-gradient(circle, rgba(125, 180, 255, 0.14) 1.2px, transparent 1.6px) 0 0 / 16px 16px,
+      linear-gradient(160deg, #17191f, #101116);
+  }
+  html:not([data-theme="light"]) .home .home-soon-pill { background: #fdd535; color: #0b0b0f; }
+}
+.home .home-soon-gift { filter: drop-shadow(0 10px 14px rgba(16, 60, 140, 0.25)); animation: float-y 3.2s ease-in-out infinite; }
+.home .home-soon-lid { transform-box: fill-box; transform-origin: 50% 100%; animation: home-soon-lid 3.2s ease-in-out infinite; }
+.home .home-soon-spark { position: absolute; animation: home-soon-twinkle 2.2s ease-in-out infinite; }
+.home .home-card:hover .home-soon-lid { animation-duration: 0.9s; }
+@keyframes home-soon-lid {
+  0%, 62%, 100% { transform: translateY(0) rotate(0); }
+  70% { transform: translateY(-5px) rotate(-6deg); }
+  78% { transform: translateY(-3px) rotate(5deg); }
+  86% { transform: translateY(0) rotate(0); }
+}
+@keyframes home-soon-twinkle {
+  0%, 100% { opacity: 0.2; transform: scale(0.6) rotate(0); }
+  50% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home *, .home *::before, .home *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

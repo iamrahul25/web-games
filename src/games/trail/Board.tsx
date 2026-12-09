@@ -5,23 +5,19 @@ import { useRef } from "react";
 import type { Puzzle } from "./engine";
 
 const U = 100;
-const STOPS: [number, number, number][] = [
-  [20, 184, 166], // teal
-  [59, 130, 246], // blue
-  [139, 92, 246], // violet
-];
+/** One solid trail colour per level, cycling through this set. */
+export const LEVEL_COLORS = ["#3b82f6", "#14b8a6", "#8b5cf6", "#f97316", "#ec4899", "#22c55e", "#0ea5e9", "#ef4444", "#eab308", "#6366f1"];
+export const TRAIL_BLUE = LEVEL_COLORS[0];
 
-/** Colour along the trail, by how far into the board this segment is (0..1). */
-export function trailColor(t: number): string {
-  const x = Math.min(1, Math.max(0, t)) * (STOPS.length - 1);
-  const i = Math.min(STOPS.length - 2, Math.floor(x));
-  const f = x - i;
-  const [a, b] = [STOPS[i], STOPS[i + 1]];
-  return `rgb(${a.map((v, k) => Math.round(v + (b[k] - v) * f)).join(",")})`;
+/** The trail colour for a level (1-based id). */
+export function levelColor(id: number): string {
+  return LEVEL_COLORS[(((id - 1) % LEVEL_COLORS.length) + LEVEL_COLORS.length) % LEVEL_COLORS.length];
 }
 
 interface Props {
   puzzle: Puzzle;
+  /** The level's trail colour (see levelColor). */
+  color?: string;
   path: number[];
   solved: boolean;
   /** Checkpoint index to shake, with a counter so repeats retrigger. */
@@ -30,7 +26,7 @@ interface Props {
   onPointer: (cell: number, phase: "down" | "move" | "up") => void;
 }
 
-export default function Board({ puzzle, path, solved, flash, hintFrom, onPointer }: Props) {
+export default function Board({ puzzle, path, solved, flash, hintFrom, onPointer, color = TRAIL_BLUE }: Props) {
   const { w, h, nums, walls } = puzzle;
   const N = w * h;
   const svg = useRef<SVGSVGElement>(null);
@@ -91,7 +87,7 @@ export default function Board({ puzzle, path, solved, flash, hintFrom, onPointer
       <g clipPath="url(#trail-board-clip)">
         {Array.from({ length: N }, (_, i) =>
           reached.has(i) ? (
-            <rect key={i} x={(i % w) * U} y={Math.floor(i / w) * U} width={U} height={U} fill={trailColor(path.indexOf(i) / (N - 1))} opacity={0.1} />
+            <rect key={i} x={(i % w) * U} y={Math.floor(i / w) * U} width={U} height={U} fill={color} opacity={0.1} />
           ) : null,
         )}
         {Array.from({ length: w - 1 }, (_, i) => (
@@ -105,7 +101,7 @@ export default function Board({ puzzle, path, solved, flash, hintFrom, onPointer
 
       {/* the trail */}
       <g style={{ filter: solved ? "drop-shadow(0 0 14px rgba(99,102,241,0.55))" : undefined, transition: "filter .4s" }}>
-        {path.length === 1 && <circle cx={cx(path[0])} cy={cy(path[0])} r={32} fill={trailColor(0)} />}
+        {path.length === 1 && <circle cx={cx(path[0])} cy={cy(path[0])} r={32} fill={color} />}
         {path.slice(1).map((c, i) => {
           const a = path[i];
           const fromHint = hintFrom !== null && i + 1 >= hintFrom;
@@ -116,7 +112,7 @@ export default function Board({ puzzle, path, solved, flash, hintFrom, onPointer
               y1={cy(a)}
               x2={cx(c)}
               y2={cy(c)}
-              stroke={trailColor((i + 0.5) / (N - 1))}
+              stroke={color}
               strokeWidth={64}
               strokeLinecap="round"
               className={fromHint ? "trail-hint-seg" : undefined}
@@ -155,7 +151,7 @@ export default function Board({ puzzle, path, solved, flash, hintFrom, onPointer
             transition={{ duration: 0.35 }}
           >
             {i === 0 && path.length === 0 && (
-              <circle cx={cx(c)} cy={cy(c)} r={34} fill="none" stroke={trailColor(0)} strokeWidth={6} className="trail-pulse" />
+              <circle cx={cx(c)} cy={cy(c)} r={34} fill="none" stroke={color} strokeWidth={6} className="trail-pulse" />
             )}
             {head === c && !solved && <circle cx={cx(c)} cy={cy(c)} r={40} fill="none" stroke="white" strokeWidth={5} opacity={0.9} />}
             <circle

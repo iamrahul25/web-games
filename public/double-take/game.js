@@ -337,7 +337,7 @@
       if (!b.disabled && !thumbs[id]) thumbs[id] = sceneSVG(makeLevel(id), false);
       b.innerHTML = `${b.disabled ? '<div class="lock">🔒</div>' : `<svg viewBox="0 0 400 300">${thumbs[id]}</svg>`}<b>${id}</b><small>${diffCount(id)} differences</small><span class="s">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
       b.setAttribute('aria-label', `Level ${id}, ${diffCount(id)} differences${b.disabled ? ', locked' : `, ${st} stars`}`);
-      b.onclick = () => { sfx.tap(); $('levelSheet').hidden = true; load(id); };
+      b.onclick = () => { sfx.tap(); $('levelSheet').hidden = true; hideStart(); load(id); };
       g.appendChild(b);
     }
     $('totalStars').textContent = `${got} of ${TOTAL * 3} stars`;
@@ -346,5 +346,47 @@
   }
 
   window.__dt = { level: () => levelId, diffs: () => lv.diffs.map((d) => ({ x: d.x, y: d.y, r: d.r, kind: d.o.mut.kind, type: d.o.type, found: d.found })), done: () => done, make: (i) => { const l = makeLevel(i); return l.diffs.length; } };
-  load(Math.max(1, Math.min(TOTAL, Math.min(prog.last || 1, prog.unlocked))));
+  // ---------- start screen ----------
+  const startId = () => Math.max(1, Math.min(TOTAL, Math.min(prog.last || 1, prog.unlocked)));
+  let demoTimer = 0;
+  function hideStart() {
+    clearInterval(demoTimer);
+    const st = $('start');
+    if (st.hidden || st.classList.contains('out')) return;
+    st.classList.add('out');
+    setTimeout(() => { st.hidden = true; st.classList.remove('out'); }, 340);
+  }
+  function showStart() {
+    const id = startId();
+    const stars = Object.values(prog.stars).reduce((a, b) => a + b, 0);
+    $('sLevel').textContent = id;
+    $('sStars').textContent = stars;
+    $('sDone').textContent = Object.keys(prog.stars).length;
+    $('playLabel').textContent = Object.keys(prog.stars).length ? `Continue level ${id}` : 'Play';
+    // A live demo built from the real level art: the magnifier visits each difference and it gets circled.
+    const demo = makeLevel(1);
+    $('demoA').innerHTML = sceneSVG(demo, false);
+    $('demoB').innerHTML = sceneSVG(demo, true) + '<g class="marks"></g>';
+    const glass = document.querySelector('.dpic .glass'), marks = $('demoB').querySelector('.marks');
+    let k = 0;
+    const step = () => {
+      if (k === demo.diffs.length) { k++; return; } // hold with every difference circled
+      if (k > demo.diffs.length) { marks.innerHTML = ''; k = 0; glass.style.left = '50%'; glass.style.top = '50%'; return; }
+      const d = demo.diffs[k++];
+      glass.style.left = `${(d.x / 400) * 100}%`; glass.style.top = `${(d.y / 300) * 100}%`;
+      setTimeout(() => {
+        glass.classList.remove('hit'); void glass.offsetWidth; glass.classList.add('hit');
+        marks.insertAdjacentHTML('beforeend', `<circle class="ring" cx="${d.x}" cy="${d.y}" r="${Math.max(24, d.r)}"/>`);
+      }, 900);
+    };
+    glass.style.left = '50%'; glass.style.top = '50%';
+    clearInterval(demoTimer);
+    demoTimer = setInterval(step, 1600);
+    $('start').hidden = false;
+  }
+  $('bPlay').onclick = () => { A(); sfx.tap(); hideStart(); load(startId()); };
+  $('bStartLevels').onclick = () => { A(); sfx.tap(); openLevels(); };
+
+  load(startId());
+  showStart();
 }

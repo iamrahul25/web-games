@@ -54,9 +54,15 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/** Applies the home page's saved light/dark choice before first paint (no saved choice: follow the device). */
+const THEME_INIT = `try{var t=localStorage.getItem("oolo:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${fredoka.variable} h-full antialiased`}>
+    <html lang="en" suppressHydrationWarning className={`${geist.variable} ${fredoka.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
+      </head>
       <body className="min-h-full bg-[#0c0818] text-white">{children}</body>
       {SITE.gaId && <GoogleAnalytics gaId={SITE.gaId} />}
     </html>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -11,17 +12,18 @@ export const metadata: Metadata = {
 // while visitors get pointed to the games.
 export default function NotFound() {
   return (
-    <main className="grid min-h-dvh place-items-center bg-[radial-gradient(ellipse_at_top,#3b1f5e_0%,#1a1033_45%,#0c0818_100%)] px-5 text-center">
+    <main className="relative grid min-h-dvh place-items-center bg-(--s-bg) px-5 text-center text-(--s-text)">
+      <ThemeToggle className="absolute top-4 right-4 h-10 w-10 rounded-[10px] border border-(--s-line) text-(--s-text) transition hover:bg-(--s-surface)" />
       <div className="max-w-md">
-        <p className="font-display text-7xl font-bold text-amber-300">404</p>
+        <p className="font-display text-7xl font-bold text-(--s-accent)">404</p>
         <h1 className="font-display mt-4 text-3xl font-bold">This page doesn&apos;t exist</h1>
-        <p className="mt-3 text-white/70">
+        <p className="mt-3 text-(--s-sub)">
           {SITE.name} is a website of free puzzle games you play in your browser. The page you were looking for isn&apos;t here, but
           the games are.
         </p>
         <Link
           href="/"
-          className="font-display mt-8 inline-block rounded-3xl bg-gradient-to-b from-amber-300 to-amber-500 px-7 py-3 text-lg font-bold text-stone-900"
+          className="mt-8 inline-block rounded-[10px] bg-[#1072ED] px-7 py-3 text-lg font-semibold text-white transition hover:bg-[#0b63d4]"
         >
           Play free games
         </Link>

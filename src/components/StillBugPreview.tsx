@@ -1,7 +1,17 @@
-/** Card scene for Still Bug: a grid of houseflies, with motion marks on all but one. */
-function Fly({ x, y, r, still }: { x: number; y: number; r: number; still?: boolean }) {
+/** Card scene for Still Bug: every housefly twitches now and then except one, which gets circled. */
+function Fly({ x, y, r, still, i = 0 }: { x: number; y: number; r: number; still?: boolean; i?: number }) {
+  // Moving bugs twitch now and then and pause in between, as in the game; each has its own rhythm.
+  const dur = `${2.2 + (i % 4) * 0.45}s`;
+  const at = (i * 0.17) % 0.6;
+  const kt = `0;${at.toFixed(2)};${(at + 0.06).toFixed(2)};${(at + 0.12).toFixed(2)};${(at + 0.18).toFixed(2)};1`;
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
+      {!still && (
+        <>
+          <animateTransform attributeName="transform" type="rotate" additive="sum" values="0;0;24;-12;8;0" keyTimes={kt} dur={dur} repeatCount="indefinite" />
+          <animateTransform attributeName="transform" type="translate" additive="sum" values="0 0;0 0;0 -4;0 -3;0 -1;0 0" keyTimes={kt} dur={dur} repeatCount="indefinite" />
+        </>
+      )}
       <ellipse cx="2" cy="3" rx="9" ry="13" fill="rgba(0,0,0,.18)" />
       <g stroke="#1d1a18" strokeWidth="1.3" fill="none" strokeLinecap="round" strokeLinejoin="round">
         <path d="M-4 -4 L-11 -10 L-13 -16 M4 -4 L11 -10 L13 -16" />
@@ -44,10 +54,17 @@ export default function StillBugPreview() {
         </linearGradient>
       </defs>
       <rect width="260" height="200" fill="url(#sb-bg)" />
-      {SPOTS.map(([x, y, r]) => (
-        <Fly key={`${x}-${y}`} x={x} y={y} r={r} />
+      {SPOTS.map(([x, y, r], i) => (
+        <Fly key={`${x}-${y}`} x={x} y={y} r={r} i={i} />
       ))}
-      <circle cx="166" cy="100" r="25" fill="none" stroke="#16a34a" strokeWidth="2.5" strokeDasharray="5 4" />
+      {/* After a moment, the one fly that never moves gets circled. */}
+      <g opacity="0">
+        <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.45;0.5;0.9;1" dur="5s" repeatCount="indefinite" />
+        <circle cx="166" cy="100" r="25" fill="rgba(22,163,74,.12)" stroke="#16a34a" strokeWidth="2.5" strokeDasharray="5 4">
+          <animate attributeName="stroke-dashoffset" values="0;-18" dur="1s" repeatCount="indefinite" />
+          <animate attributeName="r" values="40;40;25;27;25" keyTimes="0;0.45;0.52;0.56;1" dur="5s" repeatCount="indefinite" />
+        </circle>
+      </g>
       <Fly x={166} y={100} r={-15} still />
     </svg>
   );

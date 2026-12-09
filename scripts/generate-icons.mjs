@@ -18,14 +18,17 @@ import sharp from "sharp";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const roundedSvg = readFileSync(join(root, "src/app/icon.svg"));
 
-// Square, full-bleed variant: iOS and Android apply their own mask.
-const fullBleed = (ringScale) =>
+// Square, full-bleed variant: iOS and Android apply their own mask. Same oolo controller mark as icon.svg.
+const fullBleed = (markScale) =>
   Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#fcd34d"/><stop offset="1" stop-color="#f43f5e"/>
-  </linearGradient></defs>
-  <rect width="64" height="64" fill="url(#g)"/>
-  <circle cx="32" cy="33" r="${13 * ringScale}" fill="none" stroke="#1c1917" stroke-width="${8 * ringScale}"/>
+  <rect width="64" height="64" fill="#0B0B0F"/>
+  <g transform="translate(32 32) scale(${0.4 * markScale}) translate(-393.5 -151.5)">
+    <circle cx="393.5" cy="151.5" r="48.75" fill="none" stroke="#FFFFFF" stroke-width="18.5"/>
+    <path d="M372 143h6v5h7v6h-7v4h-6v-4h-8v-6h8z" fill="#FFFFFF"/>
+    <circle cx="396" cy="132.5" r="9.5" fill="#2F80ED"/>
+    <circle cx="416.5" cy="150.5" r="9.5" fill="#E53935"/>
+    <circle cx="396" cy="169.5" r="9.5" fill="#F9C80E"/>
+  </g>
 </svg>`);
 
 const png = (svg, size) => sharp(svg, { density: 384 }).resize(size, size).png().toBuffer();

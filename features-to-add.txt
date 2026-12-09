@@ -1,0 +1,58 @@
+Features to add: 
+----------------
+
+
+1. SEO -> Add all the post for indexing -> Index Each and every game page. 
+But for every game page -> Add more info details so, that it will be index - proper info. 
+
+2. Home page -> Proper best UI -> Suitable for Phone screen -> Right now add the little bit chrismas them. 
+First design the UI for home page -> Later on the top of that add -> Christmas theme. 
+
+3. Test the responsive UI for all the game using -> Haiku model -> Take screenshot and summary
+for issue pages (which doesn't have reponsiveness) -> then fix using higher model. 
+
+4. Placing of game -> Best games should be on top -> Most enganing (not very difficult & not very hard)
+
+5. Test each and every game -> And optimise make them -> Make more -> Useable and playable
+
+6. Make leaderboard -> Two types -> Based on each game & based overall games
+For that save all data of user -> Which game play/visit how many time. 
+Which game & which level retry all and every things where the most of the user is getting stuck 
+Make a profile of user data -> Based on device id (if not signed in)
+Later if signed in based on -> Email id
+Some data -> when a user -> reach the end of the game. 
+
+6.1: For now create /admin page => Convert /developer game into /admin page -> Just rename for now. 
+Make it password protected: 
+
+Collect these data: 
+- Which game is click how many times. 
+- Which level visited how many times. 
+- Which level is reloaded how many time till successful - Means how many attempts taken to solve the level. 
+- All types of events -> where we can add info
+
+7. Add login & signup -> To save progress 
+
+8. Try reel way for playing game -> to make it addictive to play more games. 
+
+9. Add full screen mode in mobile -> Make phone size. 
+
+10. Make a PWA -> Progressive Web App -> Only should work with internet -> Other wise give 
+Internet required. 
+
+11. Update the logo of Oolo web games -> proper logo using gemini or proper logo creator. 
+
+12. Analyse the game using grok bot or claude -> What else we can add to make this website more 
+userful and other user's will use. 
+
+
+Games -> Error to fix: 
+----------------------
+
+1. Critte Crate: 
+a) Rename this to Animal Crate
+b) Browser the size is not proper -> Given screenshot fix this and also make sure, good for Mobile.
+b-1) Browser and mobile some space is extra space we can minimise and make the pices bigger -> Optimal use of the space.  
+c) If we are placing wrong piece means overlapping on each other it should be places but the animal 
+face should sad or crying for wrong placement (not like the current state where it make impossible to overlap piece)
+d) There is some bug - Some time when visiting the game again the pices are not visible find cause and fix that. 

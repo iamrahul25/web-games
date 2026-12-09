@@ -87,6 +87,7 @@ export default function StardropApp() {
           ) : (
             <motion.div key="menu" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
               <GameMenu
+                themeToggle={false}
                 title="Stardrop"
                 tagline="Drop little stars into the jar. Two of a kind merge and grow, from stardust to the Sun."
                 logo={<Logo />}

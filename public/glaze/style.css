@@ -13,7 +13,8 @@ LAYOUT: modest title and stats, plate as large as the screen allows, progress ba
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;scrollbar-width:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
   background:radial-gradient(circle at 15% 10%,light-dark(#dfe8f5,#1a2747) 0 18%,transparent 40%),radial-gradient(circle at 90% 85%,light-dark(#e4ebf6,#16223f) 0 20%,transparent 45%)}

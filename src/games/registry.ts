@@ -71,17 +71,6 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
-    slug: "stardrop",
-    title: "Stardrop",
-    tagline: "Drop, merge, grow a Sun.",
-    description:
-      "A cosy drop-and-merge game: two of a kind become something bigger, from stardust to planets to the Sun. 20 goal levels plus an endless Zen mode.",
-    tags: ["Casual", "Physics", "Relaxing"],
-    status: "live",
-    accent: "from-indigo-500 via-violet-500 to-fuchsia-500",
-    levels: 20,
-  },
-  {
     slug: "lumen-board",
     title: "Lumen Board",
     tagline: "Turn the wires. Light every bulb.",
@@ -245,6 +234,17 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-orange-400 via-rose-500 to-fuchsia-700",
     levels: 60,
+  },
+  {
+    slug: "stardrop",
+    title: "Stardrop",
+    tagline: "Drop, merge, grow a Sun.",
+    description:
+      "A cosy drop-and-merge game: two of a kind become something bigger, from stardust to planets to the Sun. 20 goal levels plus an endless Zen mode.",
+    tags: ["Casual", "Physics", "Relaxing"],
+    status: "live",
+    accent: "from-indigo-500 via-violet-500 to-fuchsia-500",
+    levels: 20,
   },
   {
     slug: "coming-soon-2",
