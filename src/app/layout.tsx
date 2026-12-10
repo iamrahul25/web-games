@@ -12,8 +12,10 @@ const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight
 const HOME_TITLE = `${SITE.name}: Free Online Puzzle Games · oolo.live`;
 
 // Search-console ownership tokens. Set these in the hosting env (e.g. Vercel) once you have them.
-const verificationOther: Record<string, string> = {};
-if (process.env.BING_SITE_VERIFICATION) verificationOther["msvalidate.01"] = process.env.BING_SITE_VERIFICATION;
+// Bing Webmaster Tools (also verified by public/BingSiteAuth.xml). Public by design; the env var can override it.
+const verificationOther: Record<string, string> = {
+  "msvalidate.01": process.env.BING_SITE_VERIFICATION || "A94AD75F59FFF2931943ABDB38AB545C",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
