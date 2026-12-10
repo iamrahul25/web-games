@@ -21,7 +21,7 @@ export default function EmbeddedGamePage({ game }: { game: EmbeddedGame }) {
   return (
     <main className="min-h-dvh">
       <h1 className="sr-only">{game.heading}</h1>
-      <GameTopBar name={game.name} />
+      <GameTopBar name={game.name} howTo={game.howTo} />
       <ThemedFrame src={game.src} title={`${game.name} game`} className="block h-[calc(100dvh-3.5rem)] w-full border-0 bg-(--s-bg)" />
 
       <GameAbout slug={game.slug} name={game.name} description={game.description} howTo={game.howTo} faq={game.faq} />

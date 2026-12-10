@@ -112,6 +112,7 @@
     $('bClear').disabled = mode !== 'edit' || !tracks.some(Boolean);
     $('bHint').disabled = mode !== 'edit';
     $('bFast').setAttribute('aria-pressed', String(fast));
+    $('bFast2').setAttribute('aria-pressed', String(fast));
   }
   let toastT = 0;
   function toast(msg, ms = 2600) {
@@ -537,6 +538,7 @@
     ui();
   };
   $('bFast').onclick = () => { fast = !fast; sfx.tap(); ui(); };
+  $('bFast2').onclick = () => $('bFast').click();
   const syncSound = () => { $('bSound').setAttribute('aria-pressed', String(soundOn)); if ($('soundLabel')) $('soundLabel').textContent = soundOn ? 'Sound' : 'Muted'; $('bSound').setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); };
   $('bSound').onclick = () => { soundOn = !soundOn; prog.sound = soundOn; save(); syncSound(); sfx.tap(); };
   syncSound();

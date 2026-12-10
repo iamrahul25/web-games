@@ -7,6 +7,8 @@
   function start() {
     $('loading').remove();
     const TOTAL = LV.length, KEY = 'tumble-brick-v1';
+    // developer mode (set on /developer) opens every level in this browser
+    const devUnlockAll = () => { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } };
     let prog = { unlocked: 1, stars: {}, last: 0, seen: {} };
     try { prog = Object.assign(prog, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} };
@@ -231,8 +233,10 @@
       }
     }
 
+    const TOUCH = matchMedia('(pointer: coarse)').matches;
+    if (TOUCH) $('gsTip').textContent = 'Swipe or use the pad to roll the brick. Stand it upright on the goal.';
     const TIPS = {
-      0: 'Roll with the <b>arrow keys</b>, a <b>swipe</b> or the pad. Drop the brick <b>standing up</b> into the glowing hole.',
+      0: (TOUCH ? 'Roll with a <b>swipe</b> or the pad.' : 'Roll with the <b>arrow keys</b>, a <b>swipe</b> or the pad.') + ' Drop the brick <b>standing up</b> into the glowing hole.',
       1: 'The hole only takes the brick <b>upright</b>. Plan where you stand up.',
       3: '<b>Orange cracked tiles</b> hold the brick lying down, but break if it stands on them.',
       5: '<b>Lava</b> burns on touch. Keep every face of the brick off it.',
@@ -248,7 +252,12 @@
       const el = $('toast'); el.innerHTML = html; el.classList.add('show');
       clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms);
     }
-    function tip() { if (TIPS[idx]) toast(TIPS[idx], 6500); }
+    // A level's tip goes in the header's tip line, where it never covers the board; other levels show the standing rule.
+    function tip() {
+      const el = $('gsTip');
+      if (el.dataset.base === undefined) el.dataset.base = el.innerHTML;
+      el.innerHTML = TIPS[idx] || el.dataset.base;
+    }
 
     // Tile targets from the logical state.
     function sync(instant) {
@@ -389,23 +398,35 @@
 
     // ---------- camera ----------
     const CAMDIR = new T.Vector3(0.42, 1.35, 1).normalize();
+    // The same view turned a quarter round, still facing the sun. On a tall phone screen a wide level is shown this
+    // way when it comes out clearly bigger, so its long side runs up the screen. Swipes and the pad follow the camera.
+    const CAMDIR_TALL = new T.Vector3(-1, 1.35, 0.42).normalize();
     function fit() {
       if (!M) return;
       const st = GS.stage(), W = Math.max(1, st.w), H = Math.max(1, st.h);
       renderer.setSize(W, H, false);
       const cx = M.w / 2, cz = M.h / 2;
-      cam.position.set(cx, 0, cz).addScaledVector(CAMDIR, 40);
-      cam.lookAt(cx, 0, cz);
-      cam.updateMatrixWorld();
-      const inv = cam.matrixWorldInverse;
-      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-      for (const px of [0, M.w]) for (const pz of [0, M.h]) for (const py of [-0.4, 2]) {
-        const v = new T.Vector3(px, py, pz).applyMatrix4(inv);
-        x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
-      }
       const top = 4, bot = 4;
       const side = 4;
-      const s = Math.min((W - side * 2) / (x1 - x0), (H - top - bot) / (y1 - y0), 90);
+      // place the camera along `dir` and measure the board on screen: returns its bounds and the scale that fits it
+      const view = (dir) => {
+        cam.position.set(cx, 0, cz).addScaledVector(dir, 40);
+        cam.lookAt(cx, 0, cz);
+        cam.updateMatrixWorld();
+        const inv = cam.matrixWorldInverse;
+        let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+        for (const px of [0, M.w]) for (const pz of [0, M.h]) for (const py of [-0.4, 2]) {
+          const v = new T.Vector3(px, py, pz).applyMatrix4(inv);
+          x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+        }
+        return { x0, x1, y0, y1, s: Math.min((W - side * 2) / (x1 - x0), (H - top - bot) / (y1 - y0), 90) };
+      };
+      let b = view(CAMDIR);
+      if (H > W * 1.15) {
+        const t = view(CAMDIR_TALL);
+        if (t.s > b.s * 1.15) b = t; else view(CAMDIR);
+      }
+      const { x0, x1, y0, y1, s } = b;
       const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, sh = (top - bot) / 2 / s;
       cam.left = mx - W / 2 / s; cam.right = mx + W / 2 / s;
       cam.top = my + H / 2 / s + sh; cam.bottom = my - H / 2 / s + sh;
@@ -414,11 +435,22 @@
       sun.position.set(cx - 4, 14, cz + 6); sun.target.position.set(cx, 0, cz);
       Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 50 });
       sun.shadow.camera.updateProjectionMatrix();
-      // Point the pad arrows the way each grid direction looks on screen.
+      // Point the pad arrows the way each grid direction looks on screen, and put each button in the pad slot
+      // (top, right, bottom, left) nearest that way, so the pad still reads right when the camera is turned.
+      const ang = {};
       for (const b of $('pad').children) {
         const v = screenDir(b.dataset.d);
-        b.querySelector('svg').style.transform = `rotate(${Math.atan2(v.x, -v.y)}rad)`;
+        ang[b.dataset.d] = Math.atan2(v.x, -v.y);
+        b.querySelector('svg').style.transform = `rotate(${ang[b.dataset.d]}rad)`;
       }
+      const SLOTS = ['1 / 2', '2 / 3', '3 / 2', '2 / 1'];
+      const off = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+      let bestK = 0, bestErr = Infinity;
+      for (let k = 0; k < 4; k++) {
+        const err = [...'NESW'].reduce((e, d, i) => e + off(ang[d], ((i + k) % 4) * Math.PI / 2), 0);
+        if (err < bestErr) { bestErr = err; bestK = k; }
+      }
+      for (const b of $('pad').children) b.style.gridArea = SLOTS[('NESW'.indexOf(b.dataset.d) + bestK) % 4];
     }
     function screenDir(d) {
       const c = new T.Vector3(M.w / 2, 0, M.h / 2), a = c.clone().project(cam), b = c.clone().add(DV[d]).project(cam);
@@ -464,7 +496,7 @@
     // ---------- level picker ----------
     function openLevels() {
       $('levelGrid').innerHTML = LV.map((l, i) => {
-        const s = prog.stars[i] || 0, open = i < prog.unlocked;
+        const s = prog.stars[i] || 0, open = i < prog.unlocked || devUnlockAll();
         return `<button type="button" class="lv${i === idx ? ' cur' : ''}" data-l="${i}" ${open ? '' : 'disabled'} title="${l.name}" aria-label="Level ${i + 1}, ${l.name}${open ? `, ${s} stars` : ', locked'}">${i + 1}<small>${open ? '<b>' + '★'.repeat(s) + '</b>' + '★'.repeat(3 - s) : 'locked'}</small></button>`;
       }).join('');
       const got = Object.values(prog.stars).reduce((a, b) => a + b, 0);

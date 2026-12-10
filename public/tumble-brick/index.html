@@ -53,6 +53,8 @@
   .tb-padrow .pad { grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 40px); gap: 4px; }
   .tb-padrow .pad button { background: var(--g-surface); border: 0; box-shadow: 0 0 0 1px var(--g-line); border-radius: 12px; color: var(--g-accent); }
   @media (hover: hover) and (pointer: fine) { .tb-padrow { display: none; } }
+  /* a phone on its side: a smaller pad so the control bar still fits under it */
+  @media (orientation: landscape) and (max-height: 520px) { .tb-padrow .pad { grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 32px); gap: 3px; } }
 </style>
 
 <div class="sheet" id="levelSheet" hidden>

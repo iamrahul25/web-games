@@ -191,7 +191,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 
   return (
     <div className={`home ${fontClass} min-h-dvh`}>
-      <header className="home-header home-line sticky top-0 z-40 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b sm:gap-x-6 px-4 pt-3 sm:px-8 lg:px-11 xl:min-h-[60px] xl:flex-nowrap xl:py-0">
+      <header className="home-header home-line relative z-40 flex sm:sticky sm:top-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b sm:gap-x-6 px-4 pt-3 sm:px-8 lg:px-11 xl:min-h-[60px] xl:flex-nowrap xl:py-0">
         <Link href="/" aria-label={`${SITE.name} home`} className="flex flex-none">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className="home-logo-light h-7 w-auto sm:h-8" src="/home/logo-light.svg" alt="oolo" width={89} height={32} />
@@ -201,7 +201,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 
         <nav
           aria-label="Main"
-          className="home-line home-noscroll order-3 flex w-full gap-7 overflow-x-auto overflow-y-hidden border-t py-2 text-[15px] font-semibold whitespace-nowrap xl:order-none xl:w-auto xl:flex-1 xl:justify-center xl:gap-9 xl:overflow-visible xl:border-0 xl:py-0"
+          className="home-line home-noscroll order-3 flex w-full gap-7 overflow-x-auto overflow-y-hidden border-t py-0.5 text-[15px] font-semibold whitespace-nowrap xl:order-none xl:w-auto xl:flex-1 xl:justify-center xl:gap-9 xl:overflow-visible xl:border-0 xl:py-0"
         >
           <a href="#games" className="home-link home-navlink">Games</a>
           <a href="#categories" className="home-link home-navlink">Categories</a>
@@ -420,7 +420,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
           {filtered.length === 0 ? (
             <p className="home-sub py-10 text-center text-lg">No games match “{query}”.</p>
           ) : (
-            <div className="grid gap-[18px] sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-[18px] lg:grid-cols-4">
               {filtered.map((g) => (g.status === "live" ? <GameCard key={g.slug} g={g} /> : <SoonCard key={g.slug} g={g} />))}
             </div>
           )}
@@ -466,16 +466,16 @@ function GameCard({ g }: { g: GameEntry }) {
     >
       <div className="relative aspect-[13/10] overflow-hidden">
         <CardArt slug={g.slug} />
-        <span aria-hidden className="home-play absolute right-3 bottom-3 grid h-11 w-11 place-items-center rounded-full bg-white text-[#0B0B0F] shadow-lg">
+        <span aria-hidden className="home-play absolute right-2 bottom-2 grid h-9 w-9 place-items-center rounded-full bg-white text-[#0B0B0F] shadow-lg sm:right-3 sm:bottom-3 sm:h-11 sm:w-11">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-lg font-bold">{g.title}</h3>
-        <p className="home-sub mt-0.5 text-[15px]">{g.tagline}</p>
-        <div className="mt-3 flex flex-wrap gap-1.5">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <h3 className="text-base font-bold sm:text-lg">{g.title}</h3>
+        <p className="home-sub mt-0.5 text-[13px] leading-snug sm:text-[15px]">{g.tagline}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3">
           {g.tags.map((t) => (
-            <span key={t} className="home-chip rounded-full px-2.5 py-0.5 text-xs font-medium">
+            <span key={t} className="home-chip hidden rounded-full px-2.5 py-0.5 text-xs font-medium sm:inline">
               {t}
             </span>
           ))}
@@ -506,9 +506,9 @@ function SoonCard({ g }: { g: GameEntry }) {
         <svg className="home-soon-spark" style={{ right: "23%", top: "34%", animationDelay: "-0.8s" }} width="11" height="11" viewBox="0 0 10 10" aria-hidden><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="#E53935" /></svg>
         <svg className="home-soon-spark" style={{ left: "30%", bottom: "20%", animationDelay: "-1.5s" }} width="9" height="9" viewBox="0 0 10 10" aria-hidden><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="#2F80ED" /></svg>
       </div>
-      <div className="p-4">
-        <h3 className="text-lg font-bold">{g.title}</h3>
-        <p className="home-sub mt-0.5 text-[15px]">{g.tagline}</p>
+      <div className="p-3 sm:p-4">
+        <h3 className="text-base font-bold sm:text-lg">{g.title}</h3>
+        <p className="home-sub mt-0.5 text-[13px] leading-snug sm:text-[15px]">{g.tagline}</p>
       </div>
     </div>
   );

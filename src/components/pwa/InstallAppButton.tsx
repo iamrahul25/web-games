@@ -36,13 +36,20 @@ const DISMISSED = "oolo:install-banner-dismissed";
 const subscribeNothing = () => () => {};
 
 /** Bottom banner offering the install, for phones. Closing it hides it on this device for good. */
+function subscribeScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
+
 export function InstallBanner({ className = "" }: { className?: string }) {
   const state = useSyncExternalStore<InstallState>(subscribeInstall, getInstallState, () => "unknown");
   const savedDismissed = useSyncExternalStore(subscribeNothing, () => localStorage.getItem(DISMISSED) === "1", () => true);
   const [closed, setClosed] = useState(false);
   const [guide, setGuide] = useState(false);
+  // Wait until the visitor has scrolled past the first screen, so the banner never covers the welcome and its buttons.
+  const scrolled = useSyncExternalStore(subscribeScroll, () => window.scrollY > window.innerHeight, () => false);
 
-  if ((state !== "prompt" && state !== "ios") || savedDismissed || closed) return null;
+  if ((state !== "prompt" && state !== "ios") || savedDismissed || closed || !scrolled) return null;
 
   const close = () => {
     setClosed(true);
@@ -72,7 +79,7 @@ export function InstallBanner({ className = "" }: { className?: string }) {
         >
           Install
         </button>
-        <button type="button" onClick={close} aria-label="Not now" className="-ml-1 grid h-8 w-8 flex-none cursor-pointer place-items-center rounded-lg text-(--s-sub) hover:bg-(--s-surface)">
+        <button type="button" onClick={close} aria-label="Not now" className="-ml-1 grid h-10 w-10 flex-none cursor-pointer place-items-center rounded-lg text-(--s-sub) hover:bg-(--s-surface)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>

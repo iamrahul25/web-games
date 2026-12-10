@@ -147,10 +147,9 @@
   function showTip() {
     clearTimeout(tipTimer);
     const t = TIPS[levelId];
-    if (!t) { hideTip(); return; }
-    $('tipTitle').textContent = t[0]; $('tipText').textContent = t[1];
-    $('tip').hidden = false; fit();
-    tipTimer = setTimeout(hideTip, 7000);
+    // the tutorial goes in the header's tip line, so the equations keep their full size
+    hideTip();
+    if (t) GS.note(t[0], t[1]); else GS.note();
   }
   let toastTimer = 0;
   function toast(msg) { const el = $('toast'); el.textContent = msg; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2200); }

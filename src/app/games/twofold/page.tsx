@@ -50,7 +50,7 @@ export default function TwofoldPage() {
       <h1 className="sr-only">Twofold: merge numbers puzzle</h1>
       <div className="puzzle twofold">
         <div className="gshell" style={ACCENTS.twofold}>
-          <GameTopBar name="Twofold" />
+          <GameTopBar name="Twofold" howTo={HOW_TO} />
           <TwofoldApp />
         </div>
       </div>

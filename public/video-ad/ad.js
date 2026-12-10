@@ -1,5 +1,5 @@
 /* oolo.live end-card ad: loads the real logo, runs the 4.5 s timeline, and wires replay / frame shape / full screen.
-   URL options: ?ratio=16/9|9/16|1/1  ?loop (replay every 6 s)  ?clean (no controls, for screen recording). */
+   URL options: ?ratio=16/9|9/16|1/1  ?once (play one time; by default it loops every 6.5 s)  ?clean (no controls, for screen recording). */
 (function () {
   "use strict";
 
@@ -7,7 +7,7 @@
   var TYPE_START = 1300; // ms: the bar has landed
   var TYPE_STEP = 110; // ms per letter → done by ~2.3 s
   var ENTER_AT = 2450; // ms: "press Enter"
-  var LOOP_EVERY = 6000;
+  var LOOP_EVERY = 6500; // 4.5 s animation + 2 s hold on the final frame
 
   var params = new URLSearchParams(location.search);
   var body = document.body;
@@ -77,7 +77,7 @@
       (function (n) { at(TYPE_START + (n - 1) * TYPE_STEP, function () { renderTyped(n); }); })(i);
     }
     at(ENTER_AT, function () { stage.classList.add("entered"); });
-    if (params.has("loop")) at(LOOP_EVERY, play);
+    if (!params.has("once")) at(LOOP_EVERY, play);
   }
 
   /* ---------- Frame shape ---------- */

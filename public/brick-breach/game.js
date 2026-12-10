@@ -152,8 +152,9 @@
   function showTip() {
     clearTimeout(tipTimer);
     const t = TIPS[levelId] || [L.name, `Level ${levelId}: break into the ${L.name.toLowerCase()} and clear every brick.`];
-    $('tipTitle').textContent = t[0]; $('tipText').textContent = t[1]; $('tip').hidden = false;
-    tipTimer = setTimeout(() => { $('tip').hidden = true; }, TIPS[levelId] ? 6000 : 2600);
+    // the tutorial goes in the header's tip line, where it never covers the wall
+    $('tip').hidden = true;
+    GS.note(t[0], t[1]);
   }
   let toastTimer = 0;
   function toast(msg) { const el = $('toast'); el.textContent = msg; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 1600); }

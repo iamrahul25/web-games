@@ -402,13 +402,13 @@ html[data-theme="dark"] .theme-icon-sun { display: block; }
 /* The phone nav can swipe sideways, but never shows a scrollbar. */
 .home .home-noscroll { scrollbar-width: none; }
 .home .home-noscroll::-webkit-scrollbar { display: none; }
-.home .home-navlink { position: relative; padding-block: 4px; }
+.home .home-navlink { position: relative; padding-block: 10px; }
 .home .home-navlink::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
+  bottom: 4px;
   height: 2px;
   border-radius: 2px;
   background: var(--h-link-hover);
@@ -879,10 +879,26 @@ html:has(.gshell) body {
   .gshell-layout { padding-block: 12px; column-gap: 24px; row-gap: 10px; }
   .gshell-headgrid { row-gap: 4px; }
   .gshell-stats { margin-top: 2px; }
-}
-/* The per-level tip shrinks to one line on short screens so the board keeps its room. */
-@media (max-height: 720px) {
+  .gshell-chip { height: 44px; }
+  .gshell-btn { height: 48px; }
   .gshell-tip { -webkit-line-clamp: 1; }
+}
+/*
+ * Phones. The per-level tip keeps two lines everywhere (it is the rule of the level). On short portrait screens the
+ * frame around the board tightens instead, so the board keeps its room.
+ */
+.gshell-chip-label { font-size: 11px; }
+@media (max-width: 420px) {
+  .gshell-title { font-size: 22px; }
+  .gshell-chip { min-width: 52px; padding: 0 9px; }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .gshell-layout { padding-top: 10px; padding-bottom: max(10px, env(safe-area-inset-bottom)); row-gap: 8px; }
+  .gshell-headgrid { row-gap: 4px; }
+  .gshell-chip { height: 40px; }
+  .gshell-meterbar { height: 34px; }
+  .gshell-btn { height: 48px; gap: 3px; }
+  .gshell-tip { font-size: 13px; }
 }
 
 /* Game page bar: same colours as the game below it. */

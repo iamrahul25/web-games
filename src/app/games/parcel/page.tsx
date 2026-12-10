@@ -50,7 +50,7 @@ export default function ParcelPage() {
       <h1 className="sr-only">Parcel: rectangle split puzzle</h1>
       <div className="puzzle parcel">
         <div className="gshell" style={ACCENTS.parcel}>
-          <GameTopBar name="Parcel" />
+          <GameTopBar name="Parcel" howTo={HOW_TO} />
           <ParcelApp />
         </div>
       </div>

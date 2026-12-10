@@ -147,3 +147,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 .stars .fail .ring { transform-origin: 40px 44px; animation: ringing .25s ease-in-out 6 alternate .5s; }
 @keyframes failIn { from { transform: scale(0) rotate(-30deg); opacity: 0; } }
 @keyframes ringing { from { transform: rotate(-9deg); } to { transform: rotate(9deg); } }
+
+/* Pause menu: one full-width button per row, so they never wrap unevenly on a narrow phone. */
+#pauseSheet .card > button { display: flex !important; width: 100% !important; margin-top: 10px !important; }
+#pauseSheet .card > h2 { margin-bottom: 6px; }

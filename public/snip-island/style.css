@@ -57,3 +57,7 @@ h1 { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
 .cell .s { font-size: 11px; color: #f0a500; letter-spacing: 1px; }
 .cell.cur { background: #fff3d1; box-shadow: 0 3px 0 #e9b64a; }
 .cell[disabled] { opacity: .45; cursor: default; }
+
+/* dark mode: the status strip turns dark, so its pills follow */
+.cuts { background: light-dark(rgba(255,255,255,.9), var(--g-surface-2)); box-shadow: none; }
+.chain span { background: light-dark(rgba(255,255,255,.85), var(--g-surface-2)); color: var(--g-text); box-shadow: none; }

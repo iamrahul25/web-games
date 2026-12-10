@@ -50,7 +50,7 @@ export default function WordwindPage() {
       <h1 className="sr-only">Wordwind: word path puzzle</h1>
       <div className="puzzle wordwind">
         <div className="gshell" style={ACCENTS.wordwind}>
-          <GameTopBar name="Wordwind" />
+          <GameTopBar name="Wordwind" howTo={HOW_TO} />
           <WordwindApp />
         </div>
       </div>

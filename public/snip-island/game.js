@@ -379,9 +379,9 @@
   function showTip() {
     const t = TIPS[levelId] || (levelId === 1 ? null : [`${L.k} cut${L.k > 1 ? 's' : ''} needed`, `Keep every predator away from its prey.${L.cuts > L.k ? ' You have one spare cut.' : ''}`]);
     clearTimeout(tipTimer);
-    $('tipTitle').textContent = t[0]; $('tipText').textContent = t[1];
-    $('tip').hidden = false;
-    tipTimer = setTimeout(() => { $('tip').hidden = true; }, TIPS[levelId] ? 6000 : 2800);
+    // the tutorial goes in the header's tip line, where it never covers the animals
+    $('tip').hidden = true;
+    if (t) GS.note(t[0], t[1]); else GS.note();
   }
   let toastTimer = 0;
   function toast(msg) { const el = $('toast'); el.textContent = msg; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 1800); }

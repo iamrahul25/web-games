@@ -47,7 +47,7 @@ export default function DigDropPage() {
     <main className="min-h-dvh">
       <h1 className="sr-only">Dig &amp; Drop: sand digging ball sort puzzle</h1>
       <div className="gshell" style={DIG_DROP_ACCENT}>
-        <GameTopBar name="Dig & Drop" />
+        <GameTopBar name="Dig & Drop" howTo={HOW_TO} />
         <DigDropApp />
       </div>
       <GameAbout slug="dig-drop" name="Dig & Drop" description={DESCRIPTION} howTo={HOW_TO} faq={FAQ} />

@@ -83,6 +83,7 @@ h1 { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
 .row { display: flex; gap: 10px; }
 .head { display: flex; justify-content: space-between; align-items: center; }
 .note { color: var(--muted); margin: 4px 0 12px; font-weight: 800; }
+#levelGrid { --lv-min: 84px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
 .cell { font: inherit; border: 0; background: #fff; border-radius: 14px; padding: 0 0 6px; cursor: pointer; color: var(--ink); box-shadow: 0 3px 0 rgba(59,47,74,.1); overflow: hidden; text-align: center; }
 .cell svg { display: block; width: 100%; aspect-ratio: 4/3; }
@@ -135,3 +136,8 @@ h1 { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
 @media (max-height: 700px) { .steps { display: none; } .demo { margin-top: 12px; } }
 @media (prefers-reduced-motion: reduce) { .start *, .start { animation: none !important; transition: none !important; } }
 .demo .ring { stroke-width: 5; fill: rgba(47,191,113,.2); stroke: #22b866; }
+
+/* dark mode: the page turns dark, so the soft light blobs dim and the found strip follows */
+.bokeh i { background: radial-gradient(circle, light-dark(rgba(255,255,255,.7), rgba(255,255,255,.05)), rgba(255,255,255,0) 70%); }
+.found { background: light-dark(rgba(255,255,255,.75), var(--g-surface-2)); }
+.found i:not(.on) { background: light-dark(#fff, var(--g-surface)); border-color: light-dark(#d6cce3, var(--g-line)); }

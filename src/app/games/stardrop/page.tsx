@@ -52,7 +52,7 @@ export default function StardropPage() {
       <h1 className="sr-only">Stardrop: cosy planet merge game</h1>
       <div className="puzzle stardrop">
         <div className="gshell" style={ACCENTS.stardrop}>
-          <GameTopBar name="Stardrop" />
+          <GameTopBar name="Stardrop" howTo={HOW_TO} />
           <StardropApp />
         </div>
       </div>

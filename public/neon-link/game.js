@@ -67,8 +67,13 @@
     canvas.width = canvas.height = Math.round(size * dpr);
     pad = Math.max(6, size * 0.02);
     cs = (size - pad * 2) / lv.w;
+    zoom.reset();
   }
   GS.onResize(() => lv && fit());
+  // big grids get small cells on a phone: two fingers zoom and pan, one finger still draws
+  const zoom = GS.pinch(canvas, { onCancel: () => { drag = null; hud(); }, small: () => cs < 36, key: 'neon-link' });
+  // the board's on-screen size over its layout size: more than 1 while zoomed
+  const zoomOf = (r) => r.width / size;
 
   const shown = () => (drag ? drag.view : paths);
   function hud() {
@@ -111,8 +116,8 @@
   }
 
   function cellAt(e) {
-    const r = canvas.getBoundingClientRect();
-    const x = (e.clientX - r.left - pad) / cs, y = (e.clientY - r.top - pad) / cs;
+    const r = canvas.getBoundingClientRect(), k = zoomOf(r);
+    const x = ((e.clientX - r.left) / k - pad) / cs, y = ((e.clientY - r.top) / k - pad) / cs;
     if (x < 0 || y < 0 || x >= lv.w || y >= lv.h) return -1;
     return (y | 0) * lv.w + (x | 0);
   }
@@ -352,9 +357,9 @@
 
     // finger halo while drawing
     if (drag && drag.moved) {
-      const r = canvas.getBoundingClientRect();
+      const r = canvas.getBoundingClientRect(), k = zoomOf(r);
       ctx.fillStyle = C(drag.c) + '33';
-      ctx.beginPath(); ctx.arc(drag.x - r.left, drag.y - r.top, cs * 0.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc((drag.x - r.left) / k, (drag.y - r.top) / k, cs * 0.8, 0, Math.PI * 2); ctx.fill();
     }
 
     // particles

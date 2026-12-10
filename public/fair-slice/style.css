@@ -77,3 +77,14 @@ h1 { margin: 0; font-family: 'Fredoka', system-ui, sans-serif; font-weight: 700;
 .endhead .stars { margin: 0; gap: 2px; }
 .endhead .stars svg { width: 32px; height: 32px; }
 .sheet.bottom .primary, .sheet.bottom .secondary { height: 46px; margin-top: 10px; }
+
+/* Phones: a compact start card, so the food it describes stays in view above it. */
+@media (max-width: 480px) {
+  .ready { width: min(94%, 340px); padding: 10px 12px 10px; border-radius: 18px; }
+  .ready h2 { font-size: 17px; }
+  /* the level and the rule are already in the header above */
+  .ready p, .ready .kicker { display: none; }
+  .facts { margin-top: 6px; gap: 4px; }
+  .facts li { font-size: 11px; padding: 2px 8px; }
+  .go { margin-top: 8px; font-size: 16px; padding: 7px; border-radius: 12px; }
+}

@@ -29,9 +29,29 @@
       if (o.title !== undefined && byId('gsTitle')) {
         byId('gsTitle').textContent = o.title;
         byId('gsTitle').title = o.title;
+        // long names take a smaller size on phones, so they fit beside the stats
+        byId('gsTitle').classList.toggle('gs-long', String(o.title).length > 12);
       }
       if (o.tag !== undefined && byId('gsTag')) byId('gsTag').textContent = o.tag || '';
       if (o.tip !== undefined && byId('gsTip')) byId('gsTip').textContent = o.tip;
+    },
+
+    /**
+     * Show a level's tutorial in the header's tip line (title in the accent colour), so it never covers the board.
+     * Pass nothing to put back the game's standing instruction.
+     */
+    note(title, text) {
+      const tip = byId('gsTip');
+      if (!tip) return;
+      if (tip.dataset.base === undefined) tip.dataset.base = tip.textContent;
+      tip.textContent = '';
+      if (!title && !text) {
+        tip.textContent = tip.dataset.base;
+        return;
+      }
+      const b = document.createElement('b');
+      b.textContent = title + ' ';
+      tip.append(b, text || '');
     },
 
     /** The space the board may use: the stage's content box, in CSS pixels. */
@@ -54,6 +74,123 @@
       el.classList.remove('bump');
       void el.offsetWidth;
       el.classList.add('bump');
+    },
+
+    /**
+     * Two-finger zoom and pan for a board whose cells get small on a phone. One finger still plays as before: the
+     * game only ever sees single-finger touches. A second finger turns the touch into a zoom, and `onCancel` lets the
+     * game drop whatever the first finger had started. The board is scaled with a CSS transform, so a game that maps
+     * touches through getBoundingClientRect needs no change.
+     *   el       the board element (inside .gs-stage)
+     *   small()  true when the board's cells are small enough to be worth a "Pinch to zoom" hint
+     * Returns { reset() }: call it when a new level loads or the board is re-fitted.
+     */
+    pinch(el, { onCancel, small, max = 3, key = 'board' } = {}) {
+      const stage = el.closest('.gs-stage') || el.parentElement;
+      stage.classList.add('gs-zoomable');
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'gs-zoomreset';
+      reset.textContent = 'Reset zoom';
+      reset.hidden = true;
+      const hint = document.createElement('p');
+      hint.className = 'gs-zoomhint';
+      hint.textContent = 'Pinch to zoom';
+      hint.hidden = true;
+      stage.append(reset, hint);
+
+      let s = 1, tx = 0, ty = 0;
+      const pts = new Map();
+      let gesture = null, swallow = false, quietUntil = 0;
+
+      const apply = () => {
+        el.style.transformOrigin = '0 0';
+        el.style.transform = s === 1 ? '' : `translate(${tx}px, ${ty}px) scale(${s})`;
+        reset.hidden = s === 1;
+      };
+      // Keep the zoomed board over the stage: it may not slide off it, and while it is smaller than the stage it
+      // stays inside it.
+      const clamp = (base) => {
+        s = Math.min(max, Math.max(1, s));
+        if (s < 1.02) { s = 1; tx = ty = 0; return; }
+        const S = stage.getBoundingClientRect();
+        const axis = (b, size, lo, hi, t) => {
+          const big = size * s;
+          const min = big > hi - lo ? hi - big : lo;
+          const maxL = big > hi - lo ? lo : hi - big;
+          return Math.min(maxL, Math.max(min, b + t)) - b;
+        };
+        tx = axis(base.left, base.width, S.left, S.right, tx);
+        ty = axis(base.top, base.height, S.top, S.bottom, ty);
+      };
+      // the board's box without the zoom
+      const baseRect = () => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left - tx, top: r.top - ty, width: r.width / s, height: r.height / s };
+      };
+      const two = () => [...pts.values()];
+      const mid = ([a, b]) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+      const dist = ([a, b]) => Math.hypot(a.x - b.x, a.y - b.y) || 1;
+
+      const stop = (e) => { e.stopImmediatePropagation(); e.preventDefault(); };
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch') return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (pts.size === 2 && !gesture) {
+          const p = two(), m = mid(p), base = baseRect();
+          gesture = { d0: dist(p), s0: s, base, u: (m.x - base.left - tx) / s, v: (m.y - base.top - ty) / s };
+          if (!swallow && onCancel) onCancel();
+          swallow = true;
+          hint.hidden = true;
+        }
+        if (swallow) stop(e);
+      }, true);
+      stage.addEventListener('pointermove', (e) => {
+        if (!pts.has(e.pointerId)) return;
+        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (gesture && pts.size >= 2) {
+          const p = two().slice(0, 2), m = mid(p), g = gesture;
+          s = g.s0 * (dist(p) / g.d0);
+          s = Math.min(max, Math.max(1, s));
+          tx = m.x - g.base.left - g.u * s;
+          ty = m.y - g.base.top - g.v * s;
+          clamp(g.base);
+          apply();
+        }
+        if (swallow) stop(e);
+      }, true);
+      const end = (e) => {
+        if (!pts.has(e.pointerId)) return;
+        pts.delete(e.pointerId);
+        if (pts.size < 2) gesture = null;
+        if (swallow) {
+          stop(e);
+          // the fingers of a zoom never count as a tap, even the one lifted last
+          if (pts.size === 0) { swallow = false; quietUntil = performance.now() + 350; }
+        }
+      };
+      stage.addEventListener('pointerup', end, true);
+      stage.addEventListener('pointercancel', end, true);
+      stage.addEventListener('click', (e) => {
+        if (e.target === reset) return;
+        if (swallow || performance.now() < quietUntil) stop(e);
+      }, true);
+      reset.addEventListener('click', () => { s = 1; tx = ty = 0; apply(); });
+
+      const hintKey = 'oolo.pinchHint.' + key;
+      return {
+        reset() {
+          s = 1; tx = ty = 0; apply();
+          // once per visit, on a touch screen, when the board is small
+          let seen = true;
+          try { seen = sessionStorage.getItem(hintKey) === '1'; } catch (e) {}
+          if (!seen && matchMedia('(pointer: coarse)').matches && small && small()) {
+            try { sessionStorage.setItem(hintKey, '1'); } catch (e) {}
+            hint.hidden = false;
+            setTimeout(() => { hint.hidden = true; }, 3500);
+          }
+        },
+      };
     },
   };
 })();

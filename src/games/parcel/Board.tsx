@@ -2,6 +2,7 @@
 
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
+import { usePinchZoom } from "@/components/game/usePinchZoom";
 import { type Clue, clueInside, fits, type Level, type Rect } from "./engine";
 
 export const U = 100;
@@ -45,6 +46,12 @@ export default function Board({ level, placed, hintK, shake, done, onDraw }: Pro
   const { w, h, clues } = level;
   const svg = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<{ a: number; b: number } | null>(null);
+  // big grids get small cells on a phone: two fingers zoom and pan, one finger still draws
+  const { ref: zoomRef, zoomed, hint, reset: resetZoom } = usePinchZoom<HTMLDivElement>({
+    onCancel: () => setDrag(null),
+    small: (el) => el.getBoundingClientRect().width / w < 36,
+    resetKey: level.id,
+  });
 
   const cellAt = (e: React.PointerEvent): number => {
     const r = svg.current!.getBoundingClientRect();
@@ -58,6 +65,8 @@ export default function Board({ level, placed, hintK, shake, done, onDraw }: Pro
   const previewCol = previewK >= 0 ? clueColor(previewK) : previewK === -2 ? "#ef4444" : "#94a3b8";
 
   return (
+    <div className="relative h-full w-full">
+      <div ref={zoomRef} className="h-full w-full">
     <svg
       ref={svg}
       viewBox={`-4 -4 ${w * U + 8} ${h * U + 8}`}
@@ -168,6 +177,18 @@ export default function Board({ level, placed, hintK, shake, done, onDraw }: Pro
         <ClueBadge key={k} clue={c} color={clueColor(k)} cx={(c.cell % w) * U + U / 2} cy={Math.floor(c.cell / w) * U + U / 2} wrong={!!placed[k] && !fits(c, placed[k]!)} />
       ))}
     </svg>
+      </div>
+      {zoomed && (
+        <button type="button" onClick={resetZoom} className="absolute top-2 right-2 z-10 h-9 cursor-pointer rounded-full bg-(--g-text) px-3.5 text-[13px] font-semibold text-(--g-bg) shadow-lg">
+          Reset zoom
+        </button>
+      )}
+      {hint && (
+        <p className="pointer-events-none absolute bottom-2.5 left-1/2 z-10 -translate-x-1/2 rounded-full bg-(--g-text) px-3.5 py-2 text-[13px] leading-none font-semibold whitespace-nowrap text-(--g-bg)">
+          Pinch to zoom
+        </p>
+      )}
+    </div>
   );
 }
 

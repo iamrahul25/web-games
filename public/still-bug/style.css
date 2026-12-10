@@ -58,3 +58,6 @@ h1 { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-style: ita
 .cell .s { font-size: 11px; color: #d97706; letter-spacing: 1px; }
 .cell.cur { border: 2px solid var(--ink); }
 .cell[disabled] { opacity: .4; cursor: default; }
+
+/* dark mode: the start card turns dark, so its fact chips follow */
+.facts li { background: light-dark(#f1ece4, var(--g-surface-2)); color: var(--g-text); }

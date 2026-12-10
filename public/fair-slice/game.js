@@ -638,7 +638,8 @@
     for (const [k, label] of FEATURES) if (L[k]) facts.push([label, fresh.some((x) => x[0] === k)]);
     $('rFacts').innerHTML = facts.map(([t, n]) => `<li class="${n ? 'new' : ''}">${n ? 'New: ' : ''}${t}</li>`).join('');
     $('ready').hidden = false;
-    $('foot').textContent = 'Tap to start';
+    // phones show the rule here, so the start card can stay a slim strip under the food
+    $('foot').textContent = matchMedia('(max-width: 480px)').matches ? text : 'Tap to start';
   }
 
   function dots() {

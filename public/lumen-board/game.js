@@ -6,6 +6,8 @@
   const KEY = 'lumen-board-v1';
 
   // ---------- progress ----------
+  // developer mode (set on /developer) opens every level in this browser
+  const devUnlockAll = () => { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } };
   let prog = { unlocked: 1, stars: {}, last: 0 };
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) {} };
@@ -199,8 +201,11 @@
     const st = GS.stage();
     const tile = Math.max(20, Math.floor(Math.min((st.w - pad - 10) / L.cols, (st.h - pad - 10) / L.rows, 86)));
     boardEl.style.setProperty('--bw', tile * L.cols + 'px');
+    zoom.reset();
   }
   GS.onResize(fit);
+  // big boards get small tiles on a phone: two fingers zoom and pan, one finger still turns tiles
+  const zoom = GS.pinch(pcb, { small: () => boardEl.offsetWidth / L.cols < 36, key: 'lumen-board' });
 
   // ---------- effects ----------
   const fx = $('fx'), ctx = fx.getContext('2d');
@@ -254,7 +259,7 @@
   function openLevels() {
     const cur = L.index;
     $('levelGrid').innerHTML = E.LEVELS.map((_, i) => {
-      const s = prog.stars[i] || 0, open = i < prog.unlocked;
+      const s = prog.stars[i] || 0, open = i < prog.unlocked || devUnlockAll();
       return `<button type="button" class="lv${i === cur ? ' cur' : ''}" data-l="${i}" ${open ? '' : 'disabled'} aria-label="Level ${i + 1}${open ? `, ${s} stars` : ', locked'}">${i + 1}<small>${open ? '<b>' + '★'.repeat(s) + '</b>' + '★'.repeat(3 - s) : 'locked'}</small></button>`;
     }).join('');
     const got = Object.values(prog.stars).reduce((a, b) => a + b, 0);

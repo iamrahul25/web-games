@@ -50,7 +50,7 @@ export default function TrailPage() {
       <h1 className="sr-only">Trail: number path puzzle</h1>
       <div className="trail">
         <div className="gshell" style={ACCENTS.trail}>
-          <GameTopBar name="Trail" />
+          <GameTopBar name="Trail" howTo={HOW_TO} />
           <TrailApp />
         </div>
       </div>

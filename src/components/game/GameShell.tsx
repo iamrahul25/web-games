@@ -61,7 +61,7 @@ export function GameShell({
           )}
           <div className="gshell-info min-w-0">
             <div className="flex min-w-0 items-center gap-2">
-              <h2 className="font-display min-w-0 truncate text-[26px] leading-tight font-bold tracking-tight" title={typeof title === "string" ? title : undefined}>
+              <h2 className="gshell-title font-display min-w-0 truncate text-[26px] leading-tight font-bold tracking-tight" title={typeof title === "string" ? title : undefined}>
                 {title}
               </h2>
               {tag && (
@@ -149,7 +149,7 @@ export function StatChip({ label, children, bump }: { label: string; children: R
 export function ShellMeter({ label, children, end, alert }: { label: string; children: React.ReactNode; end?: React.ReactNode; alert?: boolean }) {
   return (
     <div
-      className={`flex h-10 items-center gap-3 rounded-xl bg-(--g-surface) px-3.5 ring-1 transition-colors ${
+      className={`gshell-meterbar flex h-10 items-center gap-3 rounded-xl bg-(--g-surface) px-3.5 ring-1 transition-colors ${
         alert ? "gshell-nudge ring-(--g-danger)" : "ring-(--g-line)"
       }`}
     >
@@ -189,7 +189,7 @@ export function ShellButton({
       transition={{ type: "spring", stiffness: 500, damping: 26 }}
       aria-pressed={active}
       title={title ?? label}
-      className={`relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl ring-1 transition-colors disabled:opacity-40 ${
+      className={`gshell-btn relative flex h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl ring-1 transition-colors disabled:opacity-40 ${
         active ? "bg-(--g-accent-soft) text-(--g-text) ring-(--g-accent)" : "bg-(--g-surface) text-(--g-text) ring-(--g-line) hover:bg-(--g-surface-2)"
       }`}
     >
@@ -198,7 +198,7 @@ export function ShellButton({
       </span>
       <span className="text-[12px] leading-none font-semibold">{label}</span>
       {badge !== undefined && (
-        <span className="absolute top-1 right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-(--g-accent) px-1 text-[10.5px] leading-none font-bold text-(--g-accent-fg) tabular-nums">
+        <span className="absolute top-1 right-1 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-(--g-accent) px-1 text-[11px] leading-none font-bold text-(--g-accent-fg) tabular-nums">
           {badge}
         </span>
       )}

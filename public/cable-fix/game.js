@@ -262,7 +262,8 @@
     if (won || pid !== null) return;
     audio();
     const [x, y] = toW(e);
-    let best = null, bd = PR + 12;
+    // reach at least 22 screen pixels from a pin, so a finger can grab it on a small phone; the nearest pin wins
+    let best = null, bd = Math.max(PR + 12, 22 * W / (cv.getBoundingClientRect().width || W));
     for (const p of L.pins) { const d = Math.hypot(x - p.x, y - p.y); if (d < bd) { bd = d; best = p; } }
     if (best) {
       const w = wires[best.c];
@@ -504,9 +505,9 @@
   function showTip() {
     clearTimeout(tipTimer);
     const tp = TIPS[levelId];
-    if (!tp) { $('tip').hidden = true; return; }
-    $('tipTitle').textContent = tp[0]; $('tipText').textContent = tp[1]; $('tip').hidden = false;
-    tipTimer = setTimeout(hideTip, 7000);
+    $('tip').hidden = true;
+    // the tutorial goes in the header's tip line, where it never covers the pins
+    if (tp) GS.note(tp[0], tp[1]); else GS.note();
   }
   function hideTip() { $('tip').hidden = true; }
   let toastTimer = 0;
