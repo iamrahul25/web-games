@@ -34,6 +34,24 @@ function legal(L, stroke) {
   return null;
 }
 
+// The obvious answer: a plain dome over each hamster. A good level (after the first) should not fall to it.
+function naive(L) {
+  let best = 0, tried = 0;
+  const p0 = L.pets;
+  const xs = p0.map((p) => p.x), cx = (Math.min(...xs) + Math.max(...xs)) / 2, span = (Math.max(...xs) - Math.min(...xs)) / 2;
+  const base = Math.max(...p0.map((p) => p.y)) + E.PET_R + 0.5 - 6.5;
+  for (const extra of [8, 18, 30, 45]) {
+    const r = span + E.PET_R + E.LINE_R + extra + 8;
+    const stroke = Array.from({ length: 25 }, (_, i) => { const a = Math.PI + (Math.PI * i) / 24; return [cx + r * Math.cos(a), base + (r * 0.9 + 6) * Math.sin(a)]; });
+    if (legal(L, stroke) || E.strokeLength(stroke) > L.ink) continue;
+    tried++;
+    let w = 0;
+    for (let s = 1; s <= 6; s++) if (run(L, stroke, s * 3571).state === 'won') w++;
+    best = Math.max(best, w);
+  }
+  return tried ? `${best}/6` : 'n/a';
+}
+
 let bad = 0;
 LEVELS.forEach((L, i) => {
   const id = i + 1;
@@ -50,7 +68,7 @@ LEVELS.forEach((L, i) => {
   const ok = !err && wins / SEEDS >= 0.9 && empty === 6 && len <= L.ink;
   if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${String(id).padStart(2)} ${L.name.padEnd(20)} solution ${wins}/${SEEDS}  ink ${Math.round(len)}/${L.ink} (${Math.round((len / L.ink) * 100)}%)  empty-loses ${empty}/6` +
-    (err ? `  ILLEGAL: ${err}` : '') + (Object.keys(fails).length ? `  fails ${JSON.stringify(fails)}` : '') + (verbose ? `  empty ${JSON.stringify(ew)}` : ''));
+    `  naive-dome ${naive(L)}` + (err ? `  ILLEGAL: ${err}` : '') + (Object.keys(fails).length ? `  fails ${JSON.stringify(fails)}` : '') + (verbose ? `  empty ${JSON.stringify(ew)}` : ''));
 });
 console.log(bad ? `\n${bad} level(s) need work.` : '\nAll levels pass.');
 process.exitCode = bad ? 1 : 0;

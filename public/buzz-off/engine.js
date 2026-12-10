@@ -5,7 +5,10 @@
   'use strict';
   const W = 360, H = 600, G = 1250, DT = 1 / 120, ITER = 10;
   const LINE_R = 5.5, PART_GAP = 4.4, PET_R = 23, BEE_R = 5.2, HIVE_R = 26;
-  const PART_M = 1, PET_M = 34, BEE_M = 0.95;
+  const PART_M = 1, PET_M = 34;
+  // Bee strength: BEE_M is the mass behind each bump and ram, BEE_PRESS the steady shove while a bee leans on the shield.
+  const BEE = { m: 30, press: 110000, ram: 2.7, speed: 235, petM: 20, petMu: 0.8 };
+  let BEE_M = BEE.m;
   const SLOP = 0.35, BETA = 0.28;
   const MU = { grass: 0.75, dirt: 0.75, stone: 0.6, wood: 0.7, ice: 0.03, spike: 0.6, mover: 0.9, wall: 0.4, hive: 0.5 };
 
@@ -138,7 +141,7 @@
       level, state: 'draw', t: 0, time: level.time || 10, left: level.time || 10,
       statics: [], movers: [], hazards: (level.hazards || []).map((h) => Object.assign({}, h)), nodraw: level.nodraw || [],
       bodies: [], pets: [], rocks: [], line: null, bees: [], hives: [], ev: [], why: '', loseAt: 0, winAt: 0, spawned: 0,
-      beeCount: level.bees || 12, beeSpeed: 175 * (level.speed || 1),
+      beeCount: level.bees || 12, beeSpeed: BEE.speed * (level.speed || 1),
     };
     // world edges
     sim.statics.push(polyFrom([[-200, -200], [0, -200], [0, H + 400], [-200, H + 400]], 'wall'));
@@ -162,7 +165,7 @@
       sim.statics.push(hv);
     }
     for (const p of level.pets || []) {
-      const b = makeBody('pet', p.x, p.y, [{ x: 0, y: 0, r: PET_R }], PET_M, 0, 0.8);
+      const b = makeBody('pet', p.x, p.y, [{ x: 0, y: 0, r: PET_R }], BEE.petM, 0, BEE.petMu);
       b.mood = 0; b.stung = 0; b.alive = true; b.look = 0; b.face = p.face || 1;
       sim.pets.push(b); sim.bodies.push(b);
     }
@@ -332,13 +335,13 @@
     }
 
     // ----- bee navigation: a distance field to each hamster around everything solid, the shield included -----
-    const CS = 6, GW = Math.ceil(W / CS), GH = Math.ceil(H / CS), INF = 1e9;
+    const CS = 4, GW = Math.ceil(W / CS), GH = Math.ceil(H / CS), INF = 1e9;
     const baseGrid = new Uint8Array(GW * GH);
     for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
       const x = (i + 0.5) * CS, y = (j + 0.5) * CS;
       for (let s = sim.edges; s < sim.statics.length; s++) {
         const st = sim.statics[s];
-        if (st.type === 'p' && circlePoly(x, y, BEE_R + 1, st)) { baseGrid[j * GW + i] = 1; break; }
+        if (st.type === 'p' && circlePoly(x, y, BEE_R, st)) { baseGrid[j * GW + i] = 1; break; }
       }
     }
     const grid = new Uint8Array(GW * GH), queue = new Int32Array(GW * GH);
@@ -353,11 +356,11 @@
     }
     function buildFields() {
       grid.set(baseGrid);
-      if (sim.line && !sim.line.out) for (const q of sim.line.wp) markCircle(q.x, q.y, LINE_R + BEE_R + 1);
+      if (sim.line && !sim.line.out) for (const q of sim.line.wp) markCircle(q.x, q.y, LINE_R + BEE_R + 0.3);
       for (const r of sim.rocks) if (!r.out) markCircle(r.x, r.y, r.parts[0].r + BEE_R);
       for (const m of sim.movers) for (let j = Math.max(0, Math.floor(m.y0 / CS) - 1); j <= Math.min(GH - 1, Math.floor(m.y1 / CS) + 1); j++)
         for (let i = Math.max(0, Math.floor(m.x0 / CS) - 1); i <= Math.min(GW - 1, Math.floor(m.x1 / CS) + 1); i++)
-          if (circlePoly((i + 0.5) * CS, (j + 0.5) * CS, BEE_R + 1, m)) grid[j * GW + i] = 1;
+          if (circlePoly((i + 0.5) * CS, (j + 0.5) * CS, BEE_R, m)) grid[j * GW + i] = 1;
       sim.fields = sim.pets.map((p) => {
         const d = new Float32Array(GW * GH).fill(INF);
         if (p.out) return d;
@@ -365,7 +368,7 @@
         let qh = 0, qt = 0;
         // seed every open cell touching the hamster
         const rr = PET_R + BEE_R + CS;
-        for (let j = pj - 6; j <= pj + 6; j++) for (let i = pi - 6; i <= pi + 6; i++) {
+        for (let j = pj - 9; j <= pj + 9; j++) for (let i = pi - 9; i <= pi + 9; i++) {
           if (i < 0 || j < 0 || i >= GW || j >= GH) continue;
           const k = j * GW + i;
           if (grid[k]) continue;
@@ -408,6 +411,14 @@
     let flowX = 0, flowY = 0;
 
     // ----- bees -----
+    // Bees pile in from their hive's side, so the whole swarm shoves the same way.
+    function attackAngle(hv) {
+      let p = sim.pets[0], bd = 1e18;
+      for (const q of sim.pets) { const d = (q.x - hv.x) ** 2 + (q.y - hv.y) ** 2; if (d < bd) { bd = d; p = q; } }
+      let a = Math.atan2(hv.y - p.y, hv.x - p.x);
+      if (a > -0.15 && a < Math.PI / 2) a = -0.15; else if (a >= Math.PI / 2) a = Math.PI + 0.15;
+      return a;
+    }
     function spawnBee() {
       const hv = sim.hives[sim.spawned % sim.hives.length];
       sim.spawned++;
@@ -417,6 +428,8 @@
         x: hv.mx + (R() - 0.5) * 8, y: hv.my + (R() - 0.5) * 4, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
         px: hv.mx, py: hv.my, sp: sim.beeSpeed * (0.85 + R() * 0.3), wa: R() * 6.28, best: 1e9, chk: 0.5 + R() * 0.3, search: 0, sx: 0, sy: 0,
         ph: R() * 6.28, hive: hv, gone: false, side: R() < 0.5 ? -1 : 1,
+        // where round the hamster this bee likes to attack from: above and both sides
+        ang: attackAngle(hv) + (R() - 0.5) * 1.5, press: 0, pressMax: 0.3 + R() * 0.45, back: 0, charge: 0, flip: 0.8 + R() * 1.4, touch: false, cnx: 0, cny: 0,
       });
       hv.shake = 1;
       sim.ev.push({ t: 'bee', x: hv.mx, y: hv.my });
@@ -449,16 +462,29 @@
           dx = p.x - b.x; dy = p.y - b.y;
           const d = Math.hypot(dx, dy) || 1;
           dx /= d; dy /= d;
-          // follow the way round obstacles when there is one
-          const fd = sim.state === 'run' ? flow(sim.pets.indexOf(p), b.x, b.y) : 0;
-          const routed = fd !== null && fd > 0 && b.search <= 0;
-          if (routed) { dx = flowX * 0.85 + dx * 0.15; dy = flowY * 0.85 + dy * 0.15; }
-          // stuck? fly off sideways for a moment to find a way round
+          const run = sim.state === 'run';
+          const fd = run ? flow(sim.pets.indexOf(p), b.x, b.y) : 0;
+          if (run && fd === null && d < 130 && !b.touch && b.charge <= 0) {
+            // no way in yet: spread round the shield and attack from this bee's own side
+            const tx = p.x + Math.cos(b.ang) * 46 - b.x, ty = p.y + Math.sin(b.ang) * 46 - b.y, tl = Math.hypot(tx, ty) || 1;
+            if (tl > 14) { dx = dx * 0.35 + (tx / tl) * 0.65; dy = dy * 0.35 + (ty / tl) * 0.65; }
+          } else if (fd !== null && fd > 0 && b.search <= 0) { dx = flowX * 0.88 + dx * 0.12; dy = flowY * 0.88 + dy * 0.12; }
+          if (run && b.touch) {
+            // leaning on the shield: crawl along it to probe its edges, and keep shoving
+            b.press += DT; b.flip -= DT;
+            if (b.flip <= 0) { b.flip = 0.7 + R() * 1.3; if (R() < 0.45) b.side = -b.side; }
+            const tx = -b.cny * b.side, ty = b.cnx * b.side;
+            dx = dx * 0.6 + tx * 0.75 - b.cnx * 0.25; dy = dy * 0.6 + ty * 0.75 - b.cny * 0.25;
+            if (b.press > b.pressMax) { b.press = 0; b.pressMax = 0.3 + R() * 0.5; b.back = 0.12 + R() * 0.1; b.bnx = b.cnx; b.bny = b.cny; }
+          } else b.press = Math.max(0, b.press - DT * 0.5);
+          if (b.back > 0) { b.back -= DT; dx = b.bnx; dy = b.bny; sp *= 1.1; if (b.back <= 0) b.charge = 0.32; }
+          else if (b.charge > 0) { b.charge -= DT; dx = p.x - b.x; dy = p.y - b.y; sp *= BEE.ram; }
+          // stuck far away? fly off sideways for a moment to find a way round
           b.chk -= DT;
           if (b.chk <= 0) {
             b.chk = 0.45 + R() * 0.25;
-            if (d > b.best - 10 && sim.state === 'run' && fd === null) {
-              b.search = 0.35 + R() * 0.55;
+            if (d > b.best - 10 && run && fd === null && !b.touch && d > 90) {
+              b.search = 0.35 + R() * 0.5;
               if (R() < 0.3) b.side = -b.side;
               const up = R() < 0.55 ? -0.6 : 0.25;
               b.sx = -dy * b.side + dx * -0.35; b.sy = dx * b.side + up;
@@ -480,9 +506,10 @@
           if (e2 < 100 && e2 > 0.01) { const e = Math.sqrt(e2); dx += (ex / e) * (1 - e / 10) * 0.9; dy += (ey / e) * (1 - e / 10) * 0.9; }
         }
         const l = Math.hypot(dx, dy) || 1;
-        const k = Math.min(1, 4.2 * DT * (sim.state === 'won' ? 2 : 1));
+        const k = Math.min(1, (b.charge > 0 || b.back > 0 ? 14 : 5) * DT * (sim.state === 'won' ? 2 : 1));
         b.vx += ((dx / l) * sp - b.vx) * k;
         b.vy += ((dy / l) * sp - b.vy) * k;
+        { const bs = Math.hypot(b.vx, b.vy); if (bs > 700) { b.vx *= 700 / bs; b.vy *= 700 / bs; } } // never fast enough to skip through a wall
         b.x += b.vx * DT; b.y += b.vy * DT;
         if (sim.state === 'won') continue;
         // world edges
@@ -491,6 +518,7 @@
         if (b.y < BEE_R) { b.y = BEE_R; b.vy = Math.abs(b.vy) * 0.5; }
         if (b.y > H + 30) { b.y = H + 30; b.vy = -Math.abs(b.vy); }
         // shield: a chain of capsules
+        b.touch = false;
         if (lineB && !lineB.out) beeLine(b, lineB);
         for (const r of sim.rocks) if (!r.out && circleCircle(b.x, b.y, BEE_R, r.x, r.y, r.parts[0].r)) {
           b.x += hit.nx * hit.pen; b.y += hit.ny * hit.pen;
@@ -553,9 +581,12 @@
         const rx = qx - L.x, ry = qy - L.y;
         const lvx = L.vx - L.w * ry, lvy = L.vy + L.w * rx;
         const vn = (b.vx - lvx) * nx + (b.vy - lvy) * ny;
+        b.touch = true; b.cnx = nx; b.cny = ny;
+        if (sim.state === 'run') applyImp(L, rx, ry, -nx * BEE.press * DT, -ny * BEE.press * DT);
         if (vn < 0) {
-          b.vx -= 1.25 * vn * nx; b.vy -= 1.25 * vn * ny;
-          if (sim.state === 'run') applyImp(L, rx, ry, nx * vn * BEE_M, ny * vn * BEE_M);
+          b.vx -= 1.3 * vn * nx; b.vy -= 1.3 * vn * ny;
+          if (sim.state === 'run') applyImp(L, rx, ry, nx * vn * BEE_M * 1.3, ny * vn * BEE_M * 1.3);
+          if (b.charge > 0) b.charge = 0;
           if (vn < -60) sim.ev.push({ t: 'hit', x: qx + nx * LINE_R, y: qy + ny * LINE_R, k: -vn });
         }
       }
@@ -584,7 +615,10 @@
       for (const b of sim.bodies) {
         if (b.out) continue;
         const sp = Math.hypot(b.vx, b.vy);
-        if (sp > 2400) { b.vx *= 2400 / sp; b.vy *= 2400 / sp; }
+        // the shield can be thrown hard, but never fast enough to skip through a thin wall in one step
+        const cap = b === sim.line ? 900 : 2400;
+        if (sp > cap) { b.vx *= cap / sp; b.vy *= cap / sp; }
+        if (b === sim.line && Math.abs(b.w) > 14) b.w = Math.sign(b.w) * 14;
         b.x += (b.vx + b.pvx) * DT; b.y += (b.vy + b.pvy) * DT; b.a += (b.w + b.pw) * DT;
         b.pvx = b.pvy = b.pw = 0;
         placeBody(b);
@@ -612,5 +646,5 @@
     return sim;
   }
 
-  root.BuzzEngine = { create, resample, strokeLength, W, H, DT, LINE_R, PET_R, BEE_R, HIVE_R, PART_GAP, inRect };
+  root.BuzzEngine = { BEE, setBee(o) { Object.assign(BEE, o); BEE_M = BEE.m; }, create, resample, strokeLength, W, H, DT, LINE_R, PET_R, BEE_R, HIVE_R, PART_GAP, inRect };
 })(typeof window !== 'undefined' ? window : globalThis);
