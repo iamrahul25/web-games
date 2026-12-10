@@ -27,6 +27,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "mowbot",
+    title: "Mowbot",
+    tagline: "Swipe to roll. Mow it all.",
+    description:
+      "A sliding maze puzzle: swipe a little robot mower across the lawn until every patch of grass is cut. Dodge saw blades, ponds, spikes and patrol saws; use mud, arrow pads, portals and gates. 45 levels.",
+    tags: ["Puzzle", "Maze", "Brain"],
+    status: "live",
+    accent: "from-lime-300 via-green-500 to-emerald-600",
+    levels: 45,
+  },
+  {
     slug: "tile-tales",
     title: "Tile Tales",
     tagline: "Swap the tiles. Snap the scene.",

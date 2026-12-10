@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  mowbot: {
+    kind: "sliding maze puzzle",
+    intro: [
+      "Mowbot is a sliding maze puzzle about a small robot lawn mower. Swipe in any direction and Mowbot rolls until a hedge stops it, mowing every patch of grass it passes. Your goal is to mow the whole lawn.",
+      "The garden fights back. Saw blades and ponds wait at the end of careless slides, spike plates flip up after every move, and patrol saws march along their tracks. Mud, arrow pads, portals, tall grass and a button that swings the garden gates turn each lawn into a route-planning puzzle.",
+    ],
+    features: [
+      "45 levels from Medium to Expert, each checked by a solver",
+      "8 kinds of tiles: saws, ponds, spikes, patrol saws, mud, arrow pads, portals and gates",
+      "Tall grass that needs a second pass",
+      "Free undo, and hints that show the next move",
+      "Par moves for three stars",
+      "Swipe on phones, arrow keys or WASD on a keyboard",
+    ],
+    tips: [
+      "Before you move, look at where each slide ends. The tile Mowbot stops on matters more than the tiles it crosses.",
+      "Dead ends are the hardest spots to reach. Work out how to get in and back out of them first.",
+      "Spikes and patrol saws move once per move, so count moves ahead: an extra move can wait out a trap.",
+      "Mud is a brake. Use it to stop in the middle of a long corridor.",
+      "Undo is free. Test a risky slide, look, then take it back.",
+    ],
+    faq: [
+      { q: "What kind of game is Mowbot?", a: "It is a sliding maze puzzle, like the classic ice-slide puzzles: you choose a direction and the mower rolls until it hits a wall, and you must cover every grass tile." },
+      { q: "Is every Mowbot level possible?", a: "Yes. Every level was generated and then solved by a computer search, and its par is the solver's best move count." },
+    ],
+  },
+
   "tile-tales": {
     kind: "picture tile swap puzzle",
     intro: [

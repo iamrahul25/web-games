@@ -18,7 +18,9 @@
     "gen:stardrop": "tsx scripts/gen-stardrop-levels.ts",
     "check:buzz": "node scripts/check-buzz-off.mjs",
     "gen:water": "node scripts/gen-water-sort.mjs",
-    "check:water": "node scripts/gen-water-sort.mjs --check"
+    "check:water": "node scripts/gen-water-sort.mjs --check",
+    "gen:mowbot": "node scripts/gen-mowbot.mjs",
+    "check:mowbot": "node scripts/gen-mowbot.mjs --check"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
