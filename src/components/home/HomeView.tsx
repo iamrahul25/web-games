@@ -24,6 +24,7 @@ import BrickBreachPreview from "@/components/BrickBreachPreview";
 import DoubleTakePreview from "@/components/DoubleTakePreview";
 import CableFixPreview from "@/components/CableFixPreview";
 import SizzleSortPreview from "@/components/SizzleSortPreview";
+import BuzzOffPreview from "@/components/BuzzOffPreview";
 import HeroHeadline from "@/components/home/HeroHeadline";
 import ThemeToggle from "@/components/ThemeToggle";
 import FullscreenToggle from "@/components/FullscreenToggle";
@@ -54,6 +55,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "double-take": DoubleTakePreview,
   "cable-fix": CableFixPreview,
   "sizzle-sort": SizzleSortPreview,
+  "buzz-off": BuzzOffPreview,
 };
 
 /** Category chips: each matches games that carry any of its tags. */

@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "buzz-off": {
+    kind: "draw-to-save physics puzzle",
+    intro: [
+      "Buzz Off is a draw-to-save puzzle. A little hamster sits in the open and a beehive hangs nearby. Draw one line to protect it, then let go: the line turns solid, drops with real physics and the bees pour out of the hive. Keep every bee off the hamster until the 10-second clock runs out.",
+      "The bees are smart. They fly around rocks and walls, search your shield for any gap, and the whole swarm pushes against it. A shield leaning on nothing tips over, so the trick is to anchor it on the ground, a wall or a ledge and close every opening, with as little ink as possible.",
+    ],
+    features: [
+      "30 hand-made levels from Easy to Expert",
+      "Real rigid-body physics: your line falls, tips, slides and takes hits",
+      "Bees that path-find around terrain and hunt for gaps",
+      "Water, lava, spikes, ice, falling rocks, no-draw zones, rafts and elevators",
+      "Three stars for saving ink, and a hint that shows a shield that works",
+      "Light and dark looks, touch and mouse controls",
+    ],
+    tips: [
+      "Rest both ends of your shield on solid ground. An arch over the hamster is stable; a loose stick gets pushed over.",
+      "Use walls and ledges. A short line leaning against a wall can seal a whole corner.",
+      "Leave no gap wider than a bee. The swarm will find it.",
+      "Draw a little above where you want the shield and let it settle, but never so it lands on the hamster and pushes it into water, lava or spikes.",
+      "For three stars keep at least half of your ink. Short lids and lean-tos beat big domes.",
+    ],
+    faq: [
+      { q: "What kind of game is Buzz Off?", a: "It is a draw-to-save physics puzzle, in the family of draw-a-line rescue games, where you draw a shield to protect a hamster from a swarm of bees for 10 seconds." },
+      { q: "Is Buzz Off good for kids?", a: "Yes. There is no text input and no account, the hamster only gets a few cartoon bumps, and the early levels are gentle." },
+    ],
+  },
+
   "brick-breach": {
     kind: "satisfying brick-breaker",
     intro: [

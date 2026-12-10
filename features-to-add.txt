@@ -1,17 +1,9 @@
 Features to add: 
 ----------------
 
-
-1. SEO -> Add all the post for indexing -> Index Each and every game page. 
-But for every game page -> Add more info details so, that it will be index - proper info. 
-
-2. Home page -> Proper best UI -> Suitable for Phone screen -> Right now add the little bit chrismas them. 
-First design the UI for home page -> Later on the top of that add -> Christmas theme. 
-
 3. Test the responsive UI for all the game using -> Haiku model -> Take screenshot and summary
-for issue pages (which doesn't have reponsiveness) -> then fix using higher model. 
-
-4. Placing of game -> Best games should be on top -> Most enganing (not very difficult & not very hard)
+for issue pages (which doesn't have reponsiveness) -> then fix using higher model.
+Use -> Grok bot to find and issue and take screenshot and summarise most serious issue to least serious issues.  
 
 5. Test each and every game -> And optimise make them -> Make more -> Useable and playable
 
@@ -35,22 +27,23 @@ Collect these data:
 
 8. Try reel way for playing game -> to make it addictive to play more games. 
 
-9. Add full screen mode in mobile -> Make phone size. 
-
 10. Make a PWA -> Progressive Web App -> Only should work with internet -> Other wise give 
 Internet required. 
 
-11. Update the logo of Oolo web games -> proper logo using gemini or proper logo creator. 
 
 12. Analyse the game using grok bot or claude -> What else we can add to make this website more 
-userful and other user's will use. 
+userful and other user's will use. Most userful to least. 
+
+
+Less important tasks: 
+---------------------
+1) Add chritmas theme on the website. 
 
 
 Games -> Error to fix: 
 ----------------------
 
 1. Critte Crate: 
-a) Rename this to Animal Crate
 b) Browser the size is not proper -> Given screenshot fix this and also make sure, good for Mobile.
 b-1) Browser and mobile some space is extra space we can minimise and make the pices bigger -> Optimal use of the space.  
 c) If we are placing wrong piece means overlapping on each other it should be places but the animal 
@@ -61,3 +54,15 @@ d) There is some bug - Some time when visiting the game again the pices are not 
 Done:
 =====
 
+1. SEO -> Add all the post for indexing -> Index Each and every game page. 
+But for every game page -> Add more info details so, that it will be index - proper info. 
+- Add SEO for both google and bing -> Search engine
+
+2. Home page -> Proper best UI -> Suitable for Phone screen -> Right now add the little bit chrismas them. 
+First design the UI for home page
+
+4. Placing of game -> Best games should be on top -> Most enganing (not very difficult & not very hard)
+
+9. Add full screen mode in mobile -> Make phone size. 
+
+11. Update the logo of Oolo web games -> proper logo using gemini or proper logo creator. 

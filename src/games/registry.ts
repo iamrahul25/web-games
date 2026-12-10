@@ -27,6 +27,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "buzz-off",
+    title: "Buzz Off",
+    tagline: "Draw a shield. Survive the swarm.",
+    description:
+      "A draw-to-save physics puzzle: draw one line to shield a little hamster from angry bees, let go and hold out for 10 seconds while the swarm pushes and searches for gaps. 30 levels with water, lava, spikes, ice, rocks and rafts.",
+    tags: ["Puzzle", "Physics", "Cute"],
+    status: "live",
+    accent: "from-yellow-200 via-amber-400 to-orange-500",
+    levels: 30,
+  },
+  {
     slug: "trail",
     title: "Trail",
     tagline: "One line. Every square. In order.",

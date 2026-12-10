@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#d97706,#fbbf24);--g-accent-fg:light-dark(#ffffff,#1f1300);--g-accent-soft:light-dark(#fdeccf,#3a2a0c)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buzz Off</title>
+<meta name="description" content="Buzz Off is a draw-to-save physics puzzle with 30 levels. Draw one line to shield a little hamster from a swarm of angry bees, then let go: your line drops with real physics and the bees attack for 10 seconds. Use less ink for three stars, and watch out for water, lava, spikes, ice, falling rocks and moving rafts.">
+<link rel="stylesheet" href="/shared/gshell.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Buzz Off</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">First Shield</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip bo-time" aria-label="Time left"><span>Hold on</span><b><svg viewBox="0 0 40 40" class="bo-ring"><circle cx="20" cy="20" r="16" class="track"/><circle cx="20" cy="20" r="16" class="arc" id="timeArc"/></svg><i id="time">10</i></b></div>
+      <div class="gs-chip"><span>Bees</span><b id="beeCount">8</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Draw one line to shield the hamster, then let go.</p>
+  </header>
+
+  <section class="stage gs-stage" id="stage">
+    <canvas id="view" aria-label="A hamster and a beehive. Draw a line to protect the hamster from the bees."></canvas>
+    <div class="bo-banner" id="banner" hidden></div>
+  </section>
+
+  <div class="gs-meter bo-ink" aria-label="Ink left">
+    <svg class="bo-pen" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.2-4.6L16 4.6a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M14 7l3 3"/></svg>
+    <div class="bo-bar" id="inkBar"><i id="inkFill"></i><em style="left:25%"></em><em style="left:50%"></em>
+      <span class="bo-st" style="left:25%" id="st2" title="2 stars"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.85 5.9 6.5.85-4.75 4.5 1.2 6.45L12 17.2l-5.8 3.1 1.2-6.45-4.75-4.5 6.5-.85z"/></svg></span><span class="bo-st" style="left:50%" id="st3" title="3 stars"><svg viewBox="0 0 24 24"><path d="M12 2.6l2.85 5.9 6.5.85-4.75 4.5 1.2 6.45L12 17.2l-5.8 3.1 1.2-6.45-4.75-4.5 6.5-.85z"/></svg></span></div>
+    <b id="inkText">100%</b>
+  </div>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Hint</button>
+    <button class="btn" id="bRetry" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Retry</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end">
+    <div class="kicker" id="endKicker">Level 1</div>
+    <canvas id="endArt" width="240" height="150" aria-hidden="true"></canvas>
+    <h2 id="endTitle">Safe and sound!</h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endNote"></p>
+    <div class="row">
+      <button class="secondary" id="bAgain" type="button">Replay</button>
+      <button class="primary" id="bNext" type="button">Next level</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card">
+    <div class="head"><h2>Levels</h2><button class="ib" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="grid" id="levelGrid"></div>
+    <p class="note" id="totalStars"></p>
+  </div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
