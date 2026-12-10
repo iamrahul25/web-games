@@ -31,6 +31,7 @@ const GAMES = [
   { slug: "tile-tales", title: "Tile Tales", key: "tile-tales-v1" },
   { slug: "mowbot", title: "Mowbot", key: "mowbot-v1" },
   { slug: "loot-lasso", title: "Loot Lasso", key: "loot-lasso-v1" },
+  { slug: "pipe-bloom", title: "Pipe Bloom", key: "pipe-bloom-v1" },
 ];
 
 export default function DeveloperPanel() {

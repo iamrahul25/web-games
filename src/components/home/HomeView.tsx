@@ -29,6 +29,7 @@ import WaterSortPreview from "@/components/WaterSortPreview";
 import TileTalesPreview from "@/components/TileTalesPreview";
 import MowbotPreview from "@/components/MowbotPreview";
 import LootLassoPreview from "@/components/LootLassoPreview";
+import PipeBloomPreview from "@/components/PipeBloomPreview";
 import HeroHeadline from "@/components/home/HeroHeadline";
 import ThemeToggle from "@/components/ThemeToggle";
 import FullscreenToggle from "@/components/FullscreenToggle";
@@ -64,6 +65,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "tile-tales": TileTalesPreview,
   mowbot: MowbotPreview,
   "loot-lasso": LootLassoPreview,
+  "pipe-bloom": PipeBloomPreview,
 };
 
 /** Category chips: each matches games that carry any of its tags. */

@@ -27,6 +27,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "pipe-bloom",
+    title: "Pipe Bloom",
+    tagline: "Turn the pipes. Make it bloom.",
+    description:
+      "A pipe-turning water puzzle: tap pipes to join the tap to a dry flower bed and watch the water rush through. Route around rocks, bolted, cracked and one-way pipes, ice and linked gears in as few taps as you can. 50 levels.",
+    tags: ["Puzzle", "Brain", "Relaxing"],
+    status: "live",
+    accent: "from-sky-300 via-cyan-400 to-emerald-500",
+    levels: 50,
+  },
+  {
     slug: "loot-lasso",
     title: "Loot Lasso",
     tagline: "Draw a loop. Haul the loot.",

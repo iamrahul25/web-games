@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "pipe-bloom": {
+    kind: "pipe-turning water puzzle",
+    intro: [
+      "Pipe Bloom is a pipe-turning puzzle set in a sunny garden. A water tank sits on one edge of the board and a dry flower bed waits on another. Tap a pipe to give it a quarter turn, and the moment the pipes join up, water rushes from the tap to the bed and the flowers bloom.",
+      "You do not have to use every pipe, and most gardens have more than one route. The challenge is to find the route that needs the fewest taps. Water flows live as you play, so you can watch it creep forward, spray out of open ends and burst through cracked pipes.",
+    ],
+    features: [
+      "50 levels, from a 3 by 3 starter to 8 by 10 Expert gardens",
+      "Six obstacles: rocks, bolted pipes, cracked pipes that burst, one-way pipes, frozen pipes and linked gears",
+      "Live water that flows, leaks and splashes as you turn the pipes",
+      "Several routes on most boards, and a par from the solver's fewest taps",
+      "Free undo, and hints that point at the next pipe to turn",
+      "Tap on phones, or use the arrow keys and Space on a keyboard",
+    ],
+    tips: [
+      "Start from both ends. Work out how water can leave the tap and how it can reach the bed, then join the two.",
+      "Straight pipes look the same after two taps and crosses never change, so pipes that are already lined up are free.",
+      "Keep the water away from cracked pipes: a tee that leaks toward a crack is fine, a route through one is not.",
+      "Frozen pipes cost an extra tap to break the ice, so a slightly longer route around them can be cheaper.",
+      "Gear pipes of the same colour all turn together. Line those up first, then fix the rest.",
+    ],
+    faq: [
+      { q: "Do I have to use every pipe?", a: "No. You only need one connected route from the tap to the flower bed. Extra pipes can stay as they are, even if they leak a little." },
+      { q: "Is every Pipe Bloom level possible?", a: "Yes. Every level was generated and then solved by a computer search, and its par is the fewest taps that search found." },
+    ],
+  },
+
   "loot-lasso": {
     kind: "rope-drawing treasure puzzle",
     intro: [
