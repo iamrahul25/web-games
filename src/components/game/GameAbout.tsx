@@ -5,15 +5,23 @@ import { SITE } from "@/lib/site";
 import BackToTop from "./BackToTop";
 import { fullFaq } from "./gameJsonLd";
 
-/** Up to `n` other live games, most shared tags first (ties keep registry order). */
+/**
+ * `n` other live games: the best tag matches, then the next two in the registry.
+ * Reading the registry as a loop starting after `slug` spreads tag ties around, and
+ * the two neighbour links mean every game is linked from at least two others.
+ */
 function relatedGames(slug: string, n = 4) {
-  const self = LIVE_GAMES.find((g) => g.slug === slug);
+  const at = LIVE_GAMES.findIndex((g) => g.slug === slug);
+  const self = LIVE_GAMES[at];
   const tags = new Set(self?.tags.filter((t) => t !== "Puzzle" && t !== "Brain") ?? []);
-  return LIVE_GAMES.filter((g) => g.slug !== slug)
-    .map((g, i) => ({ g, i, score: g.tags.filter((t) => tags.has(t)).length }))
-    .sort((a, b) => b.score - a.score || a.i - b.i)
-    .slice(0, n)
-    .map((x) => x.g);
+  const others = [...LIVE_GAMES.slice(at + 1), ...LIVE_GAMES.slice(0, at)];
+  const shared = (g: (typeof others)[number]) => g.tags.filter((t) => tags.has(t)).length;
+  const neighbours = others.slice(0, 2);
+  const similar = others
+    .slice(2)
+    .sort((a, b) => shared(b) - shared(a))
+    .slice(0, n - neighbours.length);
+  return [...similar, ...neighbours];
 }
 
 const H2 = "font-display mt-12 text-2xl font-bold tracking-tight";

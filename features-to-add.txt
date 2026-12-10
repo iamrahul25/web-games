@@ -56,3 +56,8 @@ b-1) Browser and mobile some space is extra space we can minimise and make the p
 c) If we are placing wrong piece means overlapping on each other it should be places but the animal 
 face should sad or crying for wrong placement (not like the current state where it make impossible to overlap piece)
 d) There is some bug - Some time when visiting the game again the pices are not visible find cause and fix that. 
+
+
+Done:
+=====
+
