@@ -26,6 +26,7 @@ import CableFixPreview from "@/components/CableFixPreview";
 import SizzleSortPreview from "@/components/SizzleSortPreview";
 import BuzzOffPreview from "@/components/BuzzOffPreview";
 import WaterSortPreview from "@/components/WaterSortPreview";
+import TileTalesPreview from "@/components/TileTalesPreview";
 import HeroHeadline from "@/components/home/HeroHeadline";
 import ThemeToggle from "@/components/ThemeToggle";
 import FullscreenToggle from "@/components/FullscreenToggle";
@@ -58,6 +59,7 @@ const PREVIEWS: Record<string, React.ComponentType> = {
   "sizzle-sort": SizzleSortPreview,
   "buzz-off": BuzzOffPreview,
   "water-sort": WaterSortPreview,
+  "tile-tales": TileTalesPreview,
 };
 
 /** Category chips: each matches games that carry any of its tags. */

@@ -27,6 +27,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "tile-tales",
+    title: "Tile Tales",
+    tagline: "Swap the tiles. Snap the scene.",
+    description:
+      "A picture tile puzzle: swap tiles to rebuild 10 illustrated scenes. Tiles that belong together snap into one piece and move as a group. From 20 to 70 tiles.",
+    tags: ["Puzzle", "Relaxing", "Brain"],
+    status: "live",
+    accent: "from-amber-200 via-orange-400 to-rose-500",
+    levels: 10,
+  },
+  {
     slug: "water-sort",
     title: "Water Sort",
     tagline: "Pour, stack, sort every colour.",

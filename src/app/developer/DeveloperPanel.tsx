@@ -28,6 +28,7 @@ const GAMES = [
   { slug: "sizzle-sort", title: "Sizzle Sort", key: "sizzle-sort-v1" },
   { slug: "buzz-off", title: "Buzz Off", key: "buzz-off-v1" },
   { slug: "water-sort", title: "Water Sort", key: "water-sort-v1" },
+  { slug: "tile-tales", title: "Tile Tales", key: "tile-tales-v1" },
 ];
 
 export default function DeveloperPanel() {

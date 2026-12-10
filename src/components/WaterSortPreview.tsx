@@ -1,6 +1,6 @@
 /** Card scene for Water Sort: a tilted tube pours red into a tube that fills up and gets corked. */
 const DUR = "4s";
-const TUBE = "M-13 0 V78 A13 13 0 0 1 13 78 V0"; // mouth at y=0, 26 wide
+const TUBE = "M-13 0 V78 A13 13 0 0 0 13 78 V0"; // mouth at y=0, 26 wide
 
 function Glass({ id }: { id: string }) {
   return (
@@ -39,7 +39,6 @@ export default function WaterSortPreview() {
 
       {/* left: mixed tube */}
       <g transform="translate(48 80)">
-        <rect x={-14} y={0} width={28} height={92} fill="#fff" fillOpacity={0.6} />
         <Layers clip="ws-c1" colors={["#3359e6", "#f9d12a", "#1fc8b3", "#8e4bd8"]} />
         <Glass id="ws-c1" />
       </g>

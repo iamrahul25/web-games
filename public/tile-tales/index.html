@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#e8590c,#ff8a4c);--g-accent-fg:light-dark(#ffffff,#1f0d02);--g-accent-soft:light-dark(#ffe8d9,#3a1d0c)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tile Tales</title>
+<meta name="description" content="Tile Tales is a picture tile puzzle with 10 illustrated scenes. Drag tiles to swap them; tiles that belong together snap into one piece and move as a group. Rebuild each picture in as few moves as you can.">
+<link rel="stylesheet" href="/shared/gshell.css">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="img/winter-village.webp" type="image/webp">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Tile Tales</b><i></i><span>Picture 1 of 10</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Winter Village</h1><span class="gs-tag" id="gsTag">Medium</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Moves</span><b id="moves">0</b></div>
+      <div class="gs-chip"><span>Time</span><b id="time">0:00</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Drag a tile onto another to swap them. Tiles that belong together snap into one piece.</p>
+  </header>
+
+  <section class="stage gs-stage" id="stage">
+    <div class="tt-frame" id="frame">
+      <div class="tt-board" id="board" aria-label="Picture puzzle board"></div>
+      <div class="tt-peek" id="peek" aria-hidden="true"></div>
+      <div class="tt-fx" id="fx" aria-hidden="true"></div>
+    </div>
+    <div class="tt-banner" id="banner" hidden></div>
+  </section>
+
+  <div class="gs-meter tt-meter" aria-label="Tiles in place">
+    <span class="tt-lbl">In place</span>
+    <div class="tt-bar"><i id="fill"></i></div>
+    <b id="pct">0%</b>
+  </div>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Pictures</button>
+    <button class="btn" id="bPeek" type="button" aria-label="Hold to peek at the picture"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Peek</button>
+    <button class="btn" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Hint<sup id="hintN">3</sup></button>
+    <button class="btn" id="bRetry" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Shuffle</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end">
+    <div class="kicker" id="endKicker">Picture 1 complete</div>
+    <img class="tt-endimg" id="endImg" alt="">
+    <h2 id="endTitle">Picture perfect!</h2>
+    <div class="stars" id="endStars"></div>
+    <p id="endNote"></p>
+    <div class="row">
+      <button class="secondary" id="bAgain" type="button">Play again</button>
+      <button class="primary" id="bNext" type="button">Next picture</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card">
+    <div class="head"><h2>Pictures</h2><button class="ib" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="grid pics" id="levelGrid"></div>
+    <p class="note" id="totalStars"></p>
+  </div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

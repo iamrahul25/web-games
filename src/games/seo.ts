@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "tile-tales": {
+    kind: "picture tile swap puzzle",
+    intro: [
+      "Tile Tales is a relaxing picture puzzle with a twist. Each hand-drawn scene is cut into tiles and shuffled. Drag a tile onto another to swap them, and watch the picture come back together.",
+      "The twist is how pieces join. Put two tiles side by side the way they sit in the picture and they snap into one piece, even if that piece is in the wrong spot. Pieces move as a group, and the tiles in their way slide aside, so you can build a corner anywhere and slide it home later.",
+    ],
+    features: [
+      "10 detailed illustrations: a winter village, a bear bakery, a zoo, a jungle, a mela and more",
+      "From 20 tiles up to 70 tiles, Medium to Expert",
+      "Tiles snap into pieces that move together",
+      "Hold Peek to see the picture; hints show a tile and where it fits",
+      "Three stars for few moves, a timer to beat",
+      "Touch, mouse and pinch-to-zoom on phones",
+    ],
+    tips: [
+      "Start with the corners and edges, or with one bright object you can spot quickly.",
+      "You don't have to build in place. Join a few tiles anywhere, then drag the whole piece home in one move.",
+      "Before you drop a big piece, look at where the tiles in its way will slide to.",
+      "Hold Peek for a second instead of guessing; it costs nothing.",
+      "For three stars, plan swaps that place two tiles at once.",
+    ],
+    faq: [
+      { q: "What kind of game is Tile Tales?", a: "It is a picture tile swap puzzle, a cousin of the jigsaw: you swap square tiles to rebuild an illustration, and matching tiles snap into pieces that move as one." },
+      { q: "Is Tile Tales good for kids?", a: "Yes. The scenes are friendly cartoons, there is no timer pressure and no text to type, and Peek and Hint help when someone gets stuck." },
+    ],
+  },
+
   "water-sort": {
     kind: "liquid sorting puzzle",
     intro: [

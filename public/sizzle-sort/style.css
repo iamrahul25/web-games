@@ -93,6 +93,9 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 .end, .intro { text-align: center; }
 .end .sun { position: absolute; left: 50%; top: 92px; width: 420px; height: 420px; margin: -210px 0 0 -210px; background: repeating-conic-gradient(rgba(255,207,58,.28) 0 10deg, transparent 10deg 20deg); border-radius: 50%; animation: spin 18s linear infinite; pointer-events: none; mask: radial-gradient(circle, #000 20%, transparent 68%); -webkit-mask: radial-gradient(circle, #000 20%, transparent 68%); }
 .end.lose .sun { display: none; }
+/* The shared shell (loaded after this file) sets .sheet .card { overflow: auto }; the spinning sun is wider than the
+   card, so without this a horizontal scrollbar appears and its thumb pulses as the sun rotates. */
+body .sheet .card { overflow-x: hidden; }
 .end.lose h2 { color: #7a3d12; }
 .end p, .intro p { position: relative; color: #8a5a3a; margin: 10px 0 0; line-height: 1.45; font-weight: 800; }
 .stars { position: relative; display: flex; justify-content: center; gap: 4px; margin-top: 10px; height: 70px; }
