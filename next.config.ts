@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      // Video end-card ad (plain HTML/CSS/JS in public/video-ad/), served at a clean URL.
+      { source: "/video-ad", destination: "/video-ad/index.html" },
       { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
       { source: "/ingest/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
       { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },

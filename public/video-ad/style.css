@@ -1,0 +1,349 @@
+/* oolo.live end-card ad. 4.5 s timeline, driven by the .play class on .stage (see ad.js).
+   Every size is in cqmin (the stage's shorter side), so the whole card scales with any frame shape. */
+
+:root {
+  --bg: #0c0818;
+  --ink: #ffffff;
+  --sub: #b9b2d6;
+  --blue: #2f80ed;
+  --red: #e53935;
+  --yellow: #f9c80e;
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #000;
+  color: var(--ink);
+  font-family: "Fredoka", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Frame + stage ---------- */
+
+.frame {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  overflow: hidden;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4.2cqmin;
+  padding: 6cqmin;
+  user-select: none;
+}
+
+/* Fixed shapes for recording: the biggest box of that ratio that fits the window. */
+body[data-ratio="16/9"] .stage { width: min(100vw, 100dvh * 16 / 9); height: auto; aspect-ratio: 16 / 9; }
+body[data-ratio="9/16"] .stage { width: min(100vw, 100dvh * 9 / 16); height: auto; aspect-ratio: 9 / 16; }
+body[data-ratio="1/1"]  .stage { width: min(100vw, 100dvh);          height: auto; aspect-ratio: 1 / 1; }
+
+/* Soft brand glow and floating dots behind everything. */
+.glow {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(40cqmin 40cqmin at 30% 35%, rgba(47, 128, 237, 0.22), transparent 70%),
+    radial-gradient(38cqmin 38cqmin at 72% 60%, rgba(229, 57, 53, 0.16), transparent 70%),
+    radial-gradient(34cqmin 34cqmin at 50% 85%, rgba(249, 200, 14, 0.12), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+.dots-bg { position: absolute; inset: 0; pointer-events: none; }
+.dots-bg span {
+  position: absolute;
+  width: 2.2cqmin; height: 2.2cqmin;
+  border-radius: 50%;
+  opacity: 0;
+}
+.dots-bg span:nth-child(3n+1) { background: var(--blue); }
+.dots-bg span:nth-child(3n+2) { background: var(--red); }
+.dots-bg span:nth-child(3n)   { background: var(--yellow); }
+.dots-bg span:nth-child(1) { left: 12%; top: 18%; }
+.dots-bg span:nth-child(2) { left: 84%; top: 14%; width: 1.6cqmin; height: 1.6cqmin; }
+.dots-bg span:nth-child(3) { left: 8%;  top: 78%; width: 1.4cqmin; height: 1.4cqmin; }
+.dots-bg span:nth-child(4) { left: 90%; top: 72%; }
+.dots-bg span:nth-child(5) { left: 22%; top: 50%; width: 1.2cqmin; height: 1.2cqmin; }
+.dots-bg span:nth-child(6) { left: 76%; top: 40%; width: 1.3cqmin; height: 1.3cqmin; }
+
+/* ---------- Logo ---------- */
+
+.logo { width: min(62cqmin, 80cqw); aspect-ratio: 432 / 156; position: relative; z-index: 1; }
+.logo svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.logo .p-loop, .logo .p-l, .logo .p-ring, .logo .p-pad, .logo .p-btn { transform-box: fill-box; transform-origin: center; }
+.logo .p-loop { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.logo .p-l { transform-origin: 50% 100%; transform: scaleY(0); }
+.logo .p-ring { transform: scale(0) rotate(-180deg); }
+.logo .p-pad, .logo .p-btn { transform: scale(0); }
+
+/* ---------- Copy ---------- */
+
+.lead {
+  margin: 0;
+  font-size: 5.4cqmin;
+  font-weight: 600;
+  color: var(--sub);
+  letter-spacing: 0.01em;
+  opacity: 0;
+  position: relative; z-index: 1;
+}
+
+.lead .count {
+  display: inline-block;
+  color: var(--yellow);
+  font-weight: 700;
+}
+.play .lead .count { animation: count-pop 0.5s var(--ease-pop) 1.0s both; }
+@keyframes count-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+
+.bar {
+  position: relative; z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 3cqmin;
+  width: min(74cqmin, 90cqw);
+  height: 15cqmin;
+  padding: 0 2.4cqmin 0 4.4cqmin;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #14102a;
+  box-shadow: 0 2cqmin 6cqmin rgba(0, 0, 0, 0.45), 0 0 0 0.8cqmin rgba(255, 255, 255, 0.12);
+  opacity: 0;
+  transform: translateY(4cqmin) scale(0.9);
+}
+.bar-icon { width: 5.4cqmin; height: 5.4cqmin; flex: none; color: #8a84a6; }
+.url {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  font-size: 8.6cqmin;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.url .dot { color: var(--blue); }
+.caret {
+  display: inline-block;
+  width: 0.7cqmin;
+  height: 8cqmin;
+  margin-left: 0.6cqmin;
+  border-radius: 1cqmin;
+  background: var(--blue);
+}
+.enter {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 11cqmin; height: 11cqmin;
+  border-radius: 50%;
+  background: var(--blue);
+  color: #fff;
+  opacity: 0.25;
+  transform: scale(0.85);
+}
+.enter svg { width: 5.6cqmin; height: 5.6cqmin; }
+
+.burst { position: absolute; right: 7.9cqmin; top: 50%; width: 0; height: 0; pointer-events: none; }
+.burst i {
+  position: absolute;
+  left: -1.4cqmin; top: -1.4cqmin;
+  width: 2.8cqmin; height: 2.8cqmin;
+  border-radius: 50%;
+  opacity: 0;
+}
+.burst i:nth-child(3n+1) { background: var(--blue); }
+.burst i:nth-child(3n+2) { background: var(--red); }
+.burst i:nth-child(3n)   { background: var(--yellow); }
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2cqmin;
+  position: relative; z-index: 1;
+}
+.chips li {
+  font-size: 3.8cqmin;
+  font-weight: 600;
+  padding: 1.2cqmin 3.2cqmin;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.3cqmin solid rgba(255, 255, 255, 0.16);
+  opacity: 0;
+  transform: translateY(2cqmin);
+}
+.chips li::before {
+  content: "";
+  display: inline-block;
+  width: 1.4cqmin; height: 1.4cqmin;
+  margin-right: 1.4cqmin;
+  border-radius: 50%;
+  vertical-align: 0.4cqmin;
+  background: var(--blue);
+}
+.chips li:nth-child(2)::before { background: var(--red); }
+.chips li:nth-child(3)::before { background: var(--yellow); }
+
+/* Portrait frames: logo a touch bigger, the stack spread out a little more. */
+@container (orientation: portrait) {
+  .stage { gap: 5.5cqmin; }
+  .logo { width: 78cqmin; }
+  .lead { font-size: 6.4cqmin; }
+  .bar { width: 88cqmin; height: 17cqmin; }
+  .url { font-size: 10cqmin; }
+  .caret { height: 9.2cqmin; }
+  .enter { width: 12cqmin; height: 12cqmin; }
+  .burst { right: 8.4cqmin; }
+  .chips li { font-size: 4.6cqmin; }
+}
+
+/* ---------- Timeline (stage.play) ---------- */
+/* 0.00–0.90 logo builds · 0.90 lead · 1.15 bar · 1.30–2.30 typing (JS) · 2.45 Enter + burst · 2.75 chips · hold to 4.5 */
+
+.play .glow { animation: fade-in 1.2s ease-out 0s forwards; }
+.play .dots-bg span { animation: dot-float 3.4s var(--ease-out) forwards; }
+.play .dots-bg span:nth-child(1) { animation-delay: 0.15s; }
+.play .dots-bg span:nth-child(2) { animation-delay: 0.30s; }
+.play .dots-bg span:nth-child(3) { animation-delay: 0.45s; }
+.play .dots-bg span:nth-child(4) { animation-delay: 0.25s; }
+.play .dots-bg span:nth-child(5) { animation-delay: 0.55s; }
+.play .dots-bg span:nth-child(6) { animation-delay: 0.40s; }
+
+.play .logo .p-loop { animation: draw 0.6s var(--ease-out) 0.05s forwards; }
+.play .logo .p-l    { animation: grow-y 0.4s var(--ease-pop) 0.30s forwards; }
+.play .logo .p-ring { animation: spin-in 0.55s var(--ease-pop) 0.38s forwards; }
+.play .logo .p-pad  { animation: pop 0.35s var(--ease-pop) 0.62s forwards; }
+.play .logo .b1 { animation: pop 0.35s var(--ease-pop) 0.70s forwards; }
+.play .logo .b2 { animation: pop 0.35s var(--ease-pop) 0.78s forwards; }
+.play .logo .b3 { animation: pop 0.35s var(--ease-pop) 0.86s forwards; }
+
+.play .lead { animation: rise 0.45s var(--ease-out) 0.90s forwards; }
+.play .bar  { animation: bar-in 0.5s var(--ease-pop) 1.10s forwards; }
+.play .caret { animation: blink 0.9s steps(1) 1.1s infinite; }
+
+/* Enter: set by JS at the end of typing. */
+.stage.entered .enter { animation: enter-press 0.45s var(--ease-pop) forwards; }
+.stage.entered .bar { animation: bar-in 0.5s var(--ease-pop) 1.10s forwards, bar-bump 0.45s var(--ease-pop) forwards; }
+.stage.entered .burst i { animation: burst 0.8s var(--ease-out) forwards; }
+.stage.entered .burst i:nth-child(1) { --dx: -10cqmin; --dy: -11cqmin; }
+.stage.entered .burst i:nth-child(2) { --dx: 2cqmin;   --dy: -14cqmin; }
+.stage.entered .burst i:nth-child(3) { --dx: 12cqmin;  --dy: -9cqmin; }
+.stage.entered .burst i:nth-child(4) { --dx: 13cqmin;  --dy: 8cqmin; }
+.stage.entered .burst i:nth-child(5) { --dx: 0cqmin;   --dy: 13cqmin; }
+.stage.entered .burst i:nth-child(6) { --dx: -11cqmin; --dy: 10cqmin; }
+.stage.entered .chips li { animation: rise 0.45s var(--ease-out) forwards; }
+.stage.entered .chips li:nth-child(1) { animation-delay: 0.30s; }
+.stage.entered .chips li:nth-child(2) { animation-delay: 0.40s; }
+.stage.entered .chips li:nth-child(3) { animation-delay: 0.50s; }
+.stage.entered .url .dot { animation: dot-flash 0.6s ease-out 0.1s; }
+.stage.entered .logo .b1 { animation: pop 0.35s var(--ease-pop) 0.70s forwards, wiggle 0.5s ease-in-out 0.05s; }
+.stage.entered .logo .b2 { animation: pop 0.35s var(--ease-pop) 0.78s forwards, wiggle 0.5s ease-in-out 0.12s; }
+.stage.entered .logo .b3 { animation: pop 0.35s var(--ease-pop) 0.86s forwards, wiggle 0.5s ease-in-out 0.19s; }
+
+@keyframes fade-in { to { opacity: 1; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes grow-y { to { transform: scaleY(1); } }
+@keyframes spin-in { to { transform: scale(1) rotate(0deg); } }
+@keyframes pop { to { transform: scale(1); } }
+@keyframes rise { to { opacity: 1; transform: none; } }
+@keyframes bar-in { to { opacity: 1; transform: none; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes enter-press {
+  0% { opacity: 0.25; transform: scale(0.85); }
+  45% { opacity: 1; transform: scale(0.72); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes bar-bump {
+  0% { transform: none; }
+  40% { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+@keyframes burst {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+@keyframes dot-float {
+  0% { opacity: 0; transform: translateY(4cqmin) scale(0.4); }
+  30% { opacity: 0.85; }
+  100% { opacity: 0.55; transform: translateY(-3cqmin) scale(1); }
+}
+@keyframes dot-flash { 40% { transform: scale(1.4); } }
+@keyframes wiggle {
+  0%, 100% { translate: 0 0; }
+  40% { translate: 0 -12%; }
+}
+
+/* ---------- Controls ---------- */
+
+.controls {
+  position: fixed;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 16px;
+  background: rgba(20, 16, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 10;
+}
+.controls.hidden { opacity: 0; transform: translateY(8px); pointer-events: none; }
+
+.ratios { display: flex; gap: 2px; }
+.controls button {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: #e8e4ff;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+.controls button:hover { background: rgba(255, 255, 255, 0.1); }
+.controls button:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.ratios button[aria-pressed="true"] { background: #ffffff; color: #14102a; }
+.icon-btn { display: grid; place-items: center; }
+.icon-btn svg { width: 22px; height: 22px; }
+.i-exit { display: none; }
+body.is-fs .i-enter { display: none; }
+body.is-fs .i-exit { display: block; }
+
+/* Phones: controls centred along the bottom, ratio buttons tighter. */
+@media (max-width: 520px) {
+  .controls { left: 50%; right: auto; transform: translateX(-50%); }
+  .controls.hidden { transform: translate(-50%, 8px); }
+  .controls button { padding: 0 8px; font-size: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play *, .stage.entered * { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+}
