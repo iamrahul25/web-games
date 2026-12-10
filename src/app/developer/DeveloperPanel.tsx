@@ -27,6 +27,7 @@ const GAMES = [
   { slug: "cable-fix", title: "Cable Fix", key: "cable-fix-v1" },
   { slug: "sizzle-sort", title: "Sizzle Sort", key: "sizzle-sort-v1" },
   { slug: "buzz-off", title: "Buzz Off", key: "buzz-off-v1" },
+  { slug: "water-sort", title: "Water Sort", key: "water-sort-v1" },
 ];
 
 export default function DeveloperPanel() {

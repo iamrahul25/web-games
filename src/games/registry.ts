@@ -27,6 +27,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "water-sort",
+    title: "Water Sort",
+    tagline: "Pour, stack, sort every colour.",
+    description:
+      "A liquid sorting puzzle: pour coloured water between glass tubes until each one holds a single colour. 40 hard levels up to 12 colours, with mystery layers and one-spare-tube challenges.",
+    tags: ["Puzzle", "Sorting", "Brain"],
+    status: "live",
+    accent: "from-sky-300 via-blue-500 to-fuchsia-500",
+    levels: 40,
+  },
+  {
     slug: "buzz-off",
     title: "Buzz Off",
     tagline: "Draw a shield. Survive the swarm.",

@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "water-sort": {
+    kind: "liquid sorting puzzle",
+    intro: [
+      "Water Sort is a calm but tricky sorting puzzle. Glass tubes hold layers of coloured liquid, all mixed up. Tap a tube, then tap another to pour: the top colour flows over, but only onto the same colour or into an empty tube, and only as much as fits. Sort every colour into a tube of its own.",
+      "The early levels teach the pour. Later ones pack up to 12 colours into 14 tubes, hide buried layers behind a \"?\" until they reach the top, and leave you only one spare tube, so every pour has to count.",
+    ],
+    features: [
+      "40 levels from Easy to Expert, every one checked solvable",
+      "Tubes tilt as they pour, with the liquid staying level, a falling stream, splashes and bubbles",
+      "Mystery \"?\" layers and one-spare-tube challenges",
+      "Free undo, hints from a built-in solver and an extra-tube boost",
+      "Three stars for finishing in par",
+      "Light and dark looks, touch, mouse and keyboard controls",
+    ],
+    tips: [
+      "Use empty tubes as a workspace, not a parking spot. Free one up again as soon as you can.",
+      "Pour onto a colour only when it gets you closer to a full tube. Shuffling the same colour back and forth wastes moves.",
+      "Look for the colour that is nearest the top in the most tubes and clear that one first.",
+      "Before a pour, check what it uncovers. Exposing a colour that has nowhere to go can trap you.",
+      "With only one spare tube, plan two or three pours ahead and undo freely when you hit a dead end.",
+    ],
+    faq: [
+      { q: "What kind of game is Water Sort?", a: "It is a colour sorting puzzle in the water sort or liquid sort family: you pour coloured liquids between tubes until each tube holds one colour." },
+      { q: "What happens if I get stuck?", a: "The game tells you when there is no way left to finish. Undo is free, Hint shows a good next pour, and +Tube adds one spare tube per level." },
+    ],
+  },
+
   "buzz-off": {
     kind: "draw-to-save physics puzzle",
     intro: [

@@ -16,7 +16,9 @@
     "gen:wordwind": "tsx scripts/gen-wordwind-levels.ts",
     "gen:parcel": "tsx scripts/gen-parcel-levels.ts",
     "gen:stardrop": "tsx scripts/gen-stardrop-levels.ts",
-    "check:buzz": "node scripts/check-buzz-off.mjs"
+    "check:buzz": "node scripts/check-buzz-off.mjs",
+    "gen:water": "node scripts/gen-water-sort.mjs",
+    "check:water": "node scripts/gen-water-sort.mjs --check"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
