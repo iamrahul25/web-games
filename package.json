@@ -20,7 +20,8 @@
     "gen:water": "node scripts/gen-water-sort.mjs",
     "check:water": "node scripts/gen-water-sort.mjs --check",
     "gen:mowbot": "node scripts/gen-mowbot.mjs",
-    "check:mowbot": "node scripts/gen-mowbot.mjs --check"
+    "check:mowbot": "node scripts/gen-mowbot.mjs --check",
+    "check:lasso": "node scripts/check-loot-lasso.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

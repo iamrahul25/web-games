@@ -27,6 +27,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "loot-lasso",
+    title: "Loot Lasso",
+    tagline: "Draw a loop. Haul the loot.",
+    description:
+      "A rope-drawing treasure puzzle: draw one loop from Rocco the raccoon around the gems he needs, and the rope cinches tight and hauls them up. Leave the junk, rescue Pip the bunny, and dodge thorns, lava, bombs, saws and fire vents. 30 levels.",
+    tags: ["Puzzle", "Physics", "Brain"],
+    status: "live",
+    accent: "from-yellow-300 via-amber-400 to-orange-600",
+    levels: 30,
+  },
+  {
     slug: "mowbot",
     title: "Mowbot",
     tagline: "Swipe to roll. Mow it all.",

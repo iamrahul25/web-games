@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#d97706,#fbbf24);--g-accent-fg:light-dark(#ffffff,#1a1205);--g-accent-soft:light-dark(#fef3c7,#3a2a10)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loot Lasso</title>
+<meta name="description" content="Loot Lasso is a rope-drawing treasure puzzle with 30 levels. Draw one rope from Rocco the raccoon around the gems he needs and back again, then watch it cinch tight and haul the loot up. Leave the junk, rescue Pip the bunny, and steer clear of thorns, lava, bombs, saw blades and fire vents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
+<style>html,body{background:#3a2414!important}body{font:inherit}</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Treasure field. Drag from Rocco to draw a rope around the loot he needs and back to him."></canvas>
+
+<header class="hud" id="hud">
+  <button class="rb" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div class="mid">
+    <div class="lvl"><span id="lvl">Level 1</span><b class="hard" id="hardTag" hidden>HARD</b></div>
+    <div class="meter" id="meter" aria-label="Rope left">
+      <svg class="coil" viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="18" rx="12" ry="9" fill="#c08a4a" stroke="#3a200e" stroke-width="2.4"/><ellipse cx="16" cy="18" rx="7.5" ry="5.2" fill="none" stroke="#3a200e" stroke-width="2"/><ellipse cx="16" cy="18" rx="3" ry="2" fill="#3a200e"/><path d="M26 14c3-5 4-8 2-11" stroke="#3a200e" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M26 14c3-5 4-8 2-11" stroke="#c08a4a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+      <div class="mbar"><i id="mfill"></i><span class="tick" id="tick3"></span><span class="tick" id="tick2"></span></div>
+      <span id="mnum">0m</span>
+    </div>
+  </div>
+  <div class="need" id="need" aria-live="polite">
+    <img class="ava" id="needAva" alt="">
+    <div class="nwrap"><small>I NEED</small><div class="nicons" id="needIcons"></div></div>
+  </div>
+</header>
+
+<nav class="dock" id="dock">
+  <button class="bst" id="bUndo" type="button" aria-label="Undo: pull back the last stretch of rope">
+    <svg viewBox="0 0 64 64"><path d="M22 30 12 20l10-10" stroke="#3a200e" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 20h22a14 14 0 0 1 0 28H24" stroke="#3a200e" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M22 30 12 20l10-10" stroke="#3fa9f5" stroke-width="5.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 20h22a14 14 0 0 1 0 28H24" stroke="#3fa9f5" stroke-width="5.5" fill="none" stroke-linecap="round"/></svg>
+    <small>Undo</small></button>
+  <button class="bst" id="bReset" type="button" aria-label="Restart the level">
+    <svg viewBox="0 0 64 64"><path d="M50 34a18 18 0 1 1-6-14" stroke="#3a200e" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M50 34a18 18 0 1 1-6-14" stroke="#ff7a3c" stroke-width="5.5" fill="none" stroke-linecap="round"/><path d="M38 8l12 12-14 4z" fill="#ff7a3c" stroke="#3a200e" stroke-width="3" stroke-linejoin="round"/></svg>
+    <small>Restart</small></button>
+  <button class="bst" id="bHint" type="button" aria-label="Hint: show a safe route">
+    <svg viewBox="0 0 64 64"><circle cx="27" cy="27" r="16" fill="#cfefff" fill-opacity=".7" stroke="#3a200e" stroke-width="5"/><path d="M39 39l14 14" stroke="#3a200e" stroke-width="11" stroke-linecap="round"/><path d="M39 39l14 14" stroke="#ffcf3a" stroke-width="6" stroke-linecap="round"/><path d="M19 22a10 10 0 0 1 8-6" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <span class="cnt" id="hintN">3</span><small>Hint</small></button>
+</nav>
+
+<div class="banner" id="banner" hidden>
+  <div class="ribbon"><span id="banLvl">Level 1</span></div>
+  <div class="bsub" id="banSub"></div>
+</div>
+
+<div class="sheet" id="introSheet" hidden>
+  <div class="card intro">
+    <div class="kicker" id="introKick">New!</div>
+    <div class="introArt" id="introArt"></div>
+    <h2 id="introTitle"></h2>
+    <p id="introText"></p>
+    <button class="primary" id="bIntro" type="button">Got it</button>
+  </div>
+</div>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end" id="endCard">
+    <div class="sun"></div>
+    <div class="kicker" id="endKicker">Level 1</div>
+    <h2 id="endTitle">Loot secured!</h2>
+    <div class="stars" id="endStars"></div>
+    <div class="stats" id="endStats"></div>
+    <p id="endNote"></p>
+    <div class="row" id="endRow"></div>
+  </div>
+</div>
+
+<div class="sheet" id="pauseSheet" hidden>
+  <div class="card">
+    <h2 class="ctr">Paused</h2>
+    <button class="primary" id="bResume" type="button">Resume</button>
+    <button class="secondary" id="bRestart" type="button">Restart level</button>
+    <button class="secondary" id="bLevels" type="button">Levels</button>
+    <button class="secondary" id="bHow" type="button">How to play</button>
+    <div class="toggles">
+      <button class="tg" id="bSound" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>Sound</button>
+      <button class="tg" id="bMusic" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>Music</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card wide">
+    <div class="head"><h2>Levels</h2><button class="rb light" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <p class="note" id="totalStars"></p>
+    <div class="grid" id="levelGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<div class="flash" id="flash"></div>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
