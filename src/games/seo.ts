@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  ringlet: {
+    kind: "ring-twisting release puzzle",
+    intro: [
+      "Ringlet is a calm ring-twisting puzzle. Colourful rings and rods sit side by side, and each one has short clasps that reach toward its neighbours. When a clasp touches the next ring, the two are locked. Tap a piece to give it a quarter turn, slip its clasps into gaps, and the moment nothing holds it, it floats away.",
+      "Every release can free the pieces around it, so a single clever turn can set off a chain of rings drifting off the board. Each level has a move limit, so the real puzzle is the order: which ring to turn first, and which one to leave alone until its neighbours are gone.",
+    ],
+    features: [
+      "30 levels across five themes: Kitten Nook, Bloom Garden, Sweet Bakery, Ocean Cove and Starry Night",
+      "Five twists: full rings with no gap, bolted pieces, frozen pieces, backward turners and twin rings that turn together",
+      "Chain releases with soft bell chimes, sparkles and collectible kittens, cupcakes, fish and stars",
+      "A move limit and a par on every level, both checked by a computer solver",
+      "Free undo, and hints that point at a good next move",
+      "Tap on phones, or use the arrow keys and Space on a keyboard",
+    ],
+    tips: [
+      "Look for pieces that are held by only one clasp. Freeing them first often starts a chain.",
+      "A full ring can never dodge a clasp, so turn its neighbours' clasps away from it instead.",
+      "Bolted pieces never move: plan the rest of the board around where their clasps point.",
+      "A twin turn moves every twin of that colour. Line the twins up early, before the others are in place.",
+      "Pink-arrow pieces turn anticlockwise, so one tap on them is like three taps on a normal piece.",
+    ],
+    faq: [
+      { q: "What counts as a lock?", a: "A lock is a clasp touching the ring next to it, marked by a small white clip. A clasp that points into a gap, at a rod, or at an empty space holds nothing." },
+      { q: "Is every Ringlet level possible?", a: "Yes. Every level was solved by a computer search within its move limit, and its par is the shortest clearing the search found." },
+    ],
+  },
+
   "pipe-bloom": {
     kind: "pipe-turning water puzzle",
     intro: [

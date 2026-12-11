@@ -27,6 +27,17 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "ringlet",
+    title: "Ringlet",
+    tagline: "Twist the rings. Set them free.",
+    description:
+      "A ring-twisting release puzzle: tap rings to turn them, slip every clasp into a gap and watch the freed rings float away. Plan around full rings, bolts, ice, backward turners and twin rings within the move limit. 30 levels.",
+    tags: ["Puzzle", "Brain", "Relaxing"],
+    status: "live",
+    accent: "from-pink-300 via-fuchsia-400 to-violet-500",
+    levels: 30,
+  },
+  {
     slug: "pipe-bloom",
     title: "Pipe Bloom",
     tagline: "Turn the pipes. Make it bloom.",

@@ -23,7 +23,9 @@
     "check:mowbot": "node scripts/gen-mowbot.mjs --check",
     "check:lasso": "node scripts/check-loot-lasso.mjs",
     "gen:pipes": "node scripts/gen-pipe-bloom.mjs",
-    "check:pipes": "node scripts/gen-pipe-bloom.mjs --check"
+    "check:pipes": "node scripts/gen-pipe-bloom.mjs --check",
+    "gen:ringlet": "node scripts/gen-ringlet.mjs",
+    "check:ringlet": "node scripts/gen-ringlet.mjs --check"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

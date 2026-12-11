@@ -1,0 +1,70 @@
+/* Ringlet: game-specific bits on top of /shared/gshell.css. */
+html, body { overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+
+.gs-stage { touch-action: none; border-radius: 24px; overflow: hidden; --dot: rgba(214, 170, 140, 0.32);
+  background:
+    radial-gradient(circle at 12px 12px, var(--dot) 2.6px, transparent 3.2px) 0 0 / 26px 26px,
+    radial-gradient(120% 80% at 50% 0%, var(--top, #fff8ee) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--bg1, #fdf1e3) 0%, var(--bg2, #f9e2cf) 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.55), inset 0 -22px 44px rgba(150, 90, 50, 0.10);
+  transition: background 0.6s; }
+.gs-stage[data-theme="kitten"] { --bg1: #fff4e6; --bg2: #fbe3cf; --top: #fffaf2; --dot: rgba(222, 167, 128, 0.30); }
+.gs-stage[data-theme="garden"] { --bg1: #f1fbe9; --bg2: #d9f1d0; --top: #fbfff6; --dot: rgba(120, 190, 120, 0.28); }
+.gs-stage[data-theme="bakery"] { --bg1: #fff1f5; --bg2: #fbdbe6; --top: #fff8fa; --dot: rgba(232, 140, 170, 0.28); }
+.gs-stage[data-theme="ocean"]  { --bg1: #eafaff; --bg2: #cdeefa; --top: #f6fdff; --dot: rgba(90, 170, 210, 0.26); }
+.gs-stage[data-theme="space"]  { --bg1: #2b2a5c; --bg2: #191838; --top: #46407e; --dot: rgba(190, 180, 255, 0.14);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.10), inset 0 -22px 44px rgba(0, 0, 0, 0.3); }
+
+.rl-board { position: absolute; inset: 0; z-index: 1; }
+#svg, #fx, #bgfx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#fx, #bgfx { pointer-events: none; }
+#bgfx { z-index: 0; }
+#fx { z-index: 2; }
+
+#svg .pc { cursor: pointer; }
+#svg .pc.bolted { cursor: default; }
+#svg .spin { transform-origin: 0 0; will-change: transform; }
+#svg .pop { transform-origin: 0 0; }
+#svg .itm { pointer-events: none; animation: rl-bob 2.6s ease-in-out infinite alternate; }
+@keyframes rl-bob { to { transform: translateY(-1.5px) rotate(2deg); } }
+@media (hover: hover) { #svg .pc:not(.bolted):hover .body { filter: brightness(1.08) saturate(1.08); } }
+
+/* locks: a little clip where a clasp holds a ring */
+#svg .lock { transform-box: fill-box; transform-origin: center; animation: rl-clip 0.32s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+@keyframes rl-clip { from { transform: scale(0); opacity: 0; } }
+
+/* hint + keyboard cursor */
+#svg .hintring { animation: rl-pulse 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes rl-pulse { 50% { transform: scale(1.1); opacity: 0.55; } }
+#svg .finger { animation: rl-tap 0.9s ease-in-out infinite; }
+@keyframes rl-tap { 50% { transform: translate(-4px, -6px); } }
+#svg .cursor { animation: rl-pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+#svg .ice { transition: opacity 0.25s; }
+#svg .ice .glint { animation: rl-glint 2.8s ease-in-out infinite; }
+@keyframes rl-glint { 0%, 70%, 100% { opacity: 0; } 80% { opacity: 0.9; } }
+
+.rl-meter { gap: 12px !important; }
+.rl-items { display: flex; gap: 6px; flex: none; }
+.rl-items span { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 4px; border-radius: 999px; background: var(--g-surface-2); font: 700 14px/1 var(--g-font); transition: transform 0.2s, background 0.3s; }
+.rl-items span i { font-style: normal; font-size: 19px; line-height: 1; }
+.rl-items span.done { background: color-mix(in srgb, #22c55e 22%, var(--g-surface-2)); }
+.rl-items span.done b::after { content: " \2713"; color: #16a34a; }
+.rl-items span.hit { animation: rl-hit 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@keyframes rl-hit { 40% { transform: scale(1.22); } }
+.rl-bar { flex: 1; height: 8px; border-radius: 999px; background: var(--g-surface-2); overflow: hidden; min-width: 30px; }
+.rl-bar i { display: block; height: 100%; width: 0; border-radius: 999px; background: linear-gradient(90deg, #f472b6, #c084fc, #60a5fa); transition: width 0.4s cubic-bezier(0.3, 1.3, 0.5, 1); }
+
+/* an item flying from the board to its counter */
+.rl-fly { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2)); will-change: transform; }
+
+.rl-banner { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.92); color: #9d174d; font: 700 16px/1.25 var(--g-display); text-align: center; box-shadow: var(--g-shadow); pointer-events: none; z-index: 5; animation: rl-drop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.gs-stage[data-theme="space"] .rl-banner { background: rgba(30, 27, 75, 0.9); color: #f9a8d4; }
+.rl-banner[hidden] { display: none; }
+@keyframes rl-drop { from { transform: translate(-50%, -18px) scale(0.8); opacity: 0; } }
+
+.gs-chip > b.low { color: var(--g-danger); }
+.gs-ctrl button sup[data-n="0"] { background: var(--g-surface-2); color: var(--g-muted); }
+.sheet .end { text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+  .rl-banner, #svg .itm, #svg .hintring, #svg .finger, #svg .cursor, #svg .ice .glint { animation: none; }
+}
