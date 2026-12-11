@@ -333,9 +333,10 @@
   function digSeg(s, replay) {
     if (!replay) grooves.push(s);
     const g = dugCtx; if (!g) return;
-    g.strokeStyle = 'rgba(35,16,5,.30)'; g.lineWidth = 13;
+    const w = s[4] || 13;
+    g.strokeStyle = 'rgba(35,16,5,.30)'; g.lineWidth = w;
     g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke();
-    g.strokeStyle = 'rgba(20,8,2,.22)'; g.lineWidth = 7;
+    g.strokeStyle = 'rgba(20,8,2,.22)'; g.lineWidth = w * 0.54;
     g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke();
   }
 
@@ -670,8 +671,13 @@
     const nodes = res.map((q) => ({ x: q.x, y: q.y, px: q.x, py: q.y, pin: false }));
     nodes[0].pin = nodes[nodes.length - 1].pin = true;
     const L0 = polyLen(res);
-    caps.forEach((it) => { it.x = it.hx; it.y = it.hy; it.px = it.x; it.py = it.y; });
-    return { nodes, d0: sp, f: 1, fMin: 0.02, speed: Math.max(650, L0 / 2.4), L0, stop: false, tightT: 0, t: 0, settleT: 0, acc: 0, done: false, creakT: 0, clinkT: 0 };
+    caps.forEach((it) => { it.x = it.hx; it.y = it.hy; it.px = it.x; it.py = it.y; it.tx = it.x; it.ty = it.y; });
+    items.forEach((it) => { if (!it.cap) { it.nvx = it.nvy = 0; } });
+    return {
+      nodes, d0: sp, f: 1, fMin: 0.02, speed: Math.max(650, L0 / 2.4), L0, stop: false, tightT: 0, t: 0, settleT: 0, acc: 0, done: false, creakT: 0, clinkT: 0,
+      // haul: once the loop is snug, Rocco reels both ends in and drags the bundle up to the surface
+      haul: false, hauled: false, haulT: 0, reelA: 0, reelB: 0, reeled: 0, reelV: 430, bestTop: Infinity, stallT: 0, tickT: 0,
+    };
   }
 
   function simStep(h) {
@@ -682,6 +688,24 @@
       k.f = Math.max(k.fMin, k.f - (h * k.speed * ramp) / k.L0);
     }
     const rest = k.d0 * k.f;
+    // haul: Rocco winds both ends of the rope in, so the snug loop drags the bundle up to him
+    if (k.haul && !k.hauled) {
+      k.haulT += h;
+      let top = Infinity, cy = 0;
+      for (const it of caps) { top = Math.min(top, it.y - it.r); cy += it.y; }
+      if (top < k.bestTop - 0.4) { k.bestTop = top; k.stallT = 0; } else k.stallT += h;
+      if (top <= SURF + 12 || k.stallT > 0.45 || k.haulT > 4.5 || nodes.length < 14) {
+        k.hauled = true; k.settleT = 0;
+        SFX.knot(); shake = Math.max(shake, 4);
+        for (const it of caps) if (it.y - it.r < SURF + 30) dirtBurst(it.x, it.y - it.r, 5, 1.1);
+      } else {
+        const v = k.reelV * Math.min(1, k.haulT / 0.3) * h;
+        k.reelA += v; k.reelB += v; k.reeled += 2 * v;
+        while (k.reelA >= rest && nodes.length > 14) { nodes.splice(1, 1); k.reelA -= rest; }
+        while (k.reelB >= rest && nodes.length > 14) { nodes.splice(nodes.length - 2, 1); k.reelB -= rest; }
+        k.tickT -= h; if (k.tickT < 0) { k.tickT = 0.07; SFX.tick(Math.floor(k.reeled / 40)); }
+      }
+    }
     for (const n of nodes) {
       if (n.pin) continue;
       const vx = (n.x - n.px) * 0.86, vy = (n.y - n.py) * 0.86;
@@ -692,14 +716,18 @@
       it.px = it.x; it.py = it.y; it.x += vx; it.y += vy;
     }
     const N = nodes.length;
+    const restA = Math.max(0.2, rest - k.reelA), restB = Math.max(0.2, rest - k.reelB);
+    const hauling = k.haul && !k.hauled, wn = hauling ? 0.5 : 0.7;
     for (let iter = 0; iter < 10; iter++) {
-      // the rope pulls but never pushes: slack stays slack
-      for (let i = 0; i < N - 1; i++) {
+      // the rope pulls but never pushes: slack stays slack (sweep both ways so both ends feel the reel)
+      for (let s = 0; s < N - 1; s++) {
+        const i = iter & 1 ? N - 2 - s : s;
         const a = nodes[i], b = nodes[i + 1];
+        const r = i === 0 ? restA : i === N - 2 ? restB : rest;
         const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy);
-        if (d <= rest || d < 1e-6) continue;
+        if (d <= r || d < 1e-6) continue;
         const wa = a.pin ? 0 : 1, wb = b.pin ? 0 : 1, ws = wa + wb; if (!ws) continue;
-        const m = (d - rest) / d / ws;
+        const m = (d - r) / d / ws;
         a.x += dx * m * wa; a.y += dy * m * wa; b.x -= dx * m * wb; b.y -= dy * m * wb;
       }
       // rope wraps the captured items
@@ -712,7 +740,7 @@
           const d2 = dx * dx + dy * dy;
           if (d2 >= rr2 || d2 < 1e-8) continue;
           const d = Math.sqrt(d2), pen = rr - d, nx = dx / d, ny = dy / d;
-          if (!n.pin) { n.x += nx * pen * 0.7; n.y += ny * pen * 0.7; it.x -= nx * pen * 0.3; it.y -= ny * pen * 0.3; }
+          if (!n.pin) { n.x += nx * pen * wn; n.y += ny * pen * wn; it.x -= nx * pen * (1 - wn); it.y -= ny * pen * (1 - wn); }
           else { it.x -= nx * pen; it.y -= ny * pen; }
         }
       }
@@ -736,37 +764,121 @@
       nodes[0].x = nodes[N - 1].x = A.x; nodes[0].y = nodes[N - 1].y = A.y;
     }
     // tension: once the rope is stretched around the haul, stop shortening it
-    let act = 0;
-    for (let i = 0; i < N - 1; i++) act += Math.hypot(nodes[i + 1].x - nodes[i].x, nodes[i + 1].y - nodes[i].y);
-    const ratio = act / Math.max(1e-6, rest * (N - 1));
     if (!k.stop) {
+      let act = 0;
+      for (let i = 0; i < N - 1; i++) act += Math.hypot(nodes[i + 1].x - nodes[i].x, nodes[i + 1].y - nodes[i].y);
+      const ratio = act / Math.max(1e-6, rest * (N - 1));
       if (caps.length && ratio > 1.22) k.tightT += h; else k.tightT = Math.max(0, k.tightT - h);
       if (k.tightT > 0.12) { k.stop = true; k.f *= 1.08; }
     }
-    // rolling, dust and sounds from the moving haul
+    // rolling, dust and sounds from the moving haul; the bundle ploughs a tunnel on its way up
     let vmax = 0;
     for (const it of caps) {
       const vx = it.x - it.px, vy = it.y - it.py, v = Math.hypot(vx, vy);
       vmax = Math.max(vmax, v);
       it.ang += vx * 0.03;
-      if (v > 0.9 && Math.random() < 0.04) dirtBurst(it.x, it.y + it.r * 0.6, 1, 0.5);
+      if (v > 0.9 && Math.random() < (hauling ? 0.1 : 0.04)) dirtBurst(it.x, it.y + it.r * 0.6, 1, 0.5);
+      if (hauling && Math.hypot(it.x - it.tx, it.y - it.ty) > 6) { digSeg([it.tx, it.ty, it.x, it.y, it.r * 1.6]); it.tx = it.x; it.ty = it.y; }
     }
     k.creakT -= h; k.clinkT -= h;
-    if (k.creakT < 0 && !k.stop) { k.creakT = rnd(0.25, 0.45); SFX.creak(); }
+    if (k.creakT < 0 && (!k.stop || hauling)) { k.creakT = rnd(0.2, 0.4); SFX.creak(); }
     if (k.clinkT < 0 && vmax > 0.6 && caps.length > 1) { k.clinkT = rnd(0.12, 0.3); SFX.clink((Math.random() * 6) | 0); }
-    // items left behind get nudged by the passing rope
-    for (const it of items) {
-      if (it.cap) continue;
-      for (let i = 0; i < N; i += 2) {
-        const n = nodes[i], dx = it.hx + it.nx - n.x, dy = it.hy + it.ny - n.y, d = Math.hypot(dx, dy);
-        if (d < it.r && d > 0.01) { it.nvx += (dx / d) * 0.25; it.nvy += (dy / d) * 0.25; }
-      }
-    }
+    // items left out of the loop are shoved aside by the rope and never end up inside it
+    clearOutsiders(nodes, caps);
     if (k.stop || k.f <= k.fMin + 1e-4) {
       if (vmax < 0.08) k.settleT += h; else k.settleT = 0;
-      if (k.settleT > 0.18 || k.t > 7 || (!caps.length && k.f <= k.fMin + 1e-4)) k.done = true;
+      if (!caps.length) { if (k.f <= k.fMin + 1e-4) k.done = true; }
+      else if (!k.haul) { if (k.settleT > 0.14 || k.t > 7) { k.haul = true; k.settleT = 0; k.bestTop = Infinity; SFX.heave(); rac.jump = 0.35; } }
+      else if (k.hauled && (k.settleT > 0.16 || k.haulT > 6)) k.done = true;
     }
-    if (k.t > 8) k.done = true;
+    if (k.t > 14) k.done = true;
+  }
+
+  /** Keep every item that is not lassoed outside the rope: the rope pushes it along as it sweeps past,
+      and anything squeezed into the loop slides out to the nearest free spot outside. */
+  function clearOutsiders(nodes, caps) {
+    const N = nodes.length;
+    let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+    for (const n of nodes) { if (n.x < bx0) bx0 = n.x; if (n.x > bx1) bx1 = n.x; if (n.y < by0) by0 = n.y; if (n.y > by1) by1 = n.y; }
+    const minRopeDist = (x, y, lim) => {
+      let best = Infinity;
+      for (let i = 0; i < N - 1; i++) {
+        const a = nodes[i], b = nodes[i + 1];
+        if (Math.min(a.x, b.x) > x + lim || Math.max(a.x, b.x) < x - lim || Math.min(a.y, b.y) > y + lim || Math.max(a.y, b.y) < y - lim) continue;
+        const d = E.segDist(x, y, a.x, a.y, b.x, b.y).d; if (d < best) best = d;
+      }
+      return best;
+    };
+    const free = [];
+    for (const it of items) {
+      if (it.cap || it.alpha <= 0.01) continue;
+      const rr = it.r + ROPE_R + 1;
+      const ox = it.hx + it.nx, oy = it.hy + it.ny;
+      let x = ox, y = oy;
+      if (x + rr > bx0 && x - rr < bx1 && y + rr > by0 && y - rr < by1) {
+        let trapped = E.pointInPoly(x, y, nodes);
+        if (!trapped) {
+          // pushed along by any stretch of rope it touches
+          for (let pass = 0; pass < 3; pass++) {
+            let moved = false;
+            for (let i = 0; i < N - 1; i++) {
+              const a = nodes[i], b = nodes[i + 1];
+              if (Math.min(a.x, b.x) > x + rr || Math.max(a.x, b.x) < x - rr || Math.min(a.y, b.y) > y + rr || Math.max(a.y, b.y) < y - rr) continue;
+              const s = E.segDist(x, y, a.x, a.y, b.x, b.y);
+              if (s.d >= rr) continue;
+              const d = Math.max(s.d, 1e-3), ux = s.d > 1e-3 ? (x - s.cx) / d : -(b.y - a.y), uy = s.d > 1e-3 ? (y - s.cy) / d : b.x - a.x;
+              const ul = Math.hypot(ux, uy) || 1;
+              x = s.cx + (ux / ul) * rr; y = s.cy + (uy / ul) * rr; moved = true;
+            }
+            if (!moved) break;
+          }
+          // squeezed between two stretches of rope (or shoved across one): find a way out instead
+          trapped = E.pointInPoly(x, y, nodes) || minRopeDist(x, y, rr) < rr * 0.75;
+          if (trapped) { x = ox; y = oy; }
+        }
+        if (trapped) {
+          const cand = [];
+          for (let i = 0; i < N - 1; i += 2) {
+            const a = nodes[i], b = nodes[Math.min(N - 1, i + 2)];
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, tx = b.x - a.x, ty = b.y - a.y, tl = Math.hypot(tx, ty);
+            if (tl < 1e-3) continue;
+            for (const sg of [1, -1]) {
+              const cx = clamp(mx - (ty / tl) * (rr + 2) * sg, it.r + 2, W - it.r - 2), cy = clamp(my + (tx / tl) * (rr + 2) * sg, SURF + it.r + 4, H - it.r);
+              cand.push({ x: cx, y: cy, d: Math.hypot(cx - ox, cy - oy) });
+            }
+          }
+          cand.sort((p, q) => p.d - q.d);
+          let goal = null;
+          for (let c = 0; c < cand.length && c < 90; c++) {
+            const p = cand[c];
+            if (E.pointInPoly(p.x, p.y, nodes) || minRopeDist(p.x, p.y, rr) < rr - 0.5) continue;
+            goal = p; break;
+          }
+          if (goal) {
+            const dx = goal.x - ox, dy = goal.y - oy, d = Math.hypot(dx, dy), step = Math.min(d, 11);
+            if (d > 1e-3) { x = ox + (dx / d) * step; y = oy + (dy / d) * step; }
+          }
+        }
+      }
+      // a lassoed bundle on its way up shoulders loose junk aside too
+      for (const c of caps) {
+        const rr2 = c.r + it.r + 2, dx = x - c.x, dy = y - c.y, d = Math.hypot(dx, dy);
+        if (d < rr2) { const u = d > 1e-3 ? 1 / d : 0; x = c.x + (u ? dx * u : 0) * rr2; y = c.y + (u ? dy * u : 1) * rr2; }
+      }
+      for (const w of L.walls) { const q = E.rectPush(x, y, w, it.r); if (q) { x = q.x; y = q.y; } }
+      x = clamp(x, it.r + 2, W - it.r - 2); y = clamp(y, SURF + it.r + 4, H - it.r);
+      if (it.type !== 'bunny') it.ang += (x - ox) * 0.03;
+      it.nx = x - it.hx; it.ny = y - it.hy;
+      free.push(it);
+    }
+    // loose items do not pile on top of each other
+    for (let a = 0; a < free.length; a++) for (let b = a + 1; b < free.length; b++) {
+      const p = free[a], q = free[b], rr = p.r + q.r;
+      const dx = q.hx + q.nx - p.hx - p.nx, dy = q.hy + q.ny - p.hy - p.ny, d = Math.hypot(dx, dy);
+      if (d >= rr || d < 1e-3) continue;
+      const m = (rr - d) / d / 2;
+      p.nx -= dx * m; p.ny -= dy * m; q.nx += dx * m; q.ny += dy * m;
+    }
   }
 
   // ---------- reveal ----------
@@ -941,11 +1053,17 @@
         } else { f.it.x = f.x1; f.it.y = f.y1; f.it.home = true; SFX.squeak(); dirtBurst(f.x1, f.y1, 8, 1.2); }
       }
     }
-    // nudged items spring back home
+    // nudged items spring back home (while the rope is down, it holds them where it shoved them)
+    const ropeGone = state === 'reveal' && reveal.ropeA <= 0.05;
     for (const it of items) {
       if (it.cap) continue;
-      it.nvx += -it.nx * 0.12; it.nvy += -it.ny * 0.12; it.nvx *= 0.82; it.nvy *= 0.82;
-      it.nx = clamp(it.nx + it.nvx, -8, 8); it.ny = clamp(it.ny + it.nvy, -8, 8);
+      if (state === 'draw') {
+        it.nvx += -it.nx * 0.12; it.nvy += -it.ny * 0.12; it.nvx *= 0.82; it.nvy *= 0.82;
+        it.nx = clamp(it.nx + it.nvx, -8, 8); it.ny = clamp(it.ny + it.nvy, -8, 8);
+      } else if (ropeGone) {
+        it.nvx += -it.nx * 0.025; it.nvy += -it.ny * 0.025; it.nvx *= 0.84; it.nvy *= 0.84;
+        it.nx += it.nvx; it.ny += it.nvy; it.ang *= 0.93;
+      }
     }
     // particles
     for (let i = particles.length - 1; i >= 0; i--) {
@@ -1080,7 +1198,7 @@
     if (pose === 'idle' && rac.blinkT < 0) pose = 'blink';
     const breathe = 1 + Math.sin(T * 2.4) * 0.015;
     // the rope coil piles up at Rocco's feet as he pulls
-    const coil = sim ? clamp(1 - sim.f, 0, 1) * (reveal && reveal.kind === 'bomb' && reveal.step ? 0 : 1) : 0;
+    const coil = sim ? clamp(1 - sim.f + sim.reeled / sim.L0, 0, 1) * (reveal && reveal.kind === 'bomb' && reveal.step ? 0 : 1) : 0;
     if (coil > 0.02) {
       const cx = x - 34, cy = y - 3;
       for (let i = 0; i < Math.ceil(coil * 5); i++) {
@@ -1204,11 +1322,11 @@
     // items in the ground (and anything left behind)
     for (const it of items) {
       if (it.cap && state !== 'draw') continue;
-      const wob = it.type === 'bunny' ? 0 : Math.hypot(it.nx, it.ny) * 0.02;
+      const wob = it.type === 'bunny' ? 0 : Math.min(0.25, Math.hypot(it.nx, it.ny) * 0.02) + it.ang;
       drawItem(it, it.hx + it.nx, it.hy + it.ny, wob);
       if (it.mark === 2 && state === 'reveal') {
         ctx.strokeStyle = `rgba(255,70,50,${0.6 + Math.sin(T * 10) * 0.4})`; ctx.lineWidth = 3.5; ctx.setLineDash([5, 4]);
-        ctx.beginPath(); ctx.arc(it.hx, it.hy, it.r + 7, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(it.hx + it.nx, it.hy + it.ny, it.r + 7, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
       }
     }
     // the rope
