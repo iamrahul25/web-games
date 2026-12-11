@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "snapfit",
+    title: "Snapfit",
+    tagline: "Slide the blocks. Snap the pictures.",
+    description:
+      "A sliding picture puzzle: every picture is cut into pieces and scattered across colourful blocks. Slide the blocks through the gaps, line the pieces up and watch each picture snap together. Plan around arrow, bolted and frozen blocks before the timer runs out. 30 levels.",
+    tags: ["Puzzle", "Brain", "Relaxing"],
+    status: "live",
+    accent: "from-violet-400 via-indigo-500 to-sky-500",
+    levels: 30,
+  },
+  {
     slug: "dig-drop",
     title: "Dig & Drop",
     tagline: "Dig the sand. Sort the balls.",

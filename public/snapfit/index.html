@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#6d28d9,#a78bfa);--g-accent-fg:light-dark(#ffffff,#1e0b46);--g-accent-soft:light-dark(#ede9fe,#24164a)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Snapfit</title>
+<meta name="description" content="Snapfit is a sliding picture puzzle with 30 levels. Every picture is cut into pieces and scattered across colourful blocks. Slide the blocks through the gaps, line the pieces up and watch each picture snap together.">
+<link rel="stylesheet" href="/shared/gshell.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Snapfit</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">First Snap</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip" id="timeChip"><span>Time</span><b id="time">0:00</b></div>
+      <div class="gs-chip"><span>Moves</span><b id="moves">0</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Slide the blocks. Line the pieces up and each picture snaps together.</p>
+  </header>
+
+  <section class="stage gs-stage" id="stage" data-theme="farm">
+    <canvas id="bgfx" aria-hidden="true"></canvas>
+    <div class="sf-tray" id="tray" aria-label="Pictures to rebuild"></div>
+    <canvas id="board" aria-label="Sliding picture blocks. Drag a block to slide it." role="img"></canvas>
+    <div class="sf-banner" id="banner" hidden></div>
+  </section>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button class="btn" id="bRetry" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Restart</button>
+    <button class="btn" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Hint<sup id="hintN">3</sup></button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end">
+    <div class="kicker" id="endKicker">Level 1</div>
+    <h2 id="endTitle">Picture perfect!</h2>
+    <div class="sf-gallery" id="endPics"></div>
+    <div class="stars" id="endStars"></div>
+    <p id="endNote"></p>
+    <div class="row">
+      <button class="secondary" id="bAgain" type="button">Replay</button>
+      <button class="primary" id="bNext" type="button">Next level</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="failSheet" hidden>
+  <div class="card end">
+    <div class="kicker" id="failKicker">Level 1</div>
+    <h2>Time's up!</h2>
+    <p id="failNote">Some pictures are still in pieces.</p>
+    <div class="row">
+      <button class="secondary" id="bFailRetry" type="button">Try again</button>
+      <button class="primary" id="bMore" type="button">+30 seconds</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card">
+    <div class="head"><h2>Levels</h2><button class="ib" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="grid" id="levelGrid"></div>
+    <p class="note" id="totalStars"></p>
+  </div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

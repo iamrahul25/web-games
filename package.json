@@ -25,7 +25,9 @@
     "gen:pipes": "node scripts/gen-pipe-bloom.mjs",
     "check:pipes": "node scripts/gen-pipe-bloom.mjs --check",
     "gen:ringlet": "node scripts/gen-ringlet.mjs",
-    "check:ringlet": "node scripts/gen-ringlet.mjs --check"
+    "check:ringlet": "node scripts/gen-ringlet.mjs --check",
+    "gen:snapfit": "node scripts/gen-snapfit.mjs",
+    "check:snapfit": "node scripts/gen-snapfit.mjs --check"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

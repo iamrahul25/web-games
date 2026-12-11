@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  snapfit: {
+    kind: "sliding picture block puzzle",
+    intro: [
+      "Snapfit is a sliding picture puzzle. Each level shows a few pictures at the top, a cow, a burger, a rocket or a baby dragon, and every one of them has been cut into pieces and scattered across chunky coloured blocks on the board. Drag a block and it slides through the empty space, around corners if there is room.",
+      "Line the pieces of a picture up in the right formation and it snaps together, flies up to its slot and leaves the board. The pieces can meet anywhere: only how they sit next to each other matters. The real puzzle is space and order, because blocks get in each other's way and one block can carry pieces of two different pictures.",
+    ],
+    features: [
+      "30 levels across ten themes: Sunny Farm, Fruit Stand, Snack Shack, Candy Lane, Ocean Deep, Campsite, Wild Jungle, Deep Space, Music Hall and Magic Realm",
+      "Forty hand-picked 3D cartoon pictures, in four-piece and nine-piece sizes",
+      "Three twists: arrow blocks that slide one way only, bolted blocks that never move and frozen blocks that thaw as pictures snap",
+      "Smooth drag-and-slide blocks, a snap burst, a picture that flies to its slot, chimes and confetti",
+      "A par on every level, set by a computer solver, and a timer with a one-time extra 30 seconds",
+      "Free undo, and hints that show which block to move and where",
+    ],
+    tips: [
+      "Count the pieces of each picture before you move. A picture split over two blocks needs just one good slide.",
+      "Snap the picture that frees the most space first. Cleared cells open the board for everything else.",
+      "When a block carries two pictures, decide which one it should join, because snapping one breaks the block apart.",
+      "Arrow blocks only slide along their arrows, so build pictures where they already line up.",
+      "Frozen blocks show how many more pictures must snap before they thaw. Leave them for later.",
+    ],
+    faq: [
+      { q: "Do the pictures have to go in a set place?", a: "No. A picture snaps as soon as all its pieces sit in the right formation next to each other, anywhere on the board." },
+      { q: "Is every Snapfit level possible?", a: "Yes. A computer search cleared every level, and its par is the shortest clearing the search found." },
+    ],
+  },
+
   ringlet: {
     kind: "ring-twisting release puzzle",
     intro: [

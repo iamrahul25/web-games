@@ -1,0 +1,62 @@
+/* Snapfit: game-specific bits on top of /shared/gshell.css. */
+html, body { overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+
+.gs-stage { touch-action: none; border-radius: 24px; overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 50% 0%, var(--top) 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%);
+  box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.18), inset 0 -30px 60px rgba(0, 0, 0, 0.12);
+  transition: background 0.6s;
+  --bg1: #6f8df0; --bg2: #4b63d6; --top: #8fa6ff; }
+.gs-stage[data-theme="farm"]   { --bg1: #8fd16a; --bg2: #4f9e43; --top: #c2f0a0; }
+.gs-stage[data-theme="fruit"]  { --bg1: #ff9a8b; --bg2: #e2566d; --top: #ffc6b5; }
+.gs-stage[data-theme="food"]   { --bg1: #ffbe5c; --bg2: #e07a2e; --top: #ffe0a0; }
+.gs-stage[data-theme="sweets"] { --bg1: #f6a3d6; --bg2: #c35fb2; --top: #ffd0ee; }
+.gs-stage[data-theme="ocean"]  { --bg1: #4fc3ea; --bg2: #2470c7; --top: #9fe6ff; }
+.gs-stage[data-theme="camp"]   { --bg1: #6fb38a; --bg2: #2f6b55; --top: #a7dcb8; }
+.gs-stage[data-theme="jungle"] { --bg1: #5fcf8e; --bg2: #1f8a5a; --top: #a5f0c2; }
+.gs-stage[data-theme="space"]  { --bg1: #4b3b9e; --bg2: #1a1546; --top: #7864d8; }
+.gs-stage[data-theme="music"]  { --bg1: #8f7cf4; --bg2: #5140c4; --top: #bcb0ff; }
+.gs-stage[data-theme="magic"]  { --bg1: #a06ae8; --bg2: #4a2290; --top: #d2a8ff; }
+
+#board, #bgfx { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#bgfx { z-index: 0; pointer-events: none; }
+#board { z-index: 1; }
+#board.grab { cursor: grabbing; }
+#board.over { cursor: grab; }
+
+/* target pictures */
+.sf-tray { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); z-index: 3; display: flex; gap: 8px; padding: 6px; border-radius: 18px;
+  background: rgba(20, 16, 60, 0.32); box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 6px 18px -8px rgba(0, 0, 0, 0.5); pointer-events: none; }
+.sf-slot { position: relative; width: var(--slot, 48px); height: var(--slot, 48px); border-radius: 13px; background: linear-gradient(180deg, var(--c1, #4a3f9a), var(--c2, #342c78));
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.18); display: grid; place-items: center;
+  animation: sf-in 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+.sf-slot img { width: 84%; height: 84%; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); transition: filter 0.4s, transform 0.4s; }
+.sf-slot:not(.done) img { filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)) saturate(0.9); }
+.sf-slot.done { box-shadow: 0 0 0 3px #fff, 0 0 16px 4px rgba(255, 255, 255, 0.7); animation: sf-pop 0.5s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.sf-slot.done::after { content: ""; position: absolute; right: -5px; bottom: -5px; width: 20px; height: 20px; border-radius: 50%; background: #fff no-repeat center / 14px
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316a34a' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); animation: sf-in 0.4s 0.1s cubic-bezier(0.3, 1.8, 0.5, 1) both; }
+@keyframes sf-in { from { transform: scale(0.2); opacity: 0; } }
+@keyframes sf-pop { 40% { transform: scale(1.25) rotate(-4deg); } 70% { transform: scale(0.95); } }
+
+/* a finished picture flying to its slot */
+.sf-fly { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; transform-origin: 0 0; will-change: transform; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3)); }
+
+.sf-banner { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); max-width: calc(100% - 24px); padding: 8px 18px; border-radius: 999px; background: rgba(255, 255, 255, 0.95);
+  color: #5b21b6; font: 700 16px/1.25 var(--g-display); text-align: center; box-shadow: var(--g-shadow); pointer-events: none; z-index: 5; animation: sf-drop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.sf-banner[hidden] { display: none; }
+@keyframes sf-drop { from { transform: translate(-50%, 18px) scale(0.8); opacity: 0; } }
+
+#timeChip.low > b { color: var(--g-danger); animation: sf-beat 1s ease-in-out infinite; }
+#timeChip.frozen > b { color: #0ea5e9; }
+@keyframes sf-beat { 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
+.gs-ctrl button sup[data-n="0"] { background: var(--g-surface-2); color: var(--g-muted); }
+.sheet .end { text-align: center; }
+.sf-gallery { display: flex; justify-content: center; gap: 8px; margin: 6px 0 2px; }
+.sf-gallery img { width: 54px; height: 54px; object-fit: contain; padding: 4px; border-radius: 14px; background: var(--g-accent-soft);
+  animation: sf-in 0.5s cubic-bezier(0.3, 1.7, 0.5, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-banner, .sf-slot, .sf-slot.done, .sf-gallery img, #timeChip.low > b { animation: none; }
+}
