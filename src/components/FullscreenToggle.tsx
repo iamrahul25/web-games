@@ -10,16 +10,29 @@ import { useSyncExternalStore } from "react";
 type Doc = Document & { webkitFullscreenElement?: Element | null; webkitFullscreenEnabled?: boolean; webkitExitFullscreen?: () => Promise<void> };
 type El = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
 
-const doc = () => document as Doc;
+/**
+ * The document to put in full screen: this page's, or, when this page is the game inside the developer recording
+ * frame (RatioFrame), the outer page's, so the whole black frame fills the screen and keeps its shape.
+ */
+function doc(): Doc {
+  try {
+    const top = window.parent !== window ? window.parent.document : null;
+    if (top?.documentElement.hasAttribute("data-oolo-frame")) return top as Doc;
+  } catch {
+    /* parent not same-origin */
+  }
+  return document as Doc;
+}
 const supported = () => !!(doc().fullscreenEnabled || doc().webkitFullscreenEnabled);
 const active = () => !!(doc().fullscreenElement || doc().webkitFullscreenElement);
 
 function subscribe(cb: () => void) {
-  document.addEventListener("fullscreenchange", cb);
-  document.addEventListener("webkitfullscreenchange", cb);
+  const d = doc();
+  d.addEventListener("fullscreenchange", cb);
+  d.addEventListener("webkitfullscreenchange", cb);
   return () => {
-    document.removeEventListener("fullscreenchange", cb);
-    document.removeEventListener("webkitfullscreenchange", cb);
+    d.removeEventListener("fullscreenchange", cb);
+    d.removeEventListener("webkitfullscreenchange", cb);
   };
 }
 
@@ -28,7 +41,7 @@ function toggle() {
   if (active()) {
     (d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)?.catch?.(() => {});
   } else {
-    const el = document.documentElement as El;
+    const el = d.documentElement as El;
     (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
   }
 }

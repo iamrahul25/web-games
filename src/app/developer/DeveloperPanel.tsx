@@ -2,46 +2,25 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { loadUnlockAll, saveUnlockAll } from "@/lib/dev-mode";
+import { loadFrameRatio, loadUnlockAll, saveFrameRatio, saveUnlockAll, type FrameRatio } from "@/lib/dev-mode";
+import { GAMES } from "./games";
 
-const GAMES = [
-  { slug: "dig-drop", title: "Dig & Drop", key: "oolo.dig-drop.progress.v1" },
-  { slug: "trail", title: "Trail", key: "oolo.trail.progress.v1" },
-  { slug: "twofold", title: "Twofold", key: "oolo.twofold.progress.v1" },
-  { slug: "wordwind", title: "Wordwind", key: "oolo.wordwind.progress.v1" },
-  { slug: "parcel", title: "Parcel", key: "oolo.parcel.progress.v1" },
-  { slug: "stardrop", title: "Stardrop", key: "oolo.stardrop.progress.v1" },
-  { slug: "lumen-board", title: "Lumen Board", key: "lumen-board-v1" },
-  { slug: "tumble-brick", title: "Tumble Brick", key: "tumble-brick-v1" },
-  { slug: "glaze", title: "Glaze", key: "glaze-v1" },
-  { slug: "sprout-splash", title: "Sprout Splash", key: "sprout-splash-v1" },
-  { slug: "neon-link", title: "Neon Link", key: "neon-link-v1" },
-  { slug: "loop-line", title: "Loop Line", key: "loop-line-v1" },
-  { slug: "still-bug", title: "Still Bug", key: "still-bug-v1" },
-  { slug: "fair-slice", title: "Fair Slice", key: "fair-slice-v1" },
-  { slug: "critter-crate", title: "Critter Crate", key: "critter-crate-v1" },
-  { slug: "snip-island", title: "Snip Island", key: "snip-island-v1" },
-  { slug: "picto-sums", title: "Picto Sums", key: "picto-sums-v1" },
-  { slug: "brick-breach", title: "Brick Breach", key: "brick-breach-v1" },
-  { slug: "double-take", title: "Double Take", key: "double-take-v1" },
-  { slug: "cable-fix", title: "Cable Fix", key: "cable-fix-v1" },
-  { slug: "sizzle-sort", title: "Sizzle Sort", key: "sizzle-sort-v1" },
-  { slug: "buzz-off", title: "Buzz Off", key: "buzz-off-v1" },
-  { slug: "water-sort", title: "Water Sort", key: "water-sort-v1" },
-  { slug: "tile-tales", title: "Tile Tales", key: "tile-tales-v1" },
-  { slug: "mowbot", title: "Mowbot", key: "mowbot-v1" },
-  { slug: "loot-lasso", title: "Loot Lasso", key: "loot-lasso-v1" },
-  { slug: "pipe-bloom", title: "Pipe Bloom", key: "pipe-bloom-v1" },
+const FRAME_OPTIONS: [FrameRatio, string][] = [
+  ["off", "Off"],
+  ["9x16", "9:16"],
+  ["16x9", "16:9"],
 ];
 
 export default function DeveloperPanel() {
   const [on, setOn] = useState(false);
   const [ready, setReady] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [ratio, setRatio] = useState<FrameRatio>("off");
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage once
     setOn(loadUnlockAll());
+    setRatio(loadFrameRatio());
     setReady(true);
   }, []);
 
@@ -50,6 +29,12 @@ export default function DeveloperPanel() {
     saveUnlockAll(next);
     setOn(next);
     setNote(next ? "All levels are unlocked in this browser." : "Levels lock again based on your progress.");
+  };
+
+  const pickRatio = (r: FrameRatio) => {
+    saveFrameRatio(r);
+    setRatio(r);
+    setNote(r === "off" ? "Games show normally again." : `Games now show in a ${r.replace("x", ":")} frame in this browser.`);
   };
 
   const reset = (g: (typeof GAMES)[number]) => {
@@ -86,6 +71,30 @@ export default function DeveloperPanel() {
           <span className={`h-1.5 w-1.5 rounded-full ${on ? "bg-emerald-400" : "bg-(--s-sub)"}`} />
           Developer mode {on ? "on" : "off"}
         </p>
+      </section>
+
+      <section className="rounded-3xl bg-(--s-surface) p-5 ring-1 ring-(--s-line)">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">Recording frame</h2>
+            <p className="mt-1 text-sm text-(--s-sub)">Show every game in a frame of this shape, centred on black and as large as the window allows. The game&apos;s full-screen button makes the frame as big as the screen.</p>
+          </div>
+          <div role="radiogroup" aria-label="Recording frame" className="flex shrink-0 rounded-xl bg-(--s-line) p-1">
+            {FRAME_OPTIONS.map(([r, label]) => (
+              <button
+                key={r}
+                type="button"
+                role="radio"
+                aria-checked={ratio === r}
+                disabled={!ready}
+                onClick={() => pickRatio(r)}
+                className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition disabled:opacity-40 ${ratio === r ? "bg-(--s-surface) text-(--s-text) shadow" : "text-(--s-sub) hover:text-(--s-text)"}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </section>
 
       <section className="rounded-3xl bg-(--s-surface) p-5 ring-1 ring-(--s-line)">

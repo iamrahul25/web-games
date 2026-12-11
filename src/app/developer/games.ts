@@ -1,0 +1,37 @@
+/** Every game, for the developer page. */
+export interface DevGame {
+  slug: string;
+  title: string;
+  /** localStorage key of the saved progress. */
+  key: string;
+}
+
+export const GAMES: DevGame[] = [
+  { slug: "dig-drop", title: "Dig & Drop", key: "oolo.dig-drop.progress.v1" },
+  { slug: "trail", title: "Trail", key: "oolo.trail.progress.v1" },
+  { slug: "twofold", title: "Twofold", key: "oolo.twofold.progress.v1" },
+  { slug: "wordwind", title: "Wordwind", key: "oolo.wordwind.progress.v1" },
+  { slug: "parcel", title: "Parcel", key: "oolo.parcel.progress.v1" },
+  { slug: "stardrop", title: "Stardrop", key: "oolo.stardrop.progress.v1" },
+  { slug: "lumen-board", title: "Lumen Board", key: "lumen-board-v1" },
+  { slug: "tumble-brick", title: "Tumble Brick", key: "tumble-brick-v1" },
+  { slug: "glaze", title: "Glaze", key: "glaze-v1" },
+  { slug: "sprout-splash", title: "Sprout Splash", key: "sprout-splash-v1" },
+  { slug: "neon-link", title: "Neon Link", key: "neon-link-v1" },
+  { slug: "loop-line", title: "Loop Line", key: "loop-line-v1" },
+  { slug: "still-bug", title: "Still Bug", key: "still-bug-v1" },
+  { slug: "fair-slice", title: "Fair Slice", key: "fair-slice-v1" },
+  { slug: "critter-crate", title: "Critter Crate", key: "critter-crate-v1" },
+  { slug: "snip-island", title: "Snip Island", key: "snip-island-v1" },
+  { slug: "picto-sums", title: "Picto Sums", key: "picto-sums-v1" },
+  { slug: "brick-breach", title: "Brick Breach", key: "brick-breach-v1" },
+  { slug: "double-take", title: "Double Take", key: "double-take-v1" },
+  { slug: "cable-fix", title: "Cable Fix", key: "cable-fix-v1" },
+  { slug: "sizzle-sort", title: "Sizzle Sort", key: "sizzle-sort-v1" },
+  { slug: "buzz-off", title: "Buzz Off", key: "buzz-off-v1" },
+  { slug: "water-sort", title: "Water Sort", key: "water-sort-v1" },
+  { slug: "tile-tales", title: "Tile Tales", key: "tile-tales-v1" },
+  { slug: "mowbot", title: "Mowbot", key: "mowbot-v1" },
+  { slug: "loot-lasso", title: "Loot Lasso", key: "loot-lasso-v1" },
+  { slug: "pipe-bloom", title: "Pipe Bloom", key: "pipe-bloom-v1" },
+];
