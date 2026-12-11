@@ -23,11 +23,11 @@ function play(spec: (typeof SPECS)[number], botSeed: number, cap: number): numbe
   const w = new World(spec.width);
   const pieces = rng(spec.seed);
   const bot = rng(botSeed);
-  let peek = nextTier(pieces, spec.maxSpawn);
+  let peek = nextTier(pieces, spec.maxSpawn, spec.minSpawn);
   let hammers = HAMMERS;
   for (let drop = 1; drop <= cap; drop++) {
     const t = peek;
-    peek = nextTier(pieces, spec.maxSpawn);
+    peek = nextTier(pieces, spec.maxSpawn, spec.minSpawn);
     const x = chooseDrop(w, t, peek, bot);
     w.drop(x, t);
     for (let i = 0; i < 120 * 1.4; i++) {

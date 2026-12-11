@@ -15,5 +15,5 @@ export const ACCENTS = {
   wordwind: accent("#0f766e", "#2dd4bf", "#ffffff", "#04201d", "#d5f5ef", "#123430"),
   parcel: accent("#c2410c", "#fb923c", "#ffffff", "#1a0d05", "#fde3d3", "#3a2115"),
   trail: accent("#2563eb", "#60a5fa", "#ffffff", "#06142e", "#dde8fe", "#16264a"),
-  stardrop: accent("#db2777", "#f472b6", "#ffffff", "#2a0717", "#fce1ef", "#3d1428"),
+  stardrop: accent("#f2652e", "#f2652e", "#ffffff", "#ffffff", "#ffe3d2", "#ffe3d2"),
 };

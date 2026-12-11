@@ -6,10 +6,10 @@ import { ACCENTS } from "@/components/game/accents";
 import { BoardFit, GameShell, ResultSheet, SheetButton, ShellButton, ShellMeter, ShellStar, StatChip } from "@/components/game/GameShell";
 import { IconGrid, IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
-import { paintIcon } from "./art";
 import { sfx } from "./audio";
 import { type Goal, HAMMERS, type Level, SWAPS } from "./levels-def";
 import { JAR_H, nextTier, rng, TIERS, World } from "./physics";
+import { SPRITES, spriteUrl, VB } from "./sprites";
 import { PADB, PADT, PADX, Renderer, toWorld } from "./renderer";
 
 const ZEN_KEY = "oolo.stardrop.zen.best";
@@ -30,8 +30,12 @@ interface Props {
 
 type Status = "play" | "won" | "lost";
 
+const plural = (n: string) => (/(o|sh)$/.test(n) ? `${n}es` : `${n}s`);
+
 export function goalText(g: Goal): string {
-  return g.kind === "score" ? `Score ${g.value}` : `Make ${g.count > 1 ? `${g.count} ` : "a "}${TIERS[g.tier].name}${g.count > 1 && !TIERS[g.tier].name.endsWith("s") ? "s" : ""}`;
+  if (g.kind === "score") return `Score ${g.value}`;
+  const n = TIERS[g.tier].name;
+  return g.count > 1 ? `Make ${g.count} ${plural(n)}` : `Make a ${n}`;
 }
 
 export default function StardropGame({ level, total, bestDrops, bestStars, muted, onToggleMute, onLevels, onNext, onWin }: Props) {
@@ -92,8 +96,9 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
     st.world = new World(width);
     st.pieces = rng(level ? level.seed : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
     const max = level?.maxSpawn ?? 4;
-    st.cur = nextTier(st.pieces, Math.min(max, 2));
-    st.next = nextTier(st.pieces, max);
+    const min = level?.minSpawn ?? 0;
+    st.cur = nextTier(st.pieces, Math.min(max, min + 2), min);
+    st.next = nextTier(st.pieces, max, min);
     st.aimX = width / 2;
     st.readyAt = 0;
     st.used = 0;
@@ -154,7 +159,7 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
           sfx.merge(e.tier, e.combo);
           maxCombo = Math.max(maxCombo, e.combo);
         }
-        if (!sfx.muted && navigator.vibrate) navigator.vibrate(w.events.some((e) => e.tier >= 7) ? 25 : 8);
+        if (!sfx.muted && navigator.vibrate) navigator.vibrate(w.events.some((e) => e.tier >= 10) ? 25 : 8);
         w.events = [];
         setScore(w.score);
         setMade(w.made.slice());
@@ -232,7 +237,7 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
     st.used++;
     st.lastDropAt = now;
     st.cur = st.next;
-    st.next = nextTier(st.pieces, level?.maxSpawn ?? 4);
+    st.next = nextTier(st.pieces, level?.maxSpawn ?? 4, level?.minSpawn ?? 0);
     st.readyAt = now + 450;
     sfx.drop();
     setUsed(st.used);
@@ -319,16 +324,16 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
   const won = status === "won";
   const stars = won && level ? (used <= level.par3 ? 3 : used <= level.par2 ? 2 : 1) : 0;
   const isLast = !!level && level.id >= total;
-  const resultTitle = !level ? "The jar is full" : won ? (isLast ? "Galaxy complete!" : stars === 3 ? "Perfect!" : "Wonderful!") : lostWhy === "overflow" ? "The jar overflowed" : "Out of drops";
+  const resultTitle = !level ? "The basket is full" : won ? (isLast ? "Harvest complete!" : stars === 3 ? "Perfect!" : "Yummy!") : lostWhy === "overflow" ? "The jar overflowed" : "Out of drops";
   const bestNow = bestDrops !== undefined ? Math.min(bestDrops, won ? used : bestDrops) : won ? used : undefined;
 
   return (
     <GameShell
       aspect={aspect}
       style={ACCENTS.stardrop}
-      game="Stardrop"
+      game="Veggie Drop"
       eyebrow={level ? `Level ${level.id} of ${total}` : "Zen mode"}
-      title={level ? level.name : "Endless sky"}
+      title={level ? level.name : "Endless garden"}
       tag={level?.difficulty}
       tip={
         level ? (
@@ -352,13 +357,13 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
             <AnimatePresence mode="popLayout">
               <motion.span
                 key={`${next}-${used}-${swaps}`}
-                className="grid"
+                className="grid translate-y-[3px]"
                 initial={{ scale: 0.3, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 exit={{ scale: 0.3, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 380, damping: 20 }}
               >
-                <TierIcon tier={next} size={22} />
+                <TierIcon tier={next} size={19} />
               </motion.span>
             </AnimatePresence>
           </StatChip>
@@ -521,29 +526,43 @@ function HammerIcon() {
 
 function SwapIcon() {
   return (
-    <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke="#f2652e" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
       <path d="M4 8h13l-3.5-3.5" />
       <path d="M20 16H7l3.5 3.5" />
     </svg>
   );
 }
 
-/** Small painted icon of a tier. */
+/** A veggie as a small image, sized so its round body is `size` px across (leaves may poke out). */
 export function TierIcon({ tier, size, dim = false }: { tier: number; size: number; dim?: boolean }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    if (ref.current) paintIcon(ref.current, tier, size);
-  }, [tier, size]);
-  return <canvas ref={ref} style={{ width: size, height: size, opacity: dim ? 0.28 : 1, filter: dim ? "grayscale(0.6)" : undefined }} aria-label={TIERS[tier].name} />;
+  const sp = SPRITES[tier];
+  const f = size / (2 * sp.R);
+  return (
+    <span
+      role="img"
+      aria-label={TIERS[tier].name}
+      className="relative inline-block shrink-0"
+      style={{ width: size, height: size, opacity: dim ? 0.3 : 1, filter: dim ? "grayscale(0.7)" : undefined, transition: "opacity .3s, filter .3s" }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element -- inline SVG data URL, nothing to optimise */}
+      <img
+        src={spriteUrl(tier)}
+        alt=""
+        draggable={false}
+        className="pointer-events-none absolute max-w-none select-none"
+        style={{ left: size / 2 + (VB.x - sp.cx) * f, top: size / 2 + (VB.y - sp.cy) * f, width: VB.w * f, height: VB.h * f }}
+      />
+    </span>
+  );
 }
 
-/** The full growth chain, lit up to the biggest body made so far. */
+/** The full growth chain, lit up to the biggest veggie made so far. */
 export function Chain({ highest }: { highest: number }) {
   return (
-    <div className="flex items-end justify-between gap-0.5 rounded-xl bg-(--g-surface) px-2 py-1.5 ring-1 ring-(--g-line)">
+    <div className="flex items-end justify-between gap-px rounded-2xl bg-(--g-surface) px-2.5 pt-2 pb-1.5 ring-1 ring-(--g-line)">
       {TIERS.map((t, i) => (
-        <div key={t.name} className="flex flex-1 justify-center" title={t.name}>
-          <TierIcon tier={i} size={Math.round(14 + i * 1.6)} dim={i > Math.max(highest, 4)} />
+        <div key={t.name} className="flex min-w-0 flex-1 justify-center" title={t.name}>
+          <TierIcon tier={i} size={Math.round(11 + i * 0.6)} dim={i > Math.max(highest, 4)} />
         </div>
       ))}
     </div>

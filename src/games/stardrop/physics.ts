@@ -1,5 +1,5 @@
 /**
- * Stardrop world: round bodies fall into a jar. Two touching bodies of the same tier merge into
+ * Veggie Drop world: round bodies fall into a jar. Two touching bodies of the same tier merge into
  * one body of the next tier.
  *
  * Rigid circles with real rotation, friction and a little bounce, solved with small-step
@@ -10,10 +10,10 @@
  * given seed so the level calibration script can run it headless.
  */
 
-export const JAR_H = 720;
+export const JAR_H = 640;
 /** Top of the jar's open area; bodies resting above DANGER_Y for too long end the run. */
-export const DANGER_Y = 128;
-export const DROP_Y = 56;
+export const DANGER_Y = 124;
+export const DROP_Y = 54;
 
 export interface TierDef {
   name: string;
@@ -21,21 +21,20 @@ export interface TierDef {
   points: number;
 }
 
-/** Radii follow the classic drop-and-merge curve: the Sun spans over half the jar. */
-export const TIERS: TierDef[] = [
-  { name: "Stardust", r: 18, points: 1 },
-  { name: "Comet", r: 24, points: 3 },
-  { name: "Moon", r: 31, points: 6 },
-  { name: "Mercury", r: 38, points: 10 },
-  { name: "Mars", r: 46, points: 15 },
-  { name: "Venus", r: 55, points: 21 },
-  { name: "Earth", r: 64, points: 28 },
-  { name: "Neptune", r: 74, points: 36 },
-  { name: "Uranus", r: 84, points: 45 },
-  { name: "Saturn", r: 95, points: 55 },
-  { name: "Jupiter", r: 108, points: 66 },
-  { name: "Sun", r: 124, points: 100 },
+const NAMES = [
+  "Pea", "Radish", "Garlic", "Brussels sprout", "Red onion", "Mushroom", "Tomato", "Turnip", "Bell pepper", "Beetroot",
+  "Potato", "Kohlrabi", "Round brinjal", "Lotus root", "Broccoli", "Purple cabbage", "Cauliflower", "Cabbage", "Kabocha", "Pumpkin",
 ];
+const RADII = [25, 28.5, 32.5, 36.5, 40.5, 45, 49.5, 54, 58.5, 63.5, 69, 74.5, 80.5, 87, 94, 101.5, 109.5, 118, 127.5, 138];
+
+/**
+ * 20 veggies, Pea to Pumpkin. Small pieces are big next to the jar, so it fills fast; each step
+ * grows by about 8-14%, and the Pumpkin spans nearly three quarters of a standard jar.
+ */
+export const TIERS: TierDef[] = NAMES.map((name, i) => ({ name, r: RADII[i], points: ((i + 1) * (i + 2)) / 2 }));
+
+/** Where a piece of this tier is held and dropped from (big pieces hang a little lower). */
+export const dropY = (tier: number) => Math.max(DROP_Y, TIERS[tier].r + 8);
 
 export interface Body {
   id: number;
@@ -136,7 +135,7 @@ export class World {
 
   drop(x: number, tier: number) {
     const r = TIERS[tier].r;
-    this.add(Math.min(this.width - r, Math.max(r, x)), DROP_Y, tier, 0, 160);
+    this.add(Math.min(this.width - r, Math.max(r, x)), dropY(tier), tier, 0, 160);
   }
 
   /** Remove one body (the hammer power-up). */
@@ -383,13 +382,13 @@ export class World {
   }
 }
 
-/** Weighted pick of the next piece: mostly small ones. */
-export function nextTier(rand: () => number, maxSpawn: number): number {
-  const w = [30, 25, 20, 14, 11, 6].slice(0, maxSpawn + 1);
+/** Weighted pick of the next piece from minSpawn..maxSpawn: mostly the smaller ones. */
+export function nextTier(rand: () => number, maxSpawn: number, minSpawn = 0): number {
+  const w = [30, 25, 20, 14, 11, 6, 4].slice(0, Math.max(1, maxSpawn - minSpawn + 1));
   let t = rand() * w.reduce((a, b) => a + b, 0);
   for (let i = 0; i < w.length; i++) {
     t -= w[i];
-    if (t <= 0) return i;
+    if (t <= 0) return minSpawn + i;
   }
-  return 0;
+  return minSpawn;
 }

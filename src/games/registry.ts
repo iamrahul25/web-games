@@ -325,13 +325,13 @@ export const GAMES: GameEntry[] = [
   },
   {
     slug: "stardrop",
-    title: "Stardrop",
-    tagline: "Drop, merge, grow a Sun.",
+    title: "Veggie Drop",
+    tagline: "Drop, merge, grow a pumpkin.",
     description:
-      "A cosy drop-and-merge game: two of a kind become something bigger, from stardust to planets to the Sun. 20 goal levels plus an endless Zen mode.",
+      "A cute drop-and-merge game: two of a kind become something bigger, from a tiny pea to a crowned pumpkin. 20 kawaii veggies, 20 goal levels plus an endless Zen mode.",
     tags: ["Casual", "Physics", "Relaxing"],
     status: "live",
-    accent: "from-indigo-500 via-violet-500 to-fuchsia-500",
+    accent: "from-amber-400 via-orange-500 to-rose-500",
     levels: 20,
   },
   {

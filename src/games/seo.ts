@@ -731,27 +731,27 @@ export const GAME_SEO: Record<string, GameSeo> = {
   },
 
   stardrop: {
-    kind: "drop-and-merge game",
+    kind: "vegetable merge game",
     intro: [
-      "Stardrop is a cosy drop-and-merge game with real physics. Drop little stars into a glass jar. When two pieces of the same kind touch they merge into the next one up: stardust becomes a comet, then a moon, then planets from Mercury to Jupiter, and finally the Sun.",
-      "Each of the 20 goal levels asks for something like making a Saturn or reaching a score within a set number of drops. Hammer and Swap power-ups help when the jar gets crowded. When you just want to relax, Zen mode has no goals and no drop limit.",
+      "Veggie Drop is a cute drop-and-merge game with real physics. Drop kawaii vegetables into a glass jar. When two of the same kind touch they merge into the next one up: a pea becomes a radish, then garlic, a brussels sprout and a red onion, on through tomato, potato and broccoli, all the way to a crowned pumpkin.",
+      "The veggies are big next to the jar, so every drop counts. Each of the 20 goal levels asks for something like making a Bell pepper or reaching a score within a set number of drops, and later levels start you with bigger veggies. Hammer and Swap power-ups help when the jar gets crowded, and Zen mode has no goals and no drop limit.",
     ],
     features: [
-      "20 long goal levels plus an endless Zen mode",
-      "12 pieces from Stardust to the Sun",
-      "Real physics with big, bouncy pieces",
+      "20 hand-drawn kawaii veggies, from Pea to Pumpkin",
+      "20 goal levels plus an endless Zen mode",
+      "Real physics with chunky, bouncy pieces and juicy splashes",
       "3 Hammers and 3 Swaps per level",
-      "Soft ambient sound and a relaxing pace",
+      "Soft, bubbly sounds and a calm garden pad",
     ],
     tips: [
-      "Keep the biggest pieces in one corner and build smaller ones next to them, like a staircase.",
-      "Check the next piece before you drop. Swap it if it would land in the wrong place.",
-      "Don't drop small pieces on top of big ones. They get stuck and block merges.",
-      "Use a Hammer to clear a single blocking piece instead of letting the pile reach the line.",
+      "Keep the biggest veggies in one corner and build smaller ones next to them, like a staircase.",
+      "Check the next veggie before you drop. Swap it if it would land in the wrong place.",
+      "Don't drop small veggies on top of big ones. They get stuck and block merges.",
+      "Use a Hammer to clear a single blocking veggie instead of letting the pile reach the line.",
     ],
     faq: [
-      { q: "What is the merge order in Stardrop?", a: "Stardust, Comet, Moon, Mercury, Mars, Venus, Earth, Neptune, Uranus, Saturn, Jupiter and finally the Sun." },
-      { q: "What is Zen mode in Stardrop?", a: "Zen mode is an endless mode with no goals and no drop limit, where you merge and try to beat your best score." },
+      { q: "What is the merge order in Veggie Drop?", a: "Pea, Radish, Garlic, Brussels sprout, Red onion, Mushroom, Tomato, Turnip, Bell pepper, Beetroot, Potato, Kohlrabi, Round brinjal, Lotus root, Broccoli, Purple cabbage, Cauliflower, Cabbage, Kabocha and finally the crowned Pumpkin." },
+      { q: "What is Zen mode in Veggie Drop?", a: "Zen mode is an endless mode with no goals and no drop limit, where you merge and try to beat your best score." },
     ],
   },
 };

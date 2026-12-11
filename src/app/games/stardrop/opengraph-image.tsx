@@ -1,9 +1,9 @@
 import { ogImage, OG_SIZE } from "@/lib/og";
 
-export const alt = "Stardrop: a cosy merge game with planets";
+export const alt = "Veggie Drop: a cute vegetable merge game";
 export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  return ogImage("Stardrop", "Drop, merge and grow from stardust to the Sun. 20 levels + Zen.", "Free merge game");
+  return ogImage("Veggie Drop", "Drop, merge and grow 20 cute veggies from a pea to a pumpkin. 20 levels + Zen.", "Free merge game");
 }

@@ -54,7 +54,7 @@ export default function StardropApp() {
               g.levelId === 0 ? "bg-(--g-accent) text-(--g-accent-fg) ring-(--g-accent)" : "bg-(--g-surface) ring-(--g-line) hover:ring-(--g-accent)"
             }`}
           >
-            <span aria-hidden>☾</span> Zen mode · endless, no goals
+            <span aria-hidden>✿</span> Zen garden · endless, no goals
           </button>
         }
       />
