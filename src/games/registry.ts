@@ -328,11 +328,10 @@ export const GAMES: GameEntry[] = [
     title: "Veggie Drop",
     tagline: "Drop, merge, grow a pumpkin.",
     description:
-      "A cute drop-and-merge game: two of a kind become something bigger, from a tiny pea to a crowned pumpkin. 20 kawaii veggies, 20 goal levels plus an endless Zen mode.",
+      "A cute drop-and-merge game: two of a kind become something bigger, from a tiny pea to a crowned pumpkin. 20 kawaii veggies, endless play: fill the jar to the brim and beat your high score.",
     tags: ["Casual", "Physics", "Relaxing"],
     status: "live",
     accent: "from-amber-400 via-orange-500 to-rose-500",
-    levels: 20,
   },
   {
     slug: "coming-soon-2",

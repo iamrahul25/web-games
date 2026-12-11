@@ -222,12 +222,13 @@ html[data-theme="dark"] .puzzle.parcel {
   --t-accent: #fb923c;
 }
 /*
- * Veggie Drop (slug stardrop): always its own warm, plain cream kitchen-table look, whatever the theme.
+ * Veggie Drop (slug stardrop): its own warm cream kitchen-table look in light mode and a cosy
+ * cocoa look in dark mode (site toggle, else the device setting).
  * :root raises these above the shared dark .puzzle / .gshell rules.
  */
 :root .puzzle.stardrop {
   color-scheme: light;
-  --t-bg: #fff4e4;
+  --t-bg: #ffffff;
   --t-surface: #ffffff;
   --t-surface-2: #fff0dc;
   --t-line: #f2dcc0;
@@ -237,17 +238,19 @@ html[data-theme="dark"] .puzzle.parcel {
   --t-slot: #fff0dc;
   --t-accent: #f2652e;
   --t-accent-fg: #ffffff;
+  --sd-ledge: #f1dcc3;
+  --sd-bg: #ffffff;
   color: var(--t-text);
-  background: #fff4e4;
+  background: var(--t-bg);
 }
 :root .puzzle.stardrop .gshell {
-  color-scheme: light;
-  --g-bg: #fff4e4;
-  --g-surface: #ffffff;
+  color-scheme: inherit;
+  --g-bg: var(--t-bg);
+  --g-surface: var(--t-surface);
   --g-surface-2: #ffeedd;
   --g-line: #f1dcc3;
-  --g-text: #5a3330;
-  --g-muted: #9a7360;
+  --g-text: var(--t-text);
+  --g-muted: var(--t-muted);
   --g-scrim: rgba(90, 51, 48, 0.4);
   --g-star: #ffb020;
   --g-star-off: #f1dcc3;
@@ -256,13 +259,65 @@ html[data-theme="dark"] .puzzle.parcel {
   --g-accent: #f2652e;
   --g-accent-fg: #ffffff;
   --g-accent-soft: #ffe3d2;
+  background: var(--sd-bg);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .puzzle.stardrop {
+    color-scheme: dark;
+    --t-bg: #1d1411;
+    --t-surface: #2a1d18;
+    --t-surface-2: #33241e;
+    --t-line: #45322a;
+    --t-border: #4f3a30;
+    --t-text: #fbe8d9;
+    --t-muted: #c29d89;
+    --t-slot: #33241e;
+    --t-accent-fg: #ffffff;
+    --sd-ledge: #120b09;
+    --sd-bg: radial-gradient(120% 70% at 50% 0%, #2b1d17 0%, #1d1411 55%, #170f0c 100%);
+  }
+  html:not([data-theme="light"]) .puzzle.stardrop .gshell {
+    --g-surface-2: #3a2a23;
+    --g-line: #45322a;
+    --g-scrim: rgba(0, 0, 0, 0.6);
+    --g-star-off: #45322a;
+    --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 26px -12px rgba(0, 0, 0, 0.6);
+    --g-accent-soft: #4a2617;
+  }
+}
+html[data-theme="dark"] .puzzle.stardrop {
+  color-scheme: dark;
+  --t-bg: #1d1411;
+  --t-surface: #2a1d18;
+  --t-surface-2: #33241e;
+  --t-line: #45322a;
+  --t-border: #4f3a30;
+  --t-text: #fbe8d9;
+  --t-muted: #c29d89;
+  --t-slot: #33241e;
+  --t-accent-fg: #ffffff;
+  --sd-ledge: #120b09;
+  --sd-bg: radial-gradient(120% 70% at 50% 0%, #2b1d17 0%, #1d1411 55%, #170f0c 100%);
+}
+html[data-theme="dark"] .puzzle.stardrop .gshell {
+  --g-surface-2: #3a2a23;
+  --g-line: #45322a;
+  --g-scrim: rgba(0, 0, 0, 0.6);
+  --g-star-off: #45322a;
+  --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 26px -12px rgba(0, 0, 0, 0.6);
+  --g-accent-soft: #4a2617;
+}
+/* The play area: a cream frame that looks the same in light and dark mode. */
+.stardrop-frame {
+  border-radius: 22px;
   background: radial-gradient(120% 70% at 50% 0%, #fffaf2 0%, #fff4e4 55%, #ffeed8 100%);
+  box-shadow: 0 0 0 1px var(--g-line), 0 4px 0 0 var(--sd-ledge), 0 18px 40px -20px rgba(90, 51, 48, 0.35);
 }
 :root .puzzle.stardrop .gshell-title,
 :root .puzzle.stardrop .gshell-chip-value { font-family: var(--font-fredoka), ui-rounded, system-ui, sans-serif; }
-:root .puzzle.stardrop .gshell-title { color: #5a3330; letter-spacing: 0; }
-:root .puzzle.stardrop .gshell-chip { box-shadow: 0 0 0 1px var(--g-line), 0 3px 0 0 #f1dcc3; }
-:root .puzzle.stardrop .gshell-btn { box-shadow: 0 3px 0 0 #f1dcc3; }
+:root .puzzle.stardrop .gshell-title { color: var(--g-text); letter-spacing: 0; }
+:root .puzzle.stardrop .gshell-chip { box-shadow: 0 0 0 1px var(--g-line), 0 3px 0 0 var(--sd-ledge); }
+:root .puzzle.stardrop .gshell-btn { box-shadow: 0 3px 0 0 var(--sd-ledge); }
 
 /* Home page: light theme by default, dark when the device prefers it or the toggle picks it. */
 .home {

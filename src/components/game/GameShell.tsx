@@ -382,6 +382,8 @@ export function ResultSheet({
   note,
   actions,
   onStar,
+  extra,
+  footer,
 }: {
   open: boolean;
   tone: "win" | "lose";
@@ -393,6 +395,10 @@ export function ResultSheet({
   actions: React.ReactNode;
   /** Called as each earned star lands, e.g. to play a sound. */
   onStar?: (i: number) => void;
+  /** Shown between the note and the buttons (e.g. a score table). */
+  extra?: React.ReactNode;
+  /** Shown under the buttons. */
+  footer?: React.ReactNode;
 }) {
   return (
     <Sheet open={open} label={title}>
@@ -417,7 +423,9 @@ export function ResultSheet({
         </motion.h3>
         {stars !== undefined && <StarRow stars={stars} onStar={onStar} />}
         {note && <p className="mt-2 max-w-72 text-[15px] leading-snug text-(--g-muted)">{note}</p>}
+        {extra}
         <div className="mt-6 flex w-full flex-col gap-2 min-[380px]:flex-row min-[380px]:justify-center [&>*]:min-[380px]:flex-1">{actions}</div>
+        {footer}
       </div>
     </Sheet>
   );

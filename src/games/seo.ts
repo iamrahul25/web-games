@@ -734,14 +734,15 @@ export const GAME_SEO: Record<string, GameSeo> = {
     kind: "vegetable merge game",
     intro: [
       "Veggie Drop is a cute drop-and-merge game with real physics. Drop kawaii vegetables into a glass jar. When two of the same kind touch they merge into the next one up: a pea becomes a radish, then garlic, a brussels sprout and a red onion, on through tomato, potato and broccoli, all the way to a crowned pumpkin.",
-      "The veggies are big next to the jar, so every drop counts. Each of the 20 goal levels asks for something like making a Bell pepper or reaching a score within a set number of drops, and later levels start you with bigger veggies. Hammer and Swap power-ups help when the jar gets crowded, and Zen mode has no goals and no drop limit.",
+      "The veggies are big next to the jar, so every drop counts. There are no levels: keep dropping and merging for as long as you can fill the jar, and the run ends when a veggie rests above the dotted line. Hammer and Swap power-ups help when the jar gets crowded, and your top scores are saved so you can chase a new high score and share it.",
     ],
     features: [
       "20 hand-drawn kawaii veggies, from Pea to Pumpkin",
-      "20 goal levels plus an endless Zen mode",
+      "Endless play with a saved top-5 high score table",
+      "Share a picture of your score and the link to play",
       "Real physics with chunky, bouncy pieces and juicy splashes",
-      "3 Hammers and 3 Swaps per level",
-      "Soft, bubbly sounds and a calm garden pad",
+      "3 Hammers and 3 Swaps per run",
+      "Soft, bubbly sounds and a light music-box tune",
     ],
     tips: [
       "Keep the biggest veggies in one corner and build smaller ones next to them, like a staircase.",
@@ -751,7 +752,7 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
     faq: [
       { q: "What is the merge order in Veggie Drop?", a: "Pea, Radish, Garlic, Brussels sprout, Red onion, Mushroom, Tomato, Turnip, Bell pepper, Beetroot, Potato, Kohlrabi, Round brinjal, Lotus root, Broccoli, Purple cabbage, Cauliflower, Cabbage, Kabocha and finally the crowned Pumpkin." },
-      { q: "What is Zen mode in Veggie Drop?", a: "Zen mode is an endless mode with no goals and no drop limit, where you merge and try to beat your best score." },
+      { q: "When does a game of Veggie Drop end?", a: "When any veggie rests wholly above the dotted line for a couple of seconds. Veggies touching or crossing the line are fine." },
     ],
   },
 };

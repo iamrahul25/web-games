@@ -12,7 +12,7 @@ export const GAMES: DevGame[] = [
   { slug: "twofold", title: "Twofold", key: "oolo.twofold.progress.v1" },
   { slug: "wordwind", title: "Wordwind", key: "oolo.wordwind.progress.v1" },
   { slug: "parcel", title: "Parcel", key: "oolo.parcel.progress.v1" },
-  { slug: "stardrop", title: "Veggie Drop", key: "oolo.stardrop.progress.v1" },
+  { slug: "stardrop", title: "Veggie Drop", key: "oolo.stardrop.scores.v1" },
   { slug: "lumen-board", title: "Lumen Board", key: "lumen-board-v1" },
   { slug: "tumble-brick", title: "Tumble Brick", key: "tumble-brick-v1" },
   { slug: "glaze", title: "Glaze", key: "glaze-v1" },

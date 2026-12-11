@@ -11,7 +11,7 @@
  */
 
 export const JAR_H = 640;
-/** Top of the jar's open area; bodies resting above DANGER_Y for too long end the run. */
+/** The dotted line: a body resting wholly above DANGER_Y for too long ends the run. */
 export const DANGER_Y = 124;
 export const DROP_Y = 54;
 
@@ -159,9 +159,9 @@ export class World {
     this.comboTimer -= STEP;
     if (this.comboTimer <= 0) this.combo = 0;
 
-    // Danger: a settled body poking above the line.
+    // Danger: a settled body sitting wholly above the line (touching or crossing it is fine).
     let over = false;
-    for (const b of this.bodies) if (b.age > 1.2 && b.y - b.r < DANGER_Y && Math.abs(b.vy) < 60 && Math.abs(b.vx) < 60) over = true;
+    for (const b of this.bodies) if (b.age > 1.2 && b.y + b.r < DANGER_Y && Math.abs(b.vy) < 60 && Math.abs(b.vx) < 60) over = true;
     this.danger = over ? this.danger + STEP : Math.max(0, this.danger - STEP * 2);
   }
 

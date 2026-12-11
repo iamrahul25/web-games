@@ -3,57 +3,46 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { ACCENTS } from "@/components/game/accents";
-import { BoardFit, GameShell, ResultSheet, SheetButton, ShellButton, ShellMeter, ShellStar, StatChip } from "@/components/game/GameShell";
-import { IconGrid, IconRestart, IconSound } from "@/components/icons";
+import { BoardFit, GameShell, ResultSheet, SheetButton, ShellButton, ShellStar, StatChip } from "@/components/game/GameShell";
+import { IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
 import { sfx } from "./audio";
-import { type Goal, HAMMERS, type Level, SWAPS } from "./levels-def";
 import { JAR_H, nextTier, rng, TIERS, World } from "./physics";
+import { loadScores, makeScoreCard, type ScoreEntry, saveScore, shareScore } from "./share";
 import { SPRITES, spriteUrl, VB } from "./sprites";
 import { PADB, PADT, PADX, Renderer, toWorld } from "./renderer";
 
-const ZEN_KEY = "oolo.stardrop.zen.best";
-const ZEN_WIDTH = 420;
+/** Power-ups per run. */
+const HAMMERS = 3;
+const SWAPS = 3;
+const WIDTH = 420;
+const MAX_SPAWN = 4;
 
 interface Props {
-  /** null plays endless Zen mode. */
-  level: Level | null;
-  total: number;
-  bestDrops?: number;
-  bestStars: number;
   muted: boolean;
   onToggleMute: () => void;
-  onLevels: () => void;
-  onNext: () => void;
-  onWin: (stars: number, drops: number) => void;
 }
 
-type Status = "play" | "won" | "lost";
+type Status = "play" | "over";
 
-const plural = (n: string) => (/(o|sh)$/.test(n) ? `${n}es` : `${n}s`);
-
-export function goalText(g: Goal): string {
-  if (g.kind === "score") return `Score ${g.value}`;
-  const n = TIERS[g.tier].name;
-  return g.count > 1 ? `Make ${g.count} ${plural(n)}` : `Make a ${n}`;
-}
-
-export default function StardropGame({ level, total, bestDrops, bestStars, muted, onToggleMute, onLevels, onNext, onWin }: Props) {
-  const width = level?.width ?? ZEN_WIDTH;
+/** Endless: keep dropping until a veggie sits above the line, then chase the high score. */
+export default function StardropGame({ muted, onToggleMute }: Props) {
+  const width = WIDTH;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<Renderer | null>(null);
+  const cardRef = useRef<Promise<Blob | null> | null>(null);
   const [runId, setRunId] = useState(0);
 
   // HUD state (updated on events, not every frame)
   const [score, setScore] = useState(0);
-  const [made, setMade] = useState<number[]>(() => new Array(TIERS.length).fill(0));
   const [highest, setHighest] = useState(0);
   const [used, setUsed] = useState(0);
   const [next, setNext] = useState(0);
   const [status, setStatus] = useState<Status>("play");
-  const [lostWhy, setLostWhy] = useState<"overflow" | "drops">("overflow");
-  const [zenBest, setZenBest] = useState(0);
+  const [scores, setScores] = useState<ScoreEntry[]>([]);
+  const [runAt, setRunAt] = useState(0);
+  const [shareMsg, setShareMsg] = useState("");
   const [danger, setDanger] = useState(false);
   const [hammers, setHammers] = useState(HAMMERS);
   const [swaps, setSwaps] = useState(SWAPS);
@@ -68,37 +57,25 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
     aimX: width / 2 as number | null,
     readyAt: 0,
     used: 0,
-    status: "play" as Status,
+    status: "play" as Status | "ending",
     endAt: 0,
-    lastDropAt: 0,
     warned: false,
     hammer: false,
   });
 
-  const limit = level?.drops ?? Infinity;
-  const onWinRef = useRef(onWin);
   useEffect(() => {
-    onWinRef.current = onWin;
-  });
-
-  useEffect(() => {
-    try {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- read saved best once
-      setZenBest(Number(localStorage.getItem(ZEN_KEY) ?? 0) || 0);
-    } catch {
-      /* storage unavailable */
-    }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- read saved scores once
+    setScores(loadScores());
   }, []);
+  const best = scores[0]?.score ?? 0;
 
   // Start / restart a run.
   useEffect(() => {
     const st = g.current;
     st.world = new World(width);
-    st.pieces = rng(level ? level.seed : (Date.now() ^ (Math.random() * 1e9)) >>> 0);
-    const max = level?.maxSpawn ?? 4;
-    const min = level?.minSpawn ?? 0;
-    st.cur = nextTier(st.pieces, Math.min(max, min + 2), min);
-    st.next = nextTier(st.pieces, max, min);
+    st.pieces = rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+    st.cur = nextTier(st.pieces, 2, 0);
+    st.next = nextTier(st.pieces, MAX_SPAWN, 0);
     st.aimX = width / 2;
     st.readyAt = 0;
     st.used = 0;
@@ -106,23 +83,31 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
     st.endAt = 0;
     st.warned = false;
     st.hammer = false;
+    cardRef.current = null;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reset HUD when a run starts
     setScore(0);
-    setMade(new Array(TIERS.length).fill(0));
     setHighest(0);
     setUsed(0);
     setNext(st.next);
     setStatus("play");
+    setShareMsg("");
     setDanger(false);
     setHammers(HAMMERS);
     setSwaps(SWAPS);
     setHammerOn(false);
-  }, [runId, level, width]);
+    track("game_started", { game: "stardrop" });
+  }, [runId, width]);
 
-  // Ambient pad while playing.
+  // Background music while the tab is visible and sound is on.
   useEffect(() => {
-    if (!muted) sfx.startPad();
-    return () => sfx.stopPad();
+    if (muted) return;
+    const sync = () => (document.hidden ? sfx.stopMusic() : sfx.startMusic());
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      sfx.stopMusic();
+    };
   }, [muted]);
 
   // Render + physics loop.
@@ -143,28 +128,24 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
 
     let raf = 0;
     let last = performance.now();
-    const goalMet = (w: World) => !!level && (level.goal.kind === "score" ? w.score >= level.goal.value : w.made[level.goal.tier] >= level.goal.count);
 
     const tick = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const st = g.current;
       const w = st.world;
-      w.update(dt);
+      // The jar freezes once the game is over, so the score on the result sheet is final.
+      if (st.status !== "over") w.update(dt);
 
       if (w.events.length) {
-        let maxCombo = 0;
         for (const e of w.events) {
           ren.burst(e);
           sfx.merge(e.tier, e.combo);
-          maxCombo = Math.max(maxCombo, e.combo);
         }
         if (!sfx.muted && navigator.vibrate) navigator.vibrate(w.events.some((e) => e.tier >= 10) ? 25 : 8);
         w.events = [];
         setScore(w.score);
-        setMade(w.made.slice());
         setHighest(w.highest);
-        void maxCombo;
       }
 
       const inDanger = w.danger > 0.25;
@@ -174,51 +155,38 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
         sfx.warn();
       } else if (!inDanger) st.warned = false;
 
-      if (st.status === "play") {
-        if (goalMet(w)) {
-          st.status = "won";
-          st.endAt = now + 900;
-          sfx.goal();
-        } else if (w.danger > 1.8) {
-          st.status = "lost";
-          st.endAt = now + 600;
-          setLostWhy("overflow");
-          sfx.lose();
-        } else if (st.used >= limit && now - st.lastDropAt > 2500 && w.settled()) {
-          st.status = "lost";
-          st.endAt = now + 300;
-          setLostWhy("drops");
-          sfx.lose();
-        }
-      }
-      if (st.status !== "play" && st.endAt && now >= st.endAt) {
-        st.endAt = 0;
-        setStatus(st.status);
-        if (st.status === "won" && level) {
-          const stars = st.used <= level.par3 ? 3 : st.used <= level.par2 ? 2 : 1;
-          track("level_won", { game: "stardrop", level: level.id, stars, drops: st.used });
-          onWinRef.current(stars, st.used);
-        }
-        if (!level) {
-          track("zen_over", { game: "stardrop", score: w.score });
-          try {
-            const best = Number(localStorage.getItem(ZEN_KEY) ?? 0) || 0;
-            if (w.score > best) localStorage.setItem(ZEN_KEY, String(w.score));
-            setZenBest(Math.max(best, w.score));
-          } catch {
-            /* ignore */
-          }
-        }
+      if (st.status === "play" && w.danger > 1.8) {
+        st.status = "ending";
+        st.endAt = now + 700;
+        sfx.lose();
       }
 
       ren.frame(dt, w, {
         aimX: st.aimX,
         cur: st.cur,
-        ready: st.status === "play" && st.used < limit ? Math.max(0, 1 - (st.readyAt - now) / 450) : 0,
+        ready: st.status === "play" ? Math.max(0, 1 - (st.readyAt - now) / 450) : 0,
         danger: w.danger,
-        playing: st.status === "play" && st.used < limit && !st.hammer,
+        playing: st.status === "play" && !st.hammer,
         hammer: st.hammer,
       });
+
+      if (st.status === "ending" && now >= st.endAt) {
+        st.status = "over";
+        const at = Date.now();
+        // Freeze the jar as it ended for the share card.
+        const snap = document.createElement("canvas");
+        snap.width = canvas.width;
+        snap.height = canvas.height;
+        snap.getContext("2d")?.drawImage(canvas, 0, 0);
+        const list = saveScore({ score: w.score, highest: w.highest, at });
+        cardRef.current = makeScoreCard(snap, w.score, list[0]?.score ?? w.score, w.highest);
+        track("game_over", { game: "stardrop", score: w.score, drops: st.used });
+        setScore(w.score);
+        setHighest(w.highest);
+        setScores(list);
+        setRunAt(at);
+        setStatus("over");
+      }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -226,18 +194,17 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, [level, width, limit, runId]);
+  }, [width, runId]);
 
   const drop = () => {
     const st = g.current;
     const now = performance.now();
-    if (st.status !== "play" || st.hammer || now < st.readyAt || st.used >= limit || st.aimX === null) return;
+    if (st.status !== "play" || st.hammer || now < st.readyAt || st.aimX === null) return;
     sfx.unlock();
     st.world.drop(st.aimX, st.cur);
     st.used++;
-    st.lastDropAt = now;
     st.cur = st.next;
-    st.next = nextTier(st.pieces, level?.maxSpawn ?? 4, level?.minSpawn ?? 0);
+    st.next = nextTier(st.pieces, MAX_SPAWN, 0);
     st.readyAt = now + 450;
     sfx.drop();
     setUsed(st.used);
@@ -302,6 +269,7 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
         st.hammer = false;
         setHammerOn(false);
       } else if (e.key === " " || e.key === "Enter" || e.key === "ArrowDown") {
+        if (st.status !== "play") return;
         e.preventDefault();
         drop();
       }
@@ -315,44 +283,32 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
     setRunId((n) => n + 1);
   };
 
-  const goal = level?.goal;
-  const goalNow = goal ? (goal.kind === "score" ? Math.min(score, goal.value) : Math.min(made[goal.tier], goal.count)) : 0;
-  const goalMax = goal ? (goal.kind === "score" ? goal.value : goal.count) : 1;
-  const left = level ? Math.max(0, level.drops - used) : null;
-  const aspect = (width + PADX * 2) / (JAR_H + PADT + PADB);
+  const share = async () => {
+    sfx.click();
+    setShareMsg("");
+    const card = await (cardRef.current ?? Promise.resolve(null));
+    const r = await shareScore(card, score);
+    track("score_shared", { game: "stardrop", score, result: r });
+    if (r === "saved") setShareMsg("Score card saved and link copied. Paste it anywhere to share.");
+  };
 
-  const won = status === "won";
-  const stars = won && level ? (used <= level.par3 ? 3 : used <= level.par2 ? 2 : 1) : 0;
-  const isLast = !!level && level.id >= total;
-  const resultTitle = !level ? "The basket is full" : won ? (isLast ? "Harvest complete!" : stars === 3 ? "Perfect!" : "Yummy!") : lostWhy === "overflow" ? "The jar overflowed" : "Out of drops";
-  const bestNow = bestDrops !== undefined ? Math.min(bestDrops, won ? used : bestDrops) : won ? used : undefined;
+  const aspect = (width + PADX * 2) / (JAR_H + PADT + PADB);
+  const isBest = status === "over" && scores[0]?.at === runAt;
 
   return (
     <GameShell
       aspect={aspect}
       style={ACCENTS.stardrop}
       game="Veggie Drop"
-      eyebrow={level ? `Level ${level.id} of ${total}` : "Zen mode"}
-      title={level ? level.name : "Endless garden"}
-      tag={level?.difficulty}
-      tip={
-        level ? (
-          <>
-            <b className="font-semibold text-(--g-accent)">{goalText(level.goal)}</b> in {level.drops} drops · 3 stars within {level.par3}
-            {bestStars > 0 && <> · best {"★".repeat(bestStars)}</>}
-          </>
-        ) : (
-          <>No goals, no limit. Best score {zenBest}.</>
-        )
-      }
+      eyebrow="Endless"
+      title="Fill the jar"
+      tip={<>Merge veggies and fill the jar to the brim. Don&apos;t let one rest above the dotted line.</>}
       stats={
         <>
           <StatChip label="Score" bump={score}>
             {score}
           </StatChip>
-          <StatChip label={level ? "Left" : "Drops"}>
-            <span className={left !== null && left <= 10 ? "text-(--g-danger)" : ""}>{level ? left : used}</span>
-          </StatChip>
+          <StatChip label="Best">{Math.max(best, score)}</StatChip>
           <StatChip label="Next">
             <AnimatePresence mode="popLayout">
               <motion.span
@@ -369,33 +325,9 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
           </StatChip>
         </>
       }
-      meter={
-        <div className="flex flex-col gap-2">
-          {goal && (
-            <ShellMeter
-              label="Goal"
-              end={
-                <span className="text-[13px] font-semibold tabular-nums">
-                  {goalNow}/{goalMax}
-                </span>
-              }
-            >
-              <div className="h-2 overflow-hidden rounded-full bg-(--g-surface-2)">
-                <motion.div
-                  className="h-full rounded-full bg-(--g-accent)"
-                  initial={{ width: 0 }}
-                  animate={{ width: `${(goalNow / goalMax) * 100}%` }}
-                  transition={{ type: "spring", stiffness: 200, damping: 26 }}
-                />
-              </div>
-            </ShellMeter>
-          )}
-          <Chain highest={highest} />
-        </div>
-      }
+      meter={<Chain highest={highest} />}
       controls={
         <>
-          <ShellButton icon={<IconGrid />} label="Levels" onClick={onLevels} />
           <ShellButton
             icon={<HammerIcon />}
             label={hammerOn ? "Cancel" : "Hammer"}
@@ -412,10 +344,11 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
     >
       <BoardFit aspect={aspect}>
         <div
-          className={`relative h-full w-full touch-none select-none ${hammerOn ? "cursor-crosshair" : "cursor-pointer"}`}
+          className={`stardrop-frame relative h-full w-full touch-none select-none ${hammerOn ? "cursor-crosshair" : "cursor-pointer"}`}
           onPointerDown={(e) => {
             (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
             sfx.unlock();
+            if (!muted) sfx.startMusic();
             aim(e.clientX);
           }}
           onPointerMove={(e) => aim(e.clientX)}
@@ -454,64 +387,65 @@ export default function StardropGame({ level, total, bestDrops, bestStars, muted
       </BoardFit>
 
       <ResultSheet
-        open={status !== "play"}
-        tone={won || !level ? "win" : "lose"}
-        badge={won ? <ShellStar filled size={34} /> : <IconRestart width={30} height={30} />}
-        title={resultTitle}
-        stars={won && level ? stars : undefined}
-        onStar={() => sfx.click()}
+        open={status === "over"}
+        tone="win"
+        badge={<ShellStar filled size={34} />}
+        title={isBest ? "New high score!" : "The jar is full"}
         note={
-          level ? (
-            won ? (
-              <>
-                Drops <b className="text-(--g-text) tabular-nums">{used}</b>
-                {bestNow !== undefined && (
-                  <>
-                    {" · "}
-                    {bestDrops === undefined || used < bestDrops ? (
-                      "New best!"
-                    ) : (
-                      <>
-                        Best <b className="text-(--g-text) tabular-nums">{bestNow}</b>
-                      </>
-                    )}
-                  </>
-                )}
-              </>
-            ) : lostWhy === "overflow" ? (
-              "Keep the pile below the dashed line. Merge small ones early."
-            ) : (
-              `You need to ${goalText(level.goal).toLowerCase()} within ${level.drops} drops.`
-            )
-          ) : (
-            <>
-              Score <b className="text-(--g-text) tabular-nums">{score}</b> · {score >= zenBest ? "New best!" : <>Best <b className="text-(--g-text) tabular-nums">{zenBest}</b></>}
-            </>
-          )
+          <>
+            Score <b className="text-(--g-text) tabular-nums">{score}</b> in {used} drops
+          </>
         }
+        extra={<TopScores scores={scores} current={runAt} />}
         actions={
-          won && level && !isLast ? (
-            <>
-              <SheetButton icon={<IconRestart />} onClick={restart}>
-                Replay
-              </SheetButton>
-              <SheetButton onClick={onNext} primary>
-                Next level
-              </SheetButton>
-            </>
-          ) : (
-            <>
-              <SheetButton icon={<IconGrid />} onClick={onLevels}>
-                Levels
-              </SheetButton>
-              <SheetButton icon={<IconRestart />} onClick={restart} primary>
-                {won || !level ? "Play again" : "Try again"}
-              </SheetButton>
-            </>
-          )
+          <>
+            <SheetButton icon={<ShareIcon />} onClick={share}>
+              Share
+            </SheetButton>
+            <SheetButton icon={<IconRestart />} onClick={restart} primary>
+              Play again
+            </SheetButton>
+          </>
         }
+        footer={shareMsg ? <p className="mt-3 text-[13px] text-(--g-muted)">{shareMsg}</p> : null}
       />
     </GameShell>
+  );
+}
+
+/** The saved top runs, this run highlighted. */
+function TopScores({ scores, current }: { scores: ScoreEntry[]; current: number }) {
+  if (!scores.length) return null;
+  return (
+    <div className="mt-4 w-full rounded-2xl bg-(--g-surface) p-3 text-left ring-1 ring-(--g-line)">
+      <div className="mb-1.5 px-1 text-xs font-bold tracking-wide text-(--g-muted) uppercase">Top scores</div>
+      <ol className="flex flex-col gap-1">
+        {scores.map((s, i) => {
+          const me = s.at === current;
+          return (
+            <li
+              key={`${s.at}-${i}`}
+              className={`flex items-center gap-3 rounded-xl px-2.5 py-1.5 text-[15px] ${me ? "bg-(--g-accent) font-bold text-(--g-accent-fg)" : ""}`}
+            >
+              <span className="w-5 text-center font-bold tabular-nums opacity-70">{i + 1}</span>
+              <TierIcon tier={s.highest} size={20} />
+              <span className="flex-1 truncate">{me ? "This run" : TIERS[s.highest].name}</span>
+              <span className="font-bold tabular-nums">{s.score}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 3v12" />
+      <path d="M7.5 7.5 12 3l4.5 4.5" />
+      <path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" />
+    </svg>
   );
 }
 
@@ -556,13 +490,13 @@ export function TierIcon({ tier, size, dim = false }: { tier: number; size: numb
   );
 }
 
-/** The full growth chain, lit up to the biggest veggie made so far. */
+/** The full growth chain in two rows of ten, lit up to the biggest veggie made so far. */
 export function Chain({ highest }: { highest: number }) {
   return (
-    <div className="flex items-end justify-between gap-px rounded-2xl bg-(--g-surface) px-2.5 pt-2 pb-1.5 ring-1 ring-(--g-line)">
+    <div className="grid grid-cols-10 items-center gap-x-1 gap-y-1.5 rounded-2xl bg-(--g-surface) px-2.5 py-2 ring-1 ring-(--g-line)">
       {TIERS.map((t, i) => (
-        <div key={t.name} className="flex min-w-0 flex-1 justify-center" title={t.name}>
-          <TierIcon tier={i} size={Math.round(11 + i * 0.6)} dim={i > Math.max(highest, 4)} />
+        <div key={t.name} className="flex min-w-0 items-center justify-center" title={t.name}>
+          <TierIcon tier={i} size={Math.round(16 + (i % 10) * 0.6)} dim={i > Math.max(highest, 4)} />
         </div>
       ))}
     </div>
