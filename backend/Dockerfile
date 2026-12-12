@@ -1,6 +1,6 @@
 # The API as a container, for Coolify (base directory: /backend). Settings come from environment variables, not
 # a .env file: the image never contains secrets.
-FROM node:22-alpine
+FROM node:24-alpine
 
 WORKDIR /app
 ENV NODE_ENV=production PORT=4000
