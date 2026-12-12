@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "rink-rush": {
+    kind: "air hockey sports game",
+    intro: [
+      "Rink Rush is air hockey on an ice rink. You hold the mallet on the left half of the table, a bot holds the right, and a rubber puck glides between you with almost no friction. Hit it into the bot's goal before it gets one past you. Every match is played to a target score, and the first to reach it wins.",
+      "The bots come in five tiers. Rookies are slow to react and hit softly, so they are a good place to learn. Pros read straight shots, Aces predict bounces off the rails and aim for the corners of your goal, Elites play bank shots, and Legends move fast, react almost at once and shoot at full power. The career has five bots in each tier, with targets from first to 3 up to first to 7, and the fifth bot of each tier is a boss.",
+    ],
+    features: [
+      "25 career matches across five bot tiers: Rookie (easy), Pro (medium), Ace (hard), Elite (very hard) and Legend (insane)",
+      "Quick match against any tier, first to 3, 5, 7 or 10",
+      "Fast, smooth puck physics with rail bounces, goal posts and shots up to 174 km/h",
+      "Speed readouts, sparks, rail lights, goal lamps, slow-motion match points and an On Fire streak after two goals in a row",
+      "Up to three stars per match for letting in few goals; your hardest shot is saved as a record",
+      "Plays with mouse, touch or keyboard; full screen in landscape on phones, or upright if you prefer",
+    ],
+    tips: [
+      "Swing through the middle of the puck. A glancing hit loses most of the power.",
+      "When the puck is on the bot's side, wait in front of your goal rather than at the centre line.",
+      "Bank shots off the top or bottom rail are hard to read, even for an Elite bot.",
+      "Let a fast puck come to you: a still mallet in the right spot blocks better than a wild swing.",
+      "For three stars on a boss match, play safe and keep the bot to one goal or none.",
+    ],
+    faq: [
+      { q: "What kind of game is Rink Rush?", a: "It is an air hockey game, a fast two-player table sport, played here against computer opponents on an ice-rink table." },
+      { q: "Is there a two-player mode?", a: "Not yet. Every match is against a bot, with five difficulty tiers to choose from." },
+    ],
+  },
+
   "sticker-slide": {
     kind: "sliding picture tile puzzle",
     intro: [

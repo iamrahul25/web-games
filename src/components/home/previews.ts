@@ -30,6 +30,7 @@ import RingletPreview from "@/components/RingletPreview";
 import SnapfitPreview from "@/components/SnapfitPreview";
 import TiltwoodPreview from "@/components/TiltwoodPreview";
 import StickerSlidePreview from "@/components/StickerSlidePreview";
+import RinkRushPreview from "@/components/RinkRushPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -63,4 +64,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   snapfit: SnapfitPreview,
   tiltwood: TiltwoodPreview,
   "sticker-slide": StickerSlidePreview,
+  "rink-rush": RinkRushPreview,
 };

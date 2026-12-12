@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "rink-rush",
+    title: "Rink Rush",
+    tagline: "Fast air hockey on ice. Beat the bots.",
+    description:
+      "Fast air hockey on a glossy ice rink against bots that get sharper tier by tier: Rookie, Pro, Ace, Elite and Legend, from easy to insane. 25 career matches, each first to a target score, plus quick matches at any difficulty. Bank shots, speed readouts and slow-motion match points.",
+    tags: ["Arcade", "Sports", "Physics"],
+    status: "live",
+    accent: "from-sky-300 via-blue-500 to-orange-500",
+    levels: 25,
+  },
+  {
     slug: "sticker-slide",
     title: "Sticker Slide",
     tagline: "Slide the tiles. Collect the stickers.",

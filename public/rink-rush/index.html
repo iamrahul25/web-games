@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a1120">
+<title>Rink Rush</title>
+<meta name="description" content="Rink Rush is a fast air hockey game on ice. Beat 25 bot opponents across five tiers from Rookie to Legend, each match first to a target score, or set up a quick match at any difficulty.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700;800&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="rr" id="app">
+  <section class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="An ice hockey table seen from above. Move your mallet with the mouse or your finger and hit the puck into the goal on the right."></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <button class="hb" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <div class="score" id="score">
+        <div class="team you"><i class="chip"></i><span class="nm">You</span><b id="sYou">0</b></div>
+        <div class="mid"><span id="sTarget">First to 5</span><div class="pips"><span id="pYou"></span><span id="pOpp"></span></div></div>
+        <div class="team opp"><b id="sOpp">0</b><span class="nm" id="oppName">Pip</span><i class="chip" id="oppChip"></i></div>
+      </div>
+    </div>
+
+    <div class="corner" id="corner">
+      <button class="hb" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      <button class="hb" id="bFull" type="button" aria-label="Full screen" hidden><svg viewBox="0 0 24 24"><path d="M3.5 8.5V6a2.5 2.5 0 0 1 2.5-2.5h2.5M15.5 3.5H18A2.5 2.5 0 0 1 20.5 6v2.5M20.5 15.5V18a2.5 2.5 0 0 1-2.5 2.5h-2.5M8.5 20.5H6A2.5 2.5 0 0 1 3.5 18v-2.5"/></svg></button>
+    </div>
+
+    <div class="banner" id="banner" aria-live="assertive"></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+  </section>
+
+  <div class="screen" id="menu">
+    <div class="menu-in">
+      <div class="logo" aria-label="Rink Rush">
+        <div class="logo-puck" aria-hidden="true"></div>
+        <h1><span>Rink</span><span>Rush</span></h1>
+        <p>Air hockey on ice</p>
+      </div>
+      <div class="menu-btns">
+        <button class="btn primary big" id="bCareer" type="button"><b>Career</b><small id="careerSub">Match 1 · Rookie</small></button>
+        <button class="btn big" id="bQuick" type="button"><b>Quick match</b><small>Pick a bot and a score</small></button>
+      </div>
+      <div class="menu-stats" id="menuStats"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="careerSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Career</h2><span class="sub" id="careerStars"></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="tabs" id="tierTabs" role="tablist"></div>
+      <div class="cards" id="levelCards"></div>
+      <p class="note" id="tierNote"></p>
+    </div>
+  </div>
+
+  <div class="sheet" id="quickSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Quick match</h2><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="lbl">Bot difficulty</div>
+      <div class="seg diff" id="diffSeg"></div>
+      <div class="lbl">Play to</div>
+      <div class="seg" id="targetSeg"></div>
+      <div class="row"><button class="btn primary" id="bQuickGo" type="button">Face off</button></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="card">
+      <div class="kicker">Paused</div>
+      <h2 id="pauseTitle">Timeout</h2>
+      <div class="col">
+        <button class="btn primary" id="bResume" type="button">Resume</button>
+        <button class="btn" id="bRestart" type="button">Restart match</button>
+        <button class="btn ghost" id="bQuit" type="button">Quit to menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="endSheet" hidden>
+    <div class="card end">
+      <div class="kicker" id="endKicker">Rookie · Match 1</div>
+      <h2 id="endTitle">You win!</h2>
+      <div class="final"><span class="you" id="endYou">3</span><i>–</i><span class="opp" id="endOpp">1</span></div>
+      <div class="stars" id="endStars"></div>
+      <div class="stats" id="endStats"></div>
+      <p class="note" id="endNote"></p>
+      <div class="row">
+        <button class="btn ghost" id="bMenu" type="button">Menu</button>
+        <button class="btn" id="bAgain" type="button">Rematch</button>
+        <button class="btn primary" id="bNext" type="button">Next match</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="rotate" id="rotate" hidden>
+    <div class="rot-in">
+      <div class="phone" aria-hidden="true"><i></i></div>
+      <h2>Turn your phone sideways</h2>
+      <p>Rink Rush plays best in landscape.</p>
+      <div class="col">
+        <button class="btn primary" id="bRotFull" type="button" hidden>Full screen, landscape</button>
+        <button class="btn ghost" id="bUpright" type="button">Play upright instead</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/shared/gshell.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
