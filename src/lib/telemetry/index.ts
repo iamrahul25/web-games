@@ -250,11 +250,19 @@ function heartbeat() {
   heartbeatMs = 0;
 }
 
-/** Messages from the standalone games (gshell.js). Only frames from this site are listened to. */
+/** The game whose page is on screen, from the URL (/games/<slug>), or null off game pages. */
+const pageGame = () => location.pathname.match(/^\/games\/([a-z0-9-]+)/)?.[1] ?? null;
+
+/**
+ * Messages from the standalone games (gshell.js). Only frames from this site are listened to, and only the game on
+ * screen: the site keeps pages the player has left alive but hidden (so going back is instant), and their frames
+ * keep running and would otherwise report phantom attempts for a game the player is no longer on.
+ */
 function bridgeMessage(e: MessageEvent) {
   if (e.origin !== location.origin) return;
   const d = e.data;
   if (!d || d.oolo !== "t" || typeof d.game !== "string" || !/^[a-z0-9-]{2,40}$/.test(d.game)) return;
+  if (d.game !== pageGame()) return;
   const level = Number.isInteger(d.level) && d.level >= 0 && d.level < 1000 ? (d.level as number) : null;
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
   if (d.type === "act") noteActivity();
@@ -265,6 +273,20 @@ function bridgeMessage(e: MessageEvent) {
   else if (d.type === "hint") hintUsed(d.game, level);
 }
 
+/**
+ * Asks the game frames on the page to report their current level again: when the tracker starts after a frame
+ * loaded, and when the player comes back to a game page that was kept alive while they were away.
+ */
+export const announceFrames = safe(() => {
+  for (const frame of document.querySelectorAll("iframe")) {
+    try {
+      frame.contentWindow?.postMessage({ oolo: "t-ready" }, location.origin);
+    } catch {
+      /* not ours */
+    }
+  }
+});
+
 /** Starts listening. Called once, from the root layout. */
 export function startTelemetry() {
   if (started || typeof window === "undefined") return;
@@ -273,13 +295,7 @@ export function startTelemetry() {
   for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, noteActivity, { capture: true, passive: true });
   addEventListener("message", bridgeMessage);
   // Game frames that loaded before this listener existed re-announce their level.
-  for (const frame of document.querySelectorAll("iframe")) {
-    try {
-      frame.contentWindow?.postMessage({ oolo: "t-ready" }, location.origin);
-    } catch {
-      /* not ours */
-    }
-  }
+  announceFrames();
   setInterval(tick, 1000);
   setInterval(heartbeat, HEARTBEAT);
   setInterval(flush, FLUSH_EVERY);
