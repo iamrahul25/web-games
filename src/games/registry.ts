@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "crowd-surge",
+    title: "Crowd Surge",
+    tagline: "Multiply your crowd. Storm the fort.",
+    description:
+      "A 3D crowd runner over five island tracks. Steer through number gates to multiply your crowd, dodge saws, spike pads and hammers, crush rival crowds, storm the fort and climb ten multiplier steps for coins and skins.",
+    tags: ["Arcade", "Runner", "3D"],
+    status: "live",
+    accent: "from-emerald-300 via-sky-400 to-orange-400",
+    levels: 5,
+  },
+  {
     slug: "rink-rush",
     title: "Rink Rush",
     tagline: "Fast air hockey on ice. Beat the bots.",

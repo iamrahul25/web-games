@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3fb6ff">
+<title>Crowd Surge</title>
+<meta name="description" content="Crowd Surge is a 3D crowd runner. Steer your crowd through number gates to multiply it, dodge saws, spike pads and hammers, crush rival crowds, storm the fort and climb the multiplier steps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="three.min.js">
+<link rel="modulepreload" href="levels.js">
+</head>
+<body>
+<main class="cs" id="stage">
+  <canvas id="gl" role="img" aria-label="A crowd of runners on a long track over the sea. Drag left and right, or use the arrow keys, to steer the crowd through number gates."></canvas>
+  <div class="labels" id="labels" aria-hidden="true"></div>
+
+  <header class="hud idle" id="hud">
+    <button class="ib" id="bPause" type="button" aria-label="Pause">
+      <svg class="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg>
+      <svg class="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>
+    </button>
+    <div class="lv" aria-label="Level progress">
+      <span class="lv-n" id="lvNum">1</span>
+      <div class="bar"><i id="barFill"></i></div>
+      <span class="lv-n next"><span id="lvNext">2</span></span>
+    </div>
+    <div class="coins"><i class="coin" aria-hidden="true"></i><b id="coinN">0</b></div>
+  </header>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+  <div class="pop" id="pop" aria-live="assertive"></div>
+
+  <div class="menu" id="menu">
+    <div class="logo" aria-label="Crowd Surge">
+      <span class="l1">Crowd</span>
+      <span class="l2">Surge</span>
+    </div>
+    <div class="level-chip"><b id="menuLevel">Level 1</b><span id="menuName">Lagoon Run</span><small id="menuBest">Lagoon</small></div>
+    <div class="grow"></div>
+    <div class="drag-hint" aria-hidden="true">
+      <svg class="arc" viewBox="0 0 220 70"><path d="M14 52 C 60 6, 160 6, 206 52" /></svg>
+      <div class="hand"><svg viewBox="0 0 48 56"><path d="M18 30V9a4.5 4.5 0 0 1 9 0v15l1-.4a4.5 4.5 0 0 1 6 2.8l.3.9.8-.3a4.4 4.4 0 0 1 5.6 2.9 4.4 4.4 0 0 1 5.2 3.6l1 8.6C47.8 49 41 55 33 55h-5.5a13 13 0 0 1-10.6-5.5L8 37a4.6 4.6 0 0 1 7.2-5.6Z"/></svg></div>
+    </div>
+    <p class="drag-text">Drag to run</p>
+    <nav class="mbar">
+      <button class="mb" id="bLevels" type="button"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg></span>Levels</button>
+      <button class="mb" id="bSkins" type="button"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.5" r="3.5"/><path d="M6 21v-5.5a6 6 0 0 1 12 0V21"/></svg></span>Skins</button>
+      <button class="mb" data-sound type="button" aria-label="Sound" aria-pressed="true"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="m15.5 9.5 5 5m0-5-5 5"/></svg></span>Sound</button>
+    </nav>
+  </div>
+
+  <!-- end of a run -->
+  <div class="sheet end-sheet" id="endSheet" hidden>
+    <div class="card end">
+      <div class="ribbon"><span id="endRibbon">Level complete</span></div>
+      <h2 id="endTitle">Lagoon Run</h2>
+      <div class="stars" id="endStars"></div>
+      <div class="mult" id="endMult"><small>Multiplier</small><b>×<span id="endMultN">6</span></b></div>
+      <div class="reward" id="endReward"><i class="coin big"></i><b>+<span id="endCoins">0</span></b></div>
+      <div class="failbox" id="endFail" hidden>
+        <div class="fail-icon" aria-hidden="true"></div>
+        <p>You made it <b id="endPct">50%</b> of the way</p>
+        <div class="fbar"><i id="endBar"></i></div>
+      </div>
+      <p class="note" id="endNote"></p>
+      <div class="col">
+        <button class="btn primary" id="bNext" type="button">Next level</button>
+        <button class="btn ghost" id="bReplay" type="button">Replay</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="levelSheet" hidden>
+    <div class="card">
+      <div class="head"><h2>Levels</h2><span class="pill"><i class="star"></i><b id="starTotal">0 / 15</b></span><button class="ib small" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="lvlist" id="levelList"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="skinSheet" hidden>
+    <div class="card">
+      <div class="head"><h2>Skins</h2><span class="pill"><i class="coin"></i><b id="skinCoins">0</b></span><button class="ib small" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <p class="sub">Earn coins on the multiplier steps, then dress your crowd.</p>
+      <div class="skins" id="skinList"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="card small">
+      <div class="ribbon calm"><span>Paused</span></div>
+      <div class="col">
+        <button class="btn primary" id="bResume" type="button">Resume</button>
+        <button class="btn" id="bRestart" type="button">Restart level</button>
+        <button class="btn" id="bQuitLevels" type="button">Levels</button>
+        <button class="btn ghost snd" data-sound type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="m15.5 9.5 5 5m0-5-5 5"/></svg>Sound</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
