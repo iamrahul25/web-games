@@ -1,5 +1,9 @@
 import type { NextConfig } from "next";
 
+// Where the API (backend/) runs. The site passes /api/* through to it, so the browser only ever talks to oolo.live and
+// the sign-in cookie stays first-party. In development the site calls localhost:4000 directly (NEXT_PUBLIC_API_URL).
+const API_ORIGIN = process.env.API_ORIGIN ?? "https://oolo.cloud";
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -39,6 +43,7 @@ const nextConfig: NextConfig = {
     return [
       // Video end-card ad (plain HTML/CSS/JS in public/video-ad/), served at a clean URL.
       { source: "/video-ad", destination: "/video-ad/index.html" },
+      { source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` },
       { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
       { source: "/ingest/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
       { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },

@@ -3,6 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { dayOf } from "../lib/day.js";
 import { parseBatch } from "../lib/events.js";
 import { bucketFor } from "../lib/histogram.js";
+import { clientKey } from "../lib/client-key.js";
 import { fromLocalPage } from "../lib/local.js";
 import { optionalUserId } from "../middleware/session.js";
 import { ACTIVITY_KEEP_DAYS, Attempt, DailyActivity, LevelHistogram } from "../models/telemetry.js";
@@ -11,7 +12,7 @@ export const eventsRouter = Router();
 
 eventsRouter.post(
   "/",
-  rateLimit({ windowMs: 60 * 1000, limit: 60, standardHeaders: "draft-8", legacyHeaders: false }),
+  rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }),
   // navigator.sendBeacon sends text/plain (no CORS preflight); fetch may send JSON.
   express.text({ type: "text/plain", limit: "64kb" }),
   async (req, res) => {

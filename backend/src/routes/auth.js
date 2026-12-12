@@ -4,12 +4,13 @@ import { OAuth2Client } from "google-auth-library";
 import { config } from "../config.js";
 import { endSession, requireAuth, startSession } from "../middleware/session.js";
 import { User } from "../models/User.js";
+import { clientKey } from "../lib/client-key.js";
 
 const google = new OAuth2Client();
 
 export const authRouter = Router();
 
-authRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: "draft-8", legacyHeaders: false }));
+authRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
 
 // The browser sends the ID token ("credential") that the Google button returns.
 authRouter.post("/google", async (req, res) => {
