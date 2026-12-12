@@ -173,6 +173,21 @@ export function PlayerDetailView({ anonId, stamp, go, setBusy }: ViewProps & { a
           <h2 className="text-xl font-semibold">{data.user?.name || guestName(data.anonId)}</h2>
           <p className="mt-0.5 text-sm text-(--d-sub)">{data.user ? data.user.email : "Guest: never signed in"}</p>
           <p className="mt-1 font-mono text-xs text-(--d-faint)">{data.anonId}</p>
+          {data.profileId ? (
+            <a
+              href={`/player/${data.profileId}`}
+              target="_blank"
+              rel="noopener"
+              className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-(--d-accent-wash) px-3 text-xs font-semibold text-(--d-accent) ring-1 ring-(--d-accent)/30 hover:ring-(--d-accent)"
+            >
+              View full profile
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
+              </svg>
+            </a>
+          ) : (
+            data.user && <p className="mt-2 text-xs text-(--d-faint)">No synced profile yet</p>
+          )}
         </div>
         <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
           {(

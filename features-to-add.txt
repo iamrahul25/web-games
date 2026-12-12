@@ -1,35 +1,23 @@
 Features to add: 
 ----------------
 
+1. Add like button on the game -> How much like a game get and sorting on home page will be done, 
+using like or most played, or most difficult, or most easy (sorting we can add). 
+Default we can keep most played (based on time data)
+Rate the game -> 1 to  (Rate the game will be just fine as it will take like and dislike both at once) 
+Comment and feedback section in that game, or level add it, making more interactive. 
+
+2. First home screen -> UI and animation need to be fixed so that user will actuall see, 
+what actually inside the game -> Add the real level of any as animation may be or short 
+webp video may be. Try and error to find best thing. 
+
 3. Test the responsive UI for all the game using -> Haiku model -> Take screenshot and summary
 for issue pages (which doesn't have reponsiveness) -> then fix using higher model.
 Use -> Grok bot to find and issue and take screenshot and summarise most serious issue to least serious issues.  
 
 5. Test each and every game -> And optimise make them -> Make more -> Useable and playable
 
-6. Make leaderboard -> Two types -> Based on each game & based overall games
-For that save all data of user -> Which game play/visit how many time. 
-Which game & which level retry all and every things where the most of the user is getting stuck 
-Make a profile of user data -> Based on device id (if not signed in)
-Later if signed in based on -> Email id
-Some data -> when a user -> reach the end of the game. 
-
-6.1: For now create /admin page => Convert /developer game into /admin page -> Just rename for now. 
-Make it password protected: 
-
-Collect these data: 
-- Which game is click how many times. 
-- Which level visited how many times. 
-- Which level is reloaded how many time till successful - Means how many attempts taken to solve the level. 
-- All types of events -> where we can add info
-
-7. Add login & signup -> To save progress 
-
 8. Try reel way for playing game -> to make it addictive to play more games. 
-
-10. Make a PWA -> Progressive Web App -> Only should work with internet -> Other wise give 
-Internet required. 
-
 
 12. Analyse the game using grok bot or claude -> What else we can add to make this website more 
 userful and other user's will use. Most userful to least. 
@@ -66,3 +54,24 @@ First design the UI for home page
 9. Add full screen mode in mobile -> Make phone size. 
 
 11. Update the logo of Oolo web games -> proper logo using gemini or proper logo creator. 
+
+10. Make a PWA -> Progressive Web App -> Only should work with internet -> Other wise give 
+Internet required.
+
+6. Make leaderboard -> Two types -> Based on each game & based overall games
+For that save all data of user -> Which game play/visit how many time. 
+Which game & which level retry all and every things where the most of the user is getting stuck 
+Make a profile of user data -> Based on device id (if not signed in)
+Later if signed in based on -> Email id
+Some data -> when a user -> reach the end of the game. 
+
+6.1: For now create /admin page => Convert /developer game into /admin page -> Just rename for now. 
+Make it password protected: 
+
+Collect these data: 
+- Which game is click how many times. 
+- Which level visited how many times. 
+- Which level is reloaded how many time till successful - Means how many attempts taken to solve the level. 
+- All types of events -> where we can add info
+
+7. Add login & signup -> To save progress 

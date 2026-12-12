@@ -150,6 +150,8 @@ export async function signOut() {
 
 export type BoardId = "week" | "month" | "all" | "streak" | "game";
 export interface BoardRow {
+  /** The player's profile id: their page is /player/<id>. */
+  id: string;
   rank: number;
   name: string;
   value: number;
@@ -170,4 +172,39 @@ export function fetchBoard(board: BoardId, game?: string): Promise<Board> {
   if (!API) return Promise.reject(new Error("Leaderboards are not available here yet."));
   const q = new URLSearchParams({ board, limit: "100", ...(game ? { game } : {}) });
   return call<Board>(`/api/leaderboard?${q}`);
+}
+
+// ---- Other players' profiles ------------------------------------------------------------------------------------
+
+export interface PlayerRank {
+  rank: number;
+  value: number;
+}
+export interface PlayerPage {
+  player: {
+    id: string;
+    /** First name and last initial, as on the leaderboard. */
+    name: string;
+    /** This is the signed-in player's own profile. */
+    you: boolean;
+    /** Only for admins. */
+    admin?: {
+      name: string;
+      email: string;
+      picture: string;
+      anonIds: string[];
+      hidden: boolean;
+      createdAt: string | null;
+      lastLoginAt: string | null;
+      syncedAt: string;
+    };
+  };
+  /** The player's synced profile; per-device counters come added up under one key. */
+  profile: Omit<Profile, "owner">;
+  ranks: { week: PlayerRank | null; all: PlayerRank | null };
+}
+
+export function fetchPlayer(id: string): Promise<PlayerPage> {
+  if (!API) return Promise.reject(new Error("Player profiles are not available here yet."));
+  return call<PlayerPage>(`/api/players/${encodeURIComponent(id)}`);
 }

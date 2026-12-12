@@ -1,0 +1,79 @@
+// One player's public profile, opened from the leaderboard. Keyed by the profile's own id (never the account id or
+// browser ids). Everyone sees what the leaderboard already shows plus the profile page's numbers; admins also see the
+// player's full name, photo and email, and profiles hidden from the boards.
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import mongoose from "mongoose";
+import { clientKey } from "../lib/client-key.js";
+import { COUNTERS, sanitize, weekStart } from "../lib/profile.js";
+import { isAdminEmail } from "../middleware/admin.js";
+import { optionalUserId } from "../middleware/session.js";
+import { Profile } from "../models/Profile.js";
+import { User } from "../models/User.js";
+
+export const playersRouter = Router();
+
+playersRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+
+/** Per-device counters are keyed by browser id: add them up into one so no id leaves the server. */
+function publicData(data) {
+  const profile = sanitize(data);
+  const total = Object.fromEntries(COUNTERS.map((c) => [c, 0]));
+  for (const counters of Object.values(profile.dev)) for (const c of COUNTERS) total[c] += counters[c] ?? 0;
+  return { ...profile, dev: { all: total } };
+}
+
+/** Where the profile stands on the week and all-time boards (null when it is not on one). */
+async function ranks(doc, now) {
+  const week = weekStart(now);
+  const onWeek = doc.weekKey === week && doc.weekPts > 0;
+  const [weekAbove, allAbove] = await Promise.all([
+    onWeek ? Profile.countDocuments({ hidden: false, weekKey: week, weekPts: { $gt: doc.weekPts } }) : null,
+    doc.points > 0 ? Profile.countDocuments({ hidden: false, points: { $gt: doc.points } }) : null,
+  ]);
+  return {
+    week: onWeek ? { rank: weekAbove + 1, value: doc.weekPts } : null,
+    all: doc.points > 0 ? { rank: allAbove + 1, value: doc.points } : null,
+  };
+}
+
+playersRouter.get("/:id", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  const id = req.params.id;
+  if (!mongoose.isValidObjectId(id) || String(new mongoose.Types.ObjectId(id)) !== id) return res.status(404).json({ error: "No such player" });
+
+  const viewerId = optionalUserId(req);
+  const [doc, viewer] = await Promise.all([
+    Profile.findById(id).lean(),
+    viewerId && mongoose.isValidObjectId(viewerId) ? User.findById(viewerId, { email: 1 }).lean() : null,
+  ]);
+  const admin = isAdminEmail(viewer?.email);
+  if (!doc || (doc.hidden && !admin)) return res.status(404).json({ error: "No such player" });
+
+  const now = Date.now();
+  const [account, rank] = await Promise.all([
+    admin ? User.findById(doc.userId, { name: 1, email: 1, picture: 1, anonIds: 1, createdAt: 1, lastLoginAt: 1 }).lean() : null,
+    ranks(doc, now),
+  ]);
+  res.json({
+    player: {
+      id,
+      name: doc.display,
+      you: viewer ? doc.userId.equals(viewer._id) : false,
+      ...(admin && {
+        admin: {
+          name: account?.name ?? "",
+          email: account?.email ?? "",
+          picture: account?.picture ?? "",
+          anonIds: account?.anonIds ?? [],
+          hidden: doc.hidden,
+          createdAt: account?.createdAt ?? null,
+          lastLoginAt: account?.lastLoginAt ?? null,
+          syncedAt: doc.updatedAt,
+        },
+      }),
+    },
+    profile: publicData(doc.data),
+    ranks: rank,
+  });
+});

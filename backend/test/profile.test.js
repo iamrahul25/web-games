@@ -7,6 +7,7 @@ import { MongoMemoryServer } from "mongodb-memory-server";
 
 process.env.JWT_SECRET = "test-only-secret-that-is-long-enough-123";
 process.env.GOOGLE_CLIENT_ID = "test.apps.googleusercontent.com";
+process.env.ADMIN_EMAILS = "boss@example.com";
 
 const { createApp } = await import("../src/app.js");
 const P = await import("../src/lib/profile.js");
@@ -126,4 +127,40 @@ test("sync merges devices and feeds the leaderboards", async () => {
 
   assert.equal((await fetch(`${base}/api/leaderboard?board=nope`)).status, 400);
   assert.equal((await fetch(`${base}/api/leaderboard?board=game&game=nope`)).status, 400);
+});
+
+test("leaderboard rows open a player's profile; admins see who it is", async () => {
+  const cyd = await makeUser(3, "Cyd Charisse");
+  await put(cookieFor(cyd), {
+    games: { trail: { l: { 1: [3, 4000, 10, now] } } },
+    days: { [today]: 1 },
+    dev: { "dev-cyd-phone-01": { wins: 1, ms: 60_000 }, "dev-cyd-lapt-002": { wins: 2, ms: 30_000 } },
+  });
+  const row = (await board("board=all")).rows.find((r) => r.name === "Cyd C.");
+  assert.match(row.id, /^[0-9a-f]{24}$/);
+
+  const get = (id, cookie) => fetch(`${base}/api/players/${id}`, { headers: cookie ? { Cookie: cookie } : {} });
+  const pub = await (await get(row.id)).json();
+  assert.equal(pub.player.name, "Cyd C.");
+  assert.equal(pub.player.you, false);
+  assert.equal(pub.player.admin, undefined, "no full name or email for the public");
+  assert.deepEqual(Object.keys(pub.profile.dev), ["all"], "browser ids stay on the server");
+  assert.equal(pub.profile.dev.all.ms, 90_000);
+  assert.deepEqual(pub.profile.games.trail.l[1], [3, 4000, 10, now]);
+  assert.equal(pub.ranks.all.rank, row.rank);
+  assert.equal(pub.ranks.all.value, 125);
+
+  assert.equal((await (await get(row.id, cookieFor(cyd))).json()).player.you, true);
+
+  const boss = await makeUser(4, "Boss");
+  await User.updateOne({ _id: boss._id }, { email: "boss@example.com" });
+  const asAdmin = await (await get(row.id, cookieFor(boss))).json();
+  assert.equal(asAdmin.player.admin.name, "Cyd Charisse");
+  assert.equal(asAdmin.player.admin.email, "p3@example.com");
+
+  await Profile.updateOne({ _id: row.id }, { hidden: true });
+  assert.equal((await get(row.id)).status, 404, "hidden profiles are not public");
+  assert.equal((await get(row.id, cookieFor(boss))).status, 200, "admins still see them");
+  assert.equal((await get("not-an-id")).status, 404);
+  assert.equal((await get("0123456789ab")).status, 404);
 });

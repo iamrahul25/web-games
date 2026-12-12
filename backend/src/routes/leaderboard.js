@@ -30,6 +30,8 @@ function boardSpec(board, now) {
 }
 
 const row = (doc, value, you) => ({
+  /** The profile's id: opens the player's profile (/api/players/:id). */
+  id: String(doc._id),
   name: doc.display,
   value,
   clears: doc.clears,

@@ -10,6 +10,7 @@ import mongoose from "mongoose";
 import { ENDLESS, GAME_SLUGS } from "../games.js";
 import { addDays, dayOf } from "../lib/day.js";
 import { requireAdmin } from "../middleware/admin.js";
+import { Profile } from "../models/Profile.js";
 import { User } from "../models/User.js";
 import {
   ACTIVITY_KEEP_DAYS,
@@ -620,9 +621,12 @@ adminRouter.get("/players/:anonId", async (req, res) => {
     const userId = days.find((d) => d.userId)?.userId;
     if (userId) account = await User.findById(userId, { email: 1, name: 1, picture: 1, createdAt: 1, lastLoginAt: 1 }).lean();
   }
+  // The synced profile (signed-in players only): opens the player's full profile page.
+  const profile = account ? await Profile.findOne({ userId: account._id }, { _id: 1 }).lean() : null;
   res.json({
     anonId,
     user: account ? { name: account.name, email: account.email, picture: account.picture, createdAt: account.createdAt, lastLoginAt: account.lastLoginAt } : null,
+    profileId: profile ? String(profile._id) : null,
     days: days.map((d) => ({ day: d.day, activeMinutes: d.activeMs / MINUTE, sessions: d.sessions?.length ?? 0, games: d.games ?? [], isNew: d.isNew })),
     games: games.map((g) => ({
       game: g._id,

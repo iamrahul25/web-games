@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BADGES } from "@/lib/player/badges";
-import { fetchBoard, signOut, type BoardRow } from "@/lib/player/account";
+import { fetchBoard, fetchPlayer, signOut, type PlayerPage } from "@/lib/player/account";
 import { useAccount, useStats } from "@/lib/player/hooks";
-import { addDays, localDay, playerLevel, type GameStat, type Profile, type Stats } from "@/lib/player/profile";
+import { addDays, localDay, playerLevel, statsOf, type GameStat, type Profile, type Stats } from "@/lib/player/profile";
 import { PREVIEWS } from "@/components/home/previews";
 import BadgeMedal, { FlameIcon } from "./BadgeMedal";
 import GoogleSignIn from "./GoogleSignIn";
@@ -20,30 +20,150 @@ function playTime(ms: number) {
 
 const TITLES = ["Newcomer", "Puzzler", "Thinker", "Solver", "Strategist", "Mastermind", "Legend"];
 const titleFor = (level: number) => TITLES[Math.min(TITLES.length - 1, Math.floor((level - 1) / 4))];
+const initialOf = (name: string) => name.trim()[0]?.toUpperCase() ?? "P";
+const PAGE = "pl-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-20 sm:px-8 sm:pt-8";
 
+/** Who the profile belongs to, as the hero shows them. */
+interface Person {
+  name: string;
+  picture?: string;
+  /** Shown when there is no picture. */
+  initial: string;
+}
+
+/** The signed-in player's own profile (or this browser's, when signed out). */
 export default function ProfileView() {
   const { profile, stats } = useStats();
   const account = useAccount();
 
   if (!profile || !stats) return <ProfileSkeleton />;
+  const user = account.status === "signed-in" ? account.user : null;
+  const person: Person = user ? { name: user.name, picture: user.picture, initial: initialOf(user.name) } : { name: "Guest player", initial: "?" };
   return (
-    <main className="pl-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-20 sm:px-8 sm:pt-8">
-      <Hero stats={stats} profile={profile} />
+    <main className={PAGE}>
+      <Hero stats={stats} since={profile.since} person={person} sub={<SyncStatus />} own />
       {account.status === "signed-out" && <SaveBanner />}
-      <StatGrid stats={stats} />
+      <StatGrid stats={stats} own />
       <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <StreakCalendar days={profile.days} stats={stats} />
-        <RankCard stats={stats} />
+        <OwnRankCard stats={stats} />
       </div>
       <BadgeShelf profile={profile} stats={stats} />
-      <GameShelf games={stats.games} />
+      <GameShelf games={stats.games} own />
     </main>
+  );
+}
+
+/** Another player's profile, opened from the leaderboard (or from the developer dashboard, with admin details). */
+export function PlayerProfileView({ id }: { id: string }) {
+  const account = useAccount();
+  const [state, setState] = useState<{ key: string; data?: PlayerPage; error?: string; missing?: boolean } | null>(null);
+  // Signing in or out changes what the server shows (your own profile, admin details), so it loads again.
+  const key = `${id}:${account.status}`;
+
+  useEffect(() => {
+    if (account.status === "loading") return;
+    let live = true;
+    fetchPlayer(id)
+      .then((data) => live && setState({ key, data }))
+      .catch((e) => live && setState({ key, error: (e as Error).message || "Couldn't load this profile.", missing: (e as { status?: number }).status === 404 }));
+    return () => {
+      live = false;
+    };
+  }, [id, key, account.status]);
+
+  const data = state?.key === key ? state.data : undefined;
+  const profile = useMemo(() => (data ? ({ ...data.profile, owner: null } as Profile) : null), [data]);
+  const stats = useMemo(() => (profile ? statsOf(profile) : null), [profile]);
+
+  if (state?.key === key && state.error) return <PlayerMissing missing={!!state.missing} error={state.error} />;
+  if (!data || !profile || !stats) return <ProfileSkeleton />;
+
+  const { player, ranks } = data;
+  const admin = player.admin;
+  const name = admin?.name || player.name;
+  const sub = (
+    <>
+      {ranks.all ? <span>#{fmt(ranks.all.rank)} all time</span> : <span>Not ranked yet</span>}
+      {player.you && (
+        <>
+          <span aria-hidden className="hidden sm:inline">
+            ·
+          </span>
+          <Link href="/profile" className="pl-link">
+            This is you: open your profile
+          </Link>
+        </>
+      )}
+    </>
+  );
+  return (
+    <main className={PAGE}>
+      {admin && <AdminBar id={player.id} admin={admin} />}
+      <Hero stats={stats} since={profile.since} person={{ name, picture: admin?.picture, initial: initialOf(name) }} sub={sub} own={false} />
+      <StatGrid stats={stats} own={false} />
+      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <StreakCalendar days={profile.days} stats={stats} />
+        <RankCard week={ranks.week} all={ranks.all} />
+      </div>
+      <BadgeShelf profile={profile} stats={stats} />
+      <GameShelf games={stats.games} own={false} />
+    </main>
+  );
+}
+
+function PlayerMissing({ missing, error }: { missing: boolean; error: string }) {
+  return (
+    <main className={PAGE}>
+      <div className="pl-card mt-4 flex flex-col items-center gap-3 p-10 text-center">
+        <p className="text-[20px] font-bold">{missing ? "Player not found" : "Profile unavailable"}</p>
+        <p className="pl-muted max-w-sm text-[14px]">{missing ? "This player's profile doesn't exist or isn't public." : error}</p>
+        <Link href="/leaderboard" className="pl-btn mt-2">
+          Back to the leaderboard
+        </Link>
+      </div>
+    </main>
+  );
+}
+
+const when = (t: string | null) => (t ? new Date(t).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "–");
+
+/** What only admins see: who the player really is, with a way back to their analytics. */
+function AdminBar({ id, admin }: { id: string; admin: NonNullable<PlayerPage["player"]["admin"]> }) {
+  const anonId = admin.anonIds.at(-1);
+  return (
+    <section className="pl-card pl-admin mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-[13px]" aria-label="Admin details">
+      <span className="pl-admin-tag">Admin view</span>
+      <span>
+        <span className="pl-muted">Email </span>
+        <b className="font-semibold">{admin.email || "–"}</b>
+      </span>
+      <span>
+        <span className="pl-muted">Joined </span>
+        {when(admin.createdAt)}
+      </span>
+      <span>
+        <span className="pl-muted">Last sign-in </span>
+        {when(admin.lastLoginAt)}
+      </span>
+      <span>
+        <span className="pl-muted">Last synced </span>
+        {when(admin.syncedAt)}
+      </span>
+      {admin.hidden && <span className="pl-admin-hidden">Hidden from leaderboards</span>}
+      <span className="pl-muted font-mono text-[11.5px]">{id}</span>
+      {anonId && (
+        <Link href={`/developer#players/${anonId}`} className="pl-link ml-auto font-semibold">
+          Open in developer
+        </Link>
+      )}
+    </section>
   );
 }
 
 function ProfileSkeleton() {
   return (
-    <main className="pl-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-20 sm:px-8 sm:pt-8" aria-busy>
+    <main className={PAGE} aria-busy>
       <div className="pl-skel h-[220px] rounded-3xl" />
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {Array.from({ length: 6 }, (_, i) => (
@@ -54,12 +174,20 @@ function ProfileSkeleton() {
   );
 }
 
-function Hero({ stats, profile }: { stats: Stats; profile: Profile }) {
-  const account = useAccount();
-  const user = account.status === "signed-in" ? account.user : null;
+function Hero({ stats, since, person, sub, own }: { stats: Stats; since: number; person: Person; sub: ReactNode; own: boolean }) {
   const lvl = playerLevel(stats.points);
-  const since = new Date(profile.since).toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const initial = (user?.name || "P").trim()[0]?.toUpperCase() ?? "P";
+  const sinceLabel = since ? new Date(since).toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "";
+  const note = own
+    ? stats.playedToday
+      ? "Today's done. See you tomorrow!"
+      : stats.streak
+        ? "Clear a level today to keep it going"
+        : "Clear a level to start a streak"
+    : stats.playedToday
+      ? "Played today"
+      : stats.streak
+        ? "Still going: last played yesterday"
+        : "No streak right now";
 
   return (
     <section className="pl-hero">
@@ -67,11 +195,11 @@ function Hero({ stats, profile }: { stats: Stats; profile: Profile }) {
       <div className="relative flex flex-col gap-6 md:flex-row md:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4 sm:gap-5">
           <div className="pl-avatar-ring">
-            {user?.picture ? (
+            {person.picture ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={user.picture} alt="" referrerPolicy="no-referrer" className="pl-avatar" width={88} height={88} />
+              <img src={person.picture} alt="" referrerPolicy="no-referrer" className="pl-avatar" width={88} height={88} />
             ) : (
-              <span className="pl-avatar pl-avatar-guest">{user ? initial : "?"}</span>
+              <span className="pl-avatar pl-avatar-guest">{person.initial}</span>
             )}
             <span className="pl-avatar-level" title={`Player level ${lvl.level}`}>
               {lvl.level}
@@ -79,13 +207,17 @@ function Hero({ stats, profile }: { stats: Stats; profile: Profile }) {
           </div>
           <div className="min-w-0">
             <p className="pl-hero-kicker">{titleFor(lvl.level)}</p>
-            <h1 className="truncate text-[26px] leading-tight font-extrabold sm:text-[34px]">{user ? user.name : "Guest player"}</h1>
+            <h1 className="truncate text-[26px] leading-tight font-extrabold sm:text-[34px]">{person.name}</h1>
             <p className="pl-hero-sub mt-1 flex flex-wrap items-center gap-x-2 text-[14px]">
-              <span>Playing since {since}</span>
-              <span aria-hidden className="hidden sm:inline">
-                ·
-              </span>
-              <SyncStatus />
+              {sinceLabel && (
+                <>
+                  <span>Playing since {sinceLabel}</span>
+                  <span aria-hidden className="hidden sm:inline">
+                    ·
+                  </span>
+                </>
+              )}
+              {sub}
             </p>
             <div className="mt-3 max-w-[340px]">
               <div className="flex justify-between text-[12px] font-semibold">
@@ -106,9 +238,7 @@ function Hero({ stats, profile }: { stats: Stats; profile: Profile }) {
             <p className="text-[40px] leading-none font-extrabold tabular-nums">{stats.streak}</p>
             <p className="text-[13px] font-semibold opacity-85">day streak</p>
           </div>
-          <p className="pl-streak-note">
-            {stats.playedToday ? "Today's done. See you tomorrow!" : stats.streak ? "Clear a level today to keep it going" : "Clear a level to start a streak"}
-          </p>
+          <p className="pl-streak-note">{note}</p>
         </div>
       </div>
     </section>
@@ -159,17 +289,17 @@ const TILE_ICONS = {
   points: <path d="M13.5 2.5L5 13.5h6l-1 8 8.5-11h-6z" />,
 };
 
-function StatGrid({ stats }: { stats: Stats }) {
+function StatGrid({ stats, own }: { stats: Stats; own: boolean }) {
   const tiles: { key: keyof typeof TILE_ICONS; label: string; value: string; sub?: string; color: string }[] = [
     { key: "levels", label: "Levels cleared", value: fmt(stats.clears), sub: `across ${stats.gamesPlayed} ${stats.gamesPlayed === 1 ? "game" : "games"}`, color: "#1072ED" },
     { key: "stars", label: "Stars", value: fmt(stats.stars), sub: `${fmt(stats.threeStars)} perfect levels`, color: "#E0A800" },
     { key: "games", label: "Games played", value: `${stats.gamesPlayed}`, sub: `of ${stats.gamesTotal} games`, color: "#7C4DFF" },
     { key: "time", label: "Play time", value: playTime(stats.playMs), sub: "active play", color: "#12A594" },
     { key: "best", label: "Best streak", value: `${stats.bestStreak}`, sub: stats.bestStreak === 1 ? "day" : "days", color: "#FF6B1A" },
-    { key: "points", label: "Points", value: fmt(stats.points), sub: "your XP", color: "#E5484D" },
+    { key: "points", label: "Points", value: fmt(stats.points), sub: own ? "your XP" : "XP", color: "#E5484D" },
   ];
   return (
-    <section aria-label="Your stats" className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+    <section aria-label={own ? "Your stats" : "Stats"} className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {tiles.map((t, i) => (
         <div key={t.key} className="pl-card pl-tile pl-rise" style={{ "--d": `${i * 50}ms`, "--c": t.color } as React.CSSProperties}>
           <span className="pl-tile-icon" aria-hidden>
@@ -279,23 +409,41 @@ function Row({ row, weeks, today, level }: { row: number; weeks: { day: string; 
   );
 }
 
-function RankCard({ stats }: { stats: Stats }) {
+function OwnRankCard({ stats }: { stats: Stats }) {
   const account = useAccount();
   const signedIn = account.status === "signed-in";
   const syncedAt = signedIn ? account.syncedAt : 0;
-  const [rank, setRank] = useState<{ week: BoardRow | null; all: BoardRow | null; total: number } | null>(null);
+  const [rank, setRank] = useState<{ week: Rank | null; all: Rank | null } | null>(null);
 
   useEffect(() => {
     if (!signedIn || !syncedAt) return;
     let live = true;
     Promise.all([fetchBoard("week"), fetchBoard("all")])
-      .then(([w, a]) => live && setRank({ week: w.you, all: a.you, total: a.total }))
+      .then(([w, a]) => live && setRank({ week: w.you, all: a.you }))
       .catch(() => {});
     return () => {
       live = false;
     };
   }, [signedIn, syncedAt]);
 
+  if (!signedIn) {
+    return (
+      <RankCard>
+        <p className="pl-muted mt-3 flex-1 text-[14px]">
+          You have <b className="text-(--h-text)">{fmt(stats.points)} points</b>. Sign in to see where that puts you among other players.
+        </p>
+      </RankCard>
+    );
+  }
+  return <RankCard week={rank?.week ?? null} all={rank?.all ?? null} loading={!rank} />;
+}
+
+interface Rank {
+  rank: number;
+  value: number;
+}
+
+function RankCard({ week = null, all = null, loading = false, children }: { week?: Rank | null; all?: Rank | null; loading?: boolean; children?: ReactNode }) {
   return (
     <section className="pl-card pl-rank flex flex-col p-5 sm:p-6" aria-labelledby="rank-h">
       <div className="flex items-center gap-2">
@@ -308,15 +456,11 @@ function RankCard({ stats }: { stats: Stats }) {
           Leaderboard
         </h2>
       </div>
-      {signedIn ? (
+      {children ?? (
         <div className="mt-4 grid flex-1 grid-cols-2 gap-3">
-          <RankStat label="This week" row={rank?.week ?? null} loading={!rank} />
-          <RankStat label="All time" row={rank?.all ?? null} loading={!rank} />
+          <RankStat label="This week" row={week} loading={loading} />
+          <RankStat label="All time" row={all} loading={loading} />
         </div>
-      ) : (
-        <p className="pl-muted mt-3 flex-1 text-[14px]">
-          You have <b className="text-(--h-text)">{fmt(stats.points)} points</b>. Sign in to see where that puts you among other players.
-        </p>
       )}
       <Link href="/leaderboard" className="pl-btn mt-4">
         See the leaderboard
@@ -328,7 +472,7 @@ function RankCard({ stats }: { stats: Stats }) {
   );
 }
 
-function RankStat({ label, row, loading }: { label: string; row: BoardRow | null; loading: boolean }) {
+function RankStat({ label, row, loading }: { label: string; row: Rank | null; loading: boolean }) {
   return (
     <div className="pl-rank-stat">
       <p className="pl-muted text-[12px] font-semibold tracking-wide uppercase">{label}</p>
@@ -386,12 +530,12 @@ function BadgeShelf({ profile, stats }: { profile: Profile; stats: Stats }) {
   );
 }
 
-function GameShelf({ games }: { games: GameStat[] }) {
+function GameShelf({ games, own }: { games: GameStat[]; own: boolean }) {
   return (
     <section className="mt-10" aria-labelledby="games-h">
       <div className="mb-4 flex items-end justify-between gap-3">
         <h2 id="games-h" className="text-[24px] font-bold">
-          Your games
+          {own ? "Your games" : "Games played"}
         </h2>
         <Link href="/#games" className="pl-link text-[14px] font-semibold">
           Browse all games
@@ -400,15 +544,19 @@ function GameShelf({ games }: { games: GameStat[] }) {
       {games.length === 0 ? (
         <div className="pl-card flex flex-col items-center gap-3 p-10 text-center">
           <p className="text-[18px] font-bold">No games played yet</p>
-          <p className="pl-muted max-w-sm text-[14px]">Clear your first level and your progress, stars and streak will show up here.</p>
-          <Link href="/#games" className="pl-btn mt-2">
-            Pick a game
-          </Link>
+          <p className="pl-muted max-w-sm text-[14px]">
+            {own ? "Clear your first level and your progress, stars and streak will show up here." : "Nothing cleared yet. Games show up here once levels are cleared."}
+          </p>
+          {own && (
+            <Link href="/#games" className="pl-btn mt-2">
+              Pick a game
+            </Link>
+          )}
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {games.map((g) => (
-            <GameCard key={g.slug} g={g} />
+            <GameCard key={g.slug} g={g} own={own} />
           ))}
         </div>
       )}
@@ -416,7 +564,7 @@ function GameShelf({ games }: { games: GameStat[] }) {
   );
 }
 
-function GameCard({ g }: { g: GameStat }) {
+function GameCard({ g, own }: { g: GameStat; own: boolean }) {
   const done = g.total > 0 && g.cleared >= g.total;
   const Art = PREVIEWS[g.slug];
   const pct = g.total ? (g.cleared / g.total) * 100 : 0;
@@ -454,7 +602,7 @@ function GameCard({ g }: { g: GameStat }) {
           <path d="M8 5.5v13l10.5-6.5z" />
         </svg>
       </span>
-      <span className="sr-only">{done || !g.total ? "Play" : `Continue at level ${g.next}`}</span>
+      <span className="sr-only">{!own || done || !g.total ? "Play" : `Continue at level ${g.next}`}</span>
     </Link>
   );
 }

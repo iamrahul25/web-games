@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LIVE_GAMES } from "@/games/registry";
 import { fetchBoard, type Board, type BoardId, type BoardRow } from "@/lib/player/account";
@@ -25,6 +26,8 @@ const BLURB: Record<BoardId, string> = {
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 const AVATAR_COLORS = ["#1072ED", "#7C4DFF", "#E5484D", "#12A594", "#FF6B1A", "#D6409F", "#0091FF", "#8E4EC6"];
+/** Your own row opens your profile; anyone else's opens theirs. */
+const profileHref = (row: BoardRow) => (row.you ? "/profile" : `/player/${row.id}`);
 const colorFor = (name: string) => AVATAR_COLORS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATAR_COLORS.length];
 
 function valueOf(board: BoardId, game: string, row: BoardRow): { big: string; unit: string; sub?: string } {
@@ -137,7 +140,7 @@ export default function LeaderboardView() {
           {rest.length > 0 && (
             <ol className="mt-4 grid gap-2">
               {rest.map((r) => (
-                <Row key={`${r.rank}-${r.name}-${r.you}`} row={r} board={tab} game={game} />
+                <Row key={r.id} row={r} board={tab} game={game} />
               ))}
             </ol>
           )}
@@ -179,15 +182,17 @@ function Podium({ rows, board, game }: { rows: BoardRow[]; board: BoardId; game:
                 <path d="M3.5 8l4.3 3.5L12 5l4.2 6.5L20.5 8l-1.8 10H5.3z" />
               </svg>
             )}
-            <Avatar name={r.name} size={place === 1 ? 64 : 52} />
-            <p className="mt-2 max-w-full truncate text-[15px] font-bold">
-              {r.name}
-              {r.you && <span className="pl-you-tag">You</span>}
-            </p>
-            <p className="text-[18px] font-extrabold tabular-nums">
-              {board === "streak" && <FlameIcon size={16} className="mr-0.5 inline align-[-2px]" />}
-              {v.big} <span className="text-[12px] font-semibold opacity-70">{v.unit}</span>
-            </p>
+            <Link href={profileHref(r)} className="pl-podium-link" aria-label={`${r.name}'s profile`}>
+              <Avatar name={r.name} size={place === 1 ? 64 : 52} />
+              <p className="pl-podium-name mt-2 max-w-full truncate text-[15px] font-bold">
+                {r.name}
+                {r.you && <span className="pl-you-tag">You</span>}
+              </p>
+              <p className="text-[18px] font-extrabold tabular-nums">
+                {board === "streak" && <FlameIcon size={16} className="mr-0.5 inline align-[-2px]" />}
+                {v.big} <span className="text-[12px] font-semibold opacity-70">{v.unit}</span>
+              </p>
+            </Link>
             <div className="pl-podium-step">
               <span>{place}</span>
             </div>
@@ -201,20 +206,22 @@ function Podium({ rows, board, game }: { rows: BoardRow[]; board: BoardId; game:
 function Row({ row, board, game }: { row: BoardRow; board: BoardId; game: string }) {
   const v = valueOf(board, game, row);
   return (
-    <li className={`pl-card pl-lb-row ${row.you ? "is-you" : ""}`}>
-      <span className="pl-lb-rank tabular-nums">{row.rank}</span>
-      <Avatar name={row.name} size={38} />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-bold">
-          {row.name}
-          {row.you && <span className="pl-you-tag">You</span>}
+    <li>
+      <Link href={profileHref(row)} className={`pl-card pl-lb-row ${row.you ? "is-you" : ""}`}>
+        <span className="pl-lb-rank tabular-nums">{row.rank}</span>
+        <Avatar name={row.name} size={38} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-[15px] font-bold">
+            {row.name}
+            {row.you && <span className="pl-you-tag">You</span>}
+          </span>
+          {v.sub && <span className="pl-muted block text-[12.5px]">{v.sub}</span>}
         </span>
-        {v.sub && <span className="pl-muted block text-[12.5px]">{v.sub}</span>}
-      </span>
-      <span className="text-right text-[17px] font-extrabold tabular-nums">
-        {board === "streak" && <FlameIcon size={15} className="mr-1 inline align-[-2px]" />}
-        {v.big} <span className="text-[12px] font-semibold opacity-70">{v.unit}</span>
-      </span>
+        <span className="text-right text-[17px] font-extrabold tabular-nums">
+          {board === "streak" && <FlameIcon size={15} className="mr-1 inline align-[-2px]" />}
+          {v.big} <span className="text-[12px] font-semibold opacity-70">{v.unit}</span>
+        </span>
+      </Link>
     </li>
   );
 }
