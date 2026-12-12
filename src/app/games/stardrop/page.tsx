@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 
 const HOW_TO = [
   "Move your finger or mouse over the jar to aim, then release to drop the piece.",
-  "When two veggies of the same kind touch, they merge into the next one in the chain: Pea, Radish, Garlic, Brussels sprout, Red onion, Mushroom, Tomato, Turnip, Bell pepper, Beetroot, Potato, Kohlrabi, Round brinjal, Lotus root, Broccoli, Purple cabbage, Cauliflower, Cabbage, Kabocha and the crowned Pumpkin.",
+  "When two veggies of the same kind touch, they merge into the next one in the chain: Pea, Radish, Garlic, Pattypan squash, Red onion, Mushroom, Tomato, Turnip, Bell pepper, Beetroot, Potato, Kohlrabi, Round brinjal, Lotus root, Broccoli, Purple cabbage, Cauliflower, Cabbage, Kabocha and the crowned Pumpkin.",
   "There are no levels. Keep dropping and merging to fill the jar to the brim. Every merge adds to your score.",
   "Veggies may touch or cross the dotted line, but if one rests wholly above it for a moment, the jar is full and the game ends.",
   "Stuck? Each run gives you 3 Hammers to smash any piece and 3 Swaps to trade the current piece with the next one.",

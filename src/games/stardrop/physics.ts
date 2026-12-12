@@ -22,7 +22,7 @@ export interface TierDef {
 }
 
 const NAMES = [
-  "Pea", "Radish", "Garlic", "Brussels sprout", "Red onion", "Mushroom", "Tomato", "Turnip", "Bell pepper", "Beetroot",
+  "Pea", "Radish", "Garlic", "Pattypan squash", "Red onion", "Mushroom", "Tomato", "Turnip", "Bell pepper", "Beetroot",
   "Potato", "Kohlrabi", "Round brinjal", "Lotus root", "Broccoli", "Purple cabbage", "Cauliflower", "Cabbage", "Kabocha", "Pumpkin",
 ];
 const RADII = [25, 28.5, 32.5, 36.5, 40.5, 45, 49.5, 54, 58.5, 63.5, 69, 74.5, 80.5, 87, 94, 101.5, 109.5, 118, 127.5, 138];

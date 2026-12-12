@@ -36,15 +36,21 @@
     ['orange', 7, 100, 'wave obs:3'], ['choco', 7, 150, 'blind'], ['cake', 6, 100, 'hub:0.16,-0.16 rev'], ['donut', 10, 85, 'acc'], ['baguette', 6, 150, 'blind wave'],
     ['pie', 8, 95, 'spin wave obs:4'], ['heart', 6, 100, 'wave blind'], ['cheese', 5, 140, 'blind'], ['pizza', 9, 90, 'hub:0.18,0.08 wave'], ['cake', 10, 95, 'spin rev blind wave'],
   ];
+  // Difficulty knobs. tol is how far (as a fraction of a fair share) the worst slice may be off and still pass.
+  // It eases from 0.40 at level 1 to 0.26 at level 45, and more slices get extra room, since every slice
+  // shares two cuts' worth of timing error.
+  const SPEED_K = 0.85, TOL_START = 0.4, TOL_END = 0.26, TOL_PER_SLICE = 0.05, TOL_MAX = 0.45;
+  const STAR3 = 0.45, STAR2 = 0.75; // fraction of tol needed for 3 and 2 stars
   const LEVELS = RAW.map(([food, n, speed, f], k) => {
     const flags = {};
     for (const tok of f.split(' ').filter(Boolean)) { const [a, b] = tok.split(':'); flags[a] = b === undefined ? true : b; }
     const hub = flags.hub ? flags.hub.split(',').map((v) => +v * R) : [0, 0];
+    const t = k / (RAW.length - 1);
     return {
-      id: k + 1, food, n, speed, mode: FOODS[food].mode,
+      id: k + 1, food, n, speed: speed * SPEED_K, mode: FOODS[food].mode,
       rev: !!flags.rev, wave: !!flags.wave, acc: !!flags.acc, spin: !!flags.spin, blind: !!flags.blind,
       obs: flags.obs ? +flags.obs : 0, hub, offHub: !!flags.hub,
-      tol: 0.17 - 0.07 * (k / (RAW.length - 1)),
+      tol: Math.min(TOL_MAX, (TOL_START - (TOL_START - TOL_END) * t) * (1 + TOL_PER_SLICE * (n - 2))),
     };
   });
   const TOTAL = LEVELS.length;
@@ -660,8 +666,8 @@
   function knifeAngle() { return L.spin ? -Math.PI / 2 - rot : theta; }
   function speedNow() {
     let v = L.speed;
-    if (L.wave) v *= Math.max(0.25, 1 + 0.75 * Math.sin((kt * TAU) / 2.6));
-    if (L.acc) v *= 1 + 0.22 * cuts.length;
+    if (L.wave) v *= 1 + 0.5 * Math.sin((kt * TAU) / 2.6);
+    if (L.acc) v *= 1 + 0.12 * cuts.length;
     return v * dir;
   }
   function step(dt) {
@@ -686,12 +692,12 @@
       const a = norm(at === undefined ? knifeAngle() : at), [hx, hy] = L.hub, dx = Math.cos(a), dy = Math.sin(a), len = G.r(a);
       for (const o of obstacles) {
         const t = (o.x - hx) * dx + (o.y - hy) * dy, perp = Math.abs((o.x - hx) * dy - (o.y - hy) * dx);
-        if (t > -o.r && t < len + o.r && perp < o.r + 2) { cuts.push({ v: a, t0: now }); return hit(o); }
+        if (t > -o.r && t < len + o.r && perp < o.r - 1) { cuts.push({ v: a, t0: now }); return hit(o); }
       }
       cuts.push({ v: a, t0: now });
     } else {
       const x = at === undefined ? kx : at;
-      for (const o of obstacles) if (Math.abs(o.x - x) < o.r + 2) { cuts.push({ v: x, t0: now }); return hit(o); }
+      for (const o of obstacles) if (Math.abs(o.x - x) < o.r - 1) { cuts.push({ v: x, t0: now }); return hit(o); }
       cuts.push({ v: x, t0: now });
     }
     if (L.rev) dir = -dir;
@@ -732,7 +738,7 @@
     const ok = worst <= L.tol;
     if (!ok) GS.fail('unfair');
     const acc = Math.max(0, 100 - worst * 100);
-    let stars = ok ? (worst <= L.tol * 0.35 ? 3 : worst <= L.tol * 0.65 ? 2 : 1) : 0;
+    let stars = ok ? (worst <= L.tol * STAR3 ? 3 : worst <= L.tol * STAR2 ? 2 : 1) : 0;
     if (hintOn && stars) stars = 1;
     setTimeout(() => { sepT0 = performance.now(); pieces.forEach((_, k) => setTimeout(() => sfx.pop(k), 350 + k * 70)); }, 380);
     if (ok) {
@@ -745,7 +751,7 @@
     const bad = pieces.reduce((m, p) => (p.err > m.err ? p : m), pieces[0]);
     const fair = 100 / L.n;
     const note = ok
-      ? (stars === 3 ? `Every slice within ${(worst * fair).toFixed(1)}% of a fair share.` : hintOn ? 'Guides on: play without them for 3 stars.' : `The worst slice was off by ${(worst * fair).toFixed(1)}%. Within ${(L.tol * 0.35 * fair).toFixed(1)}% earns 3 stars.`)
+      ? (stars === 3 ? `Every slice within ${(worst * fair).toFixed(1)}% of a fair share.` : hintOn ? 'Guides on: play without them for 3 stars.' : `The worst slice was off by ${(worst * fair).toFixed(1)}%. Within ${(L.tol * STAR3 * fair).toFixed(1)}% earns 3 stars.`)
       : `One slice is ${(bad.frac * 100).toFixed(1)}% but a fair share is ${fair.toFixed(1)}%. Each slice must be within ${pctTol().toFixed(1)}%.`;
     const title = !ok ? (bad.frac > 1 / L.n ? 'Someone got too much!' : 'Not quite fair') : stars === 3 ? (worst < 0.02 ? 'Perfectly fair!' : 'Great slicing!') : stars === 2 ? 'Nicely done' : 'Fair enough';
     $('foot').textContent = ok ? 'Fair shares for everyone!' : 'Uneven slices. Try again!';
@@ -871,7 +877,7 @@
         for (const o of obstacles) drawObstacle(ctx, o, o === hitObs);
         for (const c of cuts) {
           const pr = Math.min(1, (now - c.t0) / 140);
-          const al = L.blind && state === 'play' ? 1 - smooth((now - c.t0 - 450) / 350) : 1;
+          const al = L.blind && state === 'play' ? 1 - smooth((now - c.t0 - 900) / 500) : 1;
           cutLine(ctx, c.v, pr, al);
         }
         if (hintOn && state === 'play') guides(ctx);

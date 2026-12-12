@@ -206,7 +206,7 @@ export default function DeveloperApp() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar */}
         <header className="z-10 border-b border-(--d-line) bg-(--d-card)/85 backdrop-blur">
-          <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2 px-5 py-2.5 lg:px-8">
+          <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-2.5 sm:px-5 lg:px-8">
             <div className="min-w-0 flex-1">
               {crumb && (
                 <button type="button" onClick={() => go(crumb.hash)} className="text-xs text-(--d-sub) hover:text-(--d-ink)">
@@ -215,13 +215,13 @@ export default function DeveloperApp() {
               )}
               <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
               {showRange && auth.state === "admin" && today && (
-                <p className="text-xs text-(--d-faint)">
+                <p className="truncate text-xs text-(--d-faint)">
                   {days === 1 ? longDay(today) : `${fmtDay(from)} – ${fmtDay(today)}`} · UTC days
                 </p>
               )}
             </div>
             {showRange && auth.state === "admin" && (
-              <div role="radiogroup" aria-label="Date range" className="flex rounded-lg bg-(--d-hover) p-0.5 ring-1 ring-(--d-line)">
+              <div role="radiogroup" aria-label="Date range" className="order-last flex w-full rounded-lg bg-(--d-hover) p-0.5 ring-1 ring-(--d-line) sm:order-none sm:w-auto">
                 {RANGES.map(([d, label]) => (
                   <button
                     key={d}
@@ -229,30 +229,32 @@ export default function DeveloperApp() {
                     role="radio"
                     aria-checked={days === d}
                     onClick={() => pickDays(d)}
-                    className={`rounded-md px-3 py-1.5 text-[13px] font-medium transition ${days === d ? "bg-(--d-card) text-(--d-ink) shadow-sm ring-1 ring-(--d-line)" : "text-(--d-sub) hover:text-(--d-ink)"}`}
+                    className={`flex-1 rounded-md px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition sm:flex-none ${days === d ? "bg-(--d-card) text-(--d-ink) shadow-sm ring-1 ring-(--d-line)" : "text-(--d-sub) hover:text-(--d-ink)"}`}
                   >
                     {label}
                   </button>
                 ))}
               </div>
             )}
-            {analytics && auth.state === "admin" && (
-              <button
-                type="button"
-                onClick={() => setStamp((s) => s + 1)}
-                title="Refresh"
-                aria-label="Refresh"
-                className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)"
-              >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={busy ? "animate-spin" : ""}>
-                  <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
-                </svg>
-              </button>
-            )}
-            <ThemeToggle size={16} className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)" />
+            <div className="flex shrink-0 items-center gap-2">
+              {analytics && auth.state === "admin" && (
+                <button
+                  type="button"
+                  onClick={() => setStamp((s) => s + 1)}
+                  title="Refresh"
+                  aria-label="Refresh"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)"
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={busy ? "animate-spin" : ""}>
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+                  </svg>
+                </button>
+              )}
+              <ThemeToggle size={16} className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)" />
+            </div>
           </div>
           {/* Tabs for small screens */}
-          <nav className="flex gap-1 overflow-x-auto px-4 pb-2 lg:hidden" aria-label="Dashboard">
+          <nav className="flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:hidden" aria-label="Dashboard">
             {TABS.map((t) => (
               <a
                 key={t}

@@ -61,6 +61,19 @@ const PEPPER_BODY = "M -40 -18 C -46 12 -40 36 -22 42 C -12 46 -6 38 0 44 C 6 38
 const POTATO_BODY = "M -44 -4 C -46 -28 -22 -40 4 -38 C 30 -36 48 -22 46 4 C 44 28 26 42 0 42 C -26 42 -42 22 -44 -4 Z";
 const CABBAGE_OUTER = "M -48 2 C -52 -20 -40 -36 -26 -32 C -20 -46 20 -46 26 -32 C 40 -36 52 -20 48 2 C 54 24 40 46 20 46 C 10 54 -10 54 -20 46 C -40 46 -54 24 -48 2 Z";
 const CABBAGE_VEINS = "M 0 -32 Q -6 4 0 40 M 0 -4 Q -14 -12 -26 -8 M 0 -4 Q 14 -12 26 -8 M 0 18 Q -16 14 -28 20 M 0 18 Q 16 14 28 20";
+/** A pattypan squash: a slightly flat disc with ten scallops round the edge, and the creases between them. */
+const PATTYPAN_BODY = (() => {
+  const n = 10;
+  const at = (a: number, r: number) => `${(Math.sin(a) * r).toFixed(1)} ${(3 - Math.cos(a) * r * 0.93).toFixed(1)}`;
+  let d = `M ${at(0, 37)}`;
+  for (let i = 0; i < n; i++) d += ` Q ${at(((i + 0.5) * 2 * Math.PI) / n, 47)} ${at(((i + 1) * 2 * Math.PI) / n, 37)}`;
+  return `${d} Z`;
+})();
+const PATTYPAN_CREASES = Array.from({ length: 10 }, (_, i) => {
+  const a = (i * 2 * Math.PI) / 10;
+  const p = (r: number) => `${(Math.sin(a) * r).toFixed(1)} ${(3 - Math.cos(a) * r * 0.93).toFixed(1)}`;
+  return `M ${p(29)} L ${p(36)}`;
+}).join(" ");
 const FLORETS = (fill: string, inner: string) =>
   `<g fill="${fill}"><circle cx="-26" cy="-8" r="19"/><circle cx="26" cy="-8" r="19"/><circle cx="-12" cy="-28" r="17"/><circle cx="14" cy="-28" r="17"/><circle cx="-24" cy="16" r="19"/><circle cx="24" cy="16" r="19"/><circle cx="0" cy="22" r="19"/></g><circle cx="0" cy="-1" r="30" fill="${inner}" stroke="none"/>`;
 const ribs = (outer: string, mid: string, core: string, ry: number) =>
@@ -109,17 +122,18 @@ ${shine("M -38 2 A 36 36 0 0 1 -28 -16", 5, 0.95)}
 ${blush(27)}${happy(19)}<path d="M-4 25 Q0 31 4 25 Z" fill="#9a2236" stroke-width="2.2"/>`,
   },
   {
-    name: "Brussels sprout",
-    cx: 0, cy: 0, R: 38,
-    colors: ["#dcf7b8", "#8fd45a", "#5aa832"],
-    svg: `<path d="M -8 34 L -7 42 L 7 42 L 8 34" fill="#f3f0c8"/>
-<circle cx="0" cy="0" r="38" fill="#8fd45a"/>
-<path d="M 28 -22 C 44 2 32 32 4 38 C 28 28 36 4 28 -22 Z" fill="#6fbe3e" stroke="none"/>
-<path d="M -36 -10 C -20 -2 -12 18 -14 34 M 36 -10 C 20 -2 12 18 14 34 M -24 -30 C -8 -18 8 -18 24 -30" fill="none" stroke="#5aa832" stroke-width="2.4"/>
-<path d="M -12 -36 C -6 -46 6 -46 12 -36 C 6 -32 -6 -32 -12 -36 Z" fill="#a8e070" stroke-width="2.6"/>
-<circle cx="0" cy="0" r="38" fill="none"/>
-${shine("M -30 -2 A 30 30 0 0 1 -26 -16")}
-${eyes(8, { dx: 11 })}${catMouth(15)}`,
+    name: "Pattypan squash",
+    cx: 0, cy: 3, R: 40,
+    colors: ["#fff6c2", "#ffe14a", "#f2bf1a"],
+    svg: `<path d="${PATTYPAN_BODY}" fill="#ffe14a"/>
+<path d="M 32 -16 C 46 4 40 30 6 38 C 30 28 40 6 32 -16 Z" fill="#f5c823" stroke="none"/>
+<path d="${PATTYPAN_CREASES}" fill="none" stroke="#e9b416" stroke-width="2.2"/>
+<path d="${PATTYPAN_BODY}" fill="none"/>
+<path d="M -4 -30 L -4 -42 C -4 -47 4 -47 4 -42 L 4 -30 Z" fill="#6cbf45"/>
+<path d="M 4 -41 C 10 -50 21 -49 21 -42 C 18 -37 11 -40 5 -38" fill="#5cb444"/>
+<path d="M -16 -30 Q -8 -37 0 -32 Q 8 -37 16 -30 Q 8 -26 0 -28 Q -8 -26 -16 -30 Z" fill="#7ccd47"/>
+${shine("M -32 -2 A 32 30 0 0 1 -20 -21")}${dot(-33, 9, 2.5)}
+${eyes(6, { dx: 12, blush: "#ff9a4a", blushOp: 0.5 })}${tongue(13)}`,
   },
   {
     name: "Red onion",

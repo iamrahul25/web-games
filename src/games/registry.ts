@@ -16,17 +16,6 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
-    slug: "snapfit",
-    title: "Snapfit",
-    tagline: "Slide the blocks. Snap the pictures.",
-    description:
-      "A sliding picture puzzle: every picture is cut into pieces and scattered across colourful blocks. Slide the blocks through the gaps, line the pieces up and watch each picture snap together. Plan around arrow, bolted and frozen blocks before the timer runs out. 30 levels.",
-    tags: ["Puzzle", "Brain", "Relaxing"],
-    status: "live",
-    accent: "from-violet-400 via-indigo-500 to-sky-500",
-    levels: 30,
-  },
-  {
     slug: "dig-drop",
     title: "Dig & Drop",
     tagline: "Dig the sand. Sort the balls.",
@@ -36,17 +25,6 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-amber-300 via-orange-400 to-rose-500",
     levels: 20,
-  },
-  {
-    slug: "ringlet",
-    title: "Ringlet",
-    tagline: "Twist the rings. Set them free.",
-    description:
-      "A ring-twisting release puzzle: tap rings to turn them, slip every clasp into a gap and watch the freed rings float away. Plan around full rings, bolts, ice, backward turners and twin rings within the move limit. 30 levels.",
-    tags: ["Puzzle", "Brain", "Relaxing"],
-    status: "live",
-    accent: "from-pink-300 via-fuchsia-400 to-violet-500",
-    levels: 30,
   },
   {
     slug: "pipe-bloom",
@@ -332,6 +310,28 @@ export const GAMES: GameEntry[] = [
     tags: ["Casual", "Physics", "Relaxing"],
     status: "live",
     accent: "from-amber-400 via-orange-500 to-rose-500",
+  },
+  {
+    slug: "snapfit",
+    title: "Snapfit",
+    tagline: "Slide the blocks. Snap the pictures.",
+    description:
+      "A sliding picture puzzle: every picture is cut into pieces and scattered across colourful blocks. Slide the blocks through the gaps, line the pieces up and watch each picture snap together. Plan around arrow, bolted and frozen blocks before the timer runs out. 30 levels.",
+    tags: ["Puzzle", "Brain", "Relaxing"],
+    status: "live",
+    accent: "from-violet-400 via-indigo-500 to-sky-500",
+    levels: 30,
+  },
+  {
+    slug: "ringlet",
+    title: "Ringlet",
+    tagline: "Twist the rings. Set them free.",
+    description:
+      "A ring-twisting release puzzle: tap rings to turn them, slip every clasp into a gap and watch the freed rings float away. Plan around full rings, bolts, ice, backward turners and twin rings within the move limit. 30 levels.",
+    tags: ["Puzzle", "Brain", "Relaxing"],
+    status: "live",
+    accent: "from-pink-300 via-fuchsia-400 to-violet-500",
+    levels: 30,
   },
   {
     slug: "coming-soon-2",

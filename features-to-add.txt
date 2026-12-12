@@ -6,6 +6,15 @@ using like or most played, or most difficult, or most easy (sorting we can add).
 Default we can keep most played (based on time data)
 Rate the game -> 1 to  (Rate the game will be just fine as it will take like and dislike both at once) 
 Comment and feedback section in that game, or level add it, making more interactive. 
+Can add IQ level on each game and sorting based on iq level. (Later -> As complicate the things) 
+
+1.1 -> Fix Brick beach game -> Speed of the ball is the best in the current game. 
+Rest level and refence take from the block-brick created on github. 
+And add all those levels. 
+
+1.2 -> We can add connect the dots -> From the -> Connect the dot's repo -> All obstacles and 
+100 levels for now will be fine, which covers. No obtacles, 1 obstacle, 2, 3, 4......7. 
+
 
 2. First home screen -> UI and animation need to be fixed so that user will actuall see, 
 what actually inside the game -> Add the real level of any as animation may be or short 

@@ -169,10 +169,10 @@ export function PlayerDetailView({ anonId, stamp, go, setBusy }: ViewProps & { a
     <div className="space-y-5">
       <section className="dash-card flex flex-wrap items-center gap-5 p-5">
         <Avatar p={data} size={56} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-48">
           <h2 className="text-xl font-semibold">{data.user?.name || guestName(data.anonId)}</h2>
           <p className="mt-0.5 text-sm text-(--d-sub)">{data.user ? data.user.email : "Guest: never signed in"}</p>
-          <p className="mt-1 font-mono text-xs text-(--d-faint)">{data.anonId}</p>
+          <p className="mt-1 font-mono text-xs break-all text-(--d-faint)">{data.anonId}</p>
           {data.profileId ? (
             <a
               href={`/player/${data.profileId}`}
@@ -189,7 +189,7 @@ export function PlayerDetailView({ anonId, stamp, go, setBusy }: ViewProps & { a
             data.user && <p className="mt-2 text-xs text-(--d-faint)">No synced profile yet</p>
           )}
         </div>
-        <dl className="grid grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-4">
+        <dl className="grid w-full grid-cols-2 gap-x-8 gap-y-3 sm:w-auto sm:grid-cols-4">
           {(
             [
               ["First seen", first ? day(first) : "–"],
