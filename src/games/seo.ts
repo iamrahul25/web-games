@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "sticker-slide": {
+    kind: "sliding picture tile puzzle",
+    intro: [
+      "Sticker Slide is a sliding tile puzzle with a sticker book to fill. Each level is a cute sticker, a honey bear, a sprinkle donut, a sea turtle or a baby dragon, cut into numbered tiles and shuffled on the board. Slide a tile into an empty slot next to it, and keep going until every tile sits in the slot with its own number.",
+      "The boards grow from a tiny two-by-two warm-up to six-by-six puzzles in odd shapes. Spare parking slots outside the picture give you room to shuffle, frozen tiles never move, rail tiles only slide one way, and in the last chapter some tiles have no number at all, so you match them by the picture. Every level is scrambled with legal moves and solved by a computer to set its three-star target.",
+    ],
+    features: [
+      "50 levels in five chapters: Cozy Critters, Sweet Treats, Garden Party, Ocean Dreams and Dreamland",
+      "Fifty hand-drawn cute stickers to collect in your sticker book",
+      "Tap or drag tiles; tap a tile further down a line to push the whole row",
+      "Shaped boards, spare parking slots, frozen tiles, rail tiles and tiles without numbers",
+      "Undo, restart, hold-to-peek at the finished picture, and hints that show the next best move",
+      "Three stars for finishing near the best possible move count, and a music box tune",
+    ],
+    tips: [
+      "Finish the top row first, then the left column, and work your way towards the bottom-right corner.",
+      "Park a tile in a spare + slot to free up a stuck corner, but bring it back: the sticker is not done until every spare slot is empty.",
+      "A rail tile can only slide along its arrows, so plan the other tiles around it.",
+      "On the last chapter, hold Peek to see where a tile without a number belongs.",
+      "Hints are limited. Earn a new one every time you get three stars on a level.",
+    ],
+    faq: [
+      { q: "What kind of game is Sticker Slide?", a: "It is a sliding tile puzzle, like the classic 15 puzzle, with picture tiles, shaped boards and a sticker book to collect." },
+      { q: "Can every level be solved?", a: "Yes. Every level is scrambled only with legal moves from the finished picture and then solved by a computer to set its par." },
+    ],
+  },
+
   tiltwood: {
     kind: "3D tilt maze marble game",
     intro: [

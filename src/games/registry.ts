@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "sticker-slide",
+    title: "Sticker Slide",
+    tagline: "Slide the tiles. Collect the stickers.",
+    description:
+      "A sliding picture puzzle with cute stickers: slide numbered tiles into their slots to finish each picture and add it to your sticker book. Shaped boards, spare parking slots, frozen tiles, rail tiles and tiles without numbers across five chapters. 50 levels from easy to very hard.",
+    tags: ["Puzzle", "Brain", "Relaxing"],
+    status: "live",
+    accent: "from-pink-300 via-rose-400 to-fuchsia-500",
+    levels: 50,
+  },
+  {
     slug: "tiltwood",
     title: "Tiltwood",
     tagline: "Tilt the board. Roll the marble home.",

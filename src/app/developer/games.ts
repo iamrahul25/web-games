@@ -37,4 +37,5 @@ export const GAMES: DevGame[] = [
   { slug: "ringlet", title: "Ringlet", key: "ringlet-v1" },
   { slug: "snapfit", title: "Snapfit", key: "snapfit-v1" },
   { slug: "tiltwood", title: "Tiltwood", key: "tiltwood-v1" },
+  { slug: "sticker-slide", title: "Sticker Slide", key: "sticker-slide-v1" },
 ];

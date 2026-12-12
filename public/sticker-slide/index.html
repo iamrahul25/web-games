@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#db2777,#f9a8d4);--g-accent-fg:light-dark(#ffffff,#3b0820);--g-accent-soft:light-dark(#fce7f3,#3b1428)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sticker Slide</title>
+<meta name="description" content="Sticker Slide is a sliding picture puzzle with 50 levels. Slide the numbered tiles into their slots to finish each cute sticker, park tiles in spare slots, work around frozen tiles and rails, and fill your sticker book.">
+<link rel="stylesheet" href="/shared/gshell.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Sticker Slide</b><i></i><span>Level 1 of 50</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Honey Bear</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Moves</span><b id="moves">0</b></div>
+      <div class="gs-chip" id="goalChip" title="Finish in this many moves or fewer for three stars"><span>3★ in</span><b id="goal">0</b></div>
+      <div class="gs-chip"><span>Time</span><b id="time">0:00</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Slide each tile into the slot with its number to finish the sticker.</p>
+  </header>
+
+  <section class="stage gs-stage" id="stage" data-ch="0">
+    <div class="ss-deco" aria-hidden="true"></div>
+    <div class="ss-board" id="board" role="group" aria-label="Sliding picture board"></div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+    <div class="ss-banner" id="banner" hidden></div>
+    <div class="ss-cheer" id="cheer" aria-live="polite"></div>
+    <div class="ss-start" id="startCard" hidden>
+      <div class="ss-start-card">
+        <div class="ss-logo" id="logo" aria-hidden="true"></div>
+        <h2>Sticker Slide</h2>
+        <p id="startSub">Slide the tiles. Finish the sticker. Fill your book.</p>
+        <button class="primary" id="bGo" type="button">Play</button>
+        <small id="startHint">50 stickers to collect, from easy to very tricky.</small>
+      </div>
+    </div>
+  </section>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><circle cx="12" cy="8.5" r="2"/></svg>Book</button>
+    <button class="btn" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+    <button class="btn" id="bRetry" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Restart</button>
+    <button class="btn" id="bPeek" type="button" aria-label="Hold to peek at the finished picture"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Peek</button>
+    <button class="btn" id="bHint" type="button"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Hint<sup id="hintN">5</sup></button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end">
+    <div class="kicker" id="endKicker">Level 1</div>
+    <h2 id="endTitle">Sticker get!</h2>
+    <div class="ss-prize" id="endPic"></div>
+    <div class="stars" id="endStars"></div>
+    <p id="endNote"></p>
+    <p class="ss-unlock" id="endExtra" hidden></p>
+    <div class="row">
+      <button class="secondary" id="bAgain" type="button">Replay</button>
+      <button class="primary" id="bNext" type="button">Next level</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card ss-book">
+    <div class="head"><h2>Sticker Book</h2><button class="ib" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="levelGroups"></div>
+    <p class="note" id="totalStars"></p>
+    <div class="ss-set">
+      <label class="ss-toggle"><input type="checkbox" id="musicToggle" checked><span>Music box tune</span></label>    </div>
+  </div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
