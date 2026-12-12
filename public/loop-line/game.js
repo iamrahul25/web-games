@@ -79,6 +79,7 @@
 
   function load(i) {
     idx = i; lv = LEVELS[i];
+    GS.level(lv.id);
     raw = lv.trains.map(() => null); tracks = raw.slice(); undo = [];
     mode = 'edit'; t = 0; hints = 0; ghost = -1; drawing = null; crash = null; particles = []; arrived = lv.trains.map(() => false);
     clearTimeout(endTimer);
@@ -216,7 +217,7 @@
     t += step;
     const hit = E.collide(lv, tracks, t0, t, 1 / 120);
     if (hit) {
-      t = hit.t; crash = hit; mode = 'crash';
+      t = hit.t; crash = hit; mode = 'crash'; GS.fail('crash');
       sfx.crash(); shake = 14;
       if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
       for (let i = 0; i < 40; i++) {
@@ -246,6 +247,7 @@
       }
       const s = starsFor(total());
       prog.stars[lv.id] = Math.max(prog.stars[lv.id] || 0, s);
+      GS.win(s);
       prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, lv.id + 1));
       save();
       ui();
@@ -532,7 +534,7 @@
       pick = worst;
       pushUndo(); raw[pick] = null; tracks[pick] = null;
     }
-    ghost = pick; hints++;
+    GS.hint(); ghost = pick; hints++;
     sfx.tap();
     toast(`Hint: trace the dashed ${COLORS[pick].name} track.`);
     ui();

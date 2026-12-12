@@ -310,6 +310,7 @@
   function load(id) {
     clearTimeout(endTimer);
     levelId = id; L = LV[id - 1];
+    GS.level(id);
     st = E.init(L);
     vis.clear(); parts = []; flyers = []; orderFly = []; ghosts = []; timers = []; lidAnim = {}; grillPop = {}; plateBump = {};
     drag = null; sel = null; hover = -1; hintMove = null;
@@ -650,6 +651,7 @@
   function finish(win) {
     if (phase === 'over') return;
     phase = 'over'; sizzle(false);
+    if (!win) GS.fail('time_up');
     $('redpulse').classList.remove('on');
     const card = $('endCard'); card.classList.toggle('lose', !win);
     $('endKicker').textContent = 'Level ' + levelId + (L.hard ? ' · Hard' : '');
@@ -660,6 +662,7 @@
       const stars = frac >= 0.4 ? 3 : frac >= 0.15 ? 2 : 1;
       const first3 = (prog.stars[levelId] || 0) < 3 && stars === 3;
       prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
+      GS.win(stars);
       prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
       // Reward: one helper per win (rotating), plus one more for a first 3-star clear.
       const unlockedB = Object.keys(BOOSTERS).filter((b) => BOOSTERS[b] <= levelId + 1);
@@ -694,6 +697,7 @@
   const ART_FULL = `<svg class="fail" viewBox="0 0 96 70"><rect x="6" y="14" width="84" height="48" rx="8" fill="#4f535c" stroke="#17181c" stroke-width="3"/><rect x="12" y="20" width="72" height="36" rx="5" fill="#b8360c"/>${[24, 40, 56, 72].map((x, i) => `<rect x="${x - 6}" y="${8 + (i % 2) * 3}" width="12" height="44" rx="6" fill="${['#c8452c', '#ffd23a', '#5b97d6', '#ff8a4c'][i]}" stroke="#3a1a0c" stroke-width="2.4"/>`).join('')}<path d="M48 0l3 6h-6z" fill="#ff3b2f"/></svg>`;
   function outOfRoom() {
     phase = 'stuck';
+    GS.fail('stuck');
     const card = $('endCard'); card.classList.add('lose');
     $('endKicker').textContent = 'Level ' + levelId;
     $('endTitle').textContent = 'No room left!';

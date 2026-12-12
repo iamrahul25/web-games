@@ -123,6 +123,7 @@
 
   function load(id) {
     levelId = id; L = LEVELS[id - 1];
+    GS.level(id);
     grid = build(L);
     total = 0; keyCells = [];
     for (let i = 0; i < grid.length; i++) { if (grid[i] === BRICK || grid[i] === KEYB) total++; if (grid[i] === KEYB) keyCells.push(i); }
@@ -309,7 +310,7 @@
 
   function loseLife() {
     lives--; sfx.lose(); shake = 8; hud();
-    if (lives <= 0) { state = 'lost'; setTimeout(() => showEnd(false), 900); return; }
+    if (lives <= 0) { state = 'lost'; GS.fail('out_of_balls'); setTimeout(() => showEnd(false), 900); return; }
     toast(lives === 1 ? 'Last ball!' : `${lives} balls left`);
     newBall(); state = 'ready';
   }
@@ -318,6 +319,7 @@
     for (let k = 0; k < 120; k++) parts.push({ x: Math.random() * W, y: -10 - Math.random() * 200, vx: (Math.random() - 0.5) * 80, vy: 120 + Math.random() * 200, t: 0, life: 3, s: 4 + Math.random() * 4, c: ['#ffd23f', '#ff6b81', '#7aa2ff', '#5bd06a', col][k % 5], conf: true, rot: Math.random() * 6 });
     const stars = lives >= 3 ? 3 : lives === 2 ? 2 : 1;
     prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
+    GS.win(stars);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
     save();
     setTimeout(() => showEnd(true, stars), 1600);

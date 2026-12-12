@@ -58,6 +58,7 @@
 
   function load(i) {
     i = Math.max(0, Math.min(TOTAL - 1, i));
+  GS.level(i + 1);
     L = E.build(i);
     moves = 0; hist = []; hints = 0; won = false; prevLoose = null;
     prog.last = i; save();
@@ -157,7 +158,7 @@
       for (k = 1; k < 4; k++) if (E.rotMask(t.base, t.rot + k) === t.base && E.rotMask(o.base, o.rot + k) === o.base) break;
       spin(i, k); spin(t.twin, k);
     } else { k = E.turnsToSolve(t.base, t.rot); spin(i, k); }
-    hist.push([i, k]); moves++; hints++;
+    GS.hint(); hist.push([i, k]); moves++; hints++;
     [i, t.twin].forEach((j) => { if (j >= 0) { const el = tileEls[j]; el.classList.remove('hinted'); void el.offsetWidth; el.classList.add('hinted'); } });
     tone(1047, 0.3, 'sine', 0.07); tone(1568, 0.3, 'sine', 0.04, 0.08);
     hud(true); setTimeout(refresh, 200);
@@ -176,6 +177,7 @@
     setTimeout(() => flakes(r), 300);
     const s = stars(), i = L.index;
     prog.stars[i] = Math.max(prog.stars[i] || 0, s);
+    GS.win(s, { moves });
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, i + 2));
     save();
     setTimeout(() => {

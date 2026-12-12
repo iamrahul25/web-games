@@ -203,6 +203,7 @@
   function loadLevel(i) {
     introTimers.forEach(clearTimeout); introTimers = [];
     li = clamp(i, 0, TOTAL - 1); L = LV[li]; C = L.cols; R = L.rows; N = C * R;
+    GS.level(li + 1);
     board = Array.from({ length: N }, (_, k) => k); pos = board.slice();
     moves = 0; secs = 0; started = false; hintsLeft = 3; hint = null; sel = null; drag = null; phase = 'intro';
     prog.last = li + 1; save();
@@ -452,7 +453,7 @@
     if (!hintsLeft) { banner('No hints left for this picture.'); return; }
     const h = findHint();
     if (!h) return;
-    hintsLeft--; setSel(null);
+    GS.hint(); hintsLeft--; setSel(null);
     hint = h; showHint(h); SFX.hint(); hud();
   }
 
@@ -462,6 +463,7 @@
     phase = 'won'; setSel(null); clearHint(); hud();
     const stars = starsFor(), n = li + 1;
     prog.stars[n] = Math.max(prog.stars[n] || 0, stars);
+    GS.win(stars, { moves });
     prog.best[n] = Math.min(prog.best[n] || Infinity, moves);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, n + 1));
     save();

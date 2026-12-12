@@ -107,6 +107,7 @@
 
   function load(id) {
     levelId = id; L = LEVELS[id - 1];
+    GS.level(id);
     input = ''; mistakes = 0; hints = 0; solved = false; wrongTips = {};
     document.body.dataset.theme = L.th;
     $('endSheet').hidden = true;
@@ -207,7 +208,7 @@
   function hint() {
     if (solved || hints >= L.icons.length) return;
     // reveal pictures in the order they can be solved
-    const t = hints++;
+    GS.hint(); const t = hints++;
     sfx.hint();
     const chip = document.createElement('span');
     chip.innerHTML = `${pic(L.icons[t])}= ${L.u[t]}`;
@@ -229,6 +230,7 @@
     setTimeout(confetti, 250);
     const stars = hints === 0 && mistakes <= 1 ? 3 : hints <= 1 && mistakes <= 3 ? 2 : 1;
     prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
+    GS.win(stars);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
     save();
     setTimeout(() => showEnd(stars), 1300);

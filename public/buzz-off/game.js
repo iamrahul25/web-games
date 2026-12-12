@@ -586,6 +586,7 @@
 
   // ======================= level flow =======================
   function load(id, withHint = false) {
+    GS.level(id);
     levelId = id; L = LEVELS[id - 1];
     seed = (Math.random() * 1e9) | 0;
     sim = E.create(L, seed);
@@ -624,6 +625,7 @@
   function showEnd() {
     endShown = true;
     const won = sim.state === 'won';
+    if (!won) GS.fail('swarm');
     const card = $('endSheet').querySelector('.card');
     card.classList.toggle('fail', !won);
     $('endKicker').textContent = `Level ${levelId} · ${L.name}`;
@@ -631,6 +633,7 @@
     if (won) {
       s = stars();
       prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, s);
+      GS.win(s);
       prog.best[levelId] = Math.min(prog.best[levelId] ?? 999, Math.round((inkUsed / L.ink) * 100));
       prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
       save();

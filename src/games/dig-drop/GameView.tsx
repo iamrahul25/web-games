@@ -10,6 +10,7 @@ import { Game, starsFor } from "./engine/game";
 import type { LevelDef, Point } from "./engine/types";
 import { Renderer } from "./renderer";
 import { DIG_DROP_ACCENT } from "./theme";
+import { levelFail } from "@/lib/telemetry";
 
 interface Props {
   level: LevelDef;
@@ -167,6 +168,7 @@ export default function GameView({ level, total, bestStars, muted, paused, onTog
             buzz([20, 40, 20, 40, 60]);
           } else if (e.type === "lost") {
             setLostReason(e.reason);
+            levelFail("dig-drop", game.level.id, e.reason === "wrongJar" ? "wrong_jar" : "out_of_sand");
             setStatus("lost");
             if (e.reason === "outOfSand") sfx.lose();
           }

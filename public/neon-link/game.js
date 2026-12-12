@@ -50,6 +50,7 @@
 
   function load(i) {
     idx = i; lv = LEVELS[i]; L = E.prepare(lv);
+    GS.level(lv.id);
     paths = lv.dots.map(() => []); undo = []; moves = 0; lastColor = -1; hints = 0; won = false; drag = null;
     particles = []; linkedPulse = lv.dots.map(() => 0);
     $('par').textContent = lv.dots.length;
@@ -210,6 +211,7 @@
     let stars = moves <= pairs ? 3 : moves <= pairs + Math.ceil(pairs / 2) ? 2 : 1;
     if (hints) stars = Math.min(stars, 2);
     prog.stars[lv.id] = Math.max(prog.stars[lv.id] || 0, stars);
+    GS.win(stars, { moves });
     prog.best[lv.id] = Math.min(prog.best[lv.id] || 999, moves);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, lv.id + 1));
     save();
@@ -382,7 +384,7 @@
     if (c < 0) return;
     undo.push(paths);
     paths = cutOthers(paths, c, lv.sol[c].slice());
-    hints++; moves++; lastColor = c;
+    GS.hint(); hints++; moves++; lastColor = c;
     linkedPulse[c] = 1; burst(lv.sol[c][0], c); burst(lv.sol[c][lv.sol[c].length - 1], c);
     sfx.link(c);
     toast(`Hint: the ${E.NAMES[c % E.NAMES.length]} line goes like this.`);

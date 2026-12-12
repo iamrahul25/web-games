@@ -6,7 +6,7 @@ import { ACCENTS } from "@/components/game/accents";
 import { BestChip, BoardFit, GameShell, ShellButton, ShellMeter, StatChip, TimedWinSheet } from "@/components/game/GameShell";
 import { UndoIcon, useClock } from "@/components/game/kit";
 import { IconBulb, IconGrid, IconRestart, IconSound } from "@/components/icons";
-import { track } from "@/lib/analytics";
+import { hintUsed } from "@/lib/telemetry";
 import { formatTime, starsFor } from "@/lib/level-progress";
 import { sfx } from "./audio";
 import Board from "./Board";
@@ -138,7 +138,7 @@ export default function ParcelGame({ level, total, bestMs, bestStars, muted, onT
     const order = level.clues.map((_, k) => k).sort((a, b) => level.solution[a][2] * level.solution[a][3] - level.solution[b][2] * level.solution[b][3]);
     const k = wrong >= 0 ? wrong : order.find((j) => !placed[j]) ?? -1;
     if (k < 0) return;
-    track("hint_used", { game: "parcel", level: level.id });
+    hintUsed("parcel", level.id);
     setUsedHint(true);
     const r = level.solution[k];
     const next = placed.map((p, j) => (j === k ? r : p && overlaps(p, r) ? null : p));

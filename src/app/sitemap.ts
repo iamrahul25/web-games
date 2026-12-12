@@ -21,5 +21,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
       images: [`${SITE.url}/games/${g.slug}/opengraph-image`],
     })),
+    ...["privacy", "terms"].map((page) => ({
+      url: `${SITE.url}/${page}`,
+      lastModified: new Date("2026-12-12"),
+      changeFrequency: "yearly" as const,
+      priority: 0.2,
+    })),
   ];
 }

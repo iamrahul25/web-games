@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { GameShell, LevelSheet, ShellButton } from "@/components/game/GameShell";
 import { IconBulb, IconGrid, IconRestart, IconSound } from "@/components/icons";
-import { track } from "@/lib/analytics";
+import { levelStart, levelWin } from "@/lib/telemetry";
 import { loadUnlockAll } from "@/lib/dev-mode";
 import { sfx } from "./audio";
 import { LEVELS } from "./engine/levels";
@@ -33,7 +33,7 @@ export default function DigDropApp() {
     setDevUnlock(loadUnlockAll());
     setLevelId(start);
     /* eslint-enable react-hooks/set-state-in-effect */
-    track("level_started", { game: "dig-drop", level: start });
+    levelStart("dig-drop", start);
   }, []);
 
   const toggleMute = useCallback(() => {
@@ -55,11 +55,11 @@ export default function DigDropApp() {
     setSheet(false);
     setAttempt((a) => ({ n: a.n + 1, hint: false }));
     setLevelId(id);
-    track("level_started", { game: "dig-drop", level: id });
+    levelStart("dig-drop", id);
   };
   const restart = useCallback(
     (hint: boolean) => {
-      track("level_restarted", { game: "dig-drop", level: levelId, hint });
+      if (levelId) levelStart("dig-drop", levelId);
       setAttempt((a) => ({ n: a.n + 1, hint }));
     },
     [levelId],
@@ -86,7 +86,7 @@ export default function DigDropApp() {
           onLevels={openSheet}
           onNext={() => open(Math.min(LEVELS.length, level.id + 1))}
           onWin={(stars) => {
-            track("level_won", { game: "dig-drop", level: level.id, stars });
+            levelWin("dig-drop", level.id, { stars });
             setProgress((p) => saveStars(p, level.id, stars));
           }}
         />

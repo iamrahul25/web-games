@@ -1,0 +1,228 @@
+/*
+ * Analytics dashboard colours. Chart colours are validated (dataviz validate_palette.js) against the card surface
+ * in each mode: categorical slots 1-4 pass CVD and normal-vision separation; the star ramp passes as ordinal.
+ * Light-mode slots 2-4 sit under 3:1 contrast, so every chart also has value labels or a table view.
+ */
+.dash {
+  color-scheme: light;
+  --d-page: #f4f5f7;
+  --d-card: #ffffff;
+  --d-line: #e5e6ea;
+  --d-grid: #ececef;
+  --d-axis: #c2c2c2;
+  --d-hover: #f1f3f6;
+  --d-side: #fbfbfc;
+  --d-ink: #16161b;
+  --d-sub: #5d5d68;
+  --d-faint: #8b8b96;
+  --d-accent: #1072ed;
+  --d-accent-wash: rgba(16, 114, 237, 0.09);
+  --c-1: #257de0;
+  --c-2: #f47230;
+  --c-3: #00b894;
+  --c-4: #f2a600;
+  --c-1-wash: rgba(37, 125, 224, 0.1);
+  --c-star1: #84b9f3;
+  --c-star2: #257de0;
+  --c-star3: #0f4a96;
+  --seq-0: #f0f1f4;
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #6aabf1;
+  --seq-4: #338ced;
+  --seq-5: #1b64be;
+  --seq-6: #0f4a96;
+  --spark: #a3a7b0;
+  --good-text: #006c10;
+  --bad-text: #b8282a;
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .dash {
+    color-scheme: dark;
+    --d-page: #0a0a0b;
+    --d-card: #141418;
+    --d-line: #25252b;
+    --d-grid: #24242a;
+    --d-axis: #474747;
+    --d-hover: #1c1c21;
+    --d-side: #0f0f12;
+    --d-ink: #f2f2f4;
+    --d-sub: #a1a1aa;
+    --d-faint: #74747e;
+    --d-accent: #7db4ff;
+    --d-accent-wash: rgba(125, 180, 255, 0.12);
+    --c-1: #338ced;
+    --c-2: #e76624;
+    --c-3: #00a888;
+    --c-4: #d28e05;
+    --c-1-wash: rgba(51, 140, 237, 0.14);
+    --c-star1: #1757ac;
+    --c-star2: #338ced;
+    --c-star3: #9dc8f7;
+    --seq-0: #1c1c22;
+    --seq-1: #0e3d7e;
+    --seq-2: #1757ac;
+    --seq-3: #2370cd;
+    --seq-4: #338ced;
+    --seq-5: #6aabf1;
+    --seq-6: #9dc8f7;
+    --spark: #5a5d66;
+    --good-text: #53c556;
+    --bad-text: #f07a7a;
+    --shadow: none;
+  }
+}
+html[data-theme="dark"] .dash {
+  color-scheme: dark;
+  --d-page: #0a0a0b;
+  --d-card: #141418;
+  --d-line: #25252b;
+  --d-grid: #24242a;
+  --d-axis: #474747;
+  --d-hover: #1c1c21;
+  --d-side: #0f0f12;
+  --d-ink: #f2f2f4;
+  --d-sub: #a1a1aa;
+  --d-faint: #74747e;
+  --d-accent: #7db4ff;
+  --d-accent-wash: rgba(125, 180, 255, 0.12);
+  --c-1: #338ced;
+  --c-2: #e76624;
+  --c-3: #00a888;
+  --c-4: #d28e05;
+  --c-1-wash: rgba(51, 140, 237, 0.14);
+  --c-star1: #1757ac;
+  --c-star2: #338ced;
+  --c-star3: #9dc8f7;
+  --seq-0: #1c1c22;
+  --seq-1: #0e3d7e;
+  --seq-2: #1757ac;
+  --seq-3: #2370cd;
+  --seq-4: #338ced;
+  --seq-5: #6aabf1;
+  --seq-6: #9dc8f7;
+  --spark: #5a5d66;
+  --good-text: #53c556;
+  --bad-text: #f07a7a;
+  --shadow: none;
+}
+
+.dash .tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-card {
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+
+.dash-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--d-card);
+  font-weight: 500;
+  color: var(--d-sub);
+  font-size: 12px;
+  text-align: right;
+  padding: 10px 10px;
+  border-bottom: 1px solid var(--d-line);
+  white-space: nowrap;
+}
+.dash-table th:first-child,
+.dash-table td:first-child {
+  text-align: left;
+}
+.dash-table td {
+  padding: 9px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--d-line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dash-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.dash-table tbody tr.dash-row:hover td {
+  background: var(--d-hover);
+  cursor: pointer;
+}
+
+.dash-tip {
+  pointer-events: none;
+  position: absolute;
+  z-index: 20;
+  min-width: 140px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--d-card);
+  border: 1px solid var(--d-line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  font-size: 12px;
+  color: var(--d-ink);
+  white-space: nowrap;
+}
+
+@keyframes dash-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(10, 172, 35, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(10, 172, 35, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(10, 172, 35, 0);
+  }
+}
+.dash-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--good);
+  animation: dash-pulse 2s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-live-dot {
+    animation: none;
+  }
+}
+
+@keyframes dash-shimmer {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.dash-skeleton {
+  background: var(--d-hover);
+  border-radius: 8px;
+  animation: dash-shimmer 0.9s ease-in-out infinite alternate;
+}
+
+.dash-logo-dark {
+  display: none;
+}
+html[data-theme="dark"] .dash-logo-light {
+  display: none;
+}
+html[data-theme="dark"] .dash-logo-dark {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .dash-logo-light {
+    display: none;
+  }
+  html:not([data-theme="light"]) .dash-logo-dark {
+    display: block;
+  }
+}

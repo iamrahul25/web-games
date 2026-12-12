@@ -246,6 +246,7 @@
   function load(idx) {
     levelIdx = idx;
     level = LEVELS[idx];
+    GS.level(level.id);
     world = E.create(level, (Math.random() * 1e9) >>> 0);
     ended = false; endAt = 0; endKind = '';
     particles = []; starPop = []; happy = 0; shownFlowers = 0;
@@ -541,8 +542,10 @@
   function showEnd(kind) {
     const stars = world.stars.filter((s) => s.got).length;
     const won = kind === 'won';
+    if (!won) GS.fail(kind);
     if (won) {
       prog.stars[level.id] = Math.max(prog.stars[level.id] || 0, stars);
+      GS.win(stars);
       prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, level.id + 1));
       save();
     } else sfx.lose();

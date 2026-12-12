@@ -167,6 +167,7 @@
 
   function load(id) {
     levelId = id; lv = makeLevel(id);
+    GS.level(id);
     mistakes = 0; hints = 3; foundN = 0; done = false; t0 = performance.now();
     pics[0].innerHTML = sceneSVG(lv, false) + '<g class="marks"></g>';
     pics[1].innerHTML = sceneSVG(lv, true) + '<g class="marks"></g>';
@@ -257,7 +258,7 @@
       s.querySelector('.marks').appendChild(c); setTimeout(() => c.remove(), 3100);
     }
     prog.hintUsed = true;
-    lv.usedHints = (lv.usedHints || 0) + 1;
+    GS.hint(); lv.usedHints = (lv.usedHints || 0) + 1;
   };
 
   function win() {
@@ -266,6 +267,7 @@
     const used = lv.usedHints || 0;
     const stars = !used && mistakes <= 2 ? 3 : used <= 1 && mistakes <= 5 ? 2 : 1;
     prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
+    GS.win(stars, { ms: performance.now() - t0 });
     prog.best[levelId] = Math.min(prog.best[levelId] || 1e9, secs);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
     save(); hud();

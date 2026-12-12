@@ -6,7 +6,7 @@ import { ACCENTS } from "@/components/game/accents";
 import { BestChip, BoardFit, GameShell, ShellButton, StatChip, TimedWinSheet } from "@/components/game/GameShell";
 import { UndoIcon, useClock } from "@/components/game/kit";
 import { IconBulb, IconGrid, IconRestart, IconSound } from "@/components/icons";
-import { track } from "@/lib/analytics";
+import { hintUsed } from "@/lib/telemetry";
 import { formatTime, starsFor } from "@/lib/level-progress";
 import { sfx } from "./audio";
 import Board, { regionColor } from "./Board";
@@ -179,7 +179,7 @@ export default function WordwindGame({ level, total, bestMs, bestStars, muted, o
     if (!startedAt) setStartedAt(nowMs());
     const k = active && !solved.has(active.k) ? active.k : level.words.findIndex((_, i) => !solved.has(i));
     if (k < 0) return;
-    track("hint_used", { game: "wordwind", level: level.id });
+    hintUsed("wordwind", level.id);
     setUsedHint(true);
     const sol = level.words[k].path;
     const cur = active?.k === k ? active.path : [];

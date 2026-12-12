@@ -530,6 +530,7 @@
   function loadLevel(n) {
     clearTimers();
     li = clamp(n, 0, TOTAL - 1);
+    GS.level(li + 1);
     L = LV[li]; G = E.parse(L); st = E.init(G);
     hist = []; phase = 'play'; hintsLeft = 3; hintPiece = -1; cursor = -1; parts.length = 0;
     prog.last = li + 1; save();
@@ -641,7 +642,7 @@
       banner(hist.length ? 'No way out from here. Try Undo or Restart.' : 'Hmm, try turning a ring first.', 2200);
       return;
     }
-    hintsLeft--;
+    GS.hint(); hintsLeft--;
     hintPiece = r.path[0];
     SFX.hint();
     drawUI(); drawHud();
@@ -653,6 +654,7 @@
     const n = li + 1, moves = st.moves;
     const stars = moves <= L.par ? 3 : moves <= L.par + 1 ? 2 : 1;
     prog.stars[n] = Math.max(prog.stars[n] || 0, stars);
+    GS.win(stars, { moves });
     prog.best[n] = Math.min(prog.best[n] || 999, moves);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, n + 1));
     save();
@@ -682,6 +684,7 @@
   function fail() {
     if (phase !== 'play' || !E.left(st)) return;
     phase = 'fail';
+    GS.fail('out_of_moves');
     SFX.fail();
     for (let i = 0; i < G.n; i++) if (st.alive[i]) V[i].shake = performance.now() + i * 15;
     later(650, () => {

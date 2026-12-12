@@ -243,6 +243,7 @@
   // ======================= level =======================
   function loadLevel(i) {
     li = clamp(i, 0, TOTAL - 1); L = LV[li]; G = E.parse(L); st = E.init(G);
+    GS.level(li + 1);
     hist = []; phase = 'play'; hintsLeft = 3; hintDir = null; anim = null; queue = null; parts = []; deadFx = null; winT = -1; ver++;
     cutT = new Float32Array(G.W * G.H).fill(-1); cutDir = new Uint8Array(G.W * G.H);
     motorOff();
@@ -366,6 +367,7 @@
 
   function die(why, i) {
     phase = 'dead'; anim = null; queue = null;
+    GS.fail(typeof why === 'string' ? why : 'dead');
     const x = cx(i), y = cy(i);
     deadFx = { why, t: 0, x, y };
     if (why === 'pond') { SFX.splash(); ring(x, y, '#7dd3fc'); ring(x, y, '#e0f2fe'); for (let k = 0; k < 16; k++) parts.push(P('drop', x, y, rnd(-90, 90), rnd(-220, -80), '#7dd3fc', rnd(2, 4), 0.7, 600)); }
@@ -404,6 +406,7 @@
     SFX.win();
     const stars = hist.length <= L.par ? 3 : hist.length <= L.par + 3 ? 2 : 1, n = li + 1;
     prog.stars[n] = Math.max(prog.stars[n] || 0, stars);
+    GS.win(stars, { moves: hist.length });
     prog.best[n] = Math.min(prog.best[n] || Infinity, hist.length);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, n + 1));
     save();
@@ -438,7 +441,7 @@
     solveAsync(L, st, 400000, (r) => {
       clearTimeout(tmo);
       if (v !== ver || phase !== 'play') return;
-      if (r.path && r.path.length) { hintsLeft--; hintDir = r.path[0]; $('banner').hidden = true; SFX.hint(); hud(); }
+      GS.hint(); if (r.path && r.path.length) { hintsLeft--; hintDir = r.path[0]; $('banner').hidden = true; SFX.hint(); hud(); }
       else if (r.done) banner('No way to finish from here. Undo a few moves.', 3500);
       else banner('Too tricky to see from here. Try undoing.', 3500);
     });

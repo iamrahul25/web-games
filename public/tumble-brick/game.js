@@ -201,6 +201,7 @@
 
     function load(i) {
       idx = Math.max(0, Math.min(TOTAL - 1, i));
+      GS.level(idx + 1);
       L = LV[idx];
       M = E.parse(L.map);
       tiles.forEach((t) => scene.remove(t.mesh));
@@ -334,6 +335,7 @@
     }
 
     function fail(r, prev, d) {
+      GS.fail(r.res);
       queued = null;
       const msg = { fall: 'Off the edge!', lava: 'Too hot! Lava burns.', break: 'Crack! Fragile tiles can\'t take a standing brick.' }[r.res];
       st = r.st; sync();
@@ -383,6 +385,7 @@
       });
       const s = stars();
       prog.stars[idx] = Math.max(prog.stars[idx] || 0, s);
+      GS.win(s, { moves });
       prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, idx + 2));
       save();
       setTimeout(() => {

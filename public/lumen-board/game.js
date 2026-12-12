@@ -67,6 +67,7 @@
 
   function load(i) {
     i = Math.max(0, Math.min(TOTAL - 1, i));
+  GS.level(i + 1);
     L = E.build(i);
     moves = 0; hist = []; hints = 0; won = false; prevOn = new Uint8Array(L.tiles.length);
     prog.last = i; save();
@@ -144,6 +145,7 @@
     confetti(r.left + r.width / 2, r.top + r.height / 2);
     const s = stars(), i = L.index;
     prog.stars[i] = Math.max(prog.stars[i] || 0, s);
+    GS.win(s, { moves });
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, i + 2));
     save();
     setTimeout(() => {
@@ -176,7 +178,7 @@
     const pool = near.length ? near : cand;
     const i = pool[Math.floor(Math.random() * pool.length)];
     const t = L.tiles[i], k = E.turnsToSolve(t.base, t.rot);
-    hints++;
+    GS.hint(); hints++;
     t.rot += k; hist.push([i, k]); moves++;
     const el = tileEls[i];
     el.querySelector('.rot').style.transform = `rotate(${t.rot * 90}deg)`;

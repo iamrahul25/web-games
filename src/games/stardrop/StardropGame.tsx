@@ -6,6 +6,7 @@ import { ACCENTS } from "@/components/game/accents";
 import { BoardFit, GameShell, ResultSheet, SheetButton, ShellButton, ShellStar, StatChip } from "@/components/game/GameShell";
 import { IconRestart, IconSound } from "@/components/icons";
 import { track } from "@/lib/analytics";
+import { boosterUsed, levelStart, scoreEnd } from "@/lib/telemetry";
 import { sfx } from "./audio";
 import { JAR_H, nextTier, rng, TIERS, World } from "./physics";
 import { loadScores, makeScoreCard, type ScoreEntry, saveScore, shareScore } from "./share";
@@ -95,7 +96,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     setHammers(HAMMERS);
     setSwaps(SWAPS);
     setHammerOn(false);
-    track("game_started", { game: "stardrop" });
+    levelStart("stardrop", 0);
   }, [runId, width]);
 
   // Background music while the tab is visible and sound is on.
@@ -180,7 +181,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
         snap.getContext("2d")?.drawImage(canvas, 0, 0);
         const list = saveScore({ score: w.score, highest: w.highest, at });
         cardRef.current = makeScoreCard(snap, w.score, list[0]?.score ?? w.score, w.highest);
-        track("game_over", { game: "stardrop", score: w.score, drops: st.used });
+        scoreEnd("stardrop", w.score, { drops: st.used });
         setScore(w.score);
         setHighest(w.highest);
         setScores(list);
@@ -247,7 +248,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     st.hammer = false;
     setHammerOn(false);
     setHammers((h) => h - 1);
-    track("booster_used", { game: "stardrop", kind: "hammer" });
+    boosterUsed("stardrop", "hammer");
   };
   const swap = () => {
     const st = g.current;
@@ -256,7 +257,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     [st.cur, st.next] = [st.next, st.cur];
     setNext(st.next);
     setSwaps((n) => n - 1);
-    track("booster_used", { game: "stardrop", kind: "swap" });
+    boosterUsed("stardrop", "swap");
   };
 
   useEffect(() => {

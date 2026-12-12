@@ -203,6 +203,7 @@
   function loadLevel(i, { again = false } = {}) {
     li = clamp(i, 0, TOTAL - 1);
     L = LV[li];
+    GS.level(li + 1);
     model = { t: L.tubes.map(dec), h: L.hidden.map((m) => [...m].map((ch) => ch === '1')) };
     hist = []; anims = []; parts = []; sel = -1; hint = null; phase = 'play'; ver++;
     if (!again) hintsLeft = 3;
@@ -472,7 +473,7 @@
       shown = true; clearTimeout(tmo);
       if (v !== ver || phase !== 'play') return;
       if (r.path && r.path.length) {
-        hintsLeft--; hideBanner();
+        GS.hint(); hintsLeft--; hideBanner();
         sel = -1;
         hint = { a: r.path[0][0], b: r.path[0][1], t: 0 };
         SFX.hint(); hud();
@@ -495,6 +496,7 @@
     confetti();
     const moves = hist.length, stars = starsFor(moves), n = li + 1;
     prog.stars[n] = Math.max(prog.stars[n] || 0, stars);
+    GS.win(stars, { moves });
     prog.best[n] = Math.min(prog.best[n] || Infinity, moves);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, n + 1));
     save();

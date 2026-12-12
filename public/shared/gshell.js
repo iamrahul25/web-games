@@ -3,7 +3,32 @@
   const DIFF = ['Easy', 'Medium', 'Hard', 'Expert'];
   const byId = (id) => document.getElementById(id);
 
+  // ---------- play telemetry ----------
+  // Games report what happens; the page around the frame (src/lib/telemetry) turns it into attempts, restarts,
+  // quits and play time. Opened on its own (not in the site's frame), these calls do nothing.
+  const GAME = location.pathname.split('/')[1] || '';
+  const framed = window.parent !== window;
+  let current = 0;
+  const post = (type, data) => {
+    if (!framed) return;
+    try { window.parent.postMessage(Object.assign({ oolo: 't', type, game: GAME, level: current }, data), location.origin); } catch (e) { /* never break the game */ }
+  };
+  let lastAct = 0;
+  const act = () => { const now = Date.now(); if (now - lastAct > 2000) { lastAct = now; post('act'); } };
+  for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, act, { capture: true, passive: true });
+  // The frame can load before the page's tracker listens; when it starts it asks for the current level again.
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.oolo === 't-ready' && current) post('level'); });
+
   window.GS = {
+    /** A level (1-based) starts or restarts. Call at the top of the game's level-loading function. */
+    level(n) { current = n; post('level'); },
+    /** The current level is solved. extra: { moves, ms } when the game counts them. */
+    win(stars, extra) { post('win', Object.assign({ stars }, extra || {})); },
+    /** The game ended the try without a win (time up, out of moves, ...). */
+    fail(reason) { post('fail', { reason: reason || 'fail' }); },
+    /** A hint or helper was used. */
+    hint() { post('hint'); },
+
     /** Difficulty group for a 0-based level index: four equal groups, Easy to Expert. */
     diff(i, total) {
       return DIFF[Math.min(3, Math.floor((i * 4) / Math.max(1, total)))];

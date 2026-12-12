@@ -1,0 +1,53 @@
+import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
+import { OAuth2Client } from "google-auth-library";
+import { config } from "../config.js";
+import { endSession, requireAuth, startSession } from "../middleware/session.js";
+import { User } from "../models/User.js";
+
+const google = new OAuth2Client();
+
+export const authRouter = Router();
+
+authRouter.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: "draft-8", legacyHeaders: false }));
+
+// The browser sends the ID token ("credential") that the Google button returns.
+authRouter.post("/google", async (req, res) => {
+  const credential = req.body?.credential;
+  const anonId = typeof req.body?.anonId === "string" && /^[A-Za-z0-9_-]{8,64}$/.test(req.body.anonId) ? req.body.anonId : null;
+  if (typeof credential !== "string" || !credential) return res.status(400).json({ error: "Missing credential" });
+
+  let profile;
+  try {
+    const ticket = await google.verifyIdToken({ idToken: credential, audience: config.googleClientId });
+    profile = ticket.getPayload();
+  } catch {
+    return res.status(401).json({ error: "Google sign-in could not be verified" });
+  }
+  if (!profile?.email_verified) return res.status(401).json({ error: "Google email is not verified" });
+
+  const user = await User.findOneAndUpdate(
+    { googleId: profile.sub },
+    {
+      $set: { email: profile.email, name: profile.name ?? "", picture: profile.picture ?? "", lastLoginAt: new Date() },
+      ...(anonId ? { $addToSet: { anonIds: anonId } } : {}),
+    },
+    { upsert: true, returnDocument: "after", runValidators: true },
+  );
+  startSession(res, user.id);
+  res.json({ user: user.toPublic() });
+});
+
+authRouter.get("/me", requireAuth, async (req, res) => {
+  const user = await User.findById(req.userId);
+  if (!user) {
+    endSession(res);
+    return res.status(401).json({ error: "Not signed in" });
+  }
+  res.json({ user: user.toPublic() });
+});
+
+authRouter.post("/logout", (req, res) => {
+  endSession(res);
+  res.status(204).end();
+});

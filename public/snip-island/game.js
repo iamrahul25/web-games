@@ -336,6 +336,7 @@
 
   function load(id) {
     levelId = id; L = LEVELS[id - 1];
+    GS.level(id);
     clearTimeout(endTimer);
     const polys = L.blobs.map(blobPoly);
     mask = new Uint8Array(GW * GH);
@@ -491,12 +492,14 @@
     if (hints) stars = 2;
     if (cutsUsed > L.k) stars = Math.min(stars, 2);
     prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
+    GS.win(stars, { moves: cutsUsed });
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
     save();
     endTimer = setTimeout(() => showEnd(true, stars), 2000);
   }
   function lose(pairs) {
     state = 'lost';
+    GS.fail('lost');
     const now = performance.now(), taken = new Set();
     sfx.growl();
     let delay = 500;
@@ -709,7 +712,7 @@
     if (state !== 'play' || cutAnim) return;
     // the first hidden cut that still has land under it
     const ln = L.lines.find((l) => { const c = check(...l); return c.land > 3 && !c.bad.length; }) || L.lines[Math.min(hints, L.lines.length - 1)];
-    hintLine = ln; hints++;
+    GS.hint(); hintLine = ln; hints++;
     sfx.hint(); hud();
     toast('Follow the golden line. (Hints cap you at 2 stars.)');
   };

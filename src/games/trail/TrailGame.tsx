@@ -6,7 +6,7 @@ import { ACCENTS } from "@/components/game/accents";
 import { BestChip, BoardFit, GameShell, ShellButton, ShellMeter, StatChip, TimedWinSheet } from "@/components/game/GameShell";
 import { UndoIcon } from "@/components/game/kit";
 import { IconBulb, IconGrid, IconRestart, IconSound } from "@/components/icons";
-import { track } from "@/lib/analytics";
+import { hintUsed } from "@/lib/telemetry";
 import { sfx } from "./audio";
 import Board, { levelColor } from "./Board";
 import { buildAdjacency, checkpointMap, isSolved, type Level } from "./engine";
@@ -187,7 +187,7 @@ export default function TrailGame({ level, total, bestMs, bestStars, muted, onTo
     if (j >= N - 1) j = N - 2; // never auto-finish the puzzle
     if (j < k) return;
     const next = sol.slice(0, j + 1);
-    track("hint_used", { game: "trail", level: level.id });
+    hintUsed("trail", level.id);
     setUsedHint(true);
     setHistory((h) => [...h, path]);
     setHintFrom(Math.max(0, k - 1));

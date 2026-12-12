@@ -4,6 +4,8 @@ import { Fredoka, Geist } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { PWA_INIT } from "@/lib/pwa";
 import PwaShell from "@/components/pwa/PwaShell";
+import Telemetry from "@/components/telemetry/Telemetry";
+import { Suspense } from "react";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -78,6 +80,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full bg-[#0c0818] text-white">
         {children}
         <PwaShell />
+        <Suspense fallback={null}>
+          <Telemetry />
+        </Suspense>
       </body>
       {SITE.gaId && <GoogleAnalytics gaId={SITE.gaId} />}
     </html>

@@ -420,6 +420,7 @@
 
   function setup(id) {
     L = LEVELS[id - 1];
+  GS.level(L.id);
     const seed = (Math.random() * 1e9) >>> 0;
     const r = rngOf(seed);
     const cols = Math.max(3, Math.round(Math.sqrt((L.count * BW) / BH)));
@@ -642,7 +643,7 @@
 
   $('bHint').onclick = () => {
     if (mode !== 'play' || hints >= 2) return;
-    hints++;
+    GS.hint(); hints++;
     const R = hints === 1 ? 120 : 70;
     const a = Math.random() * TAU, off = Math.random() * R * 0.55;
     hintRing = { x: Math.max(R * 0.4, Math.min(BW - R * 0.4, target.x + Math.cos(a) * off)), y: Math.max(R * 0.4, Math.min(BH - R * 0.4, target.y + Math.sin(a) * off)), r: R, t0: performance.now() };
@@ -659,6 +660,7 @@
     let s = clock <= L.t3 ? 3 : clock <= L.t2 ? 2 : 1;
     if (hints) s = Math.min(s, 2);
     prog.stars[L.id] = Math.max(prog.stars[L.id] || 0, s);
+    GS.win(s, { ms: clock * 1000 });
     prog.best[L.id] = Math.min(prog.best[L.id] || 999, Math.round(clock * 10) / 10);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, L.id + 1));
     save();
@@ -673,6 +675,7 @@
   }
   function lose() {
     mode = 'lost';
+    GS.fail('time_up');
     stopHum(); sfx.lose();
     found = { ok: false, t0: performance.now() };
     $('foot').textContent = 'Time\'s up! The ringed bug never moved.';

@@ -579,6 +579,7 @@
 
   function load(id) {
     L = LEVELS[id - 1];
+    GS.level(id);
     G = geometry(L);
     clearTimeout(endTimer);
     cuts = []; pieces = null; hitObs = null; plunge = -1; rot = 0; dir = 1; kt = 0; hintOn = false;
@@ -729,12 +730,14 @@
     pieces = computePieces();
     const worst = Math.max(...pieces.map((p) => p.err));
     const ok = worst <= L.tol;
+    if (!ok) GS.fail('unfair');
     const acc = Math.max(0, 100 - worst * 100);
     let stars = ok ? (worst <= L.tol * 0.35 ? 3 : worst <= L.tol * 0.65 ? 2 : 1) : 0;
     if (hintOn && stars) stars = 1;
     setTimeout(() => { sepT0 = performance.now(); pieces.forEach((_, k) => setTimeout(() => sfx.pop(k), 350 + k * 70)); }, 380);
     if (ok) {
       prog.stars[L.id] = Math.max(prog.stars[L.id] || 0, stars);
+      GS.win(stars);
       prog.acc[L.id] = Math.max(prog.acc[L.id] || 0, Math.round(acc * 10) / 10);
       prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, L.id + 1));
       save();

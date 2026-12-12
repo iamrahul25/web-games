@@ -420,6 +420,7 @@
 
   function load(id) {
     levelId = id; L = LEVELS[id - 1];
+    GS.level(id);
     regionList = []; region = new Set();
     L.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { regionList.push([x, y]); region.add(K(x, y)); } }));
     const W = L.rows[0].length, H = L.rows.length;
@@ -562,6 +563,7 @@
     const secs = (winAt - t0) / 1000, par = pieces.length * 9 + (L.rotate ? pieces.length * 4 : 0);
     const stars = hints === 0 && secs <= par ? 3 : hints <= 1 ? 2 : 1;
     prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
+    GS.win(stars, { ms: secs * 1000 });
     prog.best[levelId] = Math.min(prog.best[levelId] || 1e9, Math.round(secs));
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
     save();
@@ -588,7 +590,7 @@
     if (won) return;
     const p = pieces.find((q) => !(q.placed && q.rot === 0 && q.placed[0] === q.sol[0] && q.placed[1] === q.sol[1]));
     if (!p) return;
-    hints++;
+    GS.hint(); hints++;
     if (!started) { started = true; t0 = performance.now(); }
     p.rot = 0; p.cells = rotCells(p.base, 0);
     const want = new Set(p.cells.map(([x, y]) => K(p.sol[0] + x, p.sol[1] + y)));

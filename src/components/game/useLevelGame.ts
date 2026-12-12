@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { track } from "@/lib/analytics";
 import { loadUnlockAll } from "@/lib/dev-mode";
 import { EMPTY_PROGRESS, loadProgress, type Progress, saveResult, unlockedUpTo } from "@/lib/level-progress";
 import { loadMuted, saveMuted } from "@/lib/sound-pref";
+import { levelStart, levelWin } from "@/lib/telemetry";
 
 interface Sfx {
   muted: boolean;
@@ -40,7 +40,7 @@ export function useLevelGame({ game, progressKey, total, sfx }: { game: string; 
     setDevUnlock(loadUnlockAll());
     setLevelId(start);
     /* eslint-enable react-hooks/set-state-in-effect */
-    track("level_started", { game, level: start });
+    levelStart(game, start);
   }, [game, progressKey, total, sfx]);
 
   const toggleMute = useCallback(() => {
@@ -60,7 +60,7 @@ export function useLevelGame({ game, progressKey, total, sfx }: { game: string; 
       setSheet(false);
       setAttempt((a) => a + 1);
       setLevelId(id);
-      track("level_started", { game, level: id });
+      levelStart(game, id);
     },
     [game, sfx],
   );
@@ -72,7 +72,7 @@ export function useLevelGame({ game, progressKey, total, sfx }: { game: string; 
 
   const win = useCallback(
     (id: number, stars: number, ms: number) => {
-      track("level_won", { game, level: id, stars, seconds: Math.round(ms / 1000) });
+      levelWin(game, id, { stars, ms });
       setProgress((p) => saveResult(progressKey, p, id, stars, ms));
     },
     [game, progressKey],

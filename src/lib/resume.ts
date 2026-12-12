@@ -25,6 +25,21 @@ interface Saved {
   last?: number;
 }
 
+/**
+ * Stars saved in this browser for one level (1-based), 0 when unsolved or unknown. Glaze, Lumen Board and Tumble
+ * Brick key their stars by 0-based index.
+ */
+export function savedStars(slug: string, level: number): number {
+  try {
+    const react = REACT_GAMES.has(slug);
+    const saved: Saved = JSON.parse(localStorage.getItem(react ? `oolo.${slug}.progress.v1` : `${slug}-v1`) || "{}") ?? {};
+    const n = saved.stars?.[String(ZERO_BASED.has(slug) ? level - 1 : level)];
+    return typeof n === "number" ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function readResume(slug: string, total: number): Resume {
   const react = REACT_GAMES.has(slug);
   let saved: Saved = {};

@@ -546,6 +546,7 @@
   function loadLevel(n) {
     clearTimers();
     li = clamp(n, 0, TOTAL - 1);
+    GS.level(li + 1);
     L = LV[li]; G = E.parse(L); st = E.init(G, L);
     hist = []; phase = 'play'; hintsLeft = 3; hint = null; drag = null; parts.length = 0; ghosts.length = 0;
     tLeft = L.time; started = false; moreUsed = false; lastTick = -1; shownSec = -1;
@@ -732,7 +733,7 @@
       if (!r) { banner(hist.length ? 'Hmm, no clear way from here. Try Undo or Restart.' : 'Try sliding a block first.', 2200); return; }
       mv = r.path[0];
     }
-    if (!free) hintsLeft--;
+    GS.hint(); if (!free) hintsLeft--;
     hint = mv;
     SFX.hint();
     drawHud();
@@ -744,6 +745,7 @@
     const n = li + 1, moves = st.moves;
     const stars = moves <= L.par ? 3 : moves <= L.par + 2 ? 2 : 1;
     prog.stars[n] = Math.max(prog.stars[n] || 0, stars);
+    GS.win(stars, { moves });
     prog.best[n] = Math.min(prog.best[n] || 999, moves);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, n + 1));
     save();
@@ -774,6 +776,7 @@
   function timeUp() {
     if (phase !== 'play') return;
     phase = 'fail';
+    GS.fail('time_up');
     drag = null; cv.classList.remove('grab');
     SFX.fail();
     const now = performance.now();

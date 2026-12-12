@@ -443,6 +443,7 @@
   // ======================= level =======================
   function loadLevel(i) {
     li = clamp(i, 0, TOTAL - 1); L = LV[li]; G = E.parse(L); st = E.init(G);
+    GS.level(li + 1);
     hist = []; phase = 'play'; hintsLeft = 3; hintCell = -1; winT = -1; levelT = 0; valveOpen = false; cursor = -1;
     parts.length = 0; burstSeen = new Set(); emit = new Map(); bestFlow = 0;
     wet = G.cells.map(() => ({ from: -1, p: 0, alpha: 0, on: false, burst: false, wasP: 0 }));
@@ -588,7 +589,7 @@
     setTimeout(() => {
       const h = E.hint(G, st, 300000);
       if (h.i < 0) { banner(isFinite(h.cost) ? 'The water is on its way!' : 'No route from here. Try Undo or Restart.', 2600); return; }
-      hintsLeft--; hintCell = h.i; SFX.hint(); hud(); drawHint();
+      GS.hint(); hintsLeft--; hintCell = h.i; SFX.hint(); hud(); drawHint();
       const left = h.cost;
       banner(`${left} more tap${left === 1 ? '' : 's'} on the best route.`, 2200);
     }, 10);
@@ -757,6 +758,7 @@
     const n = li + 1, taps = hist.length;
     const stars = taps <= L.par ? 3 : taps <= L.par + Math.max(2, Math.round(L.par * 0.25)) ? 2 : 1;
     prog.stars[n] = Math.max(prog.stars[n] || 0, stars);
+    GS.win(stars, { moves: taps });
     prog.best[n] = Math.min(prog.best[n] || Infinity, taps);
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, n + 1));
     save();

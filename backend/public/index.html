@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign-in test</title>
+  <style>body{font-family:system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem}pre{white-space:pre-wrap}</style>
+</head>
+<body>
+  <h1>Google sign-in test</h1>
+  <div id="button"></div>
+  <p><button id="logout">Sign out</button></p>
+  <pre id="out"></pre>
+  <script src="https://accounts.google.com/gsi/client" async></script>
+  <script>
+    const out = document.getElementById("out");
+    const show = async (response) => (out.textContent = response.status + " " + (await response.text()));
+    const me = () => fetch("/api/auth/me").then(show);
+    addEventListener("load", async () => {
+      const { googleClientId } = await (await fetch("/api/public-config")).json();
+      google.accounts.id.initialize({
+        client_id: googleClientId,
+        callback: async ({ credential }) => show(await fetch("/api/auth/google", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ credential }),
+        })),
+      });
+      google.accounts.id.renderButton(document.getElementById("button"), { theme: "outline", size: "large" });
+      me();
+    });
+    document.getElementById("logout").onclick = () => fetch("/api/auth/logout", { method: "POST" }).then(me);
+  </script>
+</body>
+</html>

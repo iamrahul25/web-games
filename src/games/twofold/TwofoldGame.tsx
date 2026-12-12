@@ -6,7 +6,7 @@ import { ACCENTS } from "@/components/game/accents";
 import { BestChip, BoardFit, GameShell, ShellButton, ShellMeter, StatChip, TimedWinSheet } from "@/components/game/GameShell";
 import { UndoIcon, useClock } from "@/components/game/kit";
 import { IconBulb, IconGrid, IconRestart, IconSound } from "@/components/icons";
-import { track } from "@/lib/analytics";
+import { hintUsed } from "@/lib/telemetry";
 import { formatTime, starsFor } from "@/lib/level-progress";
 import { sfx } from "./audio";
 import Board, { type Ghost, U } from "./Board";
@@ -148,7 +148,7 @@ export default function TwofoldGame({ level, total, bestMs, bestStars, muted, on
   const showHint = () => {
     if (solved) return;
     sfx.unlock();
-    track("hint_used", { game: "twofold", level: level.id });
+    hintUsed("twofold", level.id);
     setUsedHint(true);
     // Find the newest position (current first, then back through history) that can still be won.
     const stack = [...history, cells];

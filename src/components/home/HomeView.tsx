@@ -465,6 +465,14 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 
       <footer className="home-line home-sub border-t py-8 text-center text-sm">
         © {SITE.name} · oolo.live · {SITE.tagline}
+        <nav className="mt-2 flex justify-center gap-4">
+          <Link href="/privacy" className="hover:underline">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:underline">
+            Terms
+          </Link>
+        </nav>
       </footer>
       {children}
     </div>

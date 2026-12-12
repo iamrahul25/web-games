@@ -72,6 +72,7 @@
   function load(id) {
     clearTimeout(endTimer);
     levelId = id; L = LV[id - 1];
+    GS.level(id);
     wires = {}; drag = null; parts = []; flashes = []; ghosts = [];
     for (const lk of L.locked) wires[lk.c] = { pts: lk.p.map((p) => p.slice()), done: true, locked: true, t: -9 };
     for (const c in wires) measure(wires[c]);
@@ -396,6 +397,7 @@
     const secs = Math.round((performance.now() - t0) / 1000);
     const stars = hintsUsed === 0 && cuts <= 2 ? 3 : hintsUsed <= 1 && cuts <= 6 ? 2 : 1;
     prog.stars[levelId] = Math.max(prog.stars[levelId] || 0, stars);
+    GS.win(stars, { ms: performance.now() - t0 });
     prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, levelId + 1));
     save();
     endTimer = setTimeout(() => { confetti(); showEnd(stars, secs); }, 1700);

@@ -1,4 +1,5 @@
 import { LIVE_GAMES } from "@/games/registry";
+import { GA_ID } from "@/lib/ga";
 
 export const SITE = {
   name: "Oolo Games",
@@ -13,8 +14,10 @@ export const SITE = {
   summary:
     "Oolo Games, at oolo.live, is a website of free puzzle games that you play in your web browser on phone, tablet or computer, with no download or account.",
   logo: "/icon-512.png",
+  /** Public contact address, shown on the privacy page. Set NEXT_PUBLIC_CONTACT_EMAIL before launch. */
+  contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
   /** Google Analytics 4 measurement ID (public by design). Override with NEXT_PUBLIC_GA_ID. */
-  gaId: process.env.NEXT_PUBLIC_GA_ID ?? "G-9NVRLDTTTY",
+  gaId: GA_ID,
   keywords: [
     "Oolo Games",
     "oolo.live",

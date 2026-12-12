@@ -353,6 +353,7 @@
   function loadLevel(i, quiet) {
     li = clamp(i, 0, TOTAL - 1);
     prog.last = li + 1; save();
+    GS.level(li + 1);
     L = E.parse(LV[li], li);
     est = E.estimate(L);
     sol = E.solve(L);
@@ -946,6 +947,7 @@
   }
 
   function finishLevel(win) {
+    if (!win) GS.fail('lost');
     const lvl = li + 1;
     const sheet = $('endSheet'), card = $('endCard');
     card.classList.toggle('lose', !win);
@@ -959,6 +961,7 @@
       const st = usedLen <= bud.s3 ? 3 : usedLen <= bud.s2 ? 2 : 1;
       const isBest = !prog.best[lvl] || usedLen < prog.best[lvl];
       prog.stars[lvl] = Math.max(prog.stars[lvl] || 0, st);
+      GS.win(st);
       if (isBest) prog.best[lvl] = Math.round(usedLen);
       prog.unlocked = Math.max(prog.unlocked, Math.min(TOTAL, lvl + 1));
       save();
@@ -1455,7 +1458,7 @@
     if (state !== 'draw') return;
     if (hintsLeft <= 0) { toast('No hints left on this level.'); return; }
     if (hintT > 0) return;
-    hintsLeft--; hintT = 4.5;
+    GS.hint(); hintsLeft--; hintT = 4.5;
     $('hintN').textContent = hintsLeft; $('bHint').classList.toggle('zero', hintsLeft === 0);
     SFX.hint();
     toast('Follow this loop. Green: take it. Red: leave it.');
