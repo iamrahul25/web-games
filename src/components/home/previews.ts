@@ -28,6 +28,7 @@ import LootLassoPreview from "@/components/LootLassoPreview";
 import PipeBloomPreview from "@/components/PipeBloomPreview";
 import RingletPreview from "@/components/RingletPreview";
 import SnapfitPreview from "@/components/SnapfitPreview";
+import TiltwoodPreview from "@/components/TiltwoodPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -59,4 +60,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "pipe-bloom": PipeBloomPreview,
   ringlet: RingletPreview,
   snapfit: SnapfitPreview,
+  tiltwood: TiltwoodPreview,
 };

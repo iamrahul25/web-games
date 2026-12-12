@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#b4531a,#f6b26b);--g-accent-fg:light-dark(#ffffff,#2a1404);--g-accent-soft:light-dark(#fbe8d6,#3a2210)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiltwood</title>
+<meta name="description" content="Tiltwood is a 3D wooden labyrinth with 30 levels. Tilt the board with your phone, a joystick or your mouse, roll the steel marble past the holes, grab the keys and drop it into the glowing cup.">
+<link rel="stylesheet" href="/shared/gshell.css">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="three.min.js">
+<link rel="modulepreload" href="levels.js">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Tiltwood</b><i></i><span>Level 1 of 30</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">First Roll</h1><span class="gs-tag" id="gsTag">Easy</span></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Time</span><b id="time">0:00</b></div>
+      <div class="gs-chip"><span>Par</span><b id="par">0:00</b></div>
+      <div class="gs-chip" id="fallChip"><span>Falls</span><b id="falls">0</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Tilt the board and roll the marble into the glowing cup.</p>
+  </header>
+
+  <section class="stage gs-stage" id="stage" data-world="0">
+    <canvas id="gl" aria-label="A wooden labyrinth board with a marble. Drag, tilt your phone or use the arrow keys to tip the board." role="img"></canvas>
+    <div class="tw-hud" id="hud" aria-live="polite"></div>
+    <div class="tw-stick" id="stick" aria-hidden="true"><i class="tw-knob" id="knob"></i></div>
+    <div class="tw-ghost" id="ghost" hidden><div class="tw-stick on"><i class="tw-knob"></i></div><span>Drag anywhere to tilt</span></div>
+    <div class="tw-banner" id="banner" hidden></div>
+    <div class="tw-start" id="startCard" hidden>
+      <div class="tw-start-card">
+        <div class="tw-logo" aria-hidden="true"><i></i></div>
+        <h2>Tiltwood</h2>
+        <p id="startSub">Tilt the board. Roll the marble home.</p>
+        <button class="primary" id="bGo" type="button">Play</button>
+        <button class="secondary" id="bGoTilt" type="button" hidden>Use phone tilt</button>
+        <small id="startHint">Drag on the board like a joystick, or use the arrow keys.</small>
+      </div>
+    </div>
+  </section>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bLevels" type="button"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Levels</button>
+    <button class="btn" id="bRetry" type="button"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>Restart</button>
+    <button class="btn" id="bCtrl" type="button" aria-label="Control: joystick"><svg viewBox="0 0 24 24" id="ctrlIcon"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.2"/></svg><span id="ctrlLabel">Stick</span></button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+
+<div class="sheet" id="endSheet" hidden>
+  <div class="card end">
+    <div class="kicker" id="endKicker">Level 1</div>
+    <h2 id="endTitle">Rolled home!</h2>
+    <div class="stars" id="endStars"></div>
+    <ul class="tw-goals" id="endGoals"></ul>
+    <p id="endNote"></p>
+    <p class="tw-unlock" id="endUnlock" hidden></p>
+    <div class="row">
+      <button class="secondary" id="bAgain" type="button">Replay</button>
+      <button class="primary" id="bNext" type="button">Next level</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="levelSheet" hidden>
+  <div class="card">
+    <div class="head"><h2>Levels</h2><button class="ib" id="bClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div id="levelGroups"></div>
+    <p class="note" id="totalStars"></p>
+    <div class="tw-set">
+      <h3>Marbles</h3>
+      <div class="tw-skins" id="skins"></div>
+      <label class="tw-toggle"><input type="checkbox" id="musicToggle" checked><span>Calm music</span></label>
+    </div>
+  </div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

@@ -414,6 +414,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  tiltwood: {
+    kind: "3D tilt maze marble game",
+    intro: [
+      "Tiltwood is a wooden labyrinth in 3D. A steel marble sits on a lacquered board full of walls and holes, and the only way to move it is to tip the whole board. Lean it gently and the marble starts to roll; lean too far and it races past the corner and into a hole.",
+      "Every level ends at a glowing cup. On the way there are holes to steer around, teal checkpoint rings, keys that lower golden gates, slippery frosted glass and patches of soft moss that slow the marble right down. The board is built and checked by a solver, so there is always a safe line through.",
+    ],
+    features: [
+      "30 levels across five worlds: Maple Morning, Rosewood, Sage Grove, Twilight Walnut and Ebony & Gold",
+      "Real 3D board with lighting, soft shadows and a marble that rolls, bounces off the walls and drops into the holes",
+      "Four ways to play: tilt your phone, drag a floating joystick, move the mouse, or use the arrow keys",
+      "Keys and gates, checkpoints, slippery frost and slow moss",
+      "Three stars per level: finish, no falls, and beat the par time. Stars unlock new marbles",
+      "Calm, generated music and soft wooden sound effects",
+    ],
+    tips: [
+      "Small tilts win. Lean the board a little, let the marble pick up speed, then lean back the other way to stop it.",
+      "Stop against a wall before a hole, then roll along the wall: the wall keeps your line straight.",
+      "Use the moss to slow down and line up, and brake early before you reach frost.",
+      "When a key is off to the side, take it first. The gate will not open without it.",
+      "On a phone, tap the board to level it to however you are holding the phone.",
+    ],
+    faq: [
+      { q: "What kind of game is Tiltwood?", a: "It is a tilt maze, also called a labyrinth or marble maze game: you tilt the board so a ball rolls through a maze without falling into the holes." },
+      { q: "Can every level be finished?", a: "Yes. Each board is checked by a solver that keeps a safe route clear from the start, past every key, to the cup." },
+    ],
+  },
+
   snapfit: {
     kind: "sliding picture block puzzle",
     intro: [

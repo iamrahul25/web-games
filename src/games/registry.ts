@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "tiltwood",
+    title: "Tiltwood",
+    tagline: "Tilt the board. Roll the marble home.",
+    description:
+      "A 3D wooden labyrinth: tilt the board with your phone, a joystick or the mouse and roll a steel marble past the holes into the glowing cup. Grab keys to lower gates, save checkpoints and glide over frost and moss across five worlds. 30 levels.",
+    tags: ["Arcade", "Physics", "Relaxing"],
+    status: "live",
+    accent: "from-amber-200 via-orange-400 to-rose-500",
+    levels: 30,
+  },
+  {
     slug: "dig-drop",
     title: "Dig & Drop",
     tagline: "Dig the sand. Sort the balls.",

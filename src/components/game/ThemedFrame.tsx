@@ -31,5 +31,5 @@ export default function ThemedFrame({ src, title, className }: { src: string; ti
     };
   }, []);
 
-  return <iframe ref={ref} src={src} title={title} className={className} allow="fullscreen; autoplay" />;
+  return <iframe ref={ref} src={src} title={title} className={className} allow="fullscreen; autoplay; accelerometer; gyroscope" />;
 }
