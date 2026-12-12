@@ -7,14 +7,18 @@ import { config } from "./config.js";
 import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
 import { eventsRouter } from "./routes/events.js";
+import { leaderboardRouter } from "./routes/leaderboard.js";
+import { meRouter } from "./routes/me.js";
 
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1); // one proxy in front in production, so rate limits see the visitor's address
   app.use(cors({ origin: config.corsOrigins, credentials: true }));
-  app.use(express.json({ limit: "20kb" }));
   app.use(cookieParser());
+  // Profile sync brings its own, larger body limit, so it is mounted before the site-wide 20 kB one.
+  app.use("/api/me", meRouter);
+  app.use(express.json({ limit: "20kb" }));
 
   app.get("/api/health", (req, res) => {
     res.json({ ok: true, database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" });
@@ -22,6 +26,7 @@ export function createApp() {
   app.use("/api/auth", authRouter);
   app.use("/api/events", eventsRouter);
   app.use("/api/admin", adminRouter);
+  app.use("/api/leaderboard", leaderboardRouter);
 
   // Local-only page for trying Google sign-in without the website.
   if (!config.isProduction) {

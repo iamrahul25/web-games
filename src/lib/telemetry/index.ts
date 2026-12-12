@@ -12,6 +12,7 @@
 import { track } from "@/lib/analytics";
 import { isLocalTesting } from "@/lib/testing";
 import { savedStars } from "@/lib/resume";
+import { recordEvent } from "@/lib/player/profile";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 const ANON_KEY = "oolo.anon.v1";
@@ -111,6 +112,12 @@ function sessionId(): string {
 
 function push(event: Omit<Event, "ts">) {
   queue.push({ ...event, ts: Date.now() });
+  // The player's own profile (this browser) is built from the same events, also on local and test pages.
+  try {
+    recordEvent(event);
+  } catch {
+    /* the profile must never break a game */
+  }
   if (queue.length >= MAX_BATCH) flush();
 }
 

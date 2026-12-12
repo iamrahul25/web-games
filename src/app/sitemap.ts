@@ -21,6 +21,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
       images: [`${SITE.url}/games/${g.slug}/opengraph-image`],
     })),
+    {
+      url: `${SITE.url}/leaderboard`,
+      lastModified: new Date("2026-12-12"),
+      changeFrequency: "daily" as const,
+      priority: 0.5,
+    },
     ...["privacy", "terms"].map((page) => ({
       url: `${SITE.url}/${page}`,
       lastModified: new Date("2026-12-12"),

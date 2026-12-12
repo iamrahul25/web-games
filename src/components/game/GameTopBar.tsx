@@ -4,6 +4,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import HowToPlayButton from "./HowToPlayButton";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { SITE } from "@/lib/site";
+import ProfileButton from "@/components/player/ProfileButton";
 
 const ICON_BTN = "gbar-btn grid h-10 w-9 place-items-center rounded-lg";
 const HOWTO_BTN = "gbar-btn flex h-10 w-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg sm:w-auto sm:px-2.5";
@@ -51,6 +52,7 @@ export default function GameTopBar({ name, howTo }: { name: string; /** The rule
         <InstallAppButton size={18} labelClassName="sr-only" className={ICON_BTN} />
         <ThemeToggle size={18} className={ICON_BTN} />
         <FullscreenToggle size={18} className={ICON_BTN} />
+        <ProfileButton className="gbar-btn ml-0.5 rounded-lg" />
       </nav>
     </header>
   );

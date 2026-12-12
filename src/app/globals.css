@@ -498,6 +498,13 @@ html[data-theme="dark"] .theme-icon-sun { display: block; }
 }
 .home .home-navlink:hover::after { scale: 1 1; }
 
+/* Quiet icon buttons (theme, full screen, install, search on phones). */
+.home .home-iconbtn { color: var(--h-sub); transition: background-color 0.15s ease, color 0.15s ease; }
+.home .home-iconbtn:hover { background: var(--h-chip); color: var(--h-text); }
+@media (min-width: 640px) {
+  .home .home-tools { height: 40px; padding: 0 2px; border: 1px solid var(--h-field-line); border-radius: 10px; background: var(--h-field); }
+}
+
 /* Buttons: lift on hover, press on click. */
 .home .home-press {
   transition: translate 0.2s ease, scale 0.12s ease, box-shadow 0.2s ease, background-color 0.2s ease, filter 0.2s ease;

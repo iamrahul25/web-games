@@ -1,11 +1,15 @@
-// Every game the site has. Events for any other slug are dropped. test/games.test.js checks this list against
-// the site's registry (src/games/registry.ts), so a new game cannot be forgotten here.
-export const GAME_SLUGS = new Set([
-  "snapfit", "dig-drop", "ringlet", "pipe-bloom", "loot-lasso", "mowbot", "tile-tales", "water-sort", "buzz-off",
-  "trail", "twofold", "wordwind", "parcel", "lumen-board", "tumble-brick", "glaze", "sprout-splash", "neon-link",
-  "loop-line", "still-bug", "fair-slice", "critter-crate", "snip-island", "picto-sums", "brick-breach",
-  "double-take", "cable-fix", "sizzle-sort", "stardrop",
-]);
+// Every game the site has, with its number of levels. Events and profiles for any other slug are dropped.
+// test/games.test.js checks this list against the site's registry (src/games/registry.ts), so a new game cannot be
+// forgotten here.
+export const LEVELS = {
+  snapfit: 30, "dig-drop": 20, ringlet: 30, "pipe-bloom": 50, "loot-lasso": 30, mowbot: 45, "tile-tales": 10,
+  "water-sort": 40, "buzz-off": 30, trail: 20, twofold: 20, wordwind: 20, parcel: 20, "lumen-board": 20,
+  "tumble-brick": 25, glaze: 25, "sprout-splash": 30, "neon-link": 30, "loop-line": 25, "still-bug": 30,
+  "fair-slice": 45, "critter-crate": 45, "snip-island": 45, "picto-sums": 100, "brick-breach": 30, "double-take": 40,
+  "cable-fix": 40, "sizzle-sort": 60, stardrop: 0,
+};
+
+export const GAME_SLUGS = new Set(Object.keys(LEVELS));
 
 /** Games without levels: one endless run per attempt, recorded as level 0 with a score. */
 export const ENDLESS = new Set(["stardrop"]);

@@ -1,76 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
-import DigDropPreview from "@/components/DigDropPreview";
-import TrailPreview from "@/components/TrailPreview";
-import ParcelPreview from "@/components/ParcelPreview";
-import StardropPreview from "@/components/StardropPreview";
-import TwofoldPreview from "@/components/TwofoldPreview";
-import WordwindPreview from "@/components/WordwindPreview";
-import LumenBoardPreview from "@/components/LumenBoardPreview";
-import TumbleBrickPreview from "@/components/TumbleBrickPreview";
-import GlazePreview from "@/components/GlazePreview";
-import SproutSplashPreview from "@/components/SproutSplashPreview";
-import NeonLinkPreview from "@/components/NeonLinkPreview";
-import LoopLinePreview from "@/components/LoopLinePreview";
-import StillBugPreview from "@/components/StillBugPreview";
-import FairSlicePreview from "@/components/FairSlicePreview";
-import CritterCratePreview from "@/components/CritterCratePreview";
-import SnipIslandPreview from "@/components/SnipIslandPreview";
-import PictoSumsPreview from "@/components/PictoSumsPreview";
-import BrickBreachPreview from "@/components/BrickBreachPreview";
-import DoubleTakePreview from "@/components/DoubleTakePreview";
-import CableFixPreview from "@/components/CableFixPreview";
-import SizzleSortPreview from "@/components/SizzleSortPreview";
-import BuzzOffPreview from "@/components/BuzzOffPreview";
-import WaterSortPreview from "@/components/WaterSortPreview";
-import TileTalesPreview from "@/components/TileTalesPreview";
-import MowbotPreview from "@/components/MowbotPreview";
-import LootLassoPreview from "@/components/LootLassoPreview";
-import PipeBloomPreview from "@/components/PipeBloomPreview";
-import RingletPreview from "@/components/RingletPreview";
-import SnapfitPreview from "@/components/SnapfitPreview";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import HeroHeadline from "@/components/home/HeroHeadline";
-import ThemeToggle from "@/components/ThemeToggle";
-import FullscreenToggle from "@/components/FullscreenToggle";
-import InstallAppButton, { InstallBanner } from "@/components/pwa/InstallAppButton";
+import { PREVIEWS } from "@/components/home/previews";
+import HomeHeader, { RECENT_KEY, rememberGame } from "@/components/home/HomeHeader";
+import { InstallBanner } from "@/components/pwa/InstallAppButton";
 import { readResume } from "@/lib/resume";
 import { GAMES, type GameEntry } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
-const PREVIEWS: Record<string, React.ComponentType> = {
-  "dig-drop": DigDropPreview,
-  trail: TrailPreview,
-  twofold: TwofoldPreview,
-  wordwind: WordwindPreview,
-  parcel: ParcelPreview,
-  stardrop: StardropPreview,
-  "lumen-board": LumenBoardPreview,
-  "tumble-brick": TumbleBrickPreview,
-  glaze: GlazePreview,
-  "sprout-splash": SproutSplashPreview,
-  "neon-link": NeonLinkPreview,
-  "loop-line": LoopLinePreview,
-  "still-bug": StillBugPreview,
-  "fair-slice": FairSlicePreview,
-  "critter-crate": CritterCratePreview,
-  "snip-island": SnipIslandPreview,
-  "picto-sums": PictoSumsPreview,
-  "brick-breach": BrickBreachPreview,
-  "double-take": DoubleTakePreview,
-  "cable-fix": CableFixPreview,
-  "sizzle-sort": SizzleSortPreview,
-  "buzz-off": BuzzOffPreview,
-  "water-sort": WaterSortPreview,
-  "tile-tales": TileTalesPreview,
-  mowbot: MowbotPreview,
-  "loot-lasso": LootLassoPreview,
-  "pipe-bloom": PipeBloomPreview,
-  ringlet: RingletPreview,
-  snapfit: SnapfitPreview,
-};
 
 /** Category chips: each matches games that carry any of its tags. */
 const CATEGORIES: { label: string; icon: string; tags: string[] }[] = [
@@ -91,14 +30,6 @@ const HERO_TILES = [
   { src: "/home/tile-green-character.webp", w: 480, h: 492, left: "70%", top: "5%", width: "23%", delay: "-2.4s", depth: 16 },
   { src: "/home/tile-yellow-kid.webp", w: 480, h: 440, left: "46%", top: "44%", width: "26%", delay: "-3.6s", depth: 28 },
 ];
-
-const RECENT_KEY = "oolo:recent";
-
-function rememberGame(slug: string) {
-  try {
-    localStorage.setItem(RECENT_KEY, slug);
-  } catch {}
-}
 
 const noopSubscribe = () => () => {};
 
@@ -131,22 +62,11 @@ function resetParallax(e: React.PointerEvent<HTMLElement>) {
   e.currentTarget.style.setProperty("--my", "0");
 }
 
-function SearchIcon({ size = 18 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.6-3.6" />
-    </svg>
-  );
-}
-
 export default function HomeView({ fontClass, children }: { fontClass: string; children?: React.ReactNode }) {
-  const router = useRouter();
   const live = useMemo(() => GAMES.filter((g) => g.status === "live"), []);
   const trending = useMemo(() => TRENDING.map((slug) => live.find((g) => g.slug === slug)).filter((g): g is GameEntry => !!g), [live]);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string | null>(null);
-  const [mobileSearch, setMobileSearch] = useState(false);
   const gamesRef = useRef<HTMLElement>(null);
 
   const recentSlug = useSyncExternalStore(
@@ -176,86 +96,24 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 
   const showGames = () => gamesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
 
-  const playRandom = () => {
-    const g = live[Math.floor(Math.random() * live.length)];
-    rememberGame(g.slug);
-    router.push(`/games/${g.slug}`);
-  };
+  // A search typed in the header of another page arrives as /?q=...#games.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get("q");
+    if (!q) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL once on arrival
+    setQuery(q.slice(0, 60));
+    history.replaceState(null, "", "/#games");
+    requestAnimationFrame(() => gamesRef.current?.scrollIntoView({ block: "start" }));
+  }, []);
 
   const pickCategory = (label: string) => {
     setCategory((c) => (c === label ? null : label));
     showGames();
   };
 
-  const searchField = (id: string, className: string) => (
-    <label htmlFor={id} className={`home-field flex h-10 items-center gap-2 rounded-[10px] border px-3 ${className}`}>
-      <SearchIcon size={16} />
-      <input
-        id={id}
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && showGames()}
-        placeholder="Search games..."
-        aria-label="Search games"
-        className="w-full bg-transparent text-[15px] outline-none placeholder:text-(--h-muted)"
-      />
-    </label>
-  );
-
   return (
     <div className={`home ${fontClass} min-h-dvh`}>
-      <header className="home-header home-line relative z-40 flex sm:sticky sm:top-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b sm:gap-x-6 px-4 pt-3 sm:px-8 lg:px-11 xl:min-h-[60px] xl:flex-nowrap xl:py-0">
-        <Link href="/" aria-label={`${SITE.name} home`} className="flex flex-none">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="home-logo-light h-7 w-auto sm:h-8" src="/home/logo-light.svg" alt="oolo" width={89} height={32} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="home-logo-dark h-7 w-auto sm:h-8" src="/home/logo-dark.svg" alt="oolo" width={89} height={32} />
-        </Link>
-
-        <nav
-          aria-label="Main"
-          className="home-line home-noscroll order-3 flex w-full gap-7 overflow-x-auto overflow-y-hidden border-t py-0.5 text-[15px] font-semibold whitespace-nowrap xl:order-none xl:w-auto xl:flex-1 xl:justify-center xl:gap-9 xl:overflow-visible xl:border-0 xl:py-0"
-        >
-          <a href="#games" className="home-link home-navlink">Games</a>
-          <a href="#categories" className="home-link home-navlink">Categories</a>
-          <a href="#trending" className="home-link home-navlink">Trending</a>
-          <a href="#about" className="home-link home-navlink">About</a>
-        </nav>
-
-        <div className="flex flex-none items-center gap-1.5 sm:gap-4">
-          <ThemeToggle className="home-field home-press h-9 w-9 flex-none rounded-[10px] border sm:h-10 sm:w-10" />
-          <FullscreenToggle className="home-field home-press h-9 w-9 flex-none rounded-[10px] border sm:h-10 sm:w-10" />
-          <InstallAppButton
-            labelClassName="hidden lg:inline"
-            className="home-field home-press hidden! h-10 w-10 flex-none rounded-[10px] border text-[15px] font-semibold whitespace-nowrap sm:flex! lg:w-auto lg:px-4"
-          />
-          {searchField("home-search", "hidden w-[200px] sm:flex xl:w-[240px]")}
-          <button
-            type="button"
-            onClick={() => setMobileSearch((v) => !v)}
-            aria-label="Search games"
-            aria-expanded={mobileSearch}
-            className="home-field grid h-9 w-9 cursor-pointer place-items-center rounded-[10px] border sm:hidden"
-          >
-            <SearchIcon size={20} />
-          </button>
-          <button
-            type="button"
-            onClick={playRandom}
-            className="home-press home-random flex h-9 cursor-pointer items-center gap-2 rounded-[10px] bg-[#FDD535] px-3 text-[14px] sm:h-10 sm:text-[15px] font-semibold whitespace-nowrap text-[#0B0B0F] hover:brightness-95 sm:px-[18px]"
-          >
-            <svg className="home-dice hidden sm:block" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
-              <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
-              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
-              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
-              <circle cx="12" cy="12" r="1.2" fill="currentColor" />
-            </svg>
-            Play Random
-          </button>
-        </div>
-        {mobileSearch && <div className="order-4 w-full pb-2 sm:hidden">{searchField("home-search-m", "flex w-full")}</div>}
-      </header>
+      <HomeHeader query={query} onQuery={setQuery} onSearch={showGames} />
       {/* Phones have no room in the header, so the install offer is a dismissible banner instead. */}
       <InstallBanner className="sm:hidden" />
 
@@ -466,6 +324,9 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
       <footer className="home-line home-sub border-t py-8 text-center text-sm">
         © {SITE.name} · oolo.live · {SITE.tagline}
         <nav className="mt-2 flex justify-center gap-4">
+          <a href="#about" className="hover:underline">
+            About
+          </a>
           <Link href="/privacy" className="hover:underline">
             Privacy
           </Link>

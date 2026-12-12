@@ -1,0 +1,62 @@
+/** The animated card art of every game, by slug. */
+import DigDropPreview from "@/components/DigDropPreview";
+import TrailPreview from "@/components/TrailPreview";
+import ParcelPreview from "@/components/ParcelPreview";
+import StardropPreview from "@/components/StardropPreview";
+import TwofoldPreview from "@/components/TwofoldPreview";
+import WordwindPreview from "@/components/WordwindPreview";
+import LumenBoardPreview from "@/components/LumenBoardPreview";
+import TumbleBrickPreview from "@/components/TumbleBrickPreview";
+import GlazePreview from "@/components/GlazePreview";
+import SproutSplashPreview from "@/components/SproutSplashPreview";
+import NeonLinkPreview from "@/components/NeonLinkPreview";
+import LoopLinePreview from "@/components/LoopLinePreview";
+import StillBugPreview from "@/components/StillBugPreview";
+import FairSlicePreview from "@/components/FairSlicePreview";
+import CritterCratePreview from "@/components/CritterCratePreview";
+import SnipIslandPreview from "@/components/SnipIslandPreview";
+import PictoSumsPreview from "@/components/PictoSumsPreview";
+import BrickBreachPreview from "@/components/BrickBreachPreview";
+import DoubleTakePreview from "@/components/DoubleTakePreview";
+import CableFixPreview from "@/components/CableFixPreview";
+import SizzleSortPreview from "@/components/SizzleSortPreview";
+import BuzzOffPreview from "@/components/BuzzOffPreview";
+import WaterSortPreview from "@/components/WaterSortPreview";
+import TileTalesPreview from "@/components/TileTalesPreview";
+import MowbotPreview from "@/components/MowbotPreview";
+import LootLassoPreview from "@/components/LootLassoPreview";
+import PipeBloomPreview from "@/components/PipeBloomPreview";
+import RingletPreview from "@/components/RingletPreview";
+import SnapfitPreview from "@/components/SnapfitPreview";
+
+export const PREVIEWS: Record<string, React.ComponentType> = {
+  "dig-drop": DigDropPreview,
+  trail: TrailPreview,
+  twofold: TwofoldPreview,
+  wordwind: WordwindPreview,
+  parcel: ParcelPreview,
+  stardrop: StardropPreview,
+  "lumen-board": LumenBoardPreview,
+  "tumble-brick": TumbleBrickPreview,
+  glaze: GlazePreview,
+  "sprout-splash": SproutSplashPreview,
+  "neon-link": NeonLinkPreview,
+  "loop-line": LoopLinePreview,
+  "still-bug": StillBugPreview,
+  "fair-slice": FairSlicePreview,
+  "critter-crate": CritterCratePreview,
+  "snip-island": SnipIslandPreview,
+  "picto-sums": PictoSumsPreview,
+  "brick-breach": BrickBreachPreview,
+  "double-take": DoubleTakePreview,
+  "cable-fix": CableFixPreview,
+  "sizzle-sort": SizzleSortPreview,
+  "buzz-off": BuzzOffPreview,
+  "water-sort": WaterSortPreview,
+  "tile-tales": TileTalesPreview,
+  mowbot: MowbotPreview,
+  "loot-lasso": LootLassoPreview,
+  "pipe-bloom": PipeBloomPreview,
+  ringlet: RingletPreview,
+  snapfit: SnapfitPreview,
+};

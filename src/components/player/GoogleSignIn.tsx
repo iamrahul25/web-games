@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { signInWithGoogle } from "@/lib/player/account";
+import { useAccount } from "@/lib/player/hooks";
+
+interface GoogleId {
+  accounts: {
+    id: {
+      initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void;
+      renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
+    };
+  };
+}
+
+const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+function loadScript(): Promise<void> {
+  const w = window as unknown as { google?: GoogleId };
+  if (w.google?.accounts) return Promise.resolve();
+  let script = document.querySelector<HTMLScriptElement>("script[data-gsi]");
+  if (!script) {
+    script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.dataset.gsi = "1";
+    document.head.appendChild(script);
+  }
+  return new Promise((resolve) => script.addEventListener("load", () => resolve(), { once: true }));
+}
+
+/** Google's own "Sign in with Google" button. Signing in merges this browser's progress into the account. */
+export default function GoogleSignIn({ width = 260, text = "continue_with" }: { width?: number; text?: "signin_with" | "continue_with" }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const account = useAccount();
+
+  useEffect(() => {
+    if (!CLIENT_ID) return;
+    let cancelled = false;
+    loadScript().then(() => {
+      const google = (window as unknown as { google?: GoogleId }).google;
+      if (cancelled || !google || !ref.current) return;
+      google.accounts.id.initialize({ client_id: CLIENT_ID, callback: ({ credential }) => signInWithGoogle(credential) });
+      const html = document.documentElement;
+      const dark = html.dataset.theme === "dark" || (!html.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+      google.accounts.id.renderButton(ref.current, { theme: dark ? "filled_black" : "outline", size: "large", shape: "pill", text, width });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [width, text]);
+
+  if (!CLIENT_ID || account.status === "unavailable") return <p className="pl-muted text-sm">Sign-in isn&apos;t available right now.</p>;
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div ref={ref} className="min-h-[44px]" style={{ minWidth: width }} />
+      {account.status === "signed-out" && account.error && <p className="text-sm text-[#e5484d]">{account.error}</p>}
+    </div>
+  );
+}
