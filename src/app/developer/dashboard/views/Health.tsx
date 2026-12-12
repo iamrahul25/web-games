@@ -112,7 +112,7 @@ export function HealthView({ stamp, setBusy }: ViewProps) {
             <div>
               <dt className="text-xs text-(--d-sub)">Testing play</dt>
               <dd className="mt-0.5 font-medium">Never stored</dd>
-              <p className="mt-0.5 text-xs text-(--d-faint)">Localhost, the local network, dev servers and developer mode send nothing.</p>
+              <p className="mt-0.5 text-xs text-(--d-faint)">Localhost, the local network and dev servers send nothing. Developer mode on oolo.live is recorded.</p>
             </div>
           </dl>
         </section>

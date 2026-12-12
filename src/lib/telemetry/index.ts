@@ -10,7 +10,7 @@
  * Nothing here may throw into a game: every entry point is wrapped.
  */
 import { track } from "@/lib/analytics";
-import { isTesting } from "@/lib/testing";
+import { isLocalTesting } from "@/lib/testing";
 import { savedStars } from "@/lib/resume";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
@@ -119,8 +119,9 @@ export function flush() {
   if (!queue.length) return;
   const events = queue.splice(0, MAX_BATCH);
   if (!API) return; // no backend configured (e.g. production before the API is deployed)
-  // Localhost, the local network, dev servers and developer mode are testing: nothing leaves the browser.
-  if (isTesting()) return;
+  // Localhost, the local network and dev servers are testing: nothing leaves the browser. Developer mode (all levels
+  // unlocked) on the live site is still recorded, so playing to check the dashboard shows up on it.
+  if (isLocalTesting()) return;
   const body = JSON.stringify({ ...identity(), sessionId: sessionId(), events });
   const url = `${API}/api/events`;
   try {

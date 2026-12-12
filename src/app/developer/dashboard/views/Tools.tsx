@@ -61,7 +61,7 @@ export function ToolsView() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="text-[15px] font-semibold">Unlock all levels</h2>
-              <p className="mt-1 text-sm text-(--d-sub)">Every level in every game can be opened without beating the ones before it. Stars and times are kept.</p>
+              <p className="mt-1 text-sm text-(--d-sub)">Every level in every game can be opened without beating the ones before it. Stars and times are kept, and your play is still recorded on this dashboard.</p>
             </div>
             <button
               type="button"
