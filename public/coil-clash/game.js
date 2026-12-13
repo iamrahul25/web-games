@@ -36,8 +36,14 @@
   const MIN_BOOST = 14; // mass needed to boost
   const START = 12;
   const NAT_FOOD = 3300; // natural pellets kept on the map
-  const radiusFor = (sc) => Math.min(46, 8 + 0.9 * Math.pow(sc, 0.38));
-  const segsFor = (sc) => Math.min(720, 6 + 2.6 * Math.sqrt(sc) + sc * 0.012);
+  // size has no ceiling: past ~19k mass the girth keeps creeping up on a log curve, and past 25k the body keeps
+  // lengthening with the square root of mass, so a snake never stops visibly growing
+  const radiusFor = (sc) => { const r = 8 + 0.9 * Math.pow(sc, 0.38); return r <= 46 ? r : 46 + 12 * Math.log(r / 46); };
+  const segsFor = (sc) => 6 + 2.6 * Math.sqrt(sc) + Math.min(sc, 25000) * 0.012;
+  // a pellet is worth more to a bigger mouth, so growth keeps pace with size instead of stalling in the late game
+  const appetite = (sc) => 1 + Math.sqrt(Math.max(0, sc - 2000)) / 40;
+  // boosting burns mass in proportion to size, but only up to 6k: past that it climbs slowly
+  const boostBurn = (sc) => 4.5 + Math.min(sc, 6000) * 0.0062 + Math.max(0, sc - 6000) * 0.0012;
   const spacingFor = (r) => r * 0.46;
   const turnRate = (r) => 5.4 / (1 + (r - 10) * 0.045);
   const foodR = (v) => Math.min(17, 3.3 + Math.sqrt(v) * 2.5);
@@ -455,7 +461,7 @@
     // boosting burns mass and leaves a glittering trail of pellets
     if (s.boost) {
       if (!turbo) {
-        const loss = (4.5 + s.score * 0.0062) * dt;
+        const loss = boostBurn(s.score) * dt;
         s.score -= loss; s.drop += loss;
         const unit = 1.4 + s.score * 0.0014;
         if (s.drop >= unit && s.n > 2) {
@@ -604,10 +610,12 @@
   function credit(s, f) {
     let v = f.v;
     if (s.player && pw.double > 0) v *= 2;
-    s.score += v;
+    // only map pellets get the big-mouth bonus: boost trails and carcasses must not turn into free mass
+    const gain = f.nat ? v * appetite(s.score) : v;
+    s.score += gain;
     s.gulp = Math.min(1, s.gulp + 0.22 + v * 0.04);
     if (v >= 2 || (s.player && Math.random() < 0.3)) addBulge(s, Math.min(0.55, 0.12 + v * 0.03));
-    if (s.player) playerAte(v, f);
+    if (s.player) playerAte(v, f, gain);
   }
 
   /* ---------- power-ups (for you only) ---------- */
@@ -979,11 +987,11 @@
     for (let i = 0; i < 20; i++) spark(p.x, p.y, sk.c[i % sk.c.length], rand(60, 240), rand(3, 6), rand(0.5, 0.9));
   }
 
-  function playerAte(v, f) {
+  function playerAte(v, f, gain) {
     eatChain = time - lastEatT < 0.55 ? eatChain + 1 : 0;
     lastEatT = time;
     AU.eat(eatChain, v >= 4);
-    gainAcc += v; gainT = 0.5;
+    gainAcc += gain; gainT = 0.5;
     const n = quality === 0 ? 1 : v >= 4 ? 5 : 2;
     for (let i = 0; i < n; i++) spark(player.x, player.y, f.col, rand(40, 150), rand(2, 4.5), 0.45);
   }

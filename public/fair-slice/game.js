@@ -37,9 +37,9 @@
     ['pie', 8, 95, 'spin wave obs:4'], ['heart', 6, 100, 'wave blind'], ['cheese', 5, 140, 'blind'], ['pizza', 9, 90, 'hub:0.18,0.08 wave'], ['cake', 10, 95, 'spin rev blind wave'],
   ];
   // Difficulty knobs. tol is how far (as a fraction of a fair share) the worst slice may be off and still pass.
-  // It eases from 0.40 at level 1 to 0.26 at level 45, and more slices get extra room, since every slice
+  // It eases from 0.60 at level 1 to 0.40 at level 45, and more slices get extra room, since every slice
   // shares two cuts' worth of timing error.
-  const SPEED_K = 0.85, TOL_START = 0.4, TOL_END = 0.26, TOL_PER_SLICE = 0.05, TOL_MAX = 0.45;
+  const SPEED_K = 0.85, TOL_START = 0.6, TOL_END = 0.4, TOL_PER_SLICE = 0.05, TOL_MAX = 0.68;
   const STAR3 = 0.45, STAR2 = 0.75; // fraction of tol needed for 3 and 2 stars
   const LEVELS = RAW.map(([food, n, speed, f], k) => {
     const flags = {};

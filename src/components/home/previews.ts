@@ -26,7 +26,6 @@ import TileTalesPreview from "@/components/TileTalesPreview";
 import MowbotPreview from "@/components/MowbotPreview";
 import LootLassoPreview from "@/components/LootLassoPreview";
 import PipeBloomPreview from "@/components/PipeBloomPreview";
-import RingletPreview from "@/components/RingletPreview";
 import SnapfitPreview from "@/components/SnapfitPreview";
 import TiltwoodPreview from "@/components/TiltwoodPreview";
 import StickerSlidePreview from "@/components/StickerSlidePreview";
@@ -69,7 +68,6 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   mowbot: MowbotPreview,
   "loot-lasso": LootLassoPreview,
   "pipe-bloom": PipeBloomPreview,
-  ringlet: RingletPreview,
   snapfit: SnapfitPreview,
   tiltwood: TiltwoodPreview,
   "sticker-slide": StickerSlidePreview,

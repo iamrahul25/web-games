@@ -151,16 +151,15 @@
     X: [0, 1, 2, 3].map((s) => ({ d: `M0,0 L${[0, 50, 0, -50][s]},${[-50, 0, 50, 0][s]}`, a: 'c', b: s })),
   };
   const PAL = {
-    plain: { o: '#2c4157', b: '#b6c6d6', l: '#eef4f9', ch: '#1d2d40', fl: '#ff9f1c', flo: '#9a5300' },
-    bolt: { o: '#3b4652', b: '#9aa9b8', l: '#d5dee7', ch: '#1d2d40', fl: '#f6c431', flo: '#8a6510' },
-    crack: { o: '#5a3a22', b: '#c99868', l: '#efd3ad', ch: '#2b1d14', fl: '#b45309', flo: '#5a2a05' },
-    one: { o: '#21573a', b: '#8fd6a6', l: '#dcf7e5', ch: '#173226', fl: '#22c55e', flo: '#14532d' },
+    plain: { o: '#2c4157', b: '#b6c6d6', l: '#eef4f9', ch: '#1d2d40' },
+    bolt: { o: '#3b4652', b: '#9aa9b8', l: '#d5dee7', ch: '#1d2d40' },
+    crack: { o: '#5a3a22', b: '#c99868', l: '#efd3ad', ch: '#2b1d14' },
+    one: { o: '#21573a', b: '#8fd6a6', l: '#dcf7e5', ch: '#173226' },
   };
 
   function pipeArt(c, parent) {
     const segs = SEG[c.t];
     const p = c.crack ? PAL.crack : c.bolt ? PAL.bolt : c.t === 'O' ? PAL.one : PAL.plain;
-    const fl = c.gear >= 0 ? GEAR_COL[c.gear % 3] : p.fl;
     const d = segs.map((s) => s.d).join(' ');
     const hub = c.t === 'T' || c.t === 'X';
     const layer = (w, col, r) => {
@@ -170,12 +169,6 @@
     layer(44, p.o, 25);
     layer(37, p.b, 21.5);
     layer(25, p.l, 15.5);
-    // coloured collars where the pipe meets the tile edge
-    const m = E.BASE[c.t];
-    for (let s = 0; s < 4; s++) if ((m >> s) & 1) {
-      el('rect', { x: -27, y: -50, width: 54, height: 12, rx: 4, fill: fl, stroke: p.flo, 'stroke-width': 3, transform: `rotate(${s * 90})` }, parent);
-      el('rect', { x: -22, y: -47.5, width: 44, height: 3.2, rx: 1.6, fill: 'rgba(255,255,255,0.6)', transform: `rotate(${s * 90})` }, parent);
-    }
     layer(16, p.ch, 10);
     // water
     const wg = el('g', { class: 'water' }, parent);

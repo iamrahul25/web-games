@@ -23,8 +23,6 @@
     "check:lasso": "node scripts/check-loot-lasso.mjs",
     "gen:pipes": "node scripts/gen-pipe-bloom.mjs",
     "check:pipes": "node scripts/gen-pipe-bloom.mjs --check",
-    "gen:ringlet": "node scripts/gen-ringlet.mjs",
-    "check:ringlet": "node scripts/gen-ringlet.mjs --check",
     "gen:snapfit": "node scripts/gen-snapfit.mjs",
     "check:snapfit": "node scripts/gen-snapfit.mjs --check",
     "check:fickle": "node scripts/check-fickle-floor.mjs",

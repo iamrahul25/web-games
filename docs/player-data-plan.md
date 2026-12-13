@@ -167,7 +167,7 @@ fun.
 | Skill | Games |
 | --- | --- |
 | Logic | Trail, Parcel, Neon Link, Lumen Board, Cable Fix, Snip Island, Glaze |
-| Spatial | Tumble Brick, Critter Crate, Snapfit, Tile Tales, Ringlet, Pipe Bloom, Mowbot |
+| Spatial | Tumble Brick, Critter Crate, Snapfit, Tile Tales, Pipe Bloom, Mowbot |
 | Planning | Water Sort, Sizzle Sort, Dig & Drop, Sprout Splash, Loot Lasso |
 | Words | Wordwind |
 | Numbers | Picto Sums, Twofold, Fair Slice |
