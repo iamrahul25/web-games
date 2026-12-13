@@ -1408,6 +1408,7 @@
     const M = R.M, B = bestOf(M.id);
     const fill = won ? 100 : Math.floor((R.uniq / R.free) * 100);
     const newBest = R.score > B.score;
+    GS.score(R.score);
     const earned = Math.floor(R.score / 40);
     addCoins(earned);
     const before = B.score;

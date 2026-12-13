@@ -1658,6 +1658,7 @@
     const alive = time - startT;
     const finalLen = Math.floor(p.score);
     const isBest = p.peak > prog.best;
+    GS.score(Math.floor(p.peak));
     const before = SKINS.filter(unlocked).length;
     prog.games++;
     prog.totalKills += p.kills;

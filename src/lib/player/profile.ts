@@ -9,7 +9,7 @@
  * load, from the progress the games themselves saved, so play from before this existed still counts.
  */
 import { GAMES, LIVE_GAMES } from "@/games/registry";
-import { readGameStars, readStardropBest, writeGameStars, writeStardropBest } from "./game-saves";
+import { readEndlessBest, readGameStars, writeGameStars, writeStardropBest } from "./game-saves";
 import { evaluateBadges } from "./badges";
 
 /** [stars, best ms, best moves, first clear time]; 0 means unknown. */
@@ -112,10 +112,10 @@ function absorbGameSaves(p: Profile): boolean {
           changed = true;
         }
       }
-    } else if (g.slug === "stardrop") {
-      const best = readStardropBest();
-      if (best > (p.games.stardrop?.best ?? 0)) {
-        (p.games.stardrop ??= {}).best = best;
+    } else {
+      const best = readEndlessBest(g.slug);
+      if (best > (p.games[g.slug]?.best ?? 0)) {
+        (p.games[g.slug] ??= {}).best = best;
         changed = true;
       }
     }

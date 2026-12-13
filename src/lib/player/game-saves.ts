@@ -43,6 +43,21 @@ export function readStardropBest(): number {
   }
 }
 
+/** Best score the standalone endless games saved themselves (0 when none). */
+export function readEndlessBest(slug: string): number {
+  if (slug === "stardrop") return readStardropBest();
+  const saved = readSaved(slug);
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 ? Math.floor(v) : 0);
+  if (!saved) return 0;
+  if (slug === "snake-fill") {
+    const best = saved.best && typeof saved.best === "object" ? Object.values(saved.best as Record<string, { score?: unknown }>) : [];
+    return Math.max(0, ...best.map((b) => n(b?.score)));
+  }
+  if (slug === "coil-clash") return n(saved.best);
+  if (slug === "mind-meter") return n(saved.brainBest);
+  return 0;
+}
+
 /**
  * Puts stars from the account into a game's own save, keeping whatever the game already has (the higher stars win)
  * and unlocking the level after each solved one. Returns true when the save changed.

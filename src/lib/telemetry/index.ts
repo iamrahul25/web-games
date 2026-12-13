@@ -13,6 +13,7 @@ import { track } from "@/lib/analytics";
 import { isLocalTesting } from "@/lib/testing";
 import { savedStars } from "@/lib/resume";
 import { recordEvent } from "@/lib/player/profile";
+import { GAMES } from "@/games/registry";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 const ANON_KEY = "oolo.anon.v1";
@@ -216,7 +217,7 @@ export const boosterUsed = safe((game: string, kind: string) => {
   track("booster_used", { game, kind });
 });
 
-/** An endless run (Stardrop) is over. */
+/** An endless run is over (Stardrop, or a standalone game's GS.score). */
 export const scoreEnd = safe((game: string, score: number, extra: Record<string, unknown> = {}) => {
   const a = attempt && attempt.game === game ? attempt : null;
   push({ type: "score_end", game, level: 0, attemptId: a?.id, activeMs: Math.round(a?.activeMs ?? 0), hints: a?.hints ?? 0, score });
@@ -270,7 +271,9 @@ function bridgeMessage(e: MessageEvent) {
   const d = e.data;
   if (!d || d.oolo !== "t" || typeof d.game !== "string" || !/^[a-z0-9-]{2,40}$/.test(d.game)) return;
   if (d.game !== pageGame()) return;
-  const level = Number.isInteger(d.level) && d.level >= 0 && d.level < 1000 ? (d.level as number) : null;
+  // Games without levels (endless runs) are always level 0, whatever mode number the game reports.
+  const endless = !GAMES.find((g) => g.slug === d.game)?.levels;
+  const level = endless ? 0 : Number.isInteger(d.level) && d.level >= 0 && d.level < 1000 ? (d.level as number) : null;
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
   if (d.type === "act") noteActivity();
   else if (level === null) return;
@@ -278,6 +281,7 @@ function bridgeMessage(e: MessageEvent) {
   else if (d.type === "win") levelWin(d.game, level, { stars: num(d.stars) ?? 0, ms: num(d.ms), moves: num(d.moves) });
   else if (d.type === "fail") levelFail(d.game, level, typeof d.reason === "string" ? d.reason : "fail");
   else if (d.type === "hint") hintUsed(d.game, level);
+  else if (d.type === "score" && endless) scoreEnd(d.game, num(d.score) ?? 0);
 }
 
 /**

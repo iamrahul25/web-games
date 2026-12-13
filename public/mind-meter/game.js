@@ -547,7 +547,7 @@
     app.innerHTML = '';
     if (view === 'hub') renderHub();
     else if (view === 'intro') renderIntro(opts.test);
-    else if (view === 'play') renderPlay(opts.test, opts.board);
+    else if (view === 'play') { GS.level(1); renderPlay(opts.test, opts.board); }
     else if (view === 'result') renderResult(opts);
     else if (view === 'boards') renderBoards(opts.board);
     if (view !== 'play') window.scrollTo(0, 0);
@@ -1185,8 +1185,11 @@
       (S.hist[board] = S.hist[board] || []).push({ s: score, t: Date.now() });
       if (S.hist[board].length > 30) S.hist[board].splice(0, S.hist[board].length - 30);
       S.plays++;
+      // The site's profile and leaderboard keep one number for this game: the Brain Score (0-1000).
+      S.brainBest = Math.max(S.brainBest || 0, brain().score);
     }
     save();
+    if (valid) GS.score(brain().score); else GS.fail('flagged');
     if (valid && score >= 0) postScore(board, score);
     go('result', { board, score, prev, isBest, extra });
   }
@@ -1397,6 +1400,8 @@
      ================================================================================================================ */
   // Unlock audio on the first touch anywhere (browsers keep it muted until then).
   addEventListener('pointerdown', () => audio(), { once: true, capture: true });
+  // Brain Score from play before it was saved, so the site's profile can pick it up.
+  if (brain().score > (S.brainBest || 0)) { S.brainBest = brain().score; save(); }
   go('hub');
   fetchStats();
   // Keep the live numbers fresh while the hub or a board is open.
