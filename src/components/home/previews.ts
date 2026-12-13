@@ -39,6 +39,7 @@ import KnifeTossPreview from "@/components/KnifeTossPreview";
 import SnakeFillPreview from "@/components/SnakeFillPreview";
 import CoilClashPreview from "@/components/CoilClashPreview";
 import MindMeterPreview from "@/components/MindMeterPreview";
+import BroadsidePreview from "@/components/BroadsidePreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -81,4 +82,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "snake-fill": SnakeFillPreview,
   "coil-clash": CoilClashPreview,
   "mind-meter": MindMeterPreview,
+  broadside: BroadsidePreview,
 };

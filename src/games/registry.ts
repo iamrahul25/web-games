@@ -16,6 +16,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "broadside",
+    title: "Broadside",
+    tagline: "Hide your fleet. Sink theirs.",
+    description:
+      "A one-on-one naval battle. Hide your fleet, then trade shots across the water until one side has nothing left afloat. Four computer ranks from a trigger-happy Recruit to an Admiral that plots every square, grids from 8x8 to 14x14, a Tactical mode with sonar, torpedoes and artillery, and pass-and-play for two people on one device.",
+    tags: ["Strategy", "Logic", "Brain"],
+    status: "live",
+    accent: "from-amber-300 via-sky-500 to-slate-700",
+  },
+  {
     slug: "mind-meter",
     title: "Mind Meter",
     tagline: "Nine tests. One brain. Where do you rank?",
