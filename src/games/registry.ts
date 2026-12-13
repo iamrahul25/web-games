@@ -16,6 +16,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "snake-fill",
+    title: "Snake Fill",
+    tagline: "Grow. Coil. Fill every tile.",
+    description:
+      "A modern snake game with one big goal: cover every tile of the board. Swipe to steer, chain quick bites into combos, and level up endlessly as the snake speeds up and walls drop in. Five worlds with their own look and rules (Garden, Dunes, Frost, Neon and Inferno), golden fruit, power-ups, fill medals, missions, a daily gift and twelve skins.",
+    tags: ["Arcade", "Classic", "Casual"],
+    status: "live",
+    accent: "from-lime-300 via-emerald-400 to-sky-400",
+  },
+  {
     slug: "knife-toss",
     title: "Knife Toss",
     tagline: "Aim true. Never hit a knife.",

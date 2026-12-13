@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12261a">
+<title>Snake Fill</title>
+<meta name="description" content="Snake Fill: steer a growing snake, eat fruit, chain combos and try to fill every tile of the board. Five endless modes from Garden to Inferno, rocks that drop every level, power-ups, missions and twelve skins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="sf" id="app">
+  <section class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="A checkered board with a snake on it. Swipe or use the arrow keys to steer the snake to the fruit; it grows with every bite. Fill the whole board to win."></canvas>
+    <div class="flash" id="flash"></div>
+
+    <div class="hud" id="hud" hidden>
+      <div class="top">
+        <button class="hb" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <div class="sc"><small id="modeLbl">Garden</small><b id="scoreN">0</b></div>
+        <div class="best"><small><svg viewBox="0 0 24 24" class="crown"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Best</small><b id="bestN">0</b></div>
+      </div>
+      <div class="bars">
+        <div class="lvl"><span class="chip" id="lvlChip">Lv 1</span><div class="segs" id="segs"></div><small id="lvlTo">5 to go</small></div>
+        <div class="fill" title="How much of the board your snake covers">
+          <span class="flab">Fill</span>
+          <div class="fbar"><i id="fillBar"></i><u class="m1"></u><u class="m2"></u><u class="m3"></u></div>
+          <b id="fillN">0%</b>
+        </div>
+      </div>
+      <div class="fxrow">
+        <div class="combo" id="combo" hidden><b id="comboN">×2</b><span>combo</span><i><em id="comboBar"></em></i></div>
+        <div class="powers" id="powers"></div>
+      </div>
+    </div>
+
+    <div class="banner" id="banner" hidden><small id="bannerKick">Speed up</small><b id="bannerName">Level 2</b></div>
+    <div class="pops" id="pops" aria-live="polite"></div>
+    <div class="hint" id="hint" hidden>
+      <div class="swipe"><i class="hand"></i></div>
+      <p id="hintText">Swipe to start</p>
+      <small id="hintSub">or use the arrow keys</small>
+    </div>
+  </section>
+
+  <!-- ---------- main menu ---------- -->
+  <div class="screen" id="menu">
+    <div class="mtop">
+      <button class="coins" id="bCoinPill" type="button" aria-label="Skins shop"><i class="coin"></i><b id="menuCoins">0</b></button>
+      <div class="mbtns">
+        <button class="hb" id="bGift" type="button" aria-label="Daily gift"><svg viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11.5" rx="2"/><path d="M2.5 9h19M12 9v11.5M12 9c-2-4.5-7-4.5-6-1.5S12 9 12 9zm0 0c2-4.5 7-4.5 6-1.5S12 9 12 9z"/></svg><span class="dot" id="giftDot" hidden></span></button>
+        <button class="hb" id="bMissions" type="button" aria-label="Missions"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span class="badge" id="mBadge" hidden>1</span></button>
+        <button class="hb" id="bSkins" type="button" aria-label="Skins"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 1.8-1 1.4-2-.5-1.2.3-2.2 1.6-2.2H17a4 4 0 0 0 4-4C21 7 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.2" r="1.2"/><circle cx="15" cy="7.6" r="1.2"/></svg></button>
+        <button class="hb" id="bSettings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 2.9-1.2V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+    </div>
+    <div class="logo">
+      <h1><span class="w1">Snake</span><span class="w2">Fill</span></h1>
+      <p>Grow. Coil. Fill every tile.</p>
+    </div>
+    <div class="mspace" aria-hidden="true"></div>
+    <div class="mbottom">
+      <div class="modes">
+        <button class="arr" id="mPrev" type="button" aria-label="Previous mode"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="mcard" id="mcard">
+          <div class="mhead"><b id="mName">Garden</b><span class="diff" id="mDiff">Easy</span></div>
+          <div class="pips" id="mPips"></div>
+          <p class="rule" id="mRule"></p>
+          <div class="mstats">
+            <div><small>Best score</small><b id="mBest">0</b></div>
+            <div><small>Best fill</small><b id="mFill">0%</b></div>
+            <div><small>Top level</small><b id="mLvl">–</b></div>
+          </div>
+          <div class="medals" id="mMedals"></div>
+        </div>
+        <button class="arr" id="mNext" type="button" aria-label="Next mode"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="mdots" id="mDots"></div>
+      <button class="btn primary big" id="bPlay" type="button"><b>Play</b><small id="playSub">Garden · Easy</small></button>
+      <p class="keys">Swipe or arrow keys to steer · P to pause</p>
+    </div>
+  </div>
+
+  <!-- ---------- sheets ---------- -->
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="card">
+      <div class="kicker" id="pauseKick">Garden · Level 1</div>
+      <h2>Paused</h2>
+      <div class="stats" id="pauseStats"></div>
+      <div class="col">
+        <button class="btn primary" id="bResume" type="button">Resume</button>
+        <button class="btn" id="bRestart" type="button">Restart</button>
+        <div class="toggles">
+          <button class="tg" data-set="sound" type="button" aria-pressed="true">Sound</button>
+          <button class="tg" data-set="music" type="button" aria-pressed="true">Music</button>
+          <button class="tg" data-set="vibe" type="button" aria-pressed="true">Vibration</button>
+        </div>
+        <button class="btn ghost" id="bQuit" type="button">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="contSheet" hidden>
+    <div class="card end">
+      <div class="kicker">So close!</div>
+      <h2 id="contTitle">Keep going?</h2>
+      <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle id="contArc" cx="60" cy="60" r="50"/></svg><b id="contNum">5</b></div>
+      <p class="note" id="contNote">Your snake gets three seconds of ghost to slip free.</p>
+      <div class="col">
+        <button class="btn gold" id="bCont" type="button"><b>Continue</b><small><i class="coin sm"></i><span id="contCost">40</span></small></button>
+        <button class="btn ghost" id="bNoCont" type="button">No thanks</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="overSheet" hidden>
+    <div class="card end">
+      <div class="ribbon" id="overTitle">Bonk!</div>
+      <div class="newbest" id="newBest" hidden>New best!</div>
+      <div class="scorebox">
+        <div><small>Score</small><b id="overScore">0</b></div>
+        <div class="gold"><small>Best</small><b id="overBest">0</b></div>
+      </div>
+      <div class="stats" id="overStats"></div>
+      <div class="earn" id="overEarn"><i class="coin"></i><b id="overCoins">+0</b><small>coins earned</small></div>
+      <div class="mprog" id="overMissions"></div>
+      <div class="col">
+        <button class="btn primary" id="bAgain" type="button"><b>Play again</b></button>
+        <div class="row2">
+          <button class="btn" id="bOverMenu" type="button">Menu</button>
+          <button class="btn sun" id="bOverSkins" type="button">Skins</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="winSheet" hidden>
+    <div class="card end win">
+      <div class="crownbig" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></div>
+      <div class="kicker" id="winKick">Garden</div>
+      <h2>Board filled!</h2>
+      <p class="note">Every single tile. A perfect coil.</p>
+      <div class="scorebox">
+        <div><small>Score</small><b id="winScore">0</b></div>
+        <div class="gold"><small>Best</small><b id="winBest">0</b></div>
+      </div>
+      <div class="stats" id="winStats"></div>
+      <div class="earn"><i class="coin"></i><b id="winCoins">+0</b><small>coins earned</small></div>
+      <div class="col">
+        <button class="btn primary" id="bWinAgain" type="button"><b>Play again</b></button>
+        <button class="btn" id="bWinMenu" type="button">Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="skinSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Skins</h2><span class="sub"><i class="coin sm"></i><b id="skinCoins">0</b></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="skins" id="skinGrid"></div>
+      <p class="note small">Earn coins from every run, coin pick-ups, fill medals, missions and the daily gift.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="missionSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Missions</h2><span class="sub" id="mDone"></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="missions" id="missionList"></div>
+      <p class="note small">Finish a mission and claim its coins. A harder one takes its place.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="giftSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Daily gift</h2><span class="sub" id="giftStreak"></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="days" id="giftDays"></div>
+      <p class="note small" id="giftNote">Come back every day: the gift grows with your streak.</p>
+      <button class="btn primary" id="bClaimGift" type="button">Claim</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="setSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Settings</h2><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="toggles">
+        <button class="tg" data-set="sound" type="button" aria-pressed="true">Sound</button>
+        <button class="tg" data-set="music" type="button" aria-pressed="true">Music</button>
+        <button class="tg" data-set="vibe" type="button" aria-pressed="true">Vibration</button>
+      </div>
+      <h3>How to play</h3>
+      <ul class="how">
+        <li><b>Swipe</b> anywhere (or use the arrow keys / WASD) to steer. Turns are queued, so quick double-swipes work.</li>
+        <li>Eat <b>fruit</b> to grow. Eat the next one before its ring runs out to build a <b>combo</b> for bigger points.</li>
+        <li>Every few fruit you <b>level up</b>: the snake speeds up, and in Rockfall, Maze and Inferno new walls appear.</li>
+        <li><b>Golden fruit</b> are worth five times as much. <b>Coins</b> buy skins.</li>
+        <li>Power-ups: <b>Slow</b> calms the pace, <b>Ghost</b> lets you pass through anything, <b>×2</b> doubles your points.</li>
+        <li>Win medals at 25%, 50% and 75% fill. Cover <b>every tile</b> of the board to earn the crown.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+<script src="/shared/gshell.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
