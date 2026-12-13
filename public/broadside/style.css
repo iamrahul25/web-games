@@ -341,7 +341,7 @@ svg { display: block; }
   position: fixed; left: 0; right: 0; top: 50%; z-index: 45; pointer-events: none; display: flex; align-items: center; justify-content: center; gap: 18px;
   transform: translateY(-50%); opacity: 0;
 }
-.banner span { font-family: var(--cond); font-weight: 800; font-size: clamp(34px, 6vw, 64px); letter-spacing: 0.24em; text-transform: uppercase; color: var(--amber); padding: 6px 4px 6px 0.24em; background: rgba(6, 13, 20, 0.82); }
+.banner span { white-space: nowrap; font-family: var(--cond); font-weight: 800; font-size: clamp(34px, 6vw, 64px); letter-spacing: 0.24em; text-transform: uppercase; color: var(--amber); padding: 6px 4px 6px 0.24em; background: rgba(6, 13, 20, 0.82); }
 .banner i { height: 2px; flex: 0 1 220px; background: currentColor; color: var(--amber); transform: scaleX(0); }
 .banner.foe span, .banner.foe i { color: var(--red); }
 .banner.green span, .banner.green i { color: var(--green); }
@@ -349,6 +349,11 @@ svg { display: block; }
 .banner.show i { animation: lineIn 1.25s var(--ease) both; }
 .banner.show i:first-child { transform-origin: right; }
 .banner.show i:last-child { transform-origin: left; }
+@media (max-width: 640px) {
+  .banner { gap: 10px; }
+  .banner span { font-size: 30px; letter-spacing: 0.14em; padding-left: 0.14em; }
+  .banner i { flex-basis: 48px; }
+}
 @keyframes bannerIn { 0% { opacity: 0; letter-spacing: 0.5em; } 18% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes lineIn { 0% { transform: scaleX(0); } 30% { transform: scaleX(1); } 80% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
 

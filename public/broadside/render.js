@@ -430,7 +430,8 @@
       const k = (r.width || 1) / this.size;
       return { x: r.left + (this.ox + (x + 0.5) * this.cell) * k, y: r.top + (this.oy + (y + 0.5) * this.cell) * k, scale: k };
     }
-    center(x, y) { return { x: this.ox + (x + 0.5) * this.cell, y: this.oy + (y + 0.5) * this.cell }; }
+    /** Centre of a square in board space: the space the water, ships and particles are drawn in, inside the labels. */
+    center(x, y) { return { x: (x + 0.5) * this.cell, y: (y + 0.5) * this.cell }; }
 
     // ---------------- reveals (called when a shell lands)
     show(x, y, state, t) {
@@ -589,9 +590,9 @@
           ctx.beginPath(); ctx.rect((this.sweep.x - 1) * c, (this.sweep.y - 1) * c, c * 3, c * 3); ctx.clip();
           ctx.globalAlpha = 1 - age;
           ctx.fillStyle = 'rgba(56, 211, 159, 0.25)';
-          ctx.beginPath(); ctx.moveTo(cx - this.ox, cy - this.oy); ctx.arc(cx - this.ox, cy - this.oy, c * 2.2, a - 0.6, a); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, c * 2.2, a - 0.6, a); ctx.closePath(); ctx.fill();
           ctx.strokeStyle = C.green; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(cx - this.ox, cy - this.oy); ctx.lineTo(cx - this.ox + Math.cos(a) * c * 2.2, cy - this.oy + Math.sin(a) * c * 2.2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * c * 2.2, cy + Math.sin(a) * c * 2.2); ctx.stroke();
           ctx.restore();
         }
       }

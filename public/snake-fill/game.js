@@ -31,7 +31,7 @@
   ];
   const MODES = [
     {
-      id: 'garden', name: 'Garden', diff: 'Easy', pips: 1, cols: 10, rows: 14, wrap: true, speed: 5.2, accel: 0.3, max: 10,
+      id: 'garden', name: 'Garden', diff: 'Easy', pips: 1, cols: 10, rows: 14, wrap: true, speed: 3.6, accel: 0.22, max: 7,
       bricks: 0, add: 0, cap: 0, mult: 1, slack: 2.0, gold: 0.08, fruit: 'apple', walls: null,
       rule: 'No walls to fear: slip off one edge and pop out of the other. A sunny warm-up.',
       th: {
@@ -40,7 +40,7 @@
       },
     },
     {
-      id: 'dunes', name: 'Dunes', diff: 'Normal', pips: 2, cols: 11, rows: 16, wrap: false, speed: 6, accel: 0.32, max: 11,
+      id: 'dunes', name: 'Dunes', diff: 'Normal', pips: 2, cols: 11, rows: 16, wrap: false, speed: 4.4, accel: 0.26, max: 8.5,
       bricks: 0, add: 0, cap: 0, mult: 1.5, slack: 1.7, gold: 0.09, fruit: 'cherry', walls: null,
       rule: 'Solid walls on every side. The desert wind picks up every level.',
       th: {
@@ -49,7 +49,7 @@
       },
     },
     {
-      id: 'frost', name: 'Frost', diff: 'Hard', pips: 3, cols: 12, rows: 17, wrap: false, speed: 6.6, accel: 0.32, max: 12,
+      id: 'frost', name: 'Frost', diff: 'Hard', pips: 3, cols: 12, rows: 17, wrap: false, speed: 5.2, accel: 0.3, max: 10,
       bricks: 4, add: 2, cap: 0.17, mult: 2, slack: 1.5, gold: 0.1, fruit: 'berry', walls: 'ice',
       rule: 'Ice blocks crash down every level and the board keeps getting tighter.',
       th: {
@@ -58,7 +58,7 @@
       },
     },
     {
-      id: 'neon', name: 'Neon', diff: 'Expert', pips: 4, cols: 13, rows: 19, wrap: false, speed: 7, accel: 0.32, max: 12.5,
+      id: 'neon', name: 'Neon', diff: 'Expert', pips: 4, cols: 13, rows: 19, wrap: false, speed: 5.8, accel: 0.3, max: 11,
       bricks: 0, add: 1, cap: 0.25, mult: 2.5, slack: 1.3, gold: 0.11, fruit: 'orb', walls: 'neon', maze: true,
       rule: 'A glowing maze to weave through, and it grows a new wall every level.',
       th: {
@@ -67,7 +67,7 @@
       },
     },
     {
-      id: 'inferno', name: 'Inferno', diff: 'Insane', pips: 5, cols: 14, rows: 20, wrap: false, speed: 8.2, accel: 0.38, max: 15,
+      id: 'inferno', name: 'Inferno', diff: 'Insane', pips: 5, cols: 14, rows: 20, wrap: false, speed: 6.8, accel: 0.34, max: 12.5,
       bricks: 6, add: 2, cap: 0.15, mult: 3, slack: 1.1, gold: 0.14, fruit: 'fire', walls: 'lava',
       rule: 'Blazing speed and lava rocks raining down. Only for the brave.',
       th: {
