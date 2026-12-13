@@ -33,6 +33,7 @@ import StickerSlidePreview from "@/components/StickerSlidePreview";
 import RinkRushPreview from "@/components/RinkRushPreview";
 import CrowdSurgePreview from "@/components/CrowdSurgePreview";
 import FickleFloorPreview from "@/components/FickleFloorPreview";
+import HelixDropPreview from "@/components/HelixDropPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -69,4 +70,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "rink-rush": RinkRushPreview,
   "crowd-surge": CrowdSurgePreview,
   "fickle-floor": FickleFloorPreview,
+  "helix-drop": HelixDropPreview,
 };

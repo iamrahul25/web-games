@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1d63">
+<title>Helix Drop</title>
+<meta name="description" content="Helix Drop: spin the tower and drop the bouncing ball through the gaps. 100 levels from Easy to Expert, plus an endless tower, with spike traps, blades, ghost floors, jelly pads and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="hd" id="app">
+  <section class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="A tall tower of round floors with gaps. Drag sideways to spin the tower so the bouncing ball drops through the gaps."></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="top">
+        <button class="hb" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <div class="prog" id="prog">
+          <b class="lv cur" id="lvCur">1</b>
+          <div class="bar"><i id="barFill"></i></div>
+          <b class="lv nxt" id="lvNext">2</b>
+        </div>
+        <div class="gems" id="gemBox"><i class="gem"></i><b id="gemN">0</b></div>
+      </div>
+      <div class="score" id="score">0</div>
+      <div class="sub" id="subline"></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="pops" id="pops" aria-live="polite"></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <div class="hint" id="hint" hidden><div class="hand"></div><p>Drag to spin the tower</p></div>
+  </section>
+
+  <div class="screen" id="menu">
+    <div class="menu-in">
+      <div class="logo" aria-hidden="true">
+        <div class="mini">
+          <i class="pole"></i>
+          <i class="disc d1"><s></s></i><i class="disc d2"><s></s></i><i class="disc d3"><s></s></i>
+          <i class="ball"></i>
+        </div>
+      </div>
+      <h1>Helix <span>Drop</span></h1>
+      <div class="menu-btns">
+        <button class="btn primary big" id="bPlay" type="button"><b id="playLbl">Play</b><small id="playSub">Level 1 · Easy</small></button>
+        <div class="row2">
+          <button class="btn" id="bEndless" type="button"><b>Endless</b><small id="endlessSub">Best: 0 floors</small></button>
+          <button class="btn" id="bLevels" type="button"><b>Levels</b><small id="levelsSub">0 / 100</small></button>
+        </div>
+        <button class="btn" id="bSkins" type="button"><b>Balls</b><small id="skinsSub">1 of 10 unlocked</small></button>
+      </div>
+      <div class="menu-foot">
+        <span class="gems big"><i class="gem"></i><b id="menuGems">0</b></span>
+        <button class="hb" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
+        <button class="hb" id="bBuzz" type="button" aria-label="Vibration on" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path class="w" d="M3 9v6M21 9v6"/><path class="x" d="M3 3l18 18"/></svg></button>
+      </div>
+      <p class="keys">Drag, swipe or use ← → to spin · Space to pause</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="levelSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Levels</h2><span class="sub" id="levelSum"></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="tabs" id="tierTabs" role="tablist"></div>
+      <div class="grid" id="levelGrid"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="skinSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Balls</h2><span class="sub gems"><i class="gem"></i><b id="skinGems">0</b></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="skins" id="skinGrid"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="card">
+      <div class="kicker" id="pauseKick">Level 1</div>
+      <h2>Paused</h2>
+      <div class="col">
+        <button class="btn primary" id="bResume" type="button">Resume</button>
+        <button class="btn" id="bRestart" type="button">Restart</button>
+        <button class="btn ghost" id="bQuit" type="button">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="failSheet" hidden>
+    <div class="card end">
+      <div class="kicker" id="failKick">Level 1</div>
+      <h2 id="failTitle">Splat!</h2>
+      <div class="ring-prog"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle id="failArc" cx="60" cy="60" r="50"/></svg><b id="failPct">0%</b></div>
+      <p class="note" id="failNote"></p>
+      <div class="col">
+        <button class="btn gold" id="bRevive" type="button"><b>Revive</b><small id="reviveCost"></small></button>
+        <button class="btn primary" id="bRetry" type="button">Try again</button>
+        <button class="btn ghost" id="bFailMenu" type="button">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="winSheet" hidden>
+    <div class="card end">
+      <div class="kicker" id="winKick">Easy</div>
+      <h2 id="winTitle">Level 1 complete!</h2>
+      <div class="stars" id="winStars"></div>
+      <div class="stats" id="winStats"></div>
+      <p class="note" id="winNote"></p>
+      <div class="row">
+        <button class="btn ghost" id="bWinMenu" type="button">Menu</button>
+        <button class="btn" id="bWinAgain" type="button">Replay</button>
+        <button class="btn primary" id="bNext" type="button">Next level</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/shared/gshell.js"></script>
+<script src="gen.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
