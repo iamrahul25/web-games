@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "stack-tower",
+    title: "Stack Tower",
+    tagline: "Drop it. Slice it. Build to the clouds.",
+    description:
+      "A 3D stacking game on a floating island. Tap to drop each sliding slab onto the tower; overhangs are sliced off and perfect drops grow your slab back. Diagonal glides, ice, wind, golden and heavy slabs, crumbling edges, scanner drones and power orbs. 100 levels, an Endless climb and a daily tower.",
+    tags: ["Arcade", "3D", "Casual"],
+    status: "live",
+    accent: "from-sky-300 via-rose-300 to-amber-300",
+    levels: 100,
+  },
+  {
     slug: "helix-drop",
     title: "Helix Drop",
     tagline: "Spin the tower. Drop the ball.",
