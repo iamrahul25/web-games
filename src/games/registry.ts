@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "fickle-floor",
+    title: "Fickle Floor",
+    tagline: "Reach the door. The room cheats.",
+    description:
+      "A one-screen troll platformer where the level is out to get you. Floors drop, spikes pop up, doors run away, ceilings crush, gravity flips and controls reverse. 60 hand-made rooms across six worlds, from Meadow to The Void.",
+    tags: ["Platformer", "Arcade", "Troll"],
+    status: "live",
+    accent: "from-emerald-300 via-lime-300 to-orange-400",
+    levels: 60,
+  },
+  {
     slug: "crowd-surge",
     title: "Crowd Surge",
     tagline: "Multiply your crowd. Storm the fort.",
