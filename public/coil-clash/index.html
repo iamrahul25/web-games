@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070f">
+<title>Coil Clash</title>
+<meta name="description" content="Coil Clash: an endless snake arena. Eat glowing pellets to grow, boost to cut others off and turn every snake that crashes into you into a feast. Play against bots with six brains, from sleepy Noodles to Apex predators.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="cc" id="app">
+  <canvas id="view" role="img" aria-label="A glowing hexagon arena seen from above, full of snakes and pellets. Steer your snake toward pellets to grow and make other snakes crash into your body."></canvas>
+  <div class="vig" aria-hidden="true"></div>
+  <div class="edge" id="edge" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+
+  <!-- ---------- in-game HUD ---------- -->
+  <div class="hud" id="hud" hidden>
+    <div class="tl">
+      <button class="ib" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+      <div class="me">
+        <div class="len"><b id="lenN">12</b><small>length</small></div>
+        <div class="lv"><span class="chip" id="lvChip">Lv 1</span><span class="rank" id="rankN">Hatchling</span></div>
+        <div class="xp"><i id="xpBar"></i></div>
+        <div class="kills"><svg viewBox="0 0 24 24"><path d="M12 3c-4.4 0-8 3.1-8 7.4 0 2.4 1.2 4 3 5.1V19h2.5v-2h1.5v2h2v-2h1.5v2H17v-3.5c1.8-1.1 3-2.7 3-5.1C20 6.1 16.4 3 12 3z"/><circle cx="9" cy="10.5" r="1.6"/><circle cx="15" cy="10.5" r="1.6"/></svg><b id="killN">0</b><small>kills</small></div>
+      </div>
+    </div>
+    <div class="lb" id="lb">
+      <div class="lbh"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Leaderboard</div>
+      <ol id="lbList"></ol>
+      <div class="lbme" id="lbMe" hidden></div>
+    </div>
+    <div class="feed" id="feed" aria-live="polite"></div>
+    <div class="pws" id="pws"></div>
+    <canvas class="mini" id="mini" aria-hidden="true"></canvas>
+    <div class="hint" id="hint" hidden><b id="hintA">Move your mouse to steer</b><small id="hintB">Hold click or Space to boost</small></div>
+  </div>
+  <button class="boost" id="bBoost" type="button" aria-label="Boost" hidden><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+  <div class="joy" id="joy" hidden aria-hidden="true"><i id="joyK"></i></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="banner" id="banner" hidden><small id="banK">Level up</small><b id="banN">Level 2</b><span id="banR">Wriggler</span></div>
+
+  <!-- ---------- main menu ---------- -->
+  <div class="screen" id="menu">
+    <div class="mscroll">
+      <div class="logo">
+        <h1><span class="a">Coil</span><span class="b">Clash</span></h1>
+        <p>Eat. Grow. Outsmart the bots.</p>
+      </div>
+      <div class="card">
+        <input class="nick" id="nick" maxlength="14" placeholder="Your nickname" autocomplete="off" spellcheck="false" aria-label="Your nickname">
+        <div class="skin">
+          <button class="arr" id="sPrev" type="button" aria-label="Previous skin"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="sview">
+            <canvas id="skinCv" aria-hidden="true"></canvas>
+            <div class="lock" id="sLock" hidden><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="sReq"></span></div>
+          </div>
+          <button class="arr" id="sNext" type="button" aria-label="Next skin"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="sname"><b id="sName">Mint</b><small id="sIdx">1 / 16</small></div>
+        <div class="seg" id="modes" role="radiogroup" aria-label="Arena">
+          <button type="button" role="radio">Chill</button><button type="button" role="radio">Classic</button><button type="button" role="radio">Brutal</button>
+        </div>
+        <div class="mix" id="mix" aria-hidden="true"></div>
+        <p class="mdesc" id="mDesc"></p>
+        <button class="play" id="bPlay" type="button"><span>Play</span><svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg></button>
+        <div class="mstats">
+          <div><small>Best length</small><b id="stBest">0</b></div>
+          <div><small>Most kills</small><b id="stKills">0</b></div>
+          <div><small>Top level</small><b id="stLvl">1</b></div>
+        </div>
+      </div>
+      <div class="bots">
+        <div class="bh">Meet the bots</div>
+        <div class="tiers" id="tiers"></div>
+        <p class="tdesc" id="tDesc"></p>
+      </div>
+      <div class="toggles">
+        <button class="tg" data-set="sound" type="button" aria-pressed="true">Sound</button>
+        <button class="tg" data-set="music" type="button" aria-pressed="true">Music</button>
+        <button class="tg" data-set="names" type="button" aria-pressed="true">Names</button>
+      </div>
+      <p class="keys" id="keysTxt">Mouse to steer · Hold click or Space to boost · P to pause</p>
+    </div>
+  </div>
+
+  <!-- ---------- sheets ---------- -->
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="scard">
+      <div class="kick">Taking a breather</div>
+      <h2>Paused</h2>
+      <div class="sstats" id="pStats"></div>
+      <div class="col">
+        <button class="play" id="bResume" type="button"><span>Resume</span></button>
+        <div class="toggles">
+          <button class="tg" data-set="sound" type="button" aria-pressed="true">Sound</button>
+          <button class="tg" data-set="music" type="button" aria-pressed="true">Music</button>
+          <button class="tg" data-set="names" type="button" aria-pressed="true">Names</button>
+        </div>
+        <button class="btn ghost" id="bLeave" type="button">Leave arena</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="overSheet" hidden>
+    <div class="scard">
+      <div class="kick" id="oCause">Crashed</div>
+      <h2 id="oTitle">Game over</h2>
+      <div class="big"><small>Final length</small><b id="oLen">0</b><span class="newbest" id="oNew" hidden>New best!</span></div>
+      <p class="peak" id="oPeak"></p>
+      <div class="sstats four">
+        <div><small>Kills</small><b id="oKills">0</b></div>
+        <div><small>Top rank</small><b id="oRank">–</b></div>
+        <div><small>Time</small><b id="oTime">0:00</b></div>
+        <div><small>Level</small><b id="oLvl">1</b></div>
+      </div>
+      <div class="unlock" id="oUnlock" hidden></div>
+      <div class="col">
+        <button class="play" id="bAgain" type="button"><span>Play again</span><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg></button>
+        <button class="btn ghost" id="bMenu" type="button">Menu</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/shared/gshell.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

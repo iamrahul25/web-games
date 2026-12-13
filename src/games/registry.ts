@@ -16,6 +16,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "coil-clash",
+    title: "Coil Clash",
+    tagline: "Eat. Grow. Outsmart the bots.",
+    description:
+      "An endless snake arena. Swallow glowing pellets to grow, boost to cut others off and turn every snake that crashes into you into a feast. Bots come with six brains, from sleepy Noodles to Apex predators that predict your path and coil around you. Ranks without end, power-ups, a live leaderboard and sixteen skins.",
+    tags: ["Arcade", "Action", "Casual"],
+    status: "live",
+    accent: "from-emerald-300 via-sky-400 to-fuchsia-400",
+  },
+  {
     slug: "snake-fill",
     title: "Snake Fill",
     tagline: "Grow. Coil. Fill every tile.",

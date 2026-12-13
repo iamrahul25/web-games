@@ -37,6 +37,7 @@ import HelixDropPreview from "@/components/HelixDropPreview";
 import StackTowerPreview from "@/components/StackTowerPreview";
 import KnifeTossPreview from "@/components/KnifeTossPreview";
 import SnakeFillPreview from "@/components/SnakeFillPreview";
+import CoilClashPreview from "@/components/CoilClashPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -77,4 +78,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "stack-tower": StackTowerPreview,
   "knife-toss": KnifeTossPreview,
   "snake-fill": SnakeFillPreview,
+  "coil-clash": CoilClashPreview,
 };
