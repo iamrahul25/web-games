@@ -16,6 +16,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "mind-meter",
+    title: "Mind Meter",
+    tagline: "Nine tests. One brain. Where do you rank?",
+    description:
+      "Nine quick brain tests: reaction time, aim, sequence memory, digit span, visual memory, word memory, the chimp test, the Stroop colour test and Tap Storm click speed from 10 seconds to 10 minutes. Every result shows the share of people you beat, your rank among players, a brain map and a fact about the brain.",
+    tags: ["Brain", "Puzzle", "Casual"],
+    status: "live",
+    accent: "from-fuchsia-400 via-violet-400 to-sky-400",
+  },
+  {
     slug: "coil-clash",
     title: "Coil Clash",
     tagline: "Eat. Grow. Outsmart the bots.",

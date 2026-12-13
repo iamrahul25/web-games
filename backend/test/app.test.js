@@ -49,3 +49,7 @@ test("only listed sites get CORS access", async () => {
   const other = await fetch(`${base}/api/health`, { headers: { Origin: "https://example.com" } });
   assert.equal(other.headers.get("access-control-allow-origin"), null);
 });
+
+test("mind meter scores say so when the database is away", async () => {
+  assert.equal((await fetch(`${base}/api/bench`)).status, 503);
+});

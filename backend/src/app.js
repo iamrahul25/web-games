@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { config } from "./config.js";
 import { adminRouter } from "./routes/admin.js";
 import { authRouter } from "./routes/auth.js";
+import { benchRouter } from "./routes/bench.js";
 import { eventsRouter } from "./routes/events.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
 import { meRouter } from "./routes/me.js";
@@ -29,6 +30,7 @@ export function createApp() {
   app.use("/api/admin", adminRouter);
   app.use("/api/leaderboard", leaderboardRouter);
   app.use("/api/players", playersRouter);
+  app.use("/api/bench", benchRouter);
 
   // Local-only page for trying Google sign-in without the website.
   if (!config.isProduction) {

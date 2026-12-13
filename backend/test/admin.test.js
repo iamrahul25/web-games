@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { MongoMemoryServer } from "mongodb-memory-server";
+import { GAME_SLUGS } from "../src/games.js";
 
 process.env.JWT_SECRET = "test-only-secret-that-is-long-enough-123";
 process.env.GOOGLE_CLIENT_ID = "test.apps.googleusercontent.com";
@@ -94,7 +95,7 @@ test("overview adds up", async () => {
 
 test("games and game detail agree", async () => {
   const { body } = await get("/games?days=30");
-  assert.equal(body.games.length, 29);
+  assert.equal(body.games.length, GAME_SLUGS.size);
   const played = body.games.filter((g) => g.players > 0).sort((a, b) => b.firstClears - a.firstClears)[0];
   assert.ok(played.daily.length === 30);
   assert.ok(played.clearRate > 0 && played.clearRate <= 1);
