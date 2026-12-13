@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "knife-toss",
+    title: "Knife Toss",
+    tagline: "Aim true. Never hit a knife.",
+    description:
+      "A calm, satisfying knife-throwing game. Tap to throw into a spinning target without touching another knife, hit gems on the rim, and shatter the target with your last throw. Swinging, stop-and-go and jumpy spins, steel plates, orbiting pebbles and ten bosses that each drop a new knife. 100 levels, an Endless run and a daily challenge.",
+    tags: ["Arcade", "Casual", "Timing"],
+    status: "live",
+    accent: "from-indigo-400 via-rose-300 to-amber-300",
+    levels: 100,
+  },
+  {
     slug: "stack-tower",
     title: "Stack Tower",
     tagline: "Drop it. Slice it. Build to the clouds.",
