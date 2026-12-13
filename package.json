@@ -26,7 +26,8 @@
     "gen:ringlet": "node scripts/gen-ringlet.mjs",
     "check:ringlet": "node scripts/gen-ringlet.mjs --check",
     "gen:snapfit": "node scripts/gen-snapfit.mjs",
-    "check:snapfit": "node scripts/gen-snapfit.mjs --check"
+    "check:snapfit": "node scripts/gen-snapfit.mjs --check",
+    "check:fickle": "node scripts/check-fickle-floor.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

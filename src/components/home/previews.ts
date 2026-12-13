@@ -32,6 +32,7 @@ import TiltwoodPreview from "@/components/TiltwoodPreview";
 import StickerSlidePreview from "@/components/StickerSlidePreview";
 import RinkRushPreview from "@/components/RinkRushPreview";
 import CrowdSurgePreview from "@/components/CrowdSurgePreview";
+import FickleFloorPreview from "@/components/FickleFloorPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -67,4 +68,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "sticker-slide": StickerSlidePreview,
   "rink-rush": RinkRushPreview,
   "crowd-surge": CrowdSurgePreview,
+  "fickle-floor": FickleFloorPreview,
 };

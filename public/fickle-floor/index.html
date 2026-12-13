@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#26443a">
+<title>Fickle Floor</title>
+<meta name="description" content="Fickle Floor is a troll platformer where the level itself is out to get you. Floors drop, spikes pop, doors run away and gravity flips. Sixty one-screen rooms full of nasty surprises.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="ff" id="app">
+  <section class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="A one-screen platform room. Run and jump to reach the door, and expect the room to cheat."></canvas>
+
+    <div class="hud" id="hud" hidden>
+      <div class="hl">
+        <button class="hb" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <button class="hb" id="bRetry" type="button" aria-label="Restart level (R)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button>
+      </div>
+      <div class="lvl" id="lvl"><b id="lvlNum">1</b><span id="lvlName">Trust Issues</span></div>
+      <div class="hr">
+        <div class="deaths" id="deaths" title="Deaths in this level"><svg viewBox="0 0 24 24"><path d="M12 3a8 8 0 0 0-8 8c0 2.6 1.3 4.3 3 5.3V20h10v-3.7c1.7-1 3-2.7 3-5.3a8 8 0 0 0-8-8Z"/><circle cx="9" cy="11" r="1.6" class="f"/><circle cx="15" cy="11" r="1.6" class="f"/><path d="M10 20v-2M14 20v-2"/></svg><b id="deathN">0</b></div>
+        <button class="hb" id="bSound" type="button" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+    <div class="banner" id="banner" aria-live="polite"></div>
+
+    <div class="pad" id="pad" hidden>
+      <div class="pad-l">
+        <button class="pb" id="tL" type="button" aria-label="Run left"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+        <button class="pb" id="tR" type="button" aria-label="Run right"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+      </div>
+      <button class="pb jump" id="tJ" type="button" aria-label="Jump"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg></button>
+    </div>
+  </section>
+
+  <div class="screen" id="menu">
+    <div class="menu-in">
+      <div class="logo">
+        <div class="logo-art" aria-hidden="true"><i class="blob"><i></i><i></i></i><i class="tile a"></i><i class="tile b"></i><i class="tile c"></i></div>
+        <h1>Fickle <span>Floor</span></h1>
+        <p>The level is out to get you.</p>
+      </div>
+      <div class="menu-btns">
+        <button class="btn primary big" id="bPlay" type="button"><b id="playLbl">Play</b><small id="playSub">Level 1</small></button>
+        <button class="btn big" id="bLevels" type="button"><b>Levels</b><small id="levelsSub">60 rooms, 6 worlds</small></button>
+      </div>
+      <div class="menu-stats" id="menuStats"></div>
+      <p class="keys">Arrows or A/D to run · Space, W or Up to jump · R to restart</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="levelSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Levels</h2><span class="sub" id="levelSum"></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="worlds" id="worlds"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="card">
+      <div class="kicker" id="pauseKick">Level 1</div>
+      <h2 id="pauseTitle">Paused</h2>
+      <div class="col">
+        <button class="btn primary" id="bResume" type="button">Resume</button>
+        <button class="btn" id="bRestart" type="button">Restart level</button>
+        <button class="btn" id="bPick" type="button">Levels</button>
+        <button class="btn ghost" id="bQuit" type="button">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="clearSheet" hidden>
+    <div class="card end">
+      <div class="kicker" id="clearKick">Level 1</div>
+      <h2 id="clearTitle">Cleared!</h2>
+      <div class="stats" id="clearStats"></div>
+      <p class="note" id="clearNote"></p>
+      <div class="row">
+        <button class="btn ghost" id="bClearMenu" type="button">Levels</button>
+        <button class="btn" id="bClearAgain" type="button">Replay</button>
+        <button class="btn primary" id="bNext" type="button">Next level</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
