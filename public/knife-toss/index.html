@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a2450">
+<title>Knife Toss</title>
+<meta name="description" content="Knife Toss: tap to throw knives into a spinning target. Never hit another knife. Collect gems, dodge steel plates and orbiting pebbles, beat ten bosses for new knives. 100 levels from Easy to Expert, an Endless run and a daily challenge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="kt" id="app">
+  <section class="stage" id="stage">
+    <canvas id="view" role="img" aria-label="A round target spins in the middle of the screen with knives stuck in its rim. Your knife waits at the bottom; tap to throw it into the target without touching another knife."></canvas>
+    <div class="flash" id="flash"></div>
+
+    <div class="hud" id="hud" hidden>
+      <div class="top">
+        <button class="hb" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+        <div class="score"><b id="scoreN">0</b><small>score</small></div>
+        <div class="stagebox">
+          <div class="kick" id="hudKick">Level 1</div>
+          <div class="dots" id="dots"></div>
+        </div>
+        <div class="gems" id="gemBox"><i class="gem"></i><b id="gemN">0</b></div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="quiver" id="quiver" aria-label="Knives left"></div>
+    </div>
+    <div class="banner" id="banner" hidden><small id="bannerKick">Boss</small><b id="bannerName">Sunwheel</b></div>
+    <div class="pops" id="pops" aria-live="polite"></div>
+    <div class="toast" id="toast" aria-live="polite"></div>
+    <div class="hint" id="hint" hidden><div class="tap"><i></i></div><p>Tap to throw</p><small>Never hit another knife</small></div>
+  </section>
+
+  <div class="screen" id="menu">
+    <div class="menu-in">
+      <h1><span class="w1">Knife</span> <span class="w2">Toss</span></h1>
+      <p class="tag">Breathe in. Aim true. Let it fly.</p>
+      <div class="menu-spacer" aria-hidden="true"></div>
+      <div class="menu-btns">
+        <button class="btn primary big" id="bPlay" type="button"><b id="playLbl">Play</b><small id="playSub">Level 1 · Easy</small></button>
+        <div class="row2">
+          <button class="btn" id="bEndless" type="button"><i class="ico">∞</i><b>Endless</b><small id="endlessSub">Best: 0</small></button>
+          <button class="btn" id="bDaily" type="button"><i class="ico">☀</i><b>Daily</b><small id="dailySub">New today</small></button>
+        </div>
+        <div class="row2">
+          <button class="btn" id="bLevels" type="button"><i class="ico">★</i><b>Levels</b><small id="levelsSub">0 / 100</small></button>
+          <button class="btn" id="bShop" type="button"><i class="ico">⚔</i><b>Knives</b><small id="shopSub">1 / 22</small></button>
+        </div>
+      </div>
+      <div class="menu-foot">
+        <span class="gems big"><i class="gem"></i><b id="menuGems">0</b></span>
+        <button class="hb" id="bSound" type="button" aria-label="Sound effects" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
+        <button class="hb" id="bMusic" type="button" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path class="x" d="M3 3l18 18"/></svg></button>
+        <button class="hb" id="bBuzz" type="button" aria-label="Vibration" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path class="w" d="M3 9v6M21 9v6"/><path class="x" d="M3 3l18 18"/></svg></button>
+      </div>
+      <p class="keys">Tap, click or Space to throw · P or Esc to pause</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="levelSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Levels</h2><span class="sub" id="levelSum"></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="tabs" id="tierTabs" role="tablist"></div>
+      <p class="tier-note" id="tierNote"></p>
+      <div class="grid" id="levelGrid"></div>
+    </div>
+  </div>
+
+  <div class="sheet" id="shopSheet" hidden>
+    <div class="card wide">
+      <div class="head"><h2>Knives</h2><span class="sub gems"><i class="gem"></i><b id="shopGems">0</b></span><button class="ib" data-close type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="tabs" id="shopTabs" role="tablist">
+        <button type="button" role="tab" data-tab="shop" aria-selected="true">Forge</button>
+        <button type="button" role="tab" data-tab="boss" aria-selected="false">Boss trophies</button>
+      </div>
+      <div class="skins" id="shopGrid"></div>
+      <p class="note small" id="shopNote">Earn gems by hitting gems on the rim and clearing levels. Boss knives are won by beating each boss.</p>
+    </div>
+  </div>
+
+  <div class="sheet" id="pauseSheet" hidden>
+    <div class="card">
+      <div class="kicker" id="pauseKick">Level 1</div>
+      <h2>Paused</h2>
+      <div class="stats" id="pauseStats"></div>
+      <div class="col">
+        <button class="btn primary" id="bResume" type="button">Resume</button>
+        <button class="btn" id="bRestart" type="button">Restart</button>
+        <div class="toggles">
+          <button class="tg" id="pSound" type="button" aria-pressed="true">Sound</button>
+          <button class="tg" id="pMusic" type="button" aria-pressed="true">Music</button>
+          <button class="tg" id="pBuzz" type="button" aria-pressed="true">Vibration</button>
+        </div>
+        <button class="btn ghost" id="bQuit" type="button">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="failSheet" hidden>
+    <div class="card end">
+      <div class="kicker" id="failKick">Level 1</div>
+      <h2 id="failTitle">Clang!</h2>
+      <div class="ring-prog"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50"/><circle id="failArc" cx="60" cy="60" r="50"/></svg><b id="failNum">0</b><small id="failOf">of 3 targets</small></div>
+      <p class="note" id="failNote"></p>
+      <div class="col">
+        <button class="btn gold" id="bRevive" type="button"><b>Second chance</b><small id="reviveCost"></small></button>
+        <button class="btn primary" id="bRetry" type="button">Try again</button>
+        <button class="btn ghost" id="bFailMenu" type="button">Main menu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet" id="winSheet" hidden>
+    <div class="card end">
+      <div class="kicker" id="winKick">Easy</div>
+      <h2 id="winTitle">Level 1 complete!</h2>
+      <div class="stars" id="winStars"></div>
+      <div class="reward" id="winReward" hidden><canvas id="rewardCv" width="96" height="240"></canvas><div><small>New knife</small><b id="rewardName"></b><button class="btn primary sm" id="bEquipReward" type="button">Equip</button></div></div>
+      <div class="stats" id="winStats"></div>
+      <p class="note" id="winNote"></p>
+      <div class="row">
+        <button class="btn ghost" id="bWinMenu" type="button">Menu</button>
+        <button class="btn" id="bWinAgain" type="button">Replay</button>
+        <button class="btn primary" id="bNext" type="button">Next level</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="/shared/gshell.js"></script>
+<script src="gen.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
