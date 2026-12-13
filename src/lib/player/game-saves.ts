@@ -43,7 +43,10 @@ export function readStardropBest(): number {
   }
 }
 
-/** Best score the standalone endless games saved themselves (0 when none). */
+/** Level games that also have an Endless run. */
+const ENDLESS_MODE = new Set(["knife-toss", "helix-drop", "stack-tower"]);
+
+/** Best score a game saved itself: endless games, and the Endless run of some level games (0 when none). */
 export function readEndlessBest(slug: string): number {
   if (slug === "stardrop") return readStardropBest();
   const saved = readSaved(slug);
@@ -53,6 +56,7 @@ export function readEndlessBest(slug: string): number {
     const best = saved.best && typeof saved.best === "object" ? Object.values(saved.best as Record<string, { score?: unknown }>) : [];
     return Math.max(0, ...best.map((b) => n(b?.score)));
   }
+  if (ENDLESS_MODE.has(slug)) return n(saved.endless);
   if (slug === "coil-clash") return n(saved.best);
   if (slug === "mind-meter") return n(saved.brainBest);
   return 0;

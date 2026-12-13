@@ -25,6 +25,8 @@ const BLURB: Record<BoardId, string> = {
 };
 
 const fmt = (n: number) => n.toLocaleString("en-US");
+/** Games without levels rank by best score, not stars. */
+const isEndless = (game: string) => !LIVE_GAMES.find((g) => g.slug === game)?.levels;
 const AVATAR_COLORS = ["#1072ED", "#7C4DFF", "#E5484D", "#12A594", "#FF6B1A", "#D6409F", "#0091FF", "#8E4EC6"];
 /** Your own row opens your profile; anyone else's opens theirs. */
 const profileHref = (row: BoardRow) => (row.you ? "/profile" : `/player/${row.id}`);
@@ -33,7 +35,7 @@ const colorFor = (name: string) => AVATAR_COLORS[[...name].reduce((h, c) => (h *
 function valueOf(board: BoardId, game: string, row: BoardRow): { big: string; unit: string; sub?: string } {
   if (board === "streak") return { big: fmt(row.value), unit: row.value === 1 ? "day" : "days", sub: `best ${row.bestStreak}` };
   if (board === "game") {
-    if (game === "stardrop") return { big: fmt(row.value), unit: "pts" };
+    if (isEndless(game)) return { big: fmt(row.value), unit: "pts" };
     return { big: fmt(row.stars), unit: "★", sub: `${row.clears} ${row.clears === 1 ? "level" : "levels"}` };
   }
   return { big: fmt(row.value), unit: "pts", sub: `${fmt(row.clears)} levels` };
@@ -110,7 +112,7 @@ export default function LeaderboardView() {
           </select>
         )}
       </div>
-      <p className="pl-muted mt-2 text-[13px]">{BLURB[tab]}</p>
+      <p className="pl-muted mt-2 text-[13px]">{tab === "game" && isEndless(game) ? "Best score in one game." : BLURB[tab]}</p>
 
       {loading ? (
         <div className="mt-6 grid gap-2" aria-busy>

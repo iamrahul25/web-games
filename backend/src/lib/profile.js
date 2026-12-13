@@ -140,7 +140,8 @@ export function summarize(profile, now = Date.now()) {
     clears += gameClears;
     stars += gameStars;
     if (gameClears) boards.push({ g: slug, v: gameStars * 1000 + gameClears, c: gameClears, s: gameStars });
-    else if (game.best) boards.push({ g: slug, v: game.best, c: 0, s: 0 });
+    // A level game's Endless record is shown on the profile but not ranked: its board sorts by stars.
+    else if (game.best && !LEVELS[slug]) boards.push({ g: slug, v: game.best, c: 0, s: 0 });
   }
   const { current, best, lastDay } = streaks(profile.days, now);
   return {

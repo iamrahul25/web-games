@@ -867,6 +867,7 @@ import * as THREE from './three.min.js';
     if (run.kind === 'endless') {
       const best = run.height > run.prevBest && run.prevBest > 0;
       if (run.height > prog.endless) { prog.endless = run.height; save(); }
+      GS.score(run.height);
       note = best ? `New best height! ${run.perfects} perfect drops.` : `Best: ${prog.endless} floors · ${run.perfects} perfect drops`;
     } else if (run.kind === 'daily') {
       if (run.height > (prog.daily.key === run.lv.daily ? prog.daily.best : 0)) { prog.daily = { key: run.lv.daily, best: run.height, done: prog.daily.key === run.lv.daily && prog.daily.done }; save(); }

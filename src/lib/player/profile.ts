@@ -112,12 +112,11 @@ function absorbGameSaves(p: Profile): boolean {
           changed = true;
         }
       }
-    } else {
-      const best = readEndlessBest(g.slug);
-      if (best > (p.games[g.slug]?.best ?? 0)) {
-        (p.games[g.slug] ??= {}).best = best;
-        changed = true;
-      }
+    }
+    const best = readEndlessBest(g.slug);
+    if (best > (p.games[g.slug]?.best ?? 0)) {
+      (p.games[g.slug] ??= {}).best = best;
+      changed = true;
     }
   }
   return changed;
@@ -227,6 +226,16 @@ export function recordEvent(e: PlayEvent) {
   const earned = evaluateBadges(p, now);
   commit(p);
   for (const badge of earned) dispatchEvent(new CustomEvent(BADGE_EVENT, { detail: badge }));
+}
+
+/** A new record from the Endless run of a level game (those runs are not tracked as attempts). */
+export function recordBest(slug: string, score: number) {
+  const p = getProfile();
+  const game = (p.games[slug] ??= {});
+  if (!(score > (game.best ?? 0))) return;
+  game.best = score;
+  game.p = Date.now();
+  commit(p);
 }
 
 // ---- Accounts ---------------------------------------------------------------------------------------------------

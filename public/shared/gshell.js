@@ -28,7 +28,7 @@
     fail(reason) { post('fail', { reason: reason || 'fail' }); },
     /** A hint or helper was used. */
     hint() { post('hint'); },
-    /** An endless run is over with this score (games without levels): it is the player's best when higher. */
+    /** An endless run is over with this score: it is the player's best when higher. */
     score(n) { post('score', { score: Math.max(0, Math.round(Number(n) || 0)) }); },
 
     /** Difficulty group for a 0-based level index: four equal groups, Easy to Expert. */

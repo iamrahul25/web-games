@@ -164,3 +164,9 @@ test("leaderboard rows open a player's profile; admins see who it is", async () 
   assert.equal((await get("not-an-id")).status, 404);
   assert.equal((await get("0123456789ab")).status, 404);
 });
+
+test("only games without levels rank by best score", async () => {
+  const { summarize: rank } = await import("../src/lib/profile.js");
+  const { boards } = rank({ games: { "knife-toss": { best: 39000 }, "snake-fill": { best: 1500 } }, days: {} });
+  assert.deepEqual(boards, [{ g: "snake-fill", v: 1500, c: 0, s: 0 }]);
+});

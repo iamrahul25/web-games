@@ -481,6 +481,7 @@ import * as THREE from './three.min.js';
     $('failArc').style.strokeDashoffset = String(314.16 * (1 - (lvl ? pct / 100 : Math.min(1, run.passed / Math.max(1, prog.endless)))));
     if (!lvl) {
       const best = run.passed > prog.endless;
+      GS.score(run.passed);
       if (best) { prog.endless = run.passed; save(); }
       $('failNote').textContent = best ? 'New best depth!' : `Best: ${prog.endless} floors · score ${run.score}`;
     } else $('failNote').textContent = `Score ${run.score}`;

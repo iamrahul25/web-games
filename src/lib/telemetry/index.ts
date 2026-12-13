@@ -12,7 +12,7 @@
 import { track } from "@/lib/analytics";
 import { isLocalTesting } from "@/lib/testing";
 import { savedStars } from "@/lib/resume";
-import { recordEvent } from "@/lib/player/profile";
+import { recordBest, recordEvent } from "@/lib/player/profile";
 import { GAMES } from "@/games/registry";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
@@ -281,7 +281,10 @@ function bridgeMessage(e: MessageEvent) {
   else if (d.type === "win") levelWin(d.game, level, { stars: num(d.stars) ?? 0, ms: num(d.ms), moves: num(d.moves) });
   else if (d.type === "fail") levelFail(d.game, level, typeof d.reason === "string" ? d.reason : "fail");
   else if (d.type === "hint") hintUsed(d.game, level);
-  else if (d.type === "score" && endless) scoreEnd(d.game, num(d.score) ?? 0);
+  else if (d.type === "score") {
+    if (endless) scoreEnd(d.game, num(d.score) ?? 0);
+    else recordBest(d.game, num(d.score) ?? 0);
+  }
 }
 
 /**

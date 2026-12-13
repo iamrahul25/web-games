@@ -1219,6 +1219,7 @@
     let num, of, frac, note = '';
     if (run.kind === 'endless') {
       num = run.score; of = 'score'; frac = clamp(run.score / Math.max(1, prog.endless || 1), 0, 1);
+      GS.score(run.score);
       if (run.score > prog.endless) { prog.endless = run.score; save(); note = 'A new best! Keep going with a second chance, or start again.'; frac = 1; }
       else note = `Best: ${prog.endless}. You reached stage ${run.ti + 1}.`;
     } else {
@@ -1292,7 +1293,7 @@
   function resume() { if (state !== 'paused') return; state = pausedFrom || 'play'; pausedFrom = null; hideSheets(); lastT = performance.now(); }
 
   function toMenu() {
-    if (run && run.kind === 'endless' && run.score > prog.endless) { prog.endless = run.score; save(); }
+    if (run && run.kind === 'endless' && run.score > prog.endless) { prog.endless = run.score; save(); GS.score(run.score); }
     hideSheets(); $('hud').hidden = true; $('menu').hidden = false;
     $('toast').innerHTML = '';
     refreshMenu();

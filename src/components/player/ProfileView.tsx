@@ -589,6 +589,7 @@ function GameCard({ g, own }: { g: GameStat; own: boolean }) {
                 <span className="text-[#E0A800]">★</span> {g.stars} / {g.total * 3}
               </span>
             </span>
+            {g.best > 0 && <span className="pl-muted mt-0.5 block text-[12.5px]">Endless best {fmt(g.best)}</span>}
             <span className="pl-bar mt-2 block">
               <span style={{ width: `${Math.max(pct, 2)}%` }} />
             </span>
