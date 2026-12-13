@@ -16,6 +16,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "helix-drop",
+    title: "Helix Drop",
+    tagline: "Spin the tower. Drop the ball.",
+    description:
+      "A 3D tower-drop arcade game. Spin the helix so your bouncing ball falls through the gaps and never lands on red. Spinning floors, jelly pads, spike traps, blades, ghost and glass floors, fireball smashes, shields and drills. 100 levels plus Endless.",
+    tags: ["Arcade", "3D", "Casual"],
+    status: "live",
+    accent: "from-violet-400 via-fuchsia-400 to-amber-300",
+    levels: 100,
+  },
+  {
     slug: "fickle-floor",
     title: "Fickle Floor",
     tagline: "Reach the door. The room cheats.",
