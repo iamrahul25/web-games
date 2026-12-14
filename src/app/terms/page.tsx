@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
+import JsonLd from "@/components/seo/JsonLd";
+import { pageLd, pageMetadata, type SitePage } from "@/lib/pageMeta";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+const PAGE: SitePage = {
+  path: "/terms",
   title: "Terms of Use",
-  description: `The rules for playing on ${SITE.name}.`,
-  alternates: { canonical: "/terms" },
+  description: `The rules for playing the free online puzzle games on ${SITE.name}: what you may do, how accounts and leaderboards work, and how to stop using them.`,
 };
+
+export const metadata: Metadata = pageMetadata(PAGE);
 
 export default function TermsPage() {
   return (
     <LegalPage title="Terms of Use" updated="12 December 2026">
+      <JsonLd graph={pageLd(PAGE)} />
       <p>
         By playing on {SITE.name} ({SITE.url.replace("https://", "")}) you agree to these terms. They are short: please
         read them.

@@ -6,24 +6,26 @@ import HowToPlayButton from "./HowToPlayButton";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { SITE } from "@/lib/site";
 import ProfileButton from "@/components/player/ProfileButton";
+import GameLeaderboard from "@/components/player/GameLeaderboard";
 
-const ICON_BTN = "gbar-btn grid h-10 w-9 place-items-center rounded-lg";
-const HOWTO_BTN = "gbar-btn flex h-10 w-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg sm:w-auto sm:px-2.5";
+const ICON_BTN = "gbar-btn grid h-10 w-8 sm:w-9 place-items-center rounded-lg";
+const HOWTO_BTN = "gbar-btn flex h-10 w-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg sm:w-auto sm:px-2.5";
 
 /**
  * The bar above every game: the Oolo logo (home) and a "Games › <game>" trail back to the game list and the game's
- * guide page, then how-to, install, theme and full screen as same-size icon buttons.
+ * guide page, then this game's leaderboard,
+ * how-to, install, theme and full screen as same-size buttons.
  */
 export default function GameTopBar({ slug, name, howTo }: { slug: string; name: string; /** The rules, shown in a popup by the "How to play" button. */ howTo: string[] }) {
   return (
-    <header id="top" className="gbar flex h-14 items-center gap-1.5 border-b px-2.5 sm:gap-3 sm:px-5">
+    <header id="top" className="gbar flex h-14 items-center gap-1 border-b px-2 sm:gap-3 sm:px-5">
       <Link href="/" aria-label={`${SITE.name} home`} className="flex shrink-0 items-center rounded-lg p-1 transition-opacity hover:opacity-80">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="site-logo-light h-5 w-auto sm:h-6" src="/home/logo-light.svg" alt={SITE.name} width={66} height={24} />
+        <img className="site-logo-light h-4 w-auto sm:h-6" src="/home/logo-light.svg" alt={SITE.name} width={66} height={24} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="site-logo-dark h-5 w-auto sm:h-6" src="/home/logo-dark.svg" alt={SITE.name} width={66} height={24} />
+        <img className="site-logo-dark h-4 w-auto sm:h-6" src="/home/logo-dark.svg" alt={SITE.name} width={66} height={24} />
       </Link>
-      <span aria-hidden className="h-5 w-px shrink-0 bg-current opacity-15" />
+      <span aria-hidden className="hidden h-5 w-px shrink-0 bg-current opacity-15 sm:block" />
       {/* Both labels share one baseline (items-baseline, leading-none); the chevron is centred between them. */}
       <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-baseline gap-1.5 leading-none">
         {/* On phones the logo already leads home, so the trail is dropped to give the game's name the room. */}
@@ -39,6 +41,7 @@ export default function GameTopBar({ slug, name, howTo }: { slug: string; name: 
       </nav>
 
       <nav aria-label="Game options" className="flex shrink-0 items-center gap-0.5">
+        <GameLeaderboard slug={slug} name={name} className={HOWTO_BTN} />
         <HowToPlayButton slug={slug} name={name} steps={howTo} className={HOWTO_BTN} />
         <InstallAppButton size={18} labelClassName="sr-only" className={ICON_BTN} />
         <ThemeToggle size={18} className={ICON_BTN} />

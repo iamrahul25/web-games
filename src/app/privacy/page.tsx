@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import LegalPage from "@/components/legal/LegalPage";
+import JsonLd from "@/components/seo/JsonLd";
+import { pageLd, pageMetadata, type SitePage } from "@/lib/pageMeta";
 import { SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
+const PAGE: SitePage = {
+  path: "/privacy",
   title: "Privacy Policy",
-  description: `What ${SITE.name} collects when you play, why, and how to have it deleted.`,
-  alternates: { canonical: "/privacy" },
+  description: `What ${SITE.name} collects when you play its free browser games, why it is collected, where it is kept and how to have your account and data deleted.`,
 };
+
+export const metadata: Metadata = pageMetadata(PAGE);
 
 export default function PrivacyPage() {
   return (
     <LegalPage title="Privacy Policy" updated="12 December 2026">
+      <JsonLd graph={pageLd(PAGE)} />
       <p>
         {SITE.name} ({SITE.url.replace("https://", "")}) is a website of free puzzle games. This page explains what we
         collect when you play, why, and what you can do about it. We do not sell your data and we do not show

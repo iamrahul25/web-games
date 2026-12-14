@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LIVE_GAMES } from "@/games/registry";
 import { fetchBoard, type Board, type BoardId, type BoardRow } from "@/lib/player/account";
+import { colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
 import { useAccount, useStats } from "@/lib/player/hooks";
 import { FlameIcon } from "./BadgeMedal";
 import GoogleSignIn from "./GoogleSignIn";
@@ -24,22 +25,8 @@ const BLURB: Record<BoardId, string> = {
   game: "Most stars in one game, then most levels cleared.",
 };
 
-const fmt = (n: number) => n.toLocaleString("en-US");
-/** Games without levels rank by best score, not stars. */
-const isEndless = (game: string) => !LIVE_GAMES.find((g) => g.slug === game)?.levels;
-const AVATAR_COLORS = ["#1072ED", "#7C4DFF", "#E5484D", "#12A594", "#FF6B1A", "#D6409F", "#0091FF", "#8E4EC6"];
 /** Your own row opens your profile; anyone else's opens theirs. */
 const profileHref = (row: BoardRow) => (row.you ? "/profile" : `/player/${row.id}`);
-const colorFor = (name: string) => AVATAR_COLORS[[...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % AVATAR_COLORS.length];
-
-function valueOf(board: BoardId, game: string, row: BoardRow): { big: string; unit: string; sub?: string } {
-  if (board === "streak") return { big: fmt(row.value), unit: row.value === 1 ? "day" : "days", sub: `best ${row.bestStreak}` };
-  if (board === "game") {
-    if (isEndless(game)) return { big: fmt(row.value), unit: "pts" };
-    return { big: fmt(row.stars), unit: "★", sub: `${row.clears} ${row.clears === 1 ? "level" : "levels"}` };
-  }
-  return { big: fmt(row.value), unit: "pts", sub: `${fmt(row.clears)} levels` };
-}
 
 export default function LeaderboardView() {
   const account = useAccount();
@@ -60,6 +47,15 @@ export default function LeaderboardView() {
       live = false;
     };
   }, [tab, game, key, account.status]);
+
+  // A play page links here as /leaderboard?game=<slug>.
+  useEffect(() => {
+    const wanted = new URLSearchParams(location.search).get("game");
+    if (!wanted || !LIVE_GAMES.some((g) => g.slug === wanted)) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL once on arrival
+    setTab("game");
+    setGame(wanted);
+  }, []);
 
   const loading = !state || state.key !== key;
   const board = loading ? null : state.data;
