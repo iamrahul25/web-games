@@ -10,18 +10,38 @@ import GoogleSignIn from "./GoogleSignIn";
 const SHOWN = 10;
 
 /**
- * Pauses or resumes a standalone game in its frame. Many of them pause when their tab is hidden, so they are told
- * exactly that while the popup covers them; games without such a pause carry on.
+ * Freezes a standalone game in its frame while the popup covers it, and returns the way to carry on. Its animation
+ * frames are held back, which stops the action games (they all cap the time step, so nothing jumps afterwards), and
+ * it is told its tab is hidden, which many games answer by pausing their timers and sound.
  */
-function setGamePaused(frame: HTMLIFrameElement | null, paused: boolean) {
+function freezeGame(frame: HTMLIFrameElement | null): () => void {
   try {
+    const win = frame?.contentWindow;
     const doc = frame?.contentDocument;
-    if (!doc) return;
-    if (paused) Object.defineProperty(doc, "hidden", { configurable: true, get: () => true });
-    else delete (doc as { hidden?: boolean }).hidden;
+    if (!win || !doc) return () => {};
+    const request = win.requestAnimationFrame;
+    const cancel = win.cancelAnimationFrame;
+    const held = new Map<number, FrameRequestCallback>();
+    // Ids far above the browser's own, so cancelling a held frame can't cancel a real one.
+    let id = 1e9;
+    win.requestAnimationFrame = (cb) => {
+      held.set(++id, cb);
+      return id;
+    };
+    win.cancelAnimationFrame = (n) => {
+      if (!held.delete(n)) cancel.call(win, n);
+    };
+    Object.defineProperty(doc, "hidden", { configurable: true, get: () => true });
     doc.dispatchEvent(new Event("visibilitychange"));
+    return () => {
+      win.requestAnimationFrame = request;
+      win.cancelAnimationFrame = cancel;
+      held.forEach((cb) => request.call(win, cb));
+      delete (doc as { hidden?: boolean }).hidden;
+      doc.dispatchEvent(new Event("visibilitychange"));
+    };
   } catch {
-    /* not ours */
+    return () => {}; // not ours
   }
 }
 
@@ -29,6 +49,7 @@ function setGamePaused(frame: HTMLIFrameElement | null, paused: boolean) {
 export default function GameLeaderboard({ slug, name, className }: { slug: string; name: string; className: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const resume = useRef<(() => void) | null>(null);
   const account = useAccount();
   const [open, setOpen] = useState(false);
   const [state, setState] = useState<{ key: string; data?: Board; error?: string } | null>(null);
@@ -50,18 +71,18 @@ export default function GameLeaderboard({ slug, name, className }: { slug: strin
 
   const show = () => {
     setOpen(true);
-    setGamePaused(frame(), true);
+    resume.current ??= freezeGame(frame());
     dialog.current?.showModal();
   };
 
   // Runs however the dialog closes (button, backdrop or Escape).
   const closed = () => {
     setOpen(false);
-    const game = frame();
-    setGamePaused(game, false);
+    resume.current?.();
+    resume.current = null;
     // Hand the keyboard back to the game, so Space doesn't press this button again.
     button.current?.blur();
-    game?.contentWindow?.focus();
+    frame()?.contentWindow?.focus();
   };
 
   const close = () => dialog.current?.close();
