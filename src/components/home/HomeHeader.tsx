@@ -7,6 +7,7 @@ import ProfileButton from "@/components/player/ProfileButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import FullscreenToggle from "@/components/FullscreenToggle";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
+import { playPath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
 import { SITE } from "@/lib/site";
 
@@ -60,8 +61,7 @@ export default function HomeHeader({
 
   const playRandom = () => {
     const g = LIVE_GAMES[Math.floor(Math.random() * LIVE_GAMES.length)];
-    rememberGame(g.slug);
-    router.push(`/games/${g.slug}`);
+    router.push(playPath(g.slug));
   };
 
   const searchField = (id: string, className: string) => (

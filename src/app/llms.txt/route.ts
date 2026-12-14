@@ -1,3 +1,4 @@
+import { gamePath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -12,7 +13,7 @@ export function GET() {
     "",
     "## Games",
     "",
-    ...LIVE_GAMES.map((g) => `- [${g.title}](${SITE.url}/games/${g.slug}): ${g.description}`),
+    ...LIVE_GAMES.map((g) => `- [${g.title}](${SITE.url}${gamePath(g.slug)}): ${g.description}`),
     "",
     "## FAQ",
     "",
@@ -20,6 +21,7 @@ export function GET() {
     "## Links",
     "",
     `- [Home](${SITE.url}/)`,
+    `- [All games](${SITE.url}/games)`,
     `- [Sitemap](${SITE.url}/sitemap.xml)`,
     "",
   ].join("\n");

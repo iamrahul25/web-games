@@ -124,7 +124,7 @@ export function ToolsView() {
         <ul className="grid gap-px border-t border-(--d-line) bg-(--d-line) sm:grid-cols-2">
           {games.map((g) => (
             <li key={g.slug} className="flex items-center justify-between gap-3 bg-(--d-card) px-5 py-3">
-              <Link href={`/games/${g.slug}`} className="flex min-w-0 items-center gap-3 font-medium hover:text-(--d-accent)">
+              <Link href={`/game/${g.slug}/play`} className="flex min-w-0 items-center gap-3 font-medium hover:text-(--d-accent)">
                 <GameIcon slug={g.slug} size={28} />
                 <span className="truncate">{g.title}</span>
               </Link>

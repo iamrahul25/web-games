@@ -1,5 +1,6 @@
 import { Figtree } from "next/font/google";
 import HomeView from "@/components/home/HomeView";
+import { gamePath } from "@/games/links";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -47,7 +48,7 @@ export default function Home() {
           "@type": "ListItem",
           position: i + 1,
           name: g.title,
-          url: `${SITE.url}/games/${g.slug}`,
+          url: `${SITE.url}${gamePath(g.slug)}`,
         })),
       },
       {

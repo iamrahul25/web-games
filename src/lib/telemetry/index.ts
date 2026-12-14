@@ -258,8 +258,8 @@ function heartbeat() {
   heartbeatMs = 0;
 }
 
-/** The game whose page is on screen, from the URL (/games/<slug>), or null off game pages. */
-const pageGame = () => location.pathname.match(/^\/games\/([a-z0-9-]+)/)?.[1] ?? null;
+/** The game being played on screen, from the URL (/game/<slug>/play), or null on every other page. */
+const pageGame = () => location.pathname.match(/^\/game\/([a-z0-9-]+)\/play/)?.[1] ?? null;
 
 /**
  * Messages from the standalone games (gshell.js). Only frames from this site are listened to, and only the game on

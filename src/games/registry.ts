@@ -1,6 +1,6 @@
 /**
- * Every game on the site. To add a game: build it under src/games/<slug>/,
- * add a page at src/app/games/<slug>/page.tsx, then add an entry here.
+ * Every game on the site. To add a game: build it under public/<slug>/ (or src/games/<slug>/ for a React game,
+ * with a play page at src/app/game/<slug>/play/page.tsx), then add an entry here, in pages.ts, seo.ts and guides.ts.
  */
 export interface GameEntry {
   slug: string;

@@ -1,27 +1,30 @@
+import { breadcrumbLd, type Crumb } from "@/components/Breadcrumbs";
+import { gamePath, playPath } from "@/games/links";
+import { GAME_PAGES } from "@/games/pages";
 import { GAME_SEO } from "@/games/seo";
 import { SITE } from "@/lib/site";
 
-export interface GameJsonLdInput {
-  slug: string;
-  name: string;
-  /** Short plain description of the game. */
-  description: string;
-  genre: string[];
-  howTo: string[];
-  faq: { q: string; a: string }[];
-}
-
 /** The page's own FAQ followed by the extra questions from GAME_SEO, without duplicates. */
-export function fullFaq(slug: string, faq: { q: string; a: string }[]) {
+export function fullFaq(slug: string) {
+  const own = GAME_PAGES[slug]?.faq ?? [];
   const extra = GAME_SEO[slug]?.faq ?? [];
-  const seen = new Set(faq.map((f) => f.q));
-  return [...faq, ...extra.filter((f) => !seen.has(f.q))];
+  const seen = new Set(own.map((f) => f.q));
+  return [...own, ...extra.filter((f) => !seen.has(f.q))];
 }
 
-/** Structured data for a game page: VideoGame, WebPage, breadcrumbs, how-to and FAQ. Already escaped for a <script>. */
-export function gameJsonLd(game: GameJsonLdInput): string {
-  const url = `${SITE.url}/games/${game.slug}`;
-  const seo = GAME_SEO[game.slug];
+export function gameCrumbs(slug: string): Crumb[] {
+  return [
+    { name: "Home", href: "/" },
+    { name: "Games", href: "/games" },
+    { name: GAME_PAGES[slug].name, href: gamePath(slug) },
+  ];
+}
+
+/** Structured data for a game's guide page: VideoGame, WebPage, breadcrumbs, how-to and FAQ. Already escaped for a <script>. */
+export function gameJsonLd(slug: string): string {
+  const game = GAME_PAGES[slug];
+  const url = `${SITE.url}${gamePath(slug)}`;
+  const seo = GAME_SEO[slug];
   const image = `${url}/opengraph-image`;
   const data = {
     "@context": "https://schema.org",
@@ -31,7 +34,7 @@ export function gameJsonLd(game: GameJsonLdInput): string {
         "@id": `${url}#game`,
         name: game.name,
         url,
-        description: game.description,
+        description: game.summary,
         ...(seo && { abstract: seo.intro[0], alternativeHeadline: `${game.name}: a free ${seo.kind}` }),
         genre: game.genre,
         gamePlatform: ["Web browser", "Mobile", "Desktop"],
@@ -44,28 +47,22 @@ export function gameJsonLd(game: GameJsonLdInput): string {
         isAccessibleForFree: true,
         ...(seo && { keywords: [seo.kind, ...game.genre].join(", ") }),
         offers: { "@type": "Offer", price: "0", priceCurrency: "USD", availability: "https://schema.org/InStock" },
+        potentialAction: { "@type": "PlayAction", target: `${SITE.url}${playPath(slug)}` },
         publisher: { "@type": "Organization", "@id": `${SITE.url}/#org`, name: SITE.name, url: SITE.url },
       },
       {
         "@type": "WebPage",
         "@id": `${url}#webpage`,
         url,
-        name: `${game.name}: play free online`,
-        description: game.description,
+        name: game.title,
+        description: game.short,
         isPartOf: { "@type": "WebSite", "@id": `${SITE.url}/#website`, name: SITE.name, url: SITE.url },
         mainEntity: { "@id": `${url}#game` },
         primaryImageOfPage: image,
         breadcrumb: { "@id": `${url}#breadcrumb` },
         inLanguage: "en",
       },
-      {
-        "@type": "BreadcrumbList",
-        "@id": `${url}#breadcrumb`,
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: SITE.name, item: SITE.url },
-          { "@type": "ListItem", position: 2, name: game.name, item: url },
-        ],
-      },
+      breadcrumbLd(`${url}#breadcrumb`, gameCrumbs(slug)),
       {
         "@type": "HowTo",
         name: `How to play ${game.name}`,
@@ -73,7 +70,7 @@ export function gameJsonLd(game: GameJsonLdInput): string {
       },
       {
         "@type": "FAQPage",
-        mainEntity: fullFaq(game.slug, game.faq).map((f) => ({
+        mainEntity: fullFaq(slug).map((f) => ({
           "@type": "Question",
           name: f.q,
           acceptedAnswer: { "@type": "Answer", text: f.a },

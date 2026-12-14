@@ -1,0 +1,291 @@
+/**
+ * The article section of each game's guide page (/game/<slug>): one angle that is specific to that game, under its own
+ * heading. Like seo.ts, describe only what the game really does. Every live game should have an entry.
+ */
+export interface GameGuide {
+  heading: string;
+  paragraphs: string[];
+}
+
+export const GAME_GUIDES: Record<string, GameGuide> = {
+  broadside: {
+    heading: "Choosing your opponent in Broadside",
+    paragraphs: [
+      "The four ranks play very differently. The Recruit fires at random, so it is a good place to learn the controls. The Officer sweeps a checkerboard and finishes what it finds. The Captain works out every place your ships could still be, and the Admiral adds sonar reads, well-timed heavy weapons and a fleet hidden to be hard to find.",
+      "None of them peek at your board. Each rank only knows its own hits, misses and sunk ships, so when the Admiral finds you it is reasoning, not cheating. Want more room to hide? Move from the 8×8 grid up towards 14×14, where the fleet grows from four ships to eight.",
+    ],
+  },
+  "mind-meter": {
+    heading: "What the nine Mind Meter tests tell you",
+    paragraphs: [
+      "Lightning Reflex and Target Rush are about speed and accuracy. Echo Pads, Digit Span, Flash Grid, Word Vault and Chimp Challenge are memory tests, each with a different thing to hold: a sequence, numbers, a picture, words or positions. Color Clash tests focus, and Tap Storm counts how fast you can tap.",
+      "Treat the results as a snapshot, not a verdict. Sleep, practice, focus and even the device you use all change a score. The useful comparison is with yourself: take the same test on the same device over a few weeks and watch your personal best move.",
+    ],
+  },
+  "coil-clash": {
+    heading: "How to survive longer in Coil Clash",
+    paragraphs: [
+      "Early in a run, length matters more than kills. Collect pellets away from the busiest part of the hexagon until you are long enough to make a loop. Only then is it worth boosting in front of another head, because a failed cut at small size costs you the whole run.",
+      "Once you are large, your body is the weapon. Curl around a smaller snake and tighten the circle slowly, keeping your own head on the outside. Watch for Hunters and Elites while you do it, since they look for exactly the moment you are busy.",
+    ],
+  },
+  "snake-fill": {
+    heading: "Can you fill the whole board in Snake Fill?",
+    paragraphs: [
+      "Yes, and it is the real challenge of the game. Early on, take the shortest line to each fruit and build combos. Somewhere past a quarter of the board, switch to patient, regular sweeps so that the empty space stays in one piece instead of breaking into pockets you cannot leave.",
+      "Each medal marks a step on the way: bronze at 25%, silver at 50%, gold at 75% and a crown for every tile. Garden is the friendliest world for a first crown, because its edges wrap around and give you an escape that the walled worlds do not.",
+    ],
+  },
+  "knife-toss": {
+    heading: "Reading the spin in Knife Toss",
+    paragraphs: [
+      "Every target has a personality. Steady ones only ask you to space your throws. Swinging ones change direction, so throw near the turn when they move slowest. Stop-and-go targets give you a clear window, and jumpy ones reverse each time a knife lands, which means your second throw needs a fresh look.",
+      "Obstacles change where you can aim rather than when. A steel plate bounces your knife off, and a circling pebble blocks the lane for a moment, so let it pass first. Ten bosses mix these tricks, and beating each one for the first time gives you its knife.",
+    ],
+  },
+  "stack-tower": {
+    heading: "Building a taller tower in Stack Tower",
+    paragraphs: [
+      "Height comes from protecting your slab's size. A small overhang on each drop feels harmless, but it adds up until there is barely anything to land on. Slow down your eyes, not your finger: watch the edge of the moving slab rather than its middle and tap as it meets the edge below.",
+      "Special slabs ask for a second look. Ice keeps sliding after the drop, crumbling slabs lose their ends unless the drop is perfect, and heavy slabs count as two floors. Golden slabs pay gems for a perfect, and gems buy revives, block skins and skies.",
+    ],
+  },
+  "helix-drop": {
+    heading: "When to be bold in Helix Drop",
+    paragraphs: [
+      "Beginners move one floor at a time, which is safe on calm levels. The faster way down is to line up gaps so the ball falls three floors and turns into a fireball. It clears the next floor whatever is on it, which makes a long drop both a shortcut and a shield.",
+      "On levels with spike traps, sweeping blades or ghost floors, patience beats speed. Let the ball bounce, watch the pattern repeat once and then spin. Gems sit above the gaps, so three-star runs usually mean choosing the route with the gem rather than the widest hole.",
+    ],
+  },
+  "fickle-floor": {
+    heading: "Why Fickle Floor is fun to lose",
+    paragraphs: [
+      "A normal platformer tests your jumping. Fickle Floor tests your trust. Each room sets up something that looks familiar and then breaks the rule you were relying on, so the first death is often a laugh and the second is a plan.",
+      "Because a room fits on one screen and restarts at once, you can experiment freely. Six worlds, Meadow, Dunes, Lilac Caves, Frostbite, Ember and The Void, introduce new tricks in turn, and your fewest deaths in each room are saved if you want to come back and do it cleanly.",
+    ],
+  },
+  "crowd-surge": {
+    heading: "Winning strategy for Crowd Surge",
+    paragraphs: [
+      "Think of the track as a running total. Add gates are strongest at the start, while your crowd is small. Multiply gates are strongest once you have numbers. A subtract gate is sometimes better than a divide gate, so read both sides instead of just avoiding red.",
+      "Then protect what you have. Saws and hammers take only the runners they touch, so a tight line through a gap keeps your total high for the fort. Whoever survives the final fight climbs the multiplier steps, and more runners means more coins for new skins.",
+    ],
+  },
+  "rink-rush": {
+    heading: "Working up the Rink Rush career",
+    paragraphs: [
+      "The career is 25 matches, five in each tier, ending every tier with a boss. Rookies give you time to learn how the puck comes off the rails. Pros punish straight shots, so from there on start using angles. Against Aces and Elites, a bank shot from an unexpected side scores more often than raw power.",
+      "Quick match lets you practise against any tier, first to 3, 5, 7 or 10, without touching your career stars. It is the easiest way to learn a Legend's speed before you meet one with three stars on the line.",
+    ],
+  },
+  "sticker-slide": {
+    heading: "A sliding puzzle with something to collect",
+    paragraphs: [
+      "Classic sliding puzzles give you one picture and a single empty square. Sticker Slide keeps that satisfying shuffle and adds a reason to play the next one: every solved board puts a new sticker in your book, across five themed chapters from Cozy Critters to Dreamland.",
+      "The method that works on any size is to lock in the outside first. Solve a row, stop touching it, then solve a column, and the puzzle that remains is smaller every time. Parking slots and odd board shapes change the details, but not the idea.",
+    ],
+  },
+  tiltwood: {
+    heading: "Controlling the marble in Tiltwood",
+    paragraphs: [
+      "A real wooden labyrinth rewards gentle hands, and so does this one. The marble keeps its speed, so think about stopping before you start moving. Most falls happen just after a straight run, when there is not enough board left to brake.",
+      "Pick the control that feels natural. Tilting a phone is the closest to the real toy, a floating joystick is the steadiest on a sofa or bus, and a mouse or arrow keys work well on a computer. You can switch and replay a level to beat its par time.",
+    ],
+  },
+  "dig-drop": {
+    heading: "How to get three stars in Dig & Drop",
+    paragraphs: [
+      "Three stars go to the runs that move the least sand. That changes how you play: instead of clearing wide channels, you look for the one cut that starts a ball rolling and lets the slope do the rest.",
+      "A good habit is to solve a level first and improve it second. Once you know which colour has to go first, restart and cut shorter lines in that order. If two colours keep mixing, send one all the way home before you open the path for the next.",
+    ],
+  },
+  "pipe-bloom": {
+    heading: "Planning a garden in Pipe Bloom",
+    paragraphs: [
+      "Most boards allow several routes, which is what makes par interesting. The first route that waters the flowers is rarely the cheapest. Count the taps each pipe would need along two different paths and you will often find the longer-looking one wins.",
+      "New obstacles arrive one at a time across the 50 levels: rocks, bolted pipes, cracked pipes, one-way pipes, ice and linked gears. Because water flows live, you can always test an idea and see where it leaks, then undo for free.",
+    ],
+  },
+  "loot-lasso": {
+    heading: "Drawing the perfect loop in Loot Lasso",
+    paragraphs: [
+      "Think of the rope as the outline of a bag. Everything inside comes up with you, so the shape matters as much as the reach. A neat loop with a few narrow bends beats a wide circle that scoops up boots and tin cans along with the gems.",
+      "The three worlds, Dusty Dunes, Bramble Meadow and Canyon Sunset, add hazards that attack the rope rather than Rocco. Check where saws travel and when fire vents flare before you draw, because a loop is only as good as its weakest stretch.",
+    ],
+  },
+  mowbot: {
+    heading: "Thinking in slides: how to solve Mowbot",
+    paragraphs: [
+      "The robot never stops halfway, so the lawn is really a map of stopping points. Trace where each swipe would end, then where you could go from there. Patches that only one slide can reach decide the order of the whole solution.",
+      "Later gardens add tiles that change the rules of a slide: mud stops you early, arrow pads push you, portals move you and a button swings the gates. Because undo is free, the quickest way to learn a new tile is simply to roll over it and watch.",
+    ],
+  },
+  "tile-tales": {
+    heading: "A calmer kind of jigsaw",
+    paragraphs: [
+      "Tile Tales sits between a jigsaw and a swap puzzle. There are no loose pieces to lose and nothing to rotate, yet you still get the small click of pieces joining, because matching neighbours snap together wherever they are on the board.",
+      "That makes it a good game to wind down with, or to do alongside a child. Each of the ten scenes is busy with details, so start with something easy to name, a window, a face or a lantern, and grow the picture outward from it.",
+    ],
+  },
+  "water-sort": {
+    heading: "How to solve hard water sort levels",
+    paragraphs: [
+      "Hard levels are decided by your empty tubes. Before the first pour, look for a move that empties a tube completely, because an empty tube can hold any colour and gives you room to fix mistakes. A pour that only moves a colour sideways is usually wasted.",
+      "With hidden \"?\" layers you cannot plan the whole board, so plan to learn it: uncover layers while keeping one tube free, then use undo to go back and pour in a better order now that you know what was underneath.",
+    ],
+  },
+  "buzz-off": {
+    heading: "Drawing a shield that holds",
+    paragraphs: [
+      "Your line is a solid object the moment you let go, so draw it the way you would build a shelter. Ask where its weight will rest. Two supports and a low shape survive a pushing swarm far better than a tall, thin wall.",
+      "Terrain does half the work if you let it. A ledge can be your roof, a wall can be one whole side, and a short line across a gap may be all that is needed. Using less ink is also how you earn the third star.",
+    ],
+  },
+  trail: {
+    heading: "How to solve number path puzzles",
+    paragraphs: [
+      "Guessing from the number 1 works on a 4×4 board and fails on an 8×8. The better method is to fill in what cannot be any other way: corners, squares hemmed in by walls and corridors one square wide. Those short pieces then join up into the full route.",
+      "Keep checking that the empty squares still form one connected area. If your line splits the board in two, one side can never be reached, so undo straight away. That single habit solves most levels that look impossible.",
+    ],
+  },
+  twofold: {
+    heading: "Planning your merges in Twofold",
+    paragraphs: [
+      "Every merge removes one tile and leaves a hole behind. The board only stays solvable while the tiles that remain can still reach each other, so think of each move as choosing where the next gap will be.",
+      "It helps to work backwards. The last tile is made from two halves of its value, each made from two halves again. Find the groups on the board that can build those halves side by side, and merge each group towards the other.",
+    ],
+  },
+  wordwind: {
+    heading: "A word search where the path is the puzzle",
+    paragraphs: [
+      "In a normal word search you hunt for straight lines of letters. In Wordwind you already know the region, the theme and the length, and the question is how the word twists to fill the shape. It is part vocabulary, part route finding.",
+      "That makes it a gentle way to practise spelling. Say the theme out loud, list a few words with the right number of letters, then check which of them can actually be traced through neighbouring squares.",
+    ],
+  },
+  parcel: {
+    heading: "How to solve rectangle puzzles without guessing",
+    paragraphs: [
+      "For each clue, picture every rectangle it could be. A size clue of 6 can be 2×3, 3×2, 1×6 or 6×1, and most of those run off the grid or swallow a second clue. When only one survives, draw it.",
+      "Then switch the question around and look at an awkward empty square. Ask which clues could possibly reach it. If only one can, you have learned something about that patch even before you know its full shape.",
+    ],
+  },
+  "lumen-board": {
+    heading: "Lighting every bulb in Lumen Board",
+    paragraphs: [
+      "Circuit puzzles look like trial and error, but most tiles have only one sensible position. Straight wires against an edge must run along it, corners must turn inwards, and every bulb needs exactly one wire feeding it.",
+      "Set those certain tiles first and leave them alone. What remains is usually a small knot in the middle of the board, where you can follow the glowing current and see exactly which turn breaks the circuit.",
+    ],
+  },
+  "tumble-brick": {
+    heading: "Understanding how the brick rolls",
+    paragraphs: [
+      "The brick is two squares long. Standing, it covers one tile and moves to cover two. Lying, a roll along its length stands it up again, two tiles further on, while a roll sideways keeps it lying. Once that pattern clicks, you can plan whole routes in your head.",
+      "Switches, fragile tiles and portals then become part of the plan. Some need the brick standing and some are only safe to cross lying down, so note the order: which bridge do you need open, and in what position will you arrive?",
+    ],
+  },
+  glaze: {
+    heading: "A puzzle for slowing down",
+    paragraphs: [
+      "Glaze has no timer pushing you. You turn a tile, a curve joins another, and little by little a scrambled plate becomes a pattern. When the last loose end closes, the plate fires into gold.",
+      "If you like to be methodical, clear the border first and move inwards. If you prefer to drift, follow one lighter line until it closes into a loop and pick another. Both work, and hints are there if a corner will not come right.",
+    ],
+  },
+  "sprout-splash": {
+    heading: "Guiding water to the sprout",
+    paragraphs: [
+      "Water cannot climb, and that one rule is the whole puzzle. Picture your tunnel as a slide: every stretch must run down or level towards the pot, and rock you cannot dig forces you to plan around it.",
+      "Flowers reward a longer route, hazards punish a careless one. Clear a level the simple way first, then redraw it to pass each flower. Gates let you hold water back until the rest of the path is ready.",
+    ],
+  },
+  "neon-link": {
+    heading: "How to solve connect-the-dots puzzles",
+    paragraphs: [
+      "The rule people forget is that every cell must be filled. A board with all pairs linked but two cells empty is not solved, so lines often need to take the scenic route on purpose.",
+      "Start with what is forced. A dot in a corner has few ways out, and a pair on the edge usually belongs on the edge. After each line, check that no other pair has been cut off and no dead-end cell is left over.",
+    ],
+  },
+  "loop-line": {
+    heading: "Timing the trains in Loop Line",
+    paragraphs: [
+      "Because every train leaves at once and moves at the same speed, distance is time. Count the rail pieces from each station to the crossing. Equal counts mean a crash, and adding a small loop to one line shifts its arrival.",
+      "Express and slow trains break the simple count, and longer trains block a crossing for longer. Change one line at a time and run it again. The crash point shows you exactly which train needs to wait and by how much.",
+    ],
+  },
+  "still-bug": {
+    heading: "A test of attention in disguise",
+    paragraphs: [
+      "Spotting movement is easy. Spotting the absence of movement is much harder, because your eyes keep jumping to whatever just twitched. Still Bug turns that into a game that gets sharper level by level.",
+      "Try fixing your gaze on one small group and counting slowly. Any bug that moves can be crossed off. Work across the board like that and the last suspect is usually the one that has been sitting there all along.",
+    ],
+  },
+  "fair-slice": {
+    heading: "Cutting equal slices by eye",
+    paragraphs: [
+      "Halves and quarters are easy to judge. Thirds, fifths and sevenths are not, which is where Fair Slice gets interesting. Think of the food as a clock: three slices are twenty minutes apart, five are twelve, six are ten.",
+      "Turn on the Guide option to see dashed cut lines while you practise. Once the angles feel familiar, switch it off and try the reversing knives and spinning plates, where rhythm matters as much as judgement.",
+    ],
+  },
+  "critter-crate": {
+    heading: "Packing puzzles with personality",
+    paragraphs: [
+      "Under the blinking foxes and sleepy pandas is a solid spatial puzzle. You are fitting shapes into a box with no gaps, the same skill used to pack a suitcase or a moving van, only cuter.",
+      "It suits children and adults playing together: one can name the critter, the other can find where it goes. Early crates take three pieces, later ones twelve, and from level 16 some critters have to be turned before they fit.",
+    ],
+  },
+  "snip-island": {
+    heading: "Logic you can solve with a swipe",
+    paragraphs: [
+      "Snip Island is a new take on the old river-crossing riddle about who can be left alone with whom. Instead of ferrying animals across, you divide the ground they stand on, and you only get a few cuts to do it.",
+      "Before cutting, list the dangerous pairs. One line that separates two or three of them at once is the key to most levels. If you run out of cuts, look again for a diagonal you dismissed.",
+    ],
+  },
+  "picto-sums": {
+    heading: "Why picture maths puzzles catch people out",
+    paragraphs: [
+      "The sums are simple. The mistakes come from looking too quickly: a bunch with three cherries in one line and two in the last, or a multiplication hiding after an addition. Picto Sums is built around exactly those details.",
+      "It works well for practice because each level is short. Work out one value per line, write it in your head, and read the final line one picture at a time. From Easy to Genius there are 100 to get through.",
+    ],
+  },
+  "brick-breach": {
+    heading: "Getting the ball through the gap",
+    paragraphs: [
+      "Most brick breakers ask you to chip away from the outside. Here the grey wall blocks that, and the whole level hinges on one accurate shot. The paddle sets the angle: the centre sends the ball straight, the edges send it sideways.",
+      "Be patient with the entry and greedy afterwards. Once inside, every brick in the ball's path breaks, so a split with ×2 or ×3 can clear large parts of the wall while you concentrate on catching what comes back out.",
+    ],
+  },
+  "double-take": {
+    heading: "How to find differences faster",
+    paragraphs: [
+      "Do not stare at the whole picture. Pick one object, check it in both, and move to its neighbour, going clockwise around the scene. It feels slow and it is quicker than darting about.",
+      "Spot-the-difference is an easy game to share. Young children can manage the three-difference scenes, while the ten-difference ones will keep an adult looking. There is no rush, and the magnifier hint helps with the last stubborn one.",
+    ],
+  },
+  "cable-fix": {
+    heading: "Routing wires without crossing",
+    paragraphs: [
+      "The trick in Cable Fix is that the shortest wire is not always the right one. A direct line can wall off two pins that still need to meet. Before drawing, find the pair that has the fewest possible routes and give it space first.",
+      "When you are stuck, try sending the most awkward colour around the back of a cable end. It looks wasteful, but it frees the middle for everything else. Junctions and metal plates on later levels narrow the choices further.",
+    ],
+  },
+  "sizzle-sort": {
+    heading: "Keeping up with the grill in Sizzle Sort",
+    paragraphs: [
+      "Sorting games usually let you think forever. This one has a clock, so the skill is spotting the next easy match while you finish the current one. Quick serves in a row build a combo.",
+      "Do not spend every free slot at once. A full grill has nowhere to move to, while one open space lets you swap your way to three of a kind. Check what is waiting on the plate below before you clear a grill.",
+    ],
+  },
+  stardrop: {
+    heading: "How to get a high score in Veggie Drop",
+    paragraphs: [
+      "Merge games are won by order. Keep your largest veggie against one side of the jar and line up the next sizes beside it, so each merge lands next to the piece it will merge with next and can set off a chain.",
+      "Space is your real resource. A small veggie buried under big ones never merges, so think twice before dropping into a gap you cannot refill. Keep a Hammer in reserve for the moment the pile nears the dotted line.",
+    ],
+  },
+  snapfit: {
+    heading: "Making room in Snapfit",
+    paragraphs: [
+      "Every picture you finish leaves the board and frees space, so the order you build them in decides how hard the level gets. Look first for the picture that needs the fewest slides, then use the room it leaves.",
+      "Blocks that carry pieces of two pictures are the ones to watch. They link two goals together, and moving them for one can spoil the other. Undo is free, so test a slide and take it back if it boxes you in.",
+    ],
+  },
+};

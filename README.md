@@ -14,12 +14,17 @@ npm run icons        # regenerate favicon.ico + PNG app icons from src/app/icon.
 
 ## Games
 
-- **Dig & Drop** (`/games/dig-drop`): drag to dig tunnels through sand so coloured balls roll into matching jars. 10 levels.
+Every game has two URLs: `/game/<slug>` is its guide page (the one search engines index) and `/game/<slug>/play` is
+the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect permanently to the guide.
+
+- **Dig & Drop** (`/game/dig-drop`): drag to dig tunnels through sand so coloured balls roll into matching jars. 10 levels.
   - Engine (pure TS, no DOM): `src/games/dig-drop/engine/`
   - Levels: `src/games/dig-drop/engine/levels.ts`. Each level stores a known solution, which powers the hint button, the star targets and `check:levels`. Add `--jitter` to retry each solution with imprecise strokes.
 
 ## Adding a game
 
-1. Build it under `src/games/<slug>/`.
-2. Add a page at `src/app/games/<slug>/page.tsx`.
-3. Add an entry to `src/games/registry.ts`. The home page and sitemap pick it up automatically.
+1. Build it as a standalone page under `public/<slug>/`, or as a React app under `src/games/<slug>/` with a play page at
+   `src/app/game/<slug>/play/page.tsx`.
+2. Add an entry to `src/games/registry.ts` and its card art to `src/components/home/previews.ts`.
+3. Add its page copy to `src/games/pages.ts`, `seo.ts` and `guides.ts`. The guide page, play page, share image and
+   sitemap entry come from these.

@@ -1,0 +1,2224 @@
+/**
+ * What each game's two pages need: the guide at /game/<slug> and the game itself at /game/<slug>/play.
+ * The longer article copy is in seo.ts and guides.ts.
+ */
+export interface GamePage {
+  slug: string;
+  name: string;
+  /** Screen-reader heading of the play page. */
+  heading: string;
+  /** Title of the guide page (the site name is added to it). */
+  title: string;
+  description: string;
+  /** One line for search snippets and share cards. */
+  short: string;
+  /** Plain description for structured data. */
+  summary: string;
+  genre: string[];
+  keywords: string[];
+  /** The standalone page under public/ shown in a frame. Games without it are React apps with their own play page. */
+  src?: string;
+  howTo: string[];
+  faq: { q: string; a: string }[];
+  /** The Open Graph share card. */
+  share: { alt: string; title: string; subtitle: string; badge?: string };
+}
+
+export const GAME_PAGES: Record<string, GamePage> = {
+  "brick-breach": {
+    slug: "brick-breach",
+    name: "Brick Breach",
+    heading: "Brick Breach: get the ball through the gap",
+    title: "Brick Breach: Brick Breaker Through the Gap",
+    description: "A brick-breaker with a twist. A giant wall of tiny bricks has a channel carved into it, shaped like a letter or number, with a narrow gap at the door. Bounce the ball through the gap, slip past the yellow key bricks and watch it carve lines through the whole wall. Split it with ×2 and ×3 boosters. 30 levels with narrower doors, roof hatches and trickier shapes. Free in your browser.",
+    short: "Bounce the ball through a narrow gap into the wall and watch it carve through every brick. 30 levels.",
+    summary: "Bounce the ball through a narrow gap into the wall and watch it carve through every brick. 30 levels.",
+    genre: [
+      "Arcade",
+      "Brick breaker"
+    ],
+    keywords: [
+      "brick breaker",
+      "breakout game",
+      "satisfying brick game",
+      "ball through the gap",
+      "arcade game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/brick-breach/index.html",
+    howTo: [
+      "Slide your finger (or mouse) to move the paddle, then tap to launch the ball.",
+      "Aim for the narrow gap in the grey wall. The edge of the paddle sends the ball at a sharper angle.",
+      "Follow the channel to the yellow key bricks. Once the ball is through, it smashes every brick it passes.",
+      "Tap ×2 or ×3 to split every ball. They work best once a ball is inside the wall.",
+      "Clear the whole wall without dropping a ball for 3 stars."
+    ],
+    faq: [
+      {
+        q: "Is Brick Breach free?",
+        a: "Yes. Brick Breach is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Brick Breach have?",
+        a: "30 levels. The doors get narrower, some open on the roof, and the channels take the shape of letters and numbers."
+      },
+      {
+        q: "Why doesn't the ball bounce off the coloured bricks?",
+        a: "In Brick Breach only the grey walls bounce the ball. Coloured bricks break as the ball passes through, so once it gets inside the wall it carves lines until everything is gone."
+      },
+      {
+        q: "Does Brick Breach save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Brick Breach: get the ball through the gap",
+      title: "Brick Breach",
+      subtitle: "Bounce the ball through the gap and carve up the wall. 30 levels.",
+      badge: "Free arcade game"
+    }
+  },
+  broadside: {
+    slug: "broadside",
+    name: "Broadside",
+    heading: "Broadside: a one-on-one naval battle game",
+    title: "Broadside: Free Naval Battle Game vs Computer or a Friend",
+    description: "Broadside is the classic sea battle for two: each side hides a fleet on its own grid, then you take turns calling squares on the enemy's grid until one fleet is gone. Play the computer at four ranks. The Recruit fires at random, the Officer sweeps a checkerboard and finishes what it finds, the Captain plots every place your ships could still be, and the Admiral adds sonar reads, well-timed heavy weapons and a fleet hidden to be hard to find. Pick a grid from 8x8 with four ships up to 14x14 with eight, decide whether ships may touch and whether a hit earns another shot, and switch on Tactical mode to charge up sonar, torpedoes and artillery. Two people can also play on one device, passing it between turns. Free, no download, no sign-up.",
+    short: "The classic sea battle: hide your fleet, hunt theirs. Four computer ranks, grids up to 14x14, sonar, torpedoes and artillery.",
+    summary: "The classic sea battle: hide your fleet, hunt theirs. Four computer ranks, grids up to 14x14, sonar, torpedoes and artillery.",
+    genre: [
+      "Strategy",
+      "Board",
+      "Classic"
+    ],
+    keywords: [
+      "sea battle game",
+      "naval battle game",
+      "battleship game online",
+      "fleet strategy game",
+      "two player board game",
+      "Oolo Games"
+    ],
+    src: "/broadside/index.html",
+    howTo: [
+      "Choose an opponent: the computer at one of four ranks, or a friend on the same device.",
+      "Deploy your fleet: drag each ship onto your grid, tap a ship to turn it, or press Random.",
+      "Take turns firing at the enemy grid. A white peg is a miss, a red ring is a hit.",
+      "When every square of a ship is hit it sinks. Sink the whole enemy fleet before they sink yours.",
+      "In Tactical mode, hits fill your charge: spend it on sonar to count hidden hull squares, a torpedo that runs down a line, or a five-shell artillery strike."
+    ],
+    faq: [
+      {
+        q: "Is Broadside free?",
+        a: "Yes. Broadside is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Does the computer cheat?",
+        a: "No. Every rank sees only what you would see: its own shots, the hits, the misses and the ships it has sunk. The stronger ranks simply reason better about where your ships can still be."
+      },
+      {
+        q: "Can two people play?",
+        a: "Yes. Choose Two players. Each player deploys in turn, and a cover screen hides the boards while you pass the device."
+      },
+      {
+        q: "How is my score worked out?",
+        a: "Beating the computer scores more at higher ranks, and more again for good accuracy and for ships you kept afloat."
+      }
+    ],
+    share: {
+      alt: "Broadside: a one-on-one naval battle",
+      title: "Broadside",
+      subtitle: "Hide your fleet. Hunt theirs. Four computer ranks, sonar, torpedoes and artillery.",
+      badge: "Free strategy game"
+    }
+  },
+  "buzz-off": {
+    slug: "buzz-off",
+    name: "Buzz Off",
+    heading: "Buzz Off: draw to save the hamster from the bees",
+    title: "Buzz Off: Draw to Save the Hamster from the Bees",
+    description: "A draw-to-save physics puzzle. Draw one line to shield a little hamster from a swarm of angry bees, then let go: your line drops with real physics and the bees attack for 10 seconds, pushing on your shield and searching for any gap. Use less ink for three stars. 30 levels with water, lava, spikes, ice, falling rocks, no-draw zones and drifting rafts. Free in your browser.",
+    short: "Draw one line to shield the hamster, then survive the swarm for 10 seconds. 30 physics levels.",
+    summary: "Draw one line to shield the hamster, then survive the swarm for 10 seconds. 30 physics levels.",
+    genre: [
+      "Puzzle",
+      "Physics",
+      "Casual"
+    ],
+    keywords: [
+      "draw to save",
+      "save the hamster",
+      "bee game",
+      "draw a line game",
+      "physics drawing puzzle",
+      "protect from bees",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/buzz-off/index.html",
+    howTo: [
+      "Press and drag on the picture to draw one line. Let go and the line becomes solid and drops with gravity.",
+      "As soon as you let go, the bees leave the hive and attack the hamster for 10 seconds. Keep every bee off it until the clock runs out.",
+      "Bees fly around walls and search your shield for gaps, and the swarm pushes on it, so lean it on the ground or a wall and close every opening.",
+      "You can't draw through rocks, the hive, the hamster or red no-draw zones. Watch out for water, lava and spikes: don't let your shield shove the hamster in.",
+      "Ink is limited. Keep at least half of it for 3 stars and a quarter for 2. Stuck? Tap Hint to see a shield that works."
+    ],
+    faq: [
+      {
+        q: "Is Buzz Off free?",
+        a: "Yes. Buzz Off is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Buzz Off have?",
+        a: "30 levels in four groups: Easy, Medium, Hard and Expert. Each one unlocks the next."
+      },
+      {
+        q: "Can every level be beaten?",
+        a: "Yes. Every level has a known shield that survives the swarm, checked by a computer player over many bee flights before release. The Hint button shows it."
+      },
+      {
+        q: "Does Buzz Off save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Buzz Off: draw a line to save the hamster from the bees",
+      title: "Buzz Off",
+      subtitle: "Draw one line. Shield the hamster. Survive the swarm. 30 levels.",
+      badge: "Free physics puzzle"
+    }
+  },
+  "cable-fix": {
+    slug: "cable-fix",
+    name: "Cable Fix",
+    heading: "Cable Fix: connect the broken cable",
+    title: "Cable Fix: Connect the Wires Puzzle Game",
+    description: "A wire-connecting puzzle: a cable has been cut in two, so draw wires to join every pin to the pin of the same colour. Wires can't cross each other, can't touch the wrong pin and can't pass through the cable, so some have to go the long way round. 40 levels with up to 8 colours, four-way junctions, metal plates and clipped wires. Free in your browser.",
+    short: "Join the matching pins of a cut cable without crossing wires. 40 levels.",
+    summary: "Join the matching pins of a cut cable without crossing wires. 40 levels.",
+    genre: [
+      "Puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "connect the wires",
+      "cable puzzle",
+      "connect same colors",
+      "draw line puzzle",
+      "logic puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/cable-fix/index.html",
+    howTo: [
+      "Drag from a pin to the other pin of the same colour to draw a wire.",
+      "Wires can't cross other wires, touch a pin of another colour or pass through a cable, bolt or plate.",
+      "Some wires have to go round the outside of a cable end, so plan the order.",
+      "Drag back along a wire to undo it, or tap a wire to remove it. Wires with metal clips are fixed.",
+      "Connect every colour without hints and with 2 redraws or fewer for 3 stars."
+    ],
+    faq: [
+      {
+        q: "Is Cable Fix free?",
+        a: "Yes. Cable Fix is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Cable Fix have?",
+        a: "40 levels. They start with two cables and 4 colours and build up to four cables, 8 colours, metal plates and clipped wires."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Every level was checked by a solver, and the hint button draws one wire of that solution for you."
+      },
+      {
+        q: "Does Cable Fix save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Cable Fix: connect the broken cable",
+      title: "Cable Fix",
+      subtitle: "Join the matching wires of a cut cable. Never cross!",
+      badge: "Free puzzle game"
+    }
+  },
+  "coil-clash": {
+    slug: "coil-clash",
+    name: "Coil Clash",
+    heading: "Coil Clash: an endless snake arena against smart bots",
+    title: "Coil Clash: Snake Arena Game Online",
+    description: "An endless snake arena in your browser. Steer a glowing snake around a huge hexagon arena, swallow pellets to grow longer and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of pellets. You share the arena with bots that have six different brains: Noodles barely look where they go, Wigglers chase the nearest snack, Sliders sniff out feasts, Hunters predict your path and try to cut you off, Elites boost out of trouble and coil around smaller snakes, and Apex predators hunt you first. Fallen bots keep coming back, so a run lasts as long as you survive. Level up through ranks from Hatchling to Eternal, grab Magnet, Turbo and Double power-ups, climb the live leaderboard and unlock sixteen skins. Pick Chill, Classic or Brutal to choose how sharp the bots are. Free, no download, no sign-up.",
+    short: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
+    summary: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
+    genre: [
+      "Arcade",
+      "Action",
+      "Casual"
+    ],
+    keywords: [
+      "snake io game",
+      "snake arena game",
+      "slither game online",
+      "worm game",
+      "snake game with bots",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/coil-clash/index.html",
+    howTo: [
+      "Move your mouse to steer, or drag anywhere on a touch screen. The arrow keys or A and D also turn.",
+      "Eat glowing pellets to grow. Big pellets from fallen snakes are worth much more.",
+      "Hold click, Space or the bolt button to boost. Boosting burns a little length and leaves a trail of pellets.",
+      "If your head touches another snake's body you crash. Make them crash into you instead and eat what they drop.",
+      "In a head-on bump the bigger snake wins. Watch the dots under each bot's name: more dots means a smarter brain.",
+      "Grab power-ups: Magnet pulls pellets in from afar, Turbo makes boosting free and faster, Double counts every bite twice."
+    ],
+    faq: [
+      {
+        q: "Is Coil Clash free?",
+        a: "Yes. Coil Clash is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Am I playing against real people?",
+        a: "No. Every other snake is a bot, so you can play any time, even offline. Bots come with six brain levels, and the arena mode you pick (Chill, Classic or Brutal) sets how many of the smart ones you meet."
+      },
+      {
+        q: "How long does a game last?",
+        a: "As long as you survive. The arena is endless: bots that crash come back as new snakes, and your rank keeps climbing the longer you grow."
+      },
+      {
+        q: "Does Coil Clash save my progress?",
+        a: "Yes. Your best length, most kills, top level, unlocked skins and settings are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Coil Clash: an endless snake arena against smart bots",
+      title: "Coil Clash",
+      subtitle: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from Noodle to Apex.",
+      badge: "Free arcade game"
+    }
+  },
+  "critter-crate": {
+    slug: "critter-crate",
+    name: "Critter Crate",
+    heading: "Critter Crate: pack the critters into the box",
+    title: "Critter Crate: Animal Block Puzzle",
+    description: "A block-fitting puzzle starring squishy critters. Drag foxes, pandas, frogs, piggies, penguins, tigers and more off the shelf and into the cardboard crate until every square is filled. They blink, watch your finger, squish when they land and fall asleep once they're settled. 45 levels, from 3 critters to 12, with bigger crates and critters you must turn later on. Free in your browser.",
+    short: "Drag the squishy critters into the crate until every square is filled. 45 levels.",
+    summary: "Drag the squishy critters into the crate until every square is filled. 45 levels.",
+    genre: [
+      "Puzzle",
+      "Block"
+    ],
+    keywords: [
+      "animal block puzzle",
+      "fit the animals in the box",
+      "polyomino puzzle",
+      "block fitting game",
+      "cute puzzle game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/critter-crate/index.html",
+    howTo: [
+      "Drag a critter from the shelf onto the crate. It snaps into place if it fits.",
+      "Fill every square of the crate to finish the level. Critters can't overlap.",
+      "Drag a placed critter to move it again, or drop it back on the shelf.",
+      "From level 16 some critters are turned the wrong way. Tap a critter on the shelf to turn it.",
+      "Finish quickly without hints for 3 stars. Hint puts one critter in its spot."
+    ],
+    faq: [
+      {
+        q: "Is Critter Crate free?",
+        a: "Yes. Critter Crate is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Critter Crate have?",
+        a: "45 levels, from 3 critters in a small crate to 12 critters in a big one where every piece needs turning."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Each crate is made by cutting it into critter shapes, so there is always at least one way to fill it. Hint shows that solution piece by piece."
+      },
+      {
+        q: "Does Critter Crate save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Critter Crate: pack the critters into the box",
+      title: "Critter Crate",
+      subtitle: "Pack every squishy critter into the box. 45 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "crowd-surge": {
+    slug: "crowd-surge",
+    name: "Crowd Surge",
+    heading: "Crowd Surge: a 3D crowd runner with number gates",
+    title: "Crowd Surge: 3D Crowd Runner Game Online",
+    description: "A 3D crowd runner across five island tracks. Steer your crowd through number gates that add, subtract, multiply or divide it, dodge spinning bars, saws, spike pads and giant hammers, recruit idle runners, crush rival crowds, storm the fort and climb ten multiplier steps for coins. Spend coins on crowd skins. Free in your browser.",
+    short: "Multiply your crowd through number gates, dodge traps, crush rival crowds and climb the multiplier steps.",
+    summary: "Multiply your crowd through number gates, dodge traps, crush rival crowds and climb the multiplier steps.",
+    genre: [
+      "Arcade",
+      "Runner",
+      "Action"
+    ],
+    keywords: [
+      "crowd runner",
+      "crowd runner game",
+      "multiplier gate game",
+      "count runner",
+      "3D runner game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/crowd-surge/index.html",
+    howTo: [
+      "Drag left and right (or use the arrow keys) to steer your crowd.",
+      "Run through the gate that grows your crowd most: + and × are blue, − and ÷ are red.",
+      "Dodge spinning bars, saws, spike pads and hammers; each one picks off runners it touches.",
+      "Touch grey idle runners to recruit them. Run into a red crowd and the bigger crowd wins.",
+      "Beat the crowd guarding the fort, then climb the steps: each step keeps a few runners and raises your multiplier."
+    ],
+    faq: [
+      {
+        q: "Is Crowd Surge free?",
+        a: "Yes. Crowd Surge is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "Five island tracks for now: Lagoon Run, Coral Coast, Candy Cove, Frost Bay and Ember Isle. More are on the way."
+      },
+      {
+        q: "Does Crowd Surge save my progress?",
+        a: "Yes. Unlocked levels, stars, coins and skins are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Crowd Surge: a 3D crowd runner with number gates",
+      title: "Crowd Surge",
+      subtitle: "Multiply your crowd through number gates, dodge traps, storm the fort and climb the multiplier steps.",
+      badge: "Free 3D crowd runner"
+    }
+  },
+  "dig-drop": {
+    slug: "dig-drop",
+    name: "Dig & Drop",
+    heading: "Dig & Drop: sand digging ball sort puzzle",
+    title: "Dig & Drop: Sand Digging Ball Sort Puzzle",
+    description: "Dig tunnels through the sand and guide every coloured ball into the matching jar. A free physics puzzle game with 20 levels from very easy to master. Play instantly in your browser.",
+    short: "Dig the sand, sort the balls. 20 brain-teasing levels, free in your browser.",
+    summary: "A physics puzzle game: dig tunnels in the sand so every coloured ball rolls into the matching jar.",
+    genre: [
+      "Puzzle",
+      "Physics"
+    ],
+    keywords: [
+      "dig and drop",
+      "sand puzzle game",
+      "ball sort puzzle",
+      "physics puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    howTo: [
+      "Pick a level. Coloured balls sit in the sand, and jars of matching colours wait at the bottom.",
+      "Drag your finger or mouse across the sand to dig a tunnel.",
+      "Balls roll and fall through the tunnels you dig. Guide each ball into the jar of the same colour. A ball in the wrong jar ends the level.",
+      "Get every ball into its jar to clear the level. Dig as little sand as possible to earn up to three stars.",
+      "Stuck? Tap the hint button to see a path that works, or restart and try a new route."
+    ],
+    faq: [
+      {
+        q: "Is Dig & Drop free?",
+        a: "Yes. Dig & Drop is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Dig & Drop have?",
+        a: "There are 20 levels, from very easy to master. Each level unlocks the next."
+      },
+      {
+        q: "Does Dig & Drop save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      },
+      {
+        q: "Can I play Dig & Drop on my phone?",
+        a: "Yes. It works on phones, tablets and computers with touch or mouse."
+      }
+    ],
+    share: {
+      alt: "Dig & Drop — sand digging ball sort puzzle game",
+      title: "Dig & Drop",
+      subtitle: "Dig the sand. Sort the balls. 20 brain-teasing levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "double-take": {
+    slug: "double-take",
+    name: "Double Take",
+    heading: "Double Take: spot the difference",
+    title: "Double Take: Spot the Difference Game",
+    description: "A relaxing spot-the-difference game with 40 hand-drawn scenes: a sunny park, a cosy kitchen, a candy table, the beach, outer space, a farm, a picnic, under the sea, a bedroom, a town street, a desk and a train station. Find 3 differences in the first pictures and up to 10 in the last: missing things, new colours, tiny details and sneaky flips. Free in your browser.",
+    short: "Find the differences between two cute pictures. 40 scenes, from 3 differences to 10.",
+    summary: "Find the differences between two cute pictures. 40 scenes, from 3 differences to 10.",
+    genre: [
+      "Puzzle",
+      "Spot the difference"
+    ],
+    keywords: [
+      "spot the difference",
+      "find the differences",
+      "find 5 differences",
+      "picture puzzle",
+      "relaxing game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/double-take/index.html",
+    howTo: [
+      "Compare the two pictures. Some things in the bottom picture have changed.",
+      "Tap a difference on either picture to circle it in both.",
+      "Differences can be missing or extra things, new colours, small details or something flipped the other way.",
+      "Stuck? The magnifier circles one difference for a few seconds. You get 3 per level.",
+      "Find them all without hints and with 2 misses or fewer for 3 stars."
+    ],
+    faq: [
+      {
+        q: "Is Double Take free?",
+        a: "Yes. Double Take is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Double Take have?",
+        a: "40 levels across 12 scenes. The first have 3 differences and the last have 10, with smaller and subtler changes as you go."
+      },
+      {
+        q: "Is there a time limit?",
+        a: "No. A timer shows how long you took, but there is no rush. Stars only depend on misses and hints."
+      },
+      {
+        q: "Does Double Take save my progress?",
+        a: "Yes. Your stars, best times and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Double Take: spot the difference",
+      title: "Double Take",
+      subtitle: "Spot the differences in 40 cute scenes. From 3 to 10.",
+      badge: "Free puzzle game"
+    }
+  },
+  "fair-slice": {
+    slug: "fair-slice",
+    name: "Fair Slice",
+    heading: "Fair Slice: cut the cake into equal pieces",
+    title: "Fair Slice: Cut the Cake Into Equal Pieces",
+    description: "A knife circles the cake, pizza or roti. Tap to cut and try to make every slice exactly the same size. Each piece shows its share when you finish. 45 levels with 14 foods, from 2 slices to 10. Later levels add reversing and speeding knives, spinning plates, off-centre cuts, cut lines that disappear, candles you must not cut, and shapes like a heart cake and a cheese wedge. Free in your browser.",
+    short: "Tap to cut. Make every slice the same size. Cakes, pizzas, rotis and more, 45 levels.",
+    summary: "Tap to cut. Make every slice the same size. Cakes, pizzas, rotis and more, 45 levels.",
+    genre: [
+      "Puzzle",
+      "Timing"
+    ],
+    keywords: [
+      "cut the cake equally",
+      "cake cutting game",
+      "pizza slicing game",
+      "equal slices puzzle",
+      "timing game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/fair-slice/index.html",
+    howTo: [
+      "Tap Start. The knife moves around the food (or slides along it).",
+      "Tap anywhere to cut where the knife is. Round foods need one cut per slice. Long foods need one cut fewer.",
+      "When you finish, every piece shows its share. Each one must be close to a fair share to pass.",
+      "The closer every slice is to equal, the more stars you get.",
+      "Off-centre levels cut from a silver pin, so equal slices need different angles. On wedges, equal pieces are not equally wide.",
+      "Guide shows dashed lines where the cuts should go, but limits you to 1 star."
+    ],
+    faq: [
+      {
+        q: "Is Fair Slice free?",
+        a: "Yes. Fair Slice is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Fair Slice have?",
+        a: "45 levels and 14 foods: cake, pizza, roti, pie, cookie, donut, orange, burger, heart cake, chocolate bar, baguette, Swiss roll, cheese wedge and sub sandwich."
+      },
+      {
+        q: "How is a fair slice measured?",
+        a: "By area, not by angle. The game measures the exact area of every piece, which is why off-centre cuts and wedge shapes need unequal angles or widths."
+      },
+      {
+        q: "Does Fair Slice save my progress?",
+        a: "Yes. Your stars, best accuracy and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Fair Slice: cut the cake into equal pieces",
+      title: "Fair Slice",
+      subtitle: "Tap to cut. Make every slice equal. 45 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "fickle-floor": {
+    slug: "fickle-floor",
+    name: "Fickle Floor",
+    heading: "Fickle Floor: a troll platformer where the level cheats",
+    title: "Fickle Floor: Troll Platformer Game Online",
+    description: "A one-screen troll platformer where the room is out to get you. Floors drop away, spikes pop up, doors run off, ceilings crush, gravity flips and controls reverse. Sixty hand-made rooms across six worlds, from Meadow to The Void, each with its own nasty surprise. Die, learn the trick, and beat it. Free in your browser.",
+    short: "Run, jump and reach the door, while the room drops floors, pops spikes and moves the door. 60 trap-filled rooms.",
+    summary: "Run, jump and reach the door, while the room drops floors, pops spikes and moves the door. 60 trap-filled rooms.",
+    genre: [
+      "Platformer",
+      "Arcade",
+      "Puzzle"
+    ],
+    keywords: [
+      "troll platformer",
+      "trap platformer",
+      "troll game",
+      "rage platformer",
+      "hard platformer",
+      "2D platformer online",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/fickle-floor/index.html",
+    howTo: [
+      "Run with the arrow keys or A and D, and jump with Space, W or the up arrow. On a phone, use the buttons on screen.",
+      "Reach the door to clear the room. Hold jump for a higher jump, tap it for a short hop.",
+      "Every room hides at least one trap: a floor that drops, spikes that pop up, a door that runs away, a ceiling that falls.",
+      "When a trap gets you, you restart the room at once. Remember what happened and try a different way.",
+      "Some rooms flip gravity, reverse your controls, turn off the lights or make the floor icy. Read the status pill under the top bar.",
+      "Press R to restart a room, and Esc to pause."
+    ],
+    faq: [
+      {
+        q: "Is Fickle Floor free?",
+        a: "Yes. Fickle Floor is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "Sixty rooms in six worlds of ten: Meadow, Dunes, Lilac Caves, Frostbite, Ember and The Void. Each world adds new tricks and gets harder."
+      },
+      {
+        q: "Is every level possible?",
+        a: "Yes. Every room has been checked by a solver that plays it with the game's own rules, so there is always a way through once you know the trick."
+      },
+      {
+        q: "Does Fickle Floor save my progress?",
+        a: "Yes. Unlocked rooms and your fewest deaths in each are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Fickle Floor: a troll platformer where the level cheats",
+      title: "Fickle Floor",
+      subtitle: "Floors drop, spikes pop, doors run away. 60 trap-filled rooms in six worlds.",
+      badge: "Free troll platformer"
+    }
+  },
+  glaze: {
+    slug: "glaze",
+    name: "Glaze",
+    heading: "Glaze: close every loop puzzle",
+    title: "Glaze: Close Every Loop Puzzle",
+    description: "Tap tiles to rotate curved cobalt lines until every end meets another and the pattern forms closed loops, like painting a blue-and-white porcelain plate. Finished plates fire into gold. A free, relaxing loop puzzle with 25 levels, plus pinned, double-turn and twin tiles. Play instantly in your browser.",
+    short: "Rotate the tiles until every line joins into closed loops. 25 levels, free in your browser.",
+    summary: "Rotate the tiles until every line joins into closed loops. 25 levels, free in your browser.",
+    genre: [
+      "Puzzle",
+      "Relaxing"
+    ],
+    keywords: [
+      "loop puzzle",
+      "infinity loop style game",
+      "rotate tiles puzzle",
+      "connect the lines puzzle",
+      "relaxing puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/glaze/index.html",
+    howTo: [
+      "Tap a tile to turn it a quarter turn clockwise. Right-click turns it the other way.",
+      "Every line end must meet a line end on the next tile. Lines that still have a loose end look lighter.",
+      "When nothing is left loose, every loop is closed and the plate turns gold.",
+      "Pinned tiles can't turn. Tiles marked 2 spin half a circle per tap. Twin tiles share a colour and turn together.",
+      "Match the par move count without hints for three stars."
+    ],
+    faq: [
+      {
+        q: "Is Glaze free?",
+        a: "Yes. Glaze is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Glaze have?",
+        a: "There are 25 levels, from a 3×4 grid to 8×12, with pinned, double-turn and twin tiles in later levels."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Every level is built from a finished pattern of closed loops and then scrambled."
+      },
+      {
+        q: "Does Glaze save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Glaze: close every loop puzzle",
+      title: "Glaze",
+      subtitle: "Turn the tiles. Close every loop. 25 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "helix-drop": {
+    slug: "helix-drop",
+    name: "Helix Drop",
+    heading: "Helix Drop: spin the tower, drop the ball",
+    title: "Helix Drop: 3D Tower Ball Drop Game Online",
+    description: "A 3D tower-drop arcade game. Spin the helix tower so your bouncing ball falls through the gaps, floor after floor, and never lands on red. Fall three floors in a row to become a fireball and smash straight through. 100 levels from Easy to Expert, with spinning floors, cracked and glass slabs, jelly pads, spike traps, sweeping blades, ghost floors and sliders, plus shields, drills, gems, ten ball skins and an Endless mode. Free in your browser.",
+    short: "Spin the tower and drop the ball through the gaps. Dodge red, smash floors as a fireball. 100 levels plus Endless.",
+    summary: "Spin the tower and drop the ball through the gaps. Dodge red, smash floors as a fireball. 100 levels plus Endless.",
+    genre: [
+      "Arcade",
+      "Casual",
+      "3D"
+    ],
+    keywords: [
+      "helix tower game",
+      "ball drop game",
+      "tower ball game",
+      "3D arcade game",
+      "bouncing ball game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/helix-drop/index.html",
+    howTo: [
+      "Drag left and right (or use the arrow keys) to spin the tower. The ball bounces on its own.",
+      "Line the ball up with a gap so it falls to the next floor. Reach the glowing floor at the bottom to clear the level.",
+      "Never land on a red slab. Watch for spikes that pop up, blades sweeping under floors and red sliders running round a ring.",
+      "Fall three floors without bouncing and the ball turns into a fireball that smashes the next floor, red slabs and all.",
+      "Grab gems above the gaps to buy ball skins and revives. Shields save you once; drills smash through four floors.",
+      "Earn up to three stars a level: finish it, finish without a revive, and collect every gem."
+    ],
+    faq: [
+      {
+        q: "Is Helix Drop free?",
+        a: "Yes. Helix Drop is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "One hundred levels in four tiers (Easy, Medium, Hard and Expert), with a longer boss tower every tenth level, plus an Endless mode that keeps going down."
+      },
+      {
+        q: "What are the different floors?",
+        a: "Plain slabs, red danger slabs, cracked slabs that break, jelly pads that bounce you high, spike traps that rise and fall, ghost floors that fade away, glass floors that shatter, spinning floors, blades and sliders. A new one arrives every few levels."
+      },
+      {
+        q: "Does Helix Drop save my progress?",
+        a: "Yes. Unlocked levels, stars, gems, skins and your best Endless depth are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Helix Drop: spin the tower, drop the ball",
+      title: "Helix Drop",
+      subtitle: "Spin the tower, drop through the gaps, never land on red. 100 levels plus Endless.",
+      badge: "Free 3D arcade game"
+    }
+  },
+  "knife-toss": {
+    slug: "knife-toss",
+    name: "Knife Toss",
+    heading: "Knife Toss: aim true, never hit a knife",
+    title: "Knife Toss: Knife Throwing Game Online",
+    description: "A calm, satisfying knife-throwing game. A target spins in the middle of a dusk-lit stage: tap to throw your knife into it, and never touch a knife that is already there. Hit the gems on the rim, land your last knife and the target bursts apart. 100 levels from Easy to Expert with swinging, stop-and-go, rushing and wild spins, jumpy targets that turn back on every hit, steel plates, orbiting pebbles and smaller targets, plus ten bosses that each drop a new knife. An Endless run, a daily challenge, 22 knives to collect, soft synthesised sound and ambient music. Free in your browser.",
+    short: "Tap to throw knives into a spinning target without hitting another knife. 100 levels, ten bosses, Endless and a daily challenge.",
+    summary: "Tap to throw knives into a spinning target without hitting another knife. 100 levels, ten bosses, Endless and a daily challenge.",
+    genre: [
+      "Arcade",
+      "Casual",
+      "Timing"
+    ],
+    keywords: [
+      "knife throwing game",
+      "knife game",
+      "throw knives at a spinning target",
+      "timing game",
+      "tap arcade game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/knife-toss/index.html",
+    howTo: [
+      "A target spins in the middle. Tap, click or press Space to throw your knife straight up into it.",
+      "Never hit a knife that is already in the target: knife on knife bounces off and ends the try.",
+      "Throw every knife in your stack to burst the target. Clear all of a level's targets to win.",
+      "Hit the gems on the rim for gems. Hit every gem and finish without a second chance for three stars.",
+      "Watch the spin: some targets swing back, rest between spins, rush faster and faster, or turn back every time a knife goes in.",
+      "Later levels add steel plates (knives bounce off them) and pebbles that circle the target: throw once a pebble has passed.",
+      "Beat the boss on every tenth level to win its knife. Spend gems on more knives or on a second chance."
+    ],
+    faq: [
+      {
+        q: "Is Knife Toss free?",
+        a: "Yes. Knife Toss is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "One hundred levels in four tiers (Easy, Medium, Hard and Expert), with a boss target every tenth level, plus an Endless run and a new daily challenge every day."
+      },
+      {
+        q: "How do I get new knives?",
+        a: "Twelve knives are sold for gems in the Forge, and each of the ten bosses drops its own knife the first time you beat it."
+      },
+      {
+        q: "Does Knife Toss save my progress?",
+        a: "Yes. Unlocked levels, stars, gems, knives and your best Endless score are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Knife Toss: aim true, never hit a knife",
+      title: "Knife Toss",
+      subtitle: "Throw knives into a spinning target without hitting another knife. 100 levels, ten bosses, Endless.",
+      badge: "Free arcade game"
+    }
+  },
+  "loop-line": {
+    slug: "loop-line",
+    name: "Loop Line",
+    heading: "Loop Line: draw the rails, time the trains",
+    title: "Loop Line: Train Timing Puzzle",
+    description: "Draw rails from each numbered station to the station of the same colour, then press Go. Every train leaves at the same moment, and none of them may crash. Draw loops and detours to make a train wait while another one passes. Later levels add rocks, trees and ponds, express and slow trains, and grey patrol trains that circle forever. 25 levels, free in your browser.",
+    short: "Draw the rails, press Go, and get every train home without a crash. Loops make a train wait. 25 levels.",
+    summary: "Draw the rails, press Go, and get every train home without a crash. Loops make a train wait. 25 levels.",
+    genre: [
+      "Puzzle",
+      "Timing"
+    ],
+    keywords: [
+      "train puzzle",
+      "draw the rails game",
+      "train track game",
+      "train collision puzzle",
+      "timing puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/loop-line/index.html",
+    howTo: [
+      "Drag from a numbered station to the station of the same colour to lay a track.",
+      "When every train has a track, press Go. All trains leave at the same time and at the same speed, unless marked express (⚡) or slow (🐢).",
+      "Trains may cross each other's rails, but two trains must never touch. Draw a loop or a longer route to make a train wait.",
+      "The number on a station is the train's length. Long trains take longer to clear a crossing.",
+      "The time next to each destination shows when that train will be fully home.",
+      "Use less track for more stars. Hint shows one working track, and a crash just sends you back to edit your rails."
+    ],
+    faq: [
+      {
+        q: "Is Loop Line free?",
+        a: "Yes. Loop Line is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Loop Line have?",
+        a: "25 levels, from a single train to five trains with obstacles, express and slow trains and patrol trains."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. For every level a program confirmed that the direct routes would crash, then found a working set of tracks with loops and ran the trains in the same simulation the game uses. The hint button shows those tracks."
+      },
+      {
+        q: "Does Loop Line save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Loop Line: draw the rails, time the trains",
+      title: "Loop Line",
+      subtitle: "Draw the rails. Loop to wait. No crashes. 25 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "loot-lasso": {
+    slug: "loot-lasso",
+    name: "Loot Lasso",
+    heading: "Loot Lasso: draw a rope, haul the treasure",
+    title: "Loot Lasso: Draw the Rope, Pull the Treasure",
+    description: "A rope-drawing treasure puzzle with 30 levels. Draw one rope from Rocco the raccoon, loop it around the gems he asks for and bring it back to him. The rope cinches tight and hauls everything inside up to the surface, so leave the rocks, boots and bombs outside. Rescue Pip the bunny and steer around bedrock, thorn bushes, lava, saw blades and fire vents. Free in your browser.",
+    short: "Draw one loop around the gems Rocco needs. The rope pulls tight and hauls them up. 30 levels.",
+    summary: "Draw one loop around the gems Rocco needs. The rope pulls tight and hauls them up. 30 levels.",
+    genre: [
+      "Puzzle",
+      "Drawing",
+      "Physics"
+    ],
+    keywords: [
+      "draw puzzle",
+      "rope puzzle",
+      "lasso game",
+      "treasure puzzle",
+      "line drawing game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/loot-lasso/index.html",
+    howTo: [
+      "Drag from Rocco down into the ground. The rope follows your finger and digs a path between the items.",
+      "Loop around every gem Rocco asks for (shown top right), then bring the rope back to Rocco to close the loop.",
+      "The rope pulls tight and hauls up everything inside the loop. Junk, the wrong gems and bombs must stay outside.",
+      "The rope can't go through bedrock. Thorns, lava, saw blades and fire vents cut it, and the cut piece is lost.",
+      "Drag back over the rope or tap Undo to rewind. Use less rope for more stars. Hint shows a loop that works (3 per level)."
+    ],
+    faq: [
+      {
+        q: "Is Loot Lasso free?",
+        a: "Yes. Loot Lasso is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "30 levels across three worlds: Dusty Dunes, Bramble Meadow and Canyon Sunset. A solver checks that every level can be finished."
+      },
+      {
+        q: "Does Loot Lasso save my progress?",
+        a: "Yes. Your stars, best rope lengths and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Loot Lasso: draw a rope around the treasure and pull it up",
+      title: "Loot Lasso",
+      subtitle: "Draw one loop. Pull it tight. Haul up the gems, leave the junk. 30 levels.",
+      badge: "Free rope puzzle"
+    }
+  },
+  "lumen-board": {
+    slug: "lumen-board",
+    name: "Lumen Board",
+    heading: "Lumen Board: light every bulb circuit puzzle",
+    title: "Lumen Board: Light Every Bulb Puzzle",
+    description: "Tap tiles on a circuit board to turn the copper wires and carry power from the plug to every light bulb. Powered traces glow with flowing current and bulbs light up with sparks. A free connect-the-wires puzzle with 20 levels from 3×3 to 8×9, hints and undo. Play instantly in your browser.",
+    short: "Turn the wires to carry power from the plug to every bulb. 20 levels, free in your browser.",
+    summary: "Turn the wires to carry power from the plug to every bulb. 20 levels, free in your browser.",
+    genre: [
+      "Puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "light all bulbs puzzle",
+      "connect the wires game",
+      "circuit puzzle",
+      "rotate pipes puzzle",
+      "logic puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/lumen-board/index.html",
+    howTo: [
+      "Tap a tile to turn its wire a quarter turn clockwise. Right-click turns it the other way.",
+      "Power flows from the plug through every wire that touches the next one.",
+      "Light every bulb on the board to clear the level. Spare wires that lead nowhere are only there to mislead you.",
+      "Use Undo to take a move back, or Hint to turn one wrong tile into place.",
+      "Match the par move count without hints for three stars."
+    ],
+    faq: [
+      {
+        q: "Is Lumen Board free?",
+        a: "Yes. Lumen Board is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Lumen Board have?",
+        a: "There are 20 levels, from a 3×3 board with one bulb to an 8×9 board with ten bulbs. Each level unlocks the next."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Every level is built from a working circuit and then scrambled, so a solution always exists."
+      },
+      {
+        q: "Does Lumen Board save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Lumen Board: light every bulb circuit puzzle",
+      title: "Lumen Board",
+      subtitle: "Turn the wires. Carry the power. Light every bulb. 20 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "mind-meter": {
+    slug: "mind-meter",
+    name: "Mind Meter",
+    heading: "Mind Meter: nine brain tests for speed, memory and focus",
+    title: "Mind Meter: Brain Tests for Reaction Time and Memory",
+    description: "Nine quick brain tests in your browser, each with a clear picture of how it works. Lightning Reflex measures your reaction time, Target Rush your aim, Echo Pads your sequence memory, Digit Span how many numbers you can hold, Flash Grid your visual memory and Word Vault your memory for words. Chimp Challenge pits you against the famous chimpanzee number test, Color Clash tests your focus with the Stroop effect, and Tap Storm counts your taps in 10 seconds, 30 seconds, 1 minute or a 10 minute marathon. Every result shows the share of people you beat, where you sit on the curve of typical human scores, your rank among Mind Meter players and a fact about the brain. Your best scores build a brain map and a brain score. Free, no download, no sign-up.",
+    short: "Nine quick brain tests: reaction time, aim, memory, focus and tap speed. See how you rank against everyone else.",
+    summary: "Nine quick brain tests: reaction time, aim, memory, focus and tap speed. See how you rank against everyone else.",
+    genre: [
+      "Puzzle",
+      "Brain",
+      "Casual"
+    ],
+    keywords: [
+      "reaction time test",
+      "memory test",
+      "brain test online",
+      "click speed test",
+      "chimp test",
+      "stroop test",
+      "number memory test",
+      "Oolo Games"
+    ],
+    src: "/mind-meter/index.html",
+    howTo: [
+      "Pick a test card. Each one shows an animated how-to before you start.",
+      "Lightning Reflex: tap the moment the screen turns green. Target Rush: hit 25 targets as fast as you can.",
+      "Echo Pads, Digit Span, Flash Grid, Word Vault and Chimp Challenge test your memory: watch, then repeat.",
+      "Color Clash: tap the colour of the ink, not the word it spells.",
+      "Tap Storm: tap the big button as fast as you can for 10 seconds, 30 seconds, 1 minute or 10 minutes.",
+      "After each test, see the share of people you beat, your rank among players and your personal best."
+    ],
+    faq: [
+      {
+        q: "Is Mind Meter free?",
+        a: "Yes. Mind Meter is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How is my score compared with other people?",
+        a: "Two ways. Each result is placed on a curve of typical human results for that kind of test, which gives the share of people you beat. When the live board is online it also shows your rank among everyone who played Mind Meter, using each player's best score."
+      },
+      {
+        q: "Does my name appear on the leaderboard?",
+        a: "Only an anonymous nickname, such as Swift Otter 42, that the game picks for you. You can roll a new one on the Leaderboards page."
+      },
+      {
+        q: "Is this an IQ test?",
+        a: "No. Mind Meter measures specific skills, such as reaction time and short-term memory. Scores change with sleep, practice and focus, so treat them as a fun snapshot."
+      }
+    ],
+    share: {
+      alt: "Mind Meter: nine brain tests for speed, memory and focus",
+      title: "Mind Meter",
+      subtitle: "Nine quick brain tests: reaction, aim, memory, focus and tap speed. How do you rank?",
+      badge: "Free brain game"
+    }
+  },
+  mowbot: {
+    slug: "mowbot",
+    name: "Mowbot",
+    heading: "Mowbot: mow every patch of grass",
+    title: "Mowbot: Sliding Lawn Mower Maze Puzzle",
+    description: "A sliding lawn-mowing puzzle with 45 levels. Swipe and Mowbot, a little robot mower, rolls until something stops it. Mow every patch of grass while you dodge saw blades, ponds, spike traps and patrol saws, and use mud, arrow pads, portals and garden gates to steer. Free in your browser.",
+    short: "Swipe a robot mower through 45 garden mazes. Mow all the grass, dodge the saws.",
+    summary: "Swipe a robot mower through 45 garden mazes. Mow all the grass, dodge the saws.",
+    genre: [
+      "Puzzle",
+      "Maze",
+      "Brain"
+    ],
+    keywords: [
+      "maze puzzle",
+      "sliding puzzle",
+      "lawn mower game",
+      "fill the maze",
+      "ice slide puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/mowbot/index.html",
+    howTo: [
+      "Swipe, or use the arrow keys or WASD. Mowbot rolls in that direction until it hits a hedge.",
+      "Every grass tile Mowbot rolls over gets mowed. Mow all of it to finish the level.",
+      "Saw blades, ponds and raised spikes break Mowbot. Spikes flip up and down after every move, and patrol saws step along their track.",
+      "Mud stops Mowbot on the spot. Arrow pads turn it, portals warp it, and the button opens and closes the wooden gates. Tall grass needs two passes.",
+      "Finish within par moves for 3 stars. Undo is free, and Hint shows the next move (3 per level)."
+    ],
+    faq: [
+      {
+        q: "Is Mowbot free?",
+        a: "Yes. Mowbot is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "45 levels, from Medium to Expert. Every level was checked by a solver, so each one can be finished."
+      },
+      {
+        q: "Does Mowbot save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Mowbot: swipe a robot mower through garden mazes",
+      title: "Mowbot",
+      subtitle: "Swipe to roll. Mow every patch. Dodge the saws. 45 garden mazes.",
+      badge: "Free maze puzzle"
+    }
+  },
+  "neon-link": {
+    slug: "neon-link",
+    name: "Neon Link",
+    heading: "Neon Link: connect the dots line puzzle",
+    title: "Neon Link: Connect the Dots Line Puzzle",
+    description: "Draw a glowing line between each pair of matching dots. Lines can't cross, and every cell on the board must be filled. Boards grow from 5×5 to 12×12, with blocked cells, walls between cells, bridges where two lines cross and colour gates only one line may pass. 30 levels, free in your browser.",
+    short: "Connect every pair of dots, never cross, fill every cell. 30 levels with walls, bridges and colour gates.",
+    summary: "Connect every pair of dots, never cross, fill every cell. 30 levels with walls, bridges and colour gates.",
+    genre: [
+      "Puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "connect the dots",
+      "dot connect puzzle",
+      "line puzzle",
+      "numberlink",
+      "pipe puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/neon-link/index.html",
+    howTo: [
+      "Drag from a dot to the other dot of the same colour to draw a line.",
+      "Lines can't cross or share a cell. Drawing over another line cuts it back.",
+      "Finish when every pair is linked and every cell is filled.",
+      "Dark holes can't be used, and glowing walls block a line from passing between two cells.",
+      "On a bridge, one line goes over and one goes under, and both must be used. A colour gate only lets its own colour through.",
+      "Tap a line to remove it. Draw each line once, with no hints, for three stars."
+    ],
+    faq: [
+      {
+        q: "Is Neon Link free?",
+        a: "Yes. Neon Link is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Neon Link have?",
+        a: "30 levels, from a 5×5 board with three pairs to 12×12 boards with 14 pairs, walls, bridges and colour gates."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Every level is built from a finished board, and the hint button shows one line of that solution."
+      },
+      {
+        q: "Does Neon Link save my progress?",
+        a: "Yes. Your stars, best moves and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Neon Link: connect the dots line puzzle",
+      title: "Neon Link",
+      subtitle: "Link every pair. Never cross. Fill the board. 30 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  parcel: {
+    slug: "parcel",
+    name: "Parcel",
+    heading: "Parcel: rectangle split puzzle",
+    title: "Parcel: Rectangle Split Puzzle",
+    description: "Split the grid into rectangles so each one holds exactly one clue. Clues show the shape (square, tall, wide or any) and sometimes the size. A free logic puzzle with 20 levels from 5×5 to 9×10, hints and a timer. Play instantly in your browser.",
+    short: "Split the grid into rectangles, one clue in each. 20 levels, free in your browser.",
+    summary: "A logic puzzle: split the grid into rectangles so each holds exactly one clue matching its shape and size.",
+    genre: [
+      "Puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "parcel puzzle",
+      "rectangle puzzle",
+      "divide the grid puzzle",
+      "area puzzle",
+      "logic puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    howTo: [
+      "Each clue sits inside one patch. Press a square and drag to draw a rectangle around a clue.",
+      "A clue's outline shows the patch shape: a square, a tall rectangle, a wide rectangle, or a dashed outline for any shape.",
+      "If the clue shows a number, the patch must cover exactly that many squares.",
+      "Every patch holds exactly one clue, and the patches must fill the whole grid without overlapping.",
+      "Tap a patch to remove it. Drawing over patches replaces them. Use Hint if you get stuck.",
+      "Solve quickly for up to three stars. Using a hint gives one star for that run."
+    ],
+    faq: [
+      {
+        q: "Is Parcel free?",
+        a: "Yes. Parcel is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Parcel have?",
+        a: "There are 20 levels in four groups: Easy, Medium, Hard and Expert, from 5×5 up to 9×10 grids. Each level unlocks the next."
+      },
+      {
+        q: "Does every Parcel level have one answer?",
+        a: "Yes. Every level has exactly one solution, checked by a solver."
+      },
+      {
+        q: "Does Parcel save my progress?",
+        a: "Yes. Your stars, best times and unlocked levels are saved in your browser on this device."
+      },
+      {
+        q: "Can I play Parcel on my phone?",
+        a: "Yes. It works on phones, tablets and computers with touch or mouse."
+      }
+    ],
+    share: {
+      alt: "Parcel: rectangle split puzzle game",
+      title: "Parcel",
+      subtitle: "Split the grid into rectangles. One clue in each. 20 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "picto-sums": {
+    slug: "picto-sums",
+    name: "Picto Sums",
+    heading: "Picto Sums: picture maths puzzles",
+    title: "Picto Sums: Picture Maths Puzzle",
+    description: "A picture maths puzzle in the style of the viral brain teasers. Each fruit, sweet, critter, toy or plant stands for a number. Use the equations to work out what each picture is worth, then solve the last line. Watch for the tricks: a picture of two bananas is worth twice as much as one, and × comes before +. 100 levels from Easy to Genius. Free in your browser.",
+    short: "Work out what each picture is worth, then solve the last line. 100 levels from Easy to Genius.",
+    summary: "Work out what each picture is worth, then solve the last line. 100 levels from Easy to Genius.",
+    genre: [
+      "Puzzle",
+      "Math"
+    ],
+    keywords: [
+      "picture maths puzzle",
+      "emoji math puzzle",
+      "fruit math puzzle",
+      "IQ test puzzle",
+      "brain teaser",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/picto-sums/index.html",
+    howTo: [
+      "Each kind of picture stands for a number. Start with the line that uses only one kind of picture.",
+      "Use what you know to work out the next picture, line by line.",
+      "Count carefully: a picture showing two of something is worth twice as much as one.",
+      "Do × before + and −, just like real maths.",
+      "Type your answer on the number pad and press Check. Solve it in one or two tries without hints for 3 stars."
+    ],
+    faq: [
+      {
+        q: "Is Picto Sums free?",
+        a: "Yes. Picto Sums is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Picto Sums have?",
+        a: "100 levels in five groups: Easy, Medium, Hard, Expert and Genius. Each group adds a new trick."
+      },
+      {
+        q: "Does every puzzle have one answer?",
+        a: "Yes. Every puzzle can be solved one picture at a time, so there is exactly one answer. Hint reveals the value of a picture if you get stuck."
+      },
+      {
+        q: "Does Picto Sums save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Picto Sums: picture maths puzzles",
+      title: "Picto Sums",
+      subtitle: "What is each picture worth? 100 picture maths puzzles.",
+      badge: "Free puzzle game"
+    }
+  },
+  "pipe-bloom": {
+    slug: "pipe-bloom",
+    name: "Pipe Bloom",
+    heading: "Pipe Bloom: turn the pipes, water the garden",
+    title: "Pipe Bloom: Pipe-Turning Water Puzzle",
+    description: "A pipe-turning water puzzle with 50 levels. Tap pipes to turn them, join the water tank to the dry flower bed and watch the water rush through. Route around rocks, bolted pipes, cracked pipes, one-way pipes, ice and linked gears in as few taps as you can. Free in your browser.",
+    short: "Turn the pipes, join the tap to the flower bed, and make the garden bloom. 50 levels.",
+    summary: "Turn the pipes, join the tap to the flower bed, and make the garden bloom. 50 levels.",
+    genre: [
+      "Puzzle",
+      "Brain",
+      "Relaxing"
+    ],
+    keywords: [
+      "pipe puzzle",
+      "water flow puzzle",
+      "connect the pipes",
+      "plumber game",
+      "rotate pipes",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/pipe-bloom/index.html",
+    howTo: [
+      "Tap a pipe to give it a quarter turn clockwise. On a keyboard, move with the arrow keys and press Space.",
+      "Join the water tank to the dry flower bed. Water flows the moment the pipes connect, and the level ends when it reaches the bed.",
+      "You do not need every pipe. Most boards have several routes: the fewest taps earns 3 stars.",
+      "Rocks block the way, bolted pipes do not turn, cracked pipes burst, arrow pipes flow one way, frozen pipes need a tap to break the ice, and gear pipes of one colour turn together.",
+      "Undo is free, and Hint shows the next pipe to turn (3 per level)."
+    ],
+    faq: [
+      {
+        q: "Is Pipe Bloom free?",
+        a: "Yes. Pipe Bloom is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "50 levels, from Easy to Expert. Every level was checked by a solver, so each one can be finished."
+      },
+      {
+        q: "Does Pipe Bloom save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Pipe Bloom: turn the pipes and water the garden",
+      title: "Pipe Bloom",
+      subtitle: "Turn the pipes. Let the water flow. Make the garden bloom. 50 levels.",
+      badge: "Free pipe puzzle"
+    }
+  },
+  "rink-rush": {
+    slug: "rink-rush",
+    name: "Rink Rush",
+    heading: "Rink Rush: fast air hockey on ice against bots",
+    title: "Rink Rush: Air Hockey Game Online vs Bots",
+    description: "A fast air hockey game on a glossy ice rink. Take on 25 bot opponents in a career across five tiers, Rookie, Pro, Ace, Elite and Legend, from easy to insane, each match played first to a target score. Or set up a quick match at any difficulty, first to 3, 5, 7 or 10. Bank shots, speed readouts, slow-motion match points and an On Fire streak. Free in your browser.",
+    short: "Fast air hockey on ice. Beat 25 bots across five tiers from Rookie to Legend, or play a quick match.",
+    summary: "Fast air hockey on ice. Beat 25 bots across five tiers from Rookie to Legend, or play a quick match.",
+    genre: [
+      "Arcade",
+      "Sports",
+      "Action"
+    ],
+    keywords: [
+      "air hockey",
+      "air hockey game",
+      "hockey game online",
+      "ice hockey game",
+      "air hockey vs computer",
+      "2D sports game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/rink-rush/index.html",
+    howTo: [
+      "Move your mallet with the mouse, your finger or the arrow keys. It stays on your half of the table, the left side (the bottom when you play upright).",
+      "Hit the puck into the goal on the far side. The first to reach the match's target score wins.",
+      "Swing through the puck for a hard shot. The faster your mallet moves, the faster the puck flies; your speed shows in km/h.",
+      "Bounce shots off the side rails to get past the bot's mallet, and stay between the puck and your goal when you defend.",
+      "Career: five tiers of five bots, Easy, Medium, Hard, Very hard and Insane. Win a match to unlock the next one. Let in fewer goals for more stars.",
+      "On a phone, turn it sideways: the game goes full screen in landscape. You can also choose to play upright."
+    ],
+    faq: [
+      {
+        q: "Is Rink Rush free?",
+        a: "Yes. Rink Rush is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many difficulty levels are there?",
+        a: "Five: Easy (Rookie), Medium (Pro), Hard (Ace), Very hard (Elite) and Insane (Legend). Each career tier has five bots that get a little sharper, and each match has its own target score, from first to 3 up to first to 7."
+      },
+      {
+        q: "Can I play on my phone?",
+        a: "Yes. Turn your phone sideways and the game fills the screen in landscape. If you prefer, you can play upright with your goal at the bottom."
+      },
+      {
+        q: "Does Rink Rush save my progress?",
+        a: "Yes. Your unlocked matches, stars, wins and hardest shot are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Rink Rush: fast air hockey on ice against bots",
+      title: "Rink Rush",
+      subtitle: "Fast air hockey on ice. Beat 25 bots across five tiers, from Rookie to Legend.",
+      badge: "Free air hockey game"
+    }
+  },
+  "sizzle-sort": {
+    slug: "sizzle-sort",
+    name: "Sizzle Sort",
+    heading: "Sizzle Sort: the night market grill-sorting puzzle",
+    title: "Sizzle Sort: Grill Sorting Match 3 Puzzle Game",
+    description: "A grill-sorting puzzle set in a night market. Drag skewers from grill to grill and line up three of a kind to serve them before the clock runs out. When a grill is cleared, the next plate of food slides up. 60 levels with covered grills, frozen skewers, charcoal and foil-wrapped surprises, plus helpers like tongs, a side grill and iced tea to freeze the clock. Free in your browser.",
+    short: "Sort skewers on the grill: three of a kind are served. 60 levels against the clock.",
+    summary: "Sort skewers on the grill: three of a kind are served. 60 levels against the clock.",
+    genre: [
+      "Puzzle",
+      "Sorting",
+      "Match 3"
+    ],
+    keywords: [
+      "grill sort",
+      "food sort game",
+      "match 3 sorting",
+      "triple match puzzle",
+      "skewer puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/sizzle-sort/index.html",
+    howTo: [
+      "Drag a skewer onto another grill with a free spot, or tap a skewer and then tap a grill.",
+      "Three of the same food on one grill are served. Serve them all before the clock runs out.",
+      "When a grill is empty, the plate under it moves up onto the grill. The plate shows what's coming next.",
+      "Covered grills open when you serve the food on the tag. Ice, charcoal and foil break when you serve a match on the same grill or the one next to it.",
+      "Serve matches quickly in a row for combos, and use helpers when the grills get crowded."
+    ],
+    faq: [
+      {
+        q: "Is Sizzle Sort free?",
+        a: "Yes. Sizzle Sort is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Sizzle Sort have?",
+        a: "60 levels. They start with four grills and two foods and build up to fifteen grills, sixteen foods and every obstacle, with a hard level every few stages."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Every level was played through by a solver before it was added, so there is always a way to serve everything without helpers."
+      },
+      {
+        q: "What if I run out of room?",
+        a: "If every grill fills up, you can add a side grill, use the tongs or toss the grills, or just try the level again."
+      },
+      {
+        q: "Does Sizzle Sort save my progress?",
+        a: "Yes. Your stars, unlocked levels and helpers are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Sizzle Sort: the night market grill-sorting puzzle",
+      title: "Sizzle Sort",
+      subtitle: "Line up three skewers on the grill and serve them before time runs out!",
+      badge: "Free puzzle game"
+    }
+  },
+  "snake-fill": {
+    slug: "snake-fill",
+    name: "Snake Fill",
+    heading: "Snake Fill: grow, coil and fill every tile",
+    title: "Snake Fill: Snake Game Online",
+    description: "A modern take on the classic snake game. Swipe or use the arrow keys to steer, eat fruit to grow and chain quick bites into combos for bigger points. Every run is endless: your score raises your level, the snake speeds up and, in the harder worlds, new walls drop onto the board. The ultimate goal is to cover every single tile. Five worlds with their own look, music and rules: Garden (walls wrap around), Dunes (solid walls), Frost (ice blocks fall every level), Neon (a glowing maze that grows) and Inferno (blazing speed and lava rocks). Golden fruit, coins, slow-mo, ghost and double-points power-ups, fill medals, missions, a daily gift and twelve skins. Free in your browser.",
+    short: "Steer a growing snake, chain combos and try to fill the whole board. Five endless worlds from Garden to Inferno.",
+    summary: "Steer a growing snake, chain combos and try to fill the whole board. Five endless worlds from Garden to Inferno.",
+    genre: [
+      "Arcade",
+      "Classic",
+      "Casual"
+    ],
+    keywords: [
+      "snake game",
+      "snake game online",
+      "classic snake",
+      "fill the board snake",
+      "swipe snake game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/snake-fill/index.html",
+    howTo: [
+      "Swipe anywhere, or use the arrow keys or WASD, to steer the snake. Quick double swipes are queued, so tight turns work.",
+      "Eat fruit to grow. Eat the next fruit before the ring around it runs out to build a combo worth up to five times the points.",
+      "Don't run into a wall, a block or your own body. In Garden the edges wrap around instead.",
+      "Your score raises your level: the snake speeds up, and in Frost, Neon and Inferno new walls drop in. Levels never end.",
+      "Grab golden fruit for five times the points, coins for skins, and power-ups: Slow calms the pace, Ghost passes through anything, ×2 doubles your points.",
+      "Fill 25%, 50% and 75% of the board for bronze, silver and gold medals. Cover every tile for the crown."
+    ],
+    faq: [
+      {
+        q: "Is Snake Fill free?",
+        a: "Yes. Snake Fill is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "Levels are endless. Each of the five worlds is one long run where your score raises your level, the speed climbs and walls keep arriving until you crash or fill the board."
+      },
+      {
+        q: "Can you actually fill the whole board?",
+        a: "Yes. When your snake covers every open tile you win the run, earn a big bonus and the crown medal for that world. Garden is the friendliest place to try."
+      },
+      {
+        q: "Does Snake Fill save my progress?",
+        a: "Yes. Best scores, fill medals, coins, skins, missions and your daily streak are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Snake Fill: grow, coil and fill every tile",
+      title: "Snake Fill",
+      subtitle: "Steer a growing snake, chain combos and try to fill the whole board. Five endless worlds.",
+      badge: "Free arcade game"
+    }
+  },
+  snapfit: {
+    slug: "snapfit",
+    name: "Snapfit",
+    heading: "Snapfit: slide the blocks, snap the pictures",
+    title: "Snapfit: Sliding Picture Block Puzzle",
+    description: "A sliding picture puzzle with 30 levels. Every picture is cut into pieces and scattered across colourful blocks. Slide the blocks through the gaps, line the pieces up and watch each picture snap together: cows and pigs, burgers, cupcakes, octopuses, rockets, dragons and more. Plan around arrow blocks, bolted blocks and frozen blocks before the timer runs out. Free in your browser.",
+    short: "Slide the blocks, line up the pieces and snap every picture back together. 30 levels.",
+    summary: "Slide the blocks, line up the pieces and snap every picture back together. 30 levels.",
+    genre: [
+      "Puzzle",
+      "Brain",
+      "Relaxing"
+    ],
+    keywords: [
+      "picture puzzle",
+      "sliding block puzzle",
+      "slide puzzle",
+      "picture slide game",
+      "brain teaser",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/snapfit/index.html",
+    howTo: [
+      "Drag a block to slide it. Blocks slide only through empty space, but they can go around corners.",
+      "Each picture at the top is cut into pieces spread over several blocks. Line the pieces up in the right formation and the picture snaps together and clears.",
+      "The formation can be anywhere on the board. Only how the pieces sit next to each other matters.",
+      "One block can carry pieces of two pictures. When one of them snaps, the block breaks into smaller blocks.",
+      "Arrow blocks slide only the way the arrows point, bolted blocks never move, and frozen blocks thaw after the number of pictures on them have snapped.",
+      "Rebuild every picture before the timer runs out. Finish in par moves for 3 stars. Undo is free and Hint shows a good next move (3 per level)."
+    ],
+    faq: [
+      {
+        q: "Is Snapfit free?",
+        a: "Yes. Snapfit is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "30 levels across ten picture themes, from a sunny farm to a magic realm. Every level was cleared by a computer solver, so each one can be finished."
+      },
+      {
+        q: "Does Snapfit save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Snapfit: slide the blocks, snap the pictures",
+      title: "Snapfit",
+      subtitle: "Slide the blocks. Line up the pieces. Snap every picture together. 30 levels.",
+      badge: "Free picture puzzle"
+    }
+  },
+  "snip-island": {
+    slug: "snip-island",
+    name: "Snip Island",
+    heading: "Snip Island: cut the island, save the animals",
+    title: "Snip Island: Cut the Island Puzzle",
+    description: "A swipe-to-cut logic puzzle. Wolves and foxes share a little island with lambs, bunnies and chicks. Swipe across the sea to snip the island into pieces, so that no hungry predator is left on the same piece as its prey. Wolves eat lambs and bunnies, foxes eat chicks and bunnies. Cut around rocks, never through an animal, and watch out for animals that wander. 45 levels, from one cut to four. Free in your browser.",
+    short: "Swipe across the sea to cut the island and keep the wolves away from the lambs. 45 levels.",
+    summary: "Swipe across the sea to cut the island and keep the wolves away from the lambs. 45 levels.",
+    genre: [
+      "Puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "cut the island game",
+      "save the animals puzzle",
+      "swipe to cut puzzle",
+      "wolf and sheep puzzle",
+      "logic puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/snip-island/index.html",
+    howTo: [
+      "Swipe across the island, starting and ending in the water, to cut it into pieces.",
+      "Every wolf and fox must end up on a different piece from the animals it eats.",
+      "Wolves eat lambs and bunnies. Foxes eat chicks and bunnies. They leave everyone else alone.",
+      "You can't cut through an animal or a rock. The cut line turns red if it isn't allowed.",
+      "You only have a few cuts. Solve it in the fewest cuts without a hint for 3 stars."
+    ],
+    faq: [
+      {
+        q: "Is Snip Island free?",
+        a: "Yes. Snip Island is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Snip Island have?",
+        a: "45 levels. They add rocks, foxes and chicks, friendly neighbours and wandering animals, and go up to four cuts."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Every island is built from a known set of cuts, and Hint shows the next one as a golden line."
+      },
+      {
+        q: "Does Snip Island save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Snip Island: cut the island, save the animals",
+      title: "Snip Island",
+      subtitle: "Cut the island to keep the wolves from the lambs. 45 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "sprout-splash": {
+    slug: "sprout-splash",
+    name: "Sprout Splash",
+    heading: "Sprout Splash: dig a path for the water",
+    title: "Sprout Splash: Dig the Water Puzzle",
+    description: "Drag your finger to dig tunnels through the dirt and guide flowing water down to a thirsty sprout in its pot. Water only runs down and sideways, so plan your route around rocks, collect the golden flowers on the way and keep the pot filling. Later levels add water-eating moss, toxic ooze, gates to tap open and lava that turns water to stone. 30 levels of increasing difficulty, free in your browser.",
+    short: "Dig tunnels and guide the water to a thirsty sprout. 30 levels with moss, ooze, gates and lava.",
+    summary: "Dig tunnels and guide the water to a thirsty sprout. 30 levels with moss, ooze, gates and lava.",
+    genre: [
+      "Puzzle",
+      "Physics"
+    ],
+    keywords: [
+      "water puzzle",
+      "dig the dirt game",
+      "guide the water",
+      "physics puzzle",
+      "water flow game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/sprout-splash/index.html",
+    howTo: [
+      "Drag over the dirt to dig. The water starts flowing as soon as your tunnel reaches it.",
+      "Water only runs down and sideways, never uphill, and it can't pass through rock.",
+      "Fill the sprout's pot to 100% to finish the level. Lead the water past the golden flowers to collect up to three.",
+      "Empty caves and dead ends swallow water. Moss soaks it up and grows, so keep your tunnel away from it.",
+      "Purple ooze turns water toxic and wilts the sprout. Lava turns water into stone, which can block your tunnel.",
+      "Tap a gate to open it and tap again to close it."
+    ],
+    faq: [
+      {
+        q: "Is Sprout Splash free?",
+        a: "Yes. Sprout Splash is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Sprout Splash have?",
+        a: "There are 30 levels. New obstacles arrive as you go: rocks and caves first, then moss, toxic ooze, gates and lava, and finally all of them together."
+      },
+      {
+        q: "Can every level be finished?",
+        a: "Yes. Every level was checked by a program that dug a tunnel through it with the same water simulation, watered the sprout and reached all three flowers."
+      },
+      {
+        q: "Does Sprout Splash save my progress?",
+        a: "Yes. Your flowers and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Sprout Splash: dig a path for the water",
+      title: "Sprout Splash",
+      subtitle: "Dig tunnels. Guide the water. Grow the sprout. 30 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "stack-tower": {
+    slug: "stack-tower",
+    name: "Stack Tower",
+    heading: "Stack Tower: drop it, slice it, build to the clouds",
+    title: "Stack Tower: 3D Block Stacking Game Online",
+    description: "A 3D stacking game on a floating island. A slab slides back and forth over your tower: tap to drop it. Whatever hangs over the edge is sliced off and tumbles away, so every slab is only as big as your last drop. Land three perfect drops in a row and the slab grows back. 100 levels from Easy to Expert with a boss tower every tenth level, diagonal glides, rush, ice, golden, heavy and crumbling slabs, surging and stretchy slabs, wind, scanner drones and power orbs, plus an Endless climb, a daily tower, gem-bought block skins and skies. Free in your browser.",
+    short: "Tap to drop each sliding slab. Overhangs get sliced off, perfect drops grow it back. 100 levels, Endless and a daily tower.",
+    summary: "Tap to drop each sliding slab. Overhangs get sliced off, perfect drops grow it back. 100 levels, Endless and a daily tower.",
+    genre: [
+      "Arcade",
+      "Casual",
+      "3D"
+    ],
+    keywords: [
+      "stacking game",
+      "stack blocks game",
+      "tower building game",
+      "3D arcade game",
+      "tap timing game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/stack-tower/index.html",
+    howTo: [
+      "A slab slides back and forth over the top of the tower. Tap, click or press Space to drop it.",
+      "Any part that hangs over the edge is sliced off, and the next slab is only as big as what is left.",
+      "Drop it right on top for a perfect. Three perfects in a row and your slab starts growing back.",
+      "Reach the golden goal frame to clear a level. Perfect drops earn the second and third stars.",
+      "Watch the chips under your height: ice slides on after the drop, wind changes the speed, crumbling slabs lose their ends unless perfect, and never drop while a drone's beam is on the tower.",
+      "Keep gem slabs' gem end on the tower and land golden slabs perfectly for gems. Spend them on revives, block skins and skies."
+    ],
+    faq: [
+      {
+        q: "Is Stack Tower free?",
+        a: "Yes. Stack Tower is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "One hundred levels in four tiers (Easy, Medium, Hard and Expert), with a taller boss tower every tenth level, plus an Endless climb and a new daily tower every day."
+      },
+      {
+        q: "What are the special slabs?",
+        a: "Rush slabs move fast, golden slabs pay gems for a perfect drop, ice slabs slide on after you tap, heavy slabs count as two floors, crumbling slabs lose their ends unless perfect, and some slabs glide diagonally, surge, stretch, blink or turn back early. Scanner drones and wind join later, and power orbs give Slow-mo, Auto-perfect or Widen."
+      },
+      {
+        q: "Does Stack Tower save my progress?",
+        a: "Yes. Unlocked levels, stars, gems, skins, skies and your best Endless height are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Stack Tower: drop it, slice it, build to the clouds",
+      title: "Stack Tower",
+      subtitle: "Tap to drop each slab, slice off the overhang, build to the clouds. 100 levels plus Endless.",
+      badge: "Free 3D arcade game"
+    }
+  },
+  stardrop: {
+    slug: "stardrop",
+    name: "Veggie Drop",
+    heading: "Veggie Drop: cute vegetable merge game",
+    title: "Veggie Drop: Cute Vegetable Merge Game",
+    description: "Drop cute veggies into a glass jar. When two of the same kind touch they merge into something bigger: a pea becomes a radish, then garlic, a tomato, a potato, broccoli, a cabbage and finally the crowned Pumpkin. A bright, juicy merge game with 20 kawaii vegetables, real physics, Hammer and Swap power-ups, endless play with a high score table and soft, bubbly sound. Play free in your browser.",
+    short: "Drop, merge and grow 20 cute veggies from a tiny pea to a crowned pumpkin. Endless play, beat your high score, free in your browser.",
+    summary: "A cute drop-and-merge physics game: combine matching vegetables to grow from a tiny pea to a crowned pumpkin.",
+    genre: [
+      "Puzzle",
+      "Casual"
+    ],
+    keywords: [
+      "veggie drop",
+      "vegetable merge game",
+      "veggie merge game",
+      "merge game",
+      "drop and merge game",
+      "cute merge game",
+      "physics puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    howTo: [
+      "Move your finger or mouse over the jar to aim, then release to drop the piece.",
+      "When two veggies of the same kind touch, they merge into the next one in the chain: Pea, Radish, Garlic, Pattypan squash, Red onion, Mushroom, Tomato, Turnip, Bell pepper, Beetroot, Potato, Kohlrabi, Round brinjal, Lotus root, Broccoli, Purple cabbage, Cauliflower, Cabbage, Kabocha and the crowned Pumpkin.",
+      "There are no levels. Keep dropping and merging to fill the jar to the brim. Every merge adds to your score.",
+      "Veggies may touch or cross the dotted line, but if one rests wholly above it for a moment, the jar is full and the game ends.",
+      "Stuck? Each run gives you 3 Hammers to smash any piece and 3 Swaps to trade the current piece with the next one.",
+      "When the game ends you see your top scores, and you can share a picture of your score with the link to play."
+    ],
+    faq: [
+      {
+        q: "Is Veggie Drop free?",
+        a: "Yes. Veggie Drop is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Does Veggie Drop have levels?",
+        a: "No. It is endless: play until the jar is full and try to beat your high score."
+      },
+      {
+        q: "What do the Hammer and Swap do?",
+        a: "The Hammer smashes one veggie of your choice out of the jar, handy when a small one is stuck under big ones or the pile is close to the line. Swap trades the veggie you are holding with the next one. You get 3 of each per run."
+      },
+      {
+        q: "Does Veggie Drop save my progress?",
+        a: "Yes. Your top 5 scores are saved in your browser on this device."
+      },
+      {
+        q: "Can I play Veggie Drop on my phone?",
+        a: "Yes. It works on phones, tablets and computers with touch, mouse or keyboard (arrow keys to aim, Space to drop)."
+      }
+    ],
+    share: {
+      alt: "Veggie Drop: a cute vegetable merge game",
+      title: "Veggie Drop",
+      subtitle: "Drop, merge and grow 20 cute veggies from a pea to a pumpkin. Endless, beat your high score.",
+      badge: "Free merge game"
+    }
+  },
+  "sticker-slide": {
+    slug: "sticker-slide",
+    name: "Sticker Slide",
+    heading: "Sticker Slide: slide the tiles, collect the stickers",
+    title: "Sticker Slide: Sliding Picture Tile Puzzle",
+    description: "A sliding picture puzzle with 50 levels and 50 cute stickers to collect. Slide the numbered tiles into their matching slots to finish each sticker, park tiles in spare slots, work around frozen tiles and rail tiles, and match tiles without numbers by their picture. Five chapters from Cozy Critters to Dreamland, from very easy to very hard. Free in your browser.",
+    short: "Slide the numbered tiles into place to finish each cute sticker. 50 levels from easy to very hard.",
+    summary: "Slide the numbered tiles into place to finish each cute sticker. 50 levels from easy to very hard.",
+    genre: [
+      "Puzzle",
+      "Brain",
+      "Relaxing"
+    ],
+    keywords: [
+      "sliding puzzle",
+      "slide puzzle",
+      "15 puzzle",
+      "picture puzzle",
+      "tile puzzle",
+      "sticker game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/sticker-slide/index.html",
+    howTo: [
+      "Tap a tile next to an empty slot to slide it in, or drag it. Tap a tile further along a line to push the whole row.",
+      "Every tile has a number. Slide each one into the slot with the same number to finish the sticker.",
+      "The + slots outside the picture are spare parking spots. Use them to make room, then empty them again.",
+      "Frozen tiles never move. Tiles with arrows only slide along their rail.",
+      "Tiles with a ? have no number: hold Peek (or the P key) to see the finished sticker and match them by picture.",
+      "Finish close to the best move count for three stars. Three stars also earn a new hint."
+    ],
+    faq: [
+      {
+        q: "Is Sticker Slide free?",
+        a: "Yes. Sticker Slide is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Is there an undo?",
+        a: "Yes. Undo takes back as many moves as you like, and Restart puts the level back to the start."
+      },
+      {
+        q: "Does Sticker Slide save my progress?",
+        a: "Yes. Your sticker book, stars, best move counts and hints are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Sticker Slide: slide the tiles, collect the stickers",
+      title: "Sticker Slide",
+      subtitle: "Slide the numbered tiles into place and collect 50 cute stickers. Easy to very hard.",
+      badge: "Free sliding picture puzzle"
+    }
+  },
+  "still-bug": {
+    slug: "still-bug",
+    name: "Still Bug",
+    heading: "Still Bug: find the insect that is not moving",
+    title: "Still Bug: Find the Bug That Is Not Moving",
+    description: "A board full of detailed insects. Every one of them twitches, flicks an antenna, buzzes its wings or cleans its legs, except one. Find the bug that is not moving before the clock runs out. Houseflies, ladybugs, ants, beetles, bees and mosquitoes in big and tiny sizes, with near-still decoys, a drifting camera, crawling bugs and moments where every bug freezes at once. 30 levels, free in your browser.",
+    short: "Dozens of twitching insects, one perfectly still. Find it before time runs out. 30 levels.",
+    summary: "Dozens of twitching insects, one perfectly still. Find it before time runs out. 30 levels.",
+    genre: [
+      "Puzzle",
+      "Observation"
+    ],
+    keywords: [
+      "find the fly that is not moving",
+      "find the bug not moving",
+      "spot the odd one out",
+      "observation game",
+      "insect puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/still-bug/index.html",
+    howTo: [
+      "Press Start and watch the board. Every bug moves now and then, except one.",
+      "Tap the bug that never moves. A wrong tap scares that bug away and costs 5 seconds.",
+      "Moving bugs pause between movements, so watch for a few seconds before you tap.",
+      "Later levels add decoys that barely move: only one leg or one antenna, with long pauses.",
+      "Find the still bug quickly for 3 stars. Hint circles the area it is in, but caps you at 2 stars."
+    ],
+    faq: [
+      {
+        q: "Is Still Bug free?",
+        a: "Yes. Still Bug is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Still Bug have?",
+        a: "30 levels, from 13 houseflies to 88 mixed insects with decoys, a drifting camera and crawling bugs."
+      },
+      {
+        q: "Is the still bug the same every time?",
+        a: "No. Each attempt picks a new still bug and a new arrangement, so you can't memorise the answer."
+      },
+      {
+        q: "Does Still Bug save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Still Bug: find the insect that is not moving",
+      title: "Still Bug",
+      subtitle: "Every bug twitches but one. Find it. 30 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "tile-tales": {
+    slug: "tile-tales",
+    name: "Tile Tales",
+    heading: "Tile Tales: rebuild the picture, tile by tile",
+    title: "Tile Tales: Picture Tile Swap Puzzle",
+    description: "A picture tile puzzle with 10 hand-illustrated scenes. Each picture is cut into tiles and shuffled. Drag a tile onto another to swap them: tiles that belong together snap into one piece and move as a group. Rebuild every picture, from a 20-tile winter village to a 70-tile underwater world. Free in your browser.",
+    short: "Swap tiles to rebuild 10 illustrated scenes. Matching tiles snap together and move as one piece.",
+    summary: "Swap tiles to rebuild 10 illustrated scenes. Matching tiles snap together and move as one piece.",
+    genre: [
+      "Puzzle",
+      "Jigsaw",
+      "Relaxing"
+    ],
+    keywords: [
+      "picture puzzle",
+      "tile swap puzzle",
+      "jigsaw puzzle online",
+      "image puzzle",
+      "swap puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/tile-tales/index.html",
+    howTo: [
+      "Drag a tile and drop it on another to swap them. You can also tap a tile, then tap where it should go.",
+      "When two tiles sit side by side the way they do in the picture, they snap into one piece. Pieces move together, wherever they are on the board.",
+      "Drop a piece and the tiles in its way slide into the space it left.",
+      "Hold Peek to see the finished picture. Hint shows a tile and where it fits.",
+      "Finish in fewer moves for more stars: 3 stars needs about 0.7 moves per tile."
+    ],
+    faq: [
+      {
+        q: "Is Tile Tales free?",
+        a: "Yes. Tile Tales is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many pictures are there?",
+        a: "10 illustrated scenes, from 20 tiles up to 70 tiles. Each one you finish unlocks the next."
+      },
+      {
+        q: "Does Tile Tales save my progress?",
+        a: "Yes. Your stars and unlocked pictures are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Tile Tales: swap tiles to rebuild illustrated scenes",
+      title: "Tile Tales",
+      subtitle: "Swap the tiles. Snap the pieces. Rebuild 10 illustrated scenes.",
+      badge: "Free picture puzzle"
+    }
+  },
+  tiltwood: {
+    slug: "tiltwood",
+    name: "Tiltwood",
+    heading: "Tiltwood: tilt the board, roll the marble home",
+    title: "Tiltwood: 3D Tilt Maze Marble Game",
+    description: "A 3D wooden labyrinth with 30 levels. Tilt the board with your phone, a floating joystick, your mouse or the arrow keys and roll a steel marble past the holes into the glowing cup. Grab keys to lower golden gates, save checkpoints, glide over slippery frost and slow down on soft moss across five worlds, from Maple Morning to Ebony & Gold. Free in your browser.",
+    short: "Tilt the wooden board and roll the marble past the holes into the glowing cup. 30 levels in 3D.",
+    summary: "Tilt the wooden board and roll the marble past the holes into the glowing cup. 30 levels in 3D.",
+    genre: [
+      "Arcade",
+      "Physics",
+      "Relaxing"
+    ],
+    keywords: [
+      "tilt maze",
+      "labyrinth game",
+      "marble maze",
+      "ball maze game",
+      "3D maze",
+      "tilt game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/tiltwood/index.html",
+    howTo: [
+      "Tilt the board and the marble rolls downhill. On a phone, tilt the phone itself (Controls → Tilt) or drag anywhere on the board like a joystick.",
+      "On a computer, drag on the board, use the arrow keys or WASD, or switch Controls to Mouse and just move the mouse over the board.",
+      "Roll the marble into the glowing cup to finish the level. Holes swallow the marble and send it back to the start or your last checkpoint.",
+      "Roll over a teal ring to save a checkpoint. Collect a key to lower the matching gate; with two keys, the silver one comes first.",
+      "Frosted glass is slippery and green moss slows the marble right down.",
+      "Earn a star for finishing, one for no falls and one for beating the par time. Stars unlock new marbles."
+    ],
+    faq: [
+      {
+        q: "Is Tiltwood free?",
+        a: "Yes. Tiltwood is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play by tilting my phone?",
+        a: "Yes. Choose Use phone tilt on the start card, or tap Controls until it says Tilt. Tap the board at any time to level it to how you are holding the phone."
+      },
+      {
+        q: "Does Tiltwood save my progress?",
+        a: "Yes. Your stars, best times, unlocked levels and chosen marble are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Tiltwood: tilt the board, roll the marble home",
+      title: "Tiltwood",
+      subtitle: "Tilt the wooden board. Dodge the holes. Roll the marble home. 30 levels in 3D.",
+      badge: "Free 3D tilt maze"
+    }
+  },
+  trail: {
+    slug: "trail",
+    name: "Trail",
+    heading: "Trail: number path puzzle",
+    title: "Trail: Number Path Puzzle",
+    description: "Draw one line that fills every square of the grid and passes through the numbers in order. A free logic puzzle with 20 levels from 4×4 to 8×8, walls, hints and a timer. Play instantly in your browser.",
+    short: "Draw one line through every square, hitting the numbers in order. 20 levels, free in your browser.",
+    summary: "A logic puzzle: draw one line that fills every square of the grid and passes through the numbers in order.",
+    genre: [
+      "Puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "trail puzzle",
+      "number path puzzle",
+      "one line puzzle",
+      "connect the numbers",
+      "logic puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    howTo: [
+      "Press on the number 1 and drag to draw your trail. You can only move up, down, left or right.",
+      "Pass through the numbers in order: 1, then 2, then 3, and so on.",
+      "Fill every square of the grid exactly once. The trail ends on the highest number.",
+      "Thick lines are walls. Your trail cannot cross them.",
+      "Drag back over your trail, or tap any square on it, to undo part of it. Use Hint if you get stuck.",
+      "Solve quickly for up to three stars. Using a hint gives one star for that run."
+    ],
+    faq: [
+      {
+        q: "Is Trail free?",
+        a: "Yes. Trail is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Trail have?",
+        a: "There are 20 levels in four groups: Easy, Medium, Hard and Expert, from 4×4 up to 8×8 grids. Each level unlocks the next."
+      },
+      {
+        q: "Does every Trail level have one answer?",
+        a: "Yes. Every level has exactly one solution, checked by a solver."
+      },
+      {
+        q: "Does Trail save my progress?",
+        a: "Yes. Your stars, best times and unlocked levels are saved in your browser on this device."
+      },
+      {
+        q: "Can I play Trail on my phone?",
+        a: "Yes. It works on phones, tablets and computers. On a computer you can also use the arrow keys."
+      }
+    ],
+    share: {
+      alt: "Trail: number path puzzle game",
+      title: "Trail",
+      subtitle: "Draw one line through every square. Hit the numbers in order. 20 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "tumble-brick": {
+    slug: "tumble-brick",
+    name: "Tumble Brick",
+    heading: "Tumble Brick: 3D block rolling puzzle",
+    title: "Tumble Brick: 3D Block Rolling Puzzle",
+    description: "Roll a tall brick across floating tiles and drop it standing upright into the glowing hole. Dodge fragile tiles, lava, crumbling floors and one-way arrows, flip bridges with switches and jump through portals. A free 3D block puzzle with 25 levels. Play instantly in your browser.",
+    short: "Roll the brick and drop it upright into the hole. 25 levels with lava, switches and portals.",
+    summary: "Roll the brick and drop it upright into the hole. 25 levels with lava, switches and portals.",
+    genre: [
+      "Puzzle",
+      "3D",
+      "Logic"
+    ],
+    keywords: [
+      "block rolling puzzle",
+      "roll the block game",
+      "block escape",
+      "3D puzzle game",
+      "bloxorz style puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/tumble-brick/index.html",
+    howTo: [
+      "Roll the brick with the arrow keys, WASD, a swipe or the on-screen pad. Each roll tips it onto its next side.",
+      "Standing up, the brick covers one tile. Lying down, it covers two.",
+      "Drop the brick standing upright into the glowing hole to clear the level.",
+      "Cracked orange tiles break under a standing brick. Lava burns on touch. Sandy tiles crumble once you roll off them.",
+      "Arrow tiles only let you roll onto them in the arrow's direction. Round switches flip the plank bridges when any part of the brick lands on them; X switches need the brick standing up.",
+      "Stand on a portal to jump to its twin. Falling off only takes you back one step."
+    ],
+    faq: [
+      {
+        q: "Is Tumble Brick free?",
+        a: "Yes. Tumble Brick is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Tumble Brick have?",
+        a: "There are 25 levels. New obstacles arrive every few levels: fragile tiles, lava, switches and bridges, crumbling tiles, one-way arrows and portals."
+      },
+      {
+        q: "Is every level solvable?",
+        a: "Yes. Every level was checked by a solver, and par is its shortest solution."
+      },
+      {
+        q: "Can I play Tumble Brick on my phone?",
+        a: "Yes. Swipe on the board or use the on-screen pad."
+      }
+    ],
+    share: {
+      alt: "Tumble Brick: 3D block rolling puzzle",
+      title: "Tumble Brick",
+      subtitle: "Roll the brick. Stand it up. Drop it in the hole. 25 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  twofold: {
+    slug: "twofold",
+    name: "Twofold",
+    heading: "Twofold: merge numbers puzzle",
+    title: "Twofold: Merge Numbers Puzzle",
+    description: "Drag a tile onto a matching neighbour to merge them into one tile of double value. Plan your merges so the whole board folds into a single tile. A free number puzzle with 20 levels from 3×3 to 6×5, hints and a timer. Play instantly in your browser.",
+    short: "Merge matching neighbours until one tile remains. 20 levels, free in your browser.",
+    summary: "A number puzzle: merge matching neighbouring tiles, doubling their value, until one tile remains.",
+    genre: [
+      "Puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "twofold puzzle",
+      "merge numbers puzzle",
+      "number merge game",
+      "doubling puzzle",
+      "logic puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    howTo: [
+      "Drag a tile onto a neighbour above, below, left or right that shows the same number. You can also tap one tile, then tap its match.",
+      "The two tiles merge into one tile of double value on the square you dropped onto. The square you dragged from stays empty.",
+      "Tiles never slide into empty squares, so plan the order of your merges carefully.",
+      "Win by folding the whole board into a single tile.",
+      "Stuck? Undo, restart, or use Hint to see a winning next merge.",
+      "Solve quickly for up to three stars. Using a hint gives one star for that run."
+    ],
+    faq: [
+      {
+        q: "Is Twofold free?",
+        a: "Yes. Twofold is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Twofold have?",
+        a: "There are 20 levels in four groups: Easy, Medium, Hard and Expert, from 3×3 boards up to 6×5 boards with holes. Each level unlocks the next."
+      },
+      {
+        q: "Can every Twofold level be solved?",
+        a: "Yes. Every board is built backwards from a single tile, so there is always at least one way to fold it into one tile."
+      },
+      {
+        q: "Does Twofold save my progress?",
+        a: "Yes. Your stars, best times and unlocked levels are saved in your browser on this device."
+      },
+      {
+        q: "Can I play Twofold on my phone?",
+        a: "Yes. It works on phones, tablets and computers with touch or mouse."
+      }
+    ],
+    share: {
+      alt: "Twofold: merge numbers puzzle game",
+      title: "Twofold",
+      subtitle: "Merge matching neighbours. Every merge doubles. 20 levels.",
+      badge: "Free puzzle game"
+    }
+  },
+  "water-sort": {
+    slug: "water-sort",
+    name: "Water Sort",
+    heading: "Water Sort: pour and sort the coloured liquids",
+    title: "Water Sort Puzzle: Pour and Sort the Colours",
+    description: "A liquid sorting puzzle. Tap a tube, then tap another to pour: liquid only lands on the same colour or in an empty tube. Sort every colour into its own tube. 40 hard levels up to 12 colours, with mystery layers that hide their colour until they reach the top and levels with only one spare tube. Finish in par for three stars. Free in your browser.",
+    short: "Pour coloured liquids between tubes until every tube holds one colour. 40 hard levels.",
+    summary: "Pour coloured liquids between tubes until every tube holds one colour. 40 hard levels.",
+    genre: [
+      "Puzzle",
+      "Sorting",
+      "Brain"
+    ],
+    keywords: [
+      "water sort",
+      "water sort puzzle",
+      "color sort",
+      "liquid sort",
+      "sort puzzle",
+      "pour puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/water-sort/index.html",
+    howTo: [
+      "Tap a tube to pick it up, then tap another tube to pour into it.",
+      "Liquid only pours onto the same colour or into an empty tube, and only as much as fits.",
+      "Sort every colour into its own tube. A full tube of one colour gets a cork.",
+      "A \"?\" layer hides its colour until everything above it has been poured away.",
+      "Finish in par or fewer pours for 3 stars. Undo is free; Hint shows a good next pour; +Tube adds a spare tube but limits you to 2 stars."
+    ],
+    faq: [
+      {
+        q: "Is Water Sort free?",
+        a: "Yes. Water Sort is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Water Sort have?",
+        a: "40 levels in four groups: Easy, Medium, Hard and Expert. Each one unlocks the next."
+      },
+      {
+        q: "Can every level be solved?",
+        a: "Yes. Every level was checked by a solver before release, and par comes from a short solution it found."
+      },
+      {
+        q: "Does Water Sort save my progress?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Water Sort: pour coloured liquids until every tube holds one colour",
+      title: "Water Sort",
+      subtitle: "Pour, stack and sort every colour into its own tube. 40 hard levels.",
+      badge: "Free sorting puzzle"
+    }
+  },
+  wordwind: {
+    slug: "wordwind",
+    name: "Wordwind",
+    heading: "Wordwind: word path puzzle",
+    title: "Wordwind: Word Path Puzzle",
+    description: "Every outlined region of the grid hides one word from the level theme. Trace each word letter by letter so it winds through every square of its region. A free word puzzle with 20 themed levels from 4×4 to 7×7, hints and a timer. Play instantly in your browser.",
+    short: "Trace a hidden themed word through every square of each region. 20 levels, free in your browser.",
+    summary: "A word puzzle: trace a hidden themed word through every square of each outlined region of a letter grid.",
+    genre: [
+      "Puzzle",
+      "Word"
+    ],
+    keywords: [
+      "wordwind",
+      "word path puzzle",
+      "hidden word game",
+      "word puzzle",
+      "themed word game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    howTo: [
+      "Each outlined region holds one word that fits the level's theme.",
+      "Press the circled first letter of a region and drag to trace the word, moving up, down, left or right.",
+      "The word must pass through every square of its region exactly once.",
+      "Drag back to erase letters. A wrong word shakes and clears so you can try another route.",
+      "On Expert levels the first letters are not circled: work out where each word begins.",
+      "Solve quickly for up to three stars. Using a hint gives one star for that run."
+    ],
+    faq: [
+      {
+        q: "Is Wordwind free?",
+        a: "Yes. Wordwind is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels does Wordwind have?",
+        a: "There are 20 themed levels in four groups: Easy, Medium, Hard and Expert, from 4×4 up to 7×7 grids. Each level unlocks the next."
+      },
+      {
+        q: "What are the Wordwind themes?",
+        a: "Each level has its own theme, such as fruit, animals, weather, space, music, gems and camping. Every word in a level fits its theme."
+      },
+      {
+        q: "Does Wordwind save my progress?",
+        a: "Yes. Your stars, best times and unlocked levels are saved in your browser on this device."
+      },
+      {
+        q: "Can I play Wordwind on my phone?",
+        a: "Yes. It works on phones, tablets and computers with touch or mouse."
+      }
+    ],
+    share: {
+      alt: "Wordwind: word path puzzle game",
+      title: "Wordwind",
+      subtitle: "Trace hidden themed words through every square. 20 levels.",
+      badge: "Free puzzle game"
+    }
+  }
+};

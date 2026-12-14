@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
+import { gamePath } from "@/games/links";
 
 /**
  * The "How to play" button in the game bar. It opens the game's rules in a short popup over the game, so a player
- * never has to leave the board to read them; the full write-up stays one link away in the About section below.
+ * never has to leave the board to read them; the full write-up stays one link away on the game's guide page.
  */
-export default function HowToPlayButton({ name, steps, className }: { name: string; steps: string[]; className: string }) {
+export default function HowToPlayButton({ slug, name, steps, className }: { slug: string; name: string; steps: string[]; className: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dialog.current?.close();
 
@@ -52,9 +54,9 @@ export default function HowToPlayButton({ name, steps, className }: { name: stri
             ))}
           </ol>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <a href="#about" onClick={close} className="text-[14px] font-semibold text-(--s-sub) underline underline-offset-4">
+            <Link href={`${gamePath(slug)}#how-to-play`} onClick={close} className="text-[14px] font-semibold text-(--s-sub) underline underline-offset-4">
               More about {name}
-            </a>
+            </Link>
             <button type="button" onClick={close} className="h-11 cursor-pointer rounded-xl bg-[#FDD535] px-6 text-[15px] font-semibold text-[#0b0b0f]">
               Got it
             </button>

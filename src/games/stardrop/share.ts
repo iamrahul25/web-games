@@ -41,7 +41,7 @@ export function saveScore(entry: ScoreEntry): ScoreEntry[] {
   return list;
 }
 
-export const gameUrl = () => `${window.location.origin}/games/stardrop`;
+export const gameUrl = () => `${window.location.origin}/game/stardrop`;
 
 const loadImg = (src: string) =>
   new Promise<HTMLImageElement>((res, rej) => {

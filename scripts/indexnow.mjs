@@ -2,7 +2,7 @@
 // so they crawl them right away instead of waiting to find them. https://www.indexnow.org
 //
 //   npm run indexnow                       → submit every URL in the live sitemap
-//   npm run indexnow -- /games/glaze /     → submit only these paths
+//   npm run indexnow -- /game/glaze /     → submit only these paths
 //
 // Run it after a deploy that adds or changes pages. The key is public by design: IndexNow checks that
 // https://oolo.live/<key>.txt contains it, which proves we own the site.

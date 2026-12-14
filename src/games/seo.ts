@@ -809,4 +809,229 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "When does a game of Veggie Drop end?", a: "When any veggie rests wholly above the dotted line for a couple of seconds. Veggies touching or crossing the line are fine." },
     ],
   },
+
+  broadside: {
+    kind: "naval battle strategy game",
+    intro: [
+      "Broadside is a one-on-one sea battle in your browser. You hide a fleet on your own grid, your opponent hides theirs, and you take turns calling squares until one side has nothing left afloat. You can play the computer or pass one device between two people.",
+      "Luck only gets you so far. Every miss rules out places a ship could be, and every hit tells you where to aim next. Good captains read the empty water as carefully as the hits, and hide their own ships where a searching opponent is slow to look.",
+    ],
+    features: [
+      "Four computer ranks: Recruit, Officer, Captain and Admiral",
+      "Grids from 8×8 with four ships up to 14×14 with eight",
+      "Tactical mode with sonar, torpedoes and artillery",
+      "Rules you can choose: whether ships may touch and whether a hit earns another shot",
+      "Pass-and-play for two people on one device",
+    ],
+    tips: [
+      "Search in a checkerboard pattern. A ship at least two squares long cannot hide between your shots.",
+      "After a hit, try the four neighbouring squares. Once a second hit shows the direction, follow it to both ends.",
+      "Keep track of which ships are still afloat. There is no point searching a gap too small for the shortest one.",
+      "Do not bunch your own fleet in the corners. Spread it out so one lucky find does not lead to the next.",
+    ],
+    faq: [
+      { q: "What kind of game is Broadside?", a: "It is a turn-based naval battle, the hidden-fleet guessing game many people first played on squared paper, with computer opponents and an optional Tactical mode." },
+      { q: "What is Tactical mode?", a: "Hits fill a charge that you can spend on sonar to count hidden hull squares, a torpedo that runs down a line, or a five-shell artillery strike." },
+    ],
+  },
+
+  "mind-meter": {
+    kind: "brain test collection",
+    intro: [
+      "Mind Meter is a set of nine short brain tests you can take in your browser. Each one measures a single skill: reaction time, aim, sequence memory, digit span, visual memory, word memory, the chimp test, the Stroop colour test and click speed.",
+      "A score means more when you have something to compare it with. After each test Mind Meter shows the share of people you beat, your rank among players and your personal best, and your best results build up into a brain map.",
+    ],
+    features: [
+      "Nine tests covering speed, memory, focus and tapping",
+      "An animated how-to before every test",
+      "Tap Storm click-speed runs of 10 seconds, 30 seconds, 1 minute or 10 minutes",
+      "A brain map and brain score built from your best results",
+      "Anonymous leaderboard nicknames, with no account needed",
+    ],
+    tips: [
+      "For reaction time, rest your finger just above the screen and wait for green. Guessing early only spoils the run.",
+      "In Digit Span, group the numbers in twos or threes, as you would a phone number.",
+      "In Color Clash, look for the ink colour first and let the word blur into a shape.",
+      "Take each test a few times on different days. One run says little about your usual score.",
+    ],
+    faq: [
+      { q: "What is a good reaction time?", a: "For a simple see-and-tap test, many adults land somewhere around 200 to 300 milliseconds. Your screen, mouse or touch panel adds some delay, so compare runs made on the same device." },
+      { q: "What does the chimp test measure?", a: "It measures how well you can remember where numbers appeared on screen after they are hidden, a short-term visual memory task made famous by studies with chimpanzees." },
+    ],
+  },
+
+  "coil-clash": {
+    kind: "snake arena game",
+    intro: [
+      "Coil Clash is an endless snake arena. You steer a glowing snake around a huge hexagon, swallow pellets to grow and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of pellets, and the same is true for you.",
+      "Every other snake is a bot, with one of six brains. Noodles barely look where they go, while Apex predators hunt you first. That gives each run a curve: easy meals early on, then real fights as you grow long enough to coil around smaller snakes.",
+    ],
+    features: [
+      "Six bot brains, from sleepy Noodles to Apex predators",
+      "Chill, Classic and Brutal arenas",
+      "Magnet, Turbo and Double power-ups",
+      "Ranks from Hatchling to Eternal, a live leaderboard and sixteen skins",
+      "Mouse, touch or keyboard steering",
+    ],
+    tips: [
+      "While you are small, stay away from crowds and collect loose pellets near the quieter edges.",
+      "Boost costs length, so save it for cutting someone off or getting out of a closing circle.",
+      "Read the dots under a bot's name before you challenge it. More dots means it thinks further ahead.",
+      "When a big snake bursts, grab the feast but watch for the others arriving to do the same.",
+    ],
+    faq: [
+      { q: "Is Coil Clash an .io style snake game?", a: "It plays like the snake arena games people know from .io sites: eat, grow and make rivals crash into you. Here the rivals are bots, so it works without other players online." },
+      { q: "Can I play Coil Clash on a phone?", a: "Yes. Drag anywhere to steer and hold the bolt button to boost." },
+    ],
+  },
+
+  "snake-fill": {
+    kind: "classic snake game",
+    intro: [
+      "Snake Fill takes the classic snake game and gives it one big goal: cover every tile on the board. You swipe or use the arrow keys to steer, eat fruit to grow, and chain quick bites into combos for bigger scores.",
+      "Runs are endless. Your score raises your level, the snake speeds up and the harder worlds drop new walls onto the board. Five worlds, Garden, Dunes, Frost, Neon and Inferno, each change the rules enough to need a different plan.",
+    ],
+    features: [
+      "Five worlds with their own look, music and rules",
+      "Combos worth up to five times the points",
+      "Golden fruit, coins and Slow, Ghost and double-points power-ups",
+      "Bronze, silver, gold and crown medals for how much of the board you fill",
+      "Missions, a daily gift and twelve skins",
+    ],
+    tips: [
+      "Sweep the board in tidy rows once you are long. A zig-zag path wastes no space and rarely traps you.",
+      "Keep a route back to your own tail. The tile it is leaving is always about to be free.",
+      "In Garden, use the wrapping edges to escape or to reach fruit from the far side.",
+      "Drop a combo rather than take a risky shortcut. A longer run scores more than one fast bite.",
+    ],
+    faq: [
+      { q: "Is this the old Nokia-style snake game?", a: "It follows the same idea of steering a growing snake without hitting yourself, with swipe controls, worlds, power-ups and a fill-the-board goal added." },
+      { q: "Which world is best for beginners?", a: "Garden. The edges wrap around, so there are no outer walls to crash into." },
+    ],
+  },
+
+  "knife-toss": {
+    kind: "knife throwing timing game",
+    intro: [
+      "Knife Toss is a tap-to-throw timing game. A target spins in the middle of the screen and you throw knives into it one at a time. The only rule that matters: never hit a knife that is already there.",
+      "Each throw leaves less room for the next one, and the target stops playing fair. It swings back, rests, rushes and turns around when hit. Steel plates and orbiting pebbles arrive later, and every tenth level is a boss that drops a new knife.",
+    ],
+    features: [
+      "100 levels from Easy to Expert",
+      "Ten boss targets, each with its own knife to win",
+      "Gems on the rim and 22 knives to collect",
+      "An Endless run and a new daily challenge",
+      "One-button control: tap, click or press Space",
+    ],
+    tips: [
+      "Watch one full turn before your first throw on a new target. The rhythm usually repeats.",
+      "Space your knives evenly. Clumped knives leave gaps too narrow for the last throws.",
+      "On stop-and-go targets, throw while it rests, when you know exactly where the gap will be.",
+      "Gems are optional. Clear the level first, then go back for three stars.",
+    ],
+    faq: [
+      { q: "What happens if my knife hits another knife?", a: "It bounces off and ends the try. You can spend gems on a second chance." },
+      { q: "Is Knife Toss good for short breaks?", a: "Yes. A level takes well under a minute, and your unlocked levels are saved on your device." },
+    ],
+  },
+
+  "stack-tower": {
+    kind: "3D stacking game",
+    intro: [
+      "Stack Tower is a 3D stacking game set on a floating island. A slab slides back and forth over your tower and you tap to drop it. Whatever hangs over the edge is sliced off, so every slab is only as big as your last drop.",
+      "The pressure builds on its own: sloppy drops shrink the landing space, which makes the next drop harder. Three perfect drops in a row grow the slab back, so steady timing can rescue a tower that looked finished.",
+    ],
+    features: [
+      "100 levels with a boss tower every tenth level",
+      "Endless climb and a daily tower",
+      "Ice, golden, heavy and crumbling slabs, wind and scanner drones",
+      "Power orbs: Slow-mo, Auto-perfect and Widen",
+      "Block skins and skies to unlock with gems",
+    ],
+    tips: [
+      "Tap slightly before the slab lines up if you keep landing late. Then hold that rhythm.",
+      "Chase perfects when your slab gets small. Three in a row is the only way to win space back.",
+      "Read the chips under your height before you drop, so wind or ice does not surprise you.",
+      "Wait for a drone's beam to leave the tower. There is no rush while it is scanning.",
+    ],
+    faq: [
+      { q: "How do I get a perfect drop?", a: "Drop the slab so it lines up exactly with the one below. Three perfects in a row make your slab start growing back." },
+      { q: "Does Stack Tower need a powerful phone?", a: "It is a light 3D game that runs in the browser, with nothing to install." },
+    ],
+  },
+
+  "helix-drop": {
+    kind: "3D helix tower game",
+    intro: [
+      "Helix Drop is a 3D arcade game about falling. A ball bounces on a spiral tower and you spin the tower underneath it so the ball drops through the gaps, floor after floor. Land on a red slab and the run is over.",
+      "Bold play pays off. Fall three floors without bouncing and the ball becomes a fireball that smashes through the next floor, red slabs included. New floor types keep arriving, from jelly pads and spike traps to ghost and glass floors.",
+    ],
+    features: [
+      "100 levels plus an Endless mode",
+      "Fireball smashes after a three-floor fall",
+      "Spinning floors, jelly pads, spike traps, blades and sliders",
+      "Shields, drills, gems and ten ball skins",
+      "Drag or arrow-key control",
+    ],
+    tips: [
+      "Look two floors down. A long fall is only worth it if you know where you will land.",
+      "Stop spinning and let the ball bounce while you study a tricky floor.",
+      "Use a fireball to skip floors that are mostly red.",
+      "Save drills for floors with blades or sliders, where waiting is the riskier choice.",
+    ],
+    faq: [
+      { q: "How do I turn the ball into a fireball?", a: "Fall through three floors in a row without bouncing. The next floor it hits is smashed." },
+      { q: "How do I get three stars?", a: "Finish the level, finish it without a revive, and collect every gem." },
+    ],
+  },
+
+  "fickle-floor": {
+    kind: "troll platformer",
+    intro: [
+      "Fickle Floor is a one-screen platformer where the room cheats. The door is right there, but the floor drops away, spikes pop up, the ceiling comes down or the door simply runs off. You die, you learn the trick and you try again.",
+      "Restarts are instant, which is what makes it fun rather than cruel. Sixty hand-made rooms across six worlds each hide their own surprise, and later worlds flip gravity, reverse your controls, turn off the lights and freeze the floor.",
+    ],
+    features: [
+      "60 rooms in six worlds, from Meadow to The Void",
+      "Moving doors, falling floors, pop-up spikes and crushing ceilings",
+      "Gravity flips, reversed controls, darkness and ice",
+      "Keyboard controls and on-screen buttons for phones",
+      "Instant restarts and a fewest-deaths record for every room",
+    ],
+    tips: [
+      "Assume the obvious path is the trap. Step forward, then stop and see what moves.",
+      "Tap jump for a short hop. A full jump often carries you straight into a surprise.",
+      "Read the status pill under the top bar. It warns you when the rules of a room have changed.",
+      "Each death teaches one trap. Change one thing at a time on the next try.",
+    ],
+    faq: [
+      { q: "What is a troll platformer?", a: "A platform game built to surprise you: safe-looking floors and doors turn out to be traps, and the fun is in learning each trick." },
+      { q: "Can every room be beaten?", a: "Yes. Each room has been checked by a solver using the game's own rules." },
+    ],
+  },
+
+  "crowd-surge": {
+    kind: "3D crowd runner",
+    intro: [
+      "Crowd Surge is a 3D runner where your score is the size of your crowd. You steer left and right through number gates that add, subtract, multiply or divide your runners, and pick up idle runners along the way.",
+      "The arithmetic happens at speed. A multiply gate beats an add gate when your crowd is large, and the other way round when it is small. Dodge the saws, crush rival crowds, storm the fort and climb the multiplier steps at the end.",
+    ],
+    features: [
+      "Five island tracks: Lagoon Run, Coral Coast, Candy Cove, Frost Bay and Ember Isle",
+      "Number gates that add, subtract, multiply and divide",
+      "Spinning bars, saws, spike pads and giant hammers",
+      "Rival crowds, a fort to storm and ten multiplier steps",
+      "Coins to spend on crowd skins",
+    ],
+    tips: [
+      "Do the sum before the gate: ×2 is better than +10 only once you have more than ten runners.",
+      "A thinner path past a hazard can save more runners than any gate gives back.",
+      "Recruit idle runners early, so multiply gates have more to work with.",
+      "Arrive at the fort with a surplus. Every runner left over helps you climb another step.",
+    ],
+    faq: [
+      { q: "Is Crowd Surge a maths game?", a: "It is an arcade runner first, but picking gates is quick mental arithmetic with adding, subtracting, multiplying and dividing." },
+      { q: "Can I play it with one hand?", a: "Yes. You only need to drag left and right." },
+    ],
+  },
 };

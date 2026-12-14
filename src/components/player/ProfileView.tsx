@@ -7,6 +7,7 @@ import { fetchBoard, fetchPlayer, signOut, type PlayerPage } from "@/lib/player/
 import { useAccount, useStats } from "@/lib/player/hooks";
 import { addDays, localDay, playerLevel, statsOf, type GameStat, type Profile, type Stats } from "@/lib/player/profile";
 import { PREVIEWS } from "@/components/home/previews";
+import { playPath } from "@/games/links";
 import BadgeMedal, { FlameIcon } from "./BadgeMedal";
 import GoogleSignIn from "./GoogleSignIn";
 
@@ -569,7 +570,7 @@ function GameCard({ g, own }: { g: GameStat; own: boolean }) {
   const Art = PREVIEWS[g.slug];
   const pct = g.total ? (g.cleared / g.total) * 100 : 0;
   return (
-    <Link href={`/games/${g.slug}`} className="pl-card pl-game group">
+    <Link href={playPath(g.slug)} className="pl-card pl-game group">
       <span className={`pl-game-art bg-gradient-to-br ${g.accent}`} aria-hidden>
         {Art ? <Art /> : <span className="pl-game-letter">{g.title.slice(0, 1)}</span>}
       </span>

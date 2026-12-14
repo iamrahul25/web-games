@@ -18,15 +18,19 @@ const nextConfig: NextConfig = {
         destination: "https://oolo.live/:path*",
         permanent: true,
       },
+      // Game pages moved from /games/<slug> to /game/<slug> (the guide) and /game/<slug>/play (the game).
+      // /games itself is the all-games page.
+      { source: "/games/:path+", destination: "/game/:path+", permanent: true },
+      { source: "/game", destination: "/games", permanent: true },
     ];
   },
   async headers() {
     return [
       {
-        // The standalone game pages under public/<game>/ are only shown inside /games/<slug>. Keep the bare files out
-        // of search results (thin duplicates) while still letting their content count for the page that embeds them.
+        // The standalone game pages under public/<game>/ are only shown inside /game/<slug>/play. Keep the bare files
+        // out of search results: the page to index is the game's guide, /game/<slug>.
         source: "/:dir/index.html",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, indexifembedded" }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
       {
         // The service worker must never be served stale, or installed apps keep an old copy.

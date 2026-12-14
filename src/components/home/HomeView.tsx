@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import HeroHeadline from "@/components/home/HeroHeadline";
 import { PREVIEWS } from "@/components/home/previews";
-import HomeHeader, { RECENT_KEY, rememberGame } from "@/components/home/HomeHeader";
+import HomeHeader, { RECENT_KEY } from "@/components/home/HomeHeader";
 import { InstallBanner } from "@/components/pwa/InstallAppButton";
 import { readResume } from "@/lib/resume";
+import { gamePath, playPath } from "@/games/links";
 import { GAMES, type GameEntry } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -191,9 +192,8 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
             {trending.map((g) => (
               <Link
                 key={g.slug}
-                href={`/games/${g.slug}`}
-                onClick={() => rememberGame(g.slug)}
-                aria-label={`Play ${g.title}`}
+                href={gamePath(g.slug)}
+                aria-label={g.title}
                 className="home-reveal home-shine group relative block aspect-[13/10] flex-[0_0_42%] snap-start overflow-hidden rounded-xl sm:flex-auto"
               >
                 <CardArt slug={g.slug} />
@@ -208,8 +208,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
         {recent && (
           <section aria-label="Continue playing" className="home-reveal px-4 pt-3 pb-5 sm:px-8 lg:px-[60px]">
             <Link
-              href={`/games/${recent.slug}`}
-              onClick={() => rememberGame(recent.slug)}
+              href={playPath(recent.slug)}
               className="home-card home-continue group flex items-center gap-4 rounded-2xl border p-3 pr-4 sm:gap-5 sm:p-3.5 sm:pr-5"
             >
               <span className="relative block aspect-[13/10] w-[96px] flex-none overflow-hidden rounded-xl sm:w-[124px]">
@@ -327,6 +326,9 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
           <a href="#about" className="hover:underline">
             About
           </a>
+          <Link href="/games" className="hover:underline">
+            All games
+          </Link>
           <Link href="/privacy" className="hover:underline">
             Privacy
           </Link>
@@ -343,8 +345,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 function GameCard({ g }: { g: GameEntry }) {
   return (
     <Link
-      href={`/games/${g.slug}`}
-      onClick={() => rememberGame(g.slug)}
+      href={gamePath(g.slug)}
       className="home-card home-reveal home-gamecard group flex flex-col overflow-hidden rounded-xl border"
     >
       <div className="relative aspect-[13/10] overflow-hidden">

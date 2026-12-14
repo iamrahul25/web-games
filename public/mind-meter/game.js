@@ -1305,7 +1305,7 @@
     $('[data-act="again"]', v).addEventListener('click', () => { sfx.go(); go('play', { test: t.id, board }); });
     $('[data-act="next"]', v).addEventListener('click', () => { sfx.click(); go('intro', { test: nextT.id }); });
     $('[data-act="share"]', v).addEventListener('click', async () => {
-      const url = `${location.origin}/games/mind-meter`;
+      const url = `${location.origin}/game/mind-meter`;
       const text = `🧠 I scored ${nf(score)} ${bigLabel} on ${t.name}${mode ? ` (${mode.label})` : ''} in Mind Meter: better than ${pctText(p)}% of people. Can you beat me?`;
       try {
         if (navigator.share) await navigator.share({ title: 'Mind Meter', text, url });

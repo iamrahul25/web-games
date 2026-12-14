@@ -1,9 +1,10 @@
 import type { MetadataRoute } from "next";
+import { gamePath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
 import { SITE } from "@/lib/site";
 
 // Bump when site content meaningfully changes (a static lastmod is better than a fake "now").
-const LAST_UPDATED = new Date("2026-12-10");
+const LAST_UPDATED = new Date("2026-12-14");
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
@@ -14,12 +15,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
       images: [`${SITE.url}/opengraph-image`],
     },
+    {
+      url: `${SITE.url}/games`,
+      lastModified: LAST_UPDATED,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    },
+    // Guide pages only: the /play pages are noindex.
     ...LIVE_GAMES.map((g) => ({
-      url: `${SITE.url}/games/${g.slug}`,
+      url: `${SITE.url}${gamePath(g.slug)}`,
       lastModified: LAST_UPDATED,
       changeFrequency: "monthly" as const,
       priority: 0.8,
-      images: [`${SITE.url}/games/${g.slug}/opengraph-image`],
+      images: [`${SITE.url}${gamePath(g.slug)}/opengraph-image`],
     })),
     {
       url: `${SITE.url}/leaderboard`,
