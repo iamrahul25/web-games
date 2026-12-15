@@ -29,6 +29,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Next, work by colour instead of by position. Pull out the pieces of one clear thing, such as a red roof or a beak, and join them on the free part of the table. Joined pieces move together, so you can drag the finished part into place in one go. Keep plain areas such as sky, water and grass for last, when only a few shapes are left to try.",
     ],
   },
+  "last-card": {
+    heading: "How to win more rounds of Last Card",
+    paragraphs: [
+      "Wild cards always fit, so they are worth most at the end. Play your ordinary cards first and hold a wild back as your way out. When you do have a choice of colours, stay with the one you hold most of, and use a matching number to steer back to it when someone changes the colour.",
+      "Watch the numbers beside the faces. While everyone holds five or more cards, keep your Skips and draw cards. Once the player after you is down to two, spend them at once. If you win, you score what the others still hold, and if you lose, only the round is gone. So there is no reason to save a +4 for later when someone is about to go out.",
+    ],
+  },
   broadside: {
     heading: "Choosing your opponent in Broadside",
     paragraphs: [

@@ -42,6 +42,7 @@ import MindMeterPreview from "@/components/MindMeterPreview";
 import BroadsidePreview from "@/components/BroadsidePreview";
 import SunpanePreview from "@/components/SunpanePreview";
 import JigsawPreview from "@/components/JigsawPreview";
+import LastCardPreview from "@/components/LastCardPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -87,4 +88,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "2048": Game2048Preview,
   sunpane: SunpanePreview,
   jigsaw: JigsawPreview,
+  "last-card": LastCardPreview,
 };

@@ -41,6 +41,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What is the chance of getting a 4?", a: "Each new tile is a 2 nine times out of ten and a 4 the rest of the time. It lands on a random empty square." },
     ],
   },
+  "last-card": {
+    kind: "card game",
+    intro: [
+      "Last Card is the well-known card game of matching colours and numbers, played against three or four bots. Everyone starts with seven cards. On your turn you play one that matches the card on the pile by colour, number or symbol, or draw one. The first player with an empty hand wins the round.",
+      "The table shows you what matters. It takes on the colour in play, a light points at whoever's turn it is and the arrows show which way play goes. Cards you can play stand up out of your hand. Every colour also has its own shape, so you can play without telling red from green.",
+    ],
+    features: [
+      "Tables of four or five: you and three or four bots",
+      "Easy, Normal and Hard bots, which see only what a player at the table would see",
+      "Skip, Reverse, +2, Wild and Wild +4 cards in a full deck of 108",
+      "Stacking for +2 and +4 cards, which you can switch off",
+      "A last card call, with a penalty for anyone caught forgetting it, bots included",
+      "A Fast button that halves the waiting",
+      "Touch, mouse and keyboard controls",
+      "The round is saved, so you can leave and carry on later",
+    ],
+    tips: [
+      "Keep a wild card for the end. It fits on anything, so it can be the card that wins.",
+      "With two cards left, tap Last card! before you play. Then nobody can catch you.",
+      "Look at the arrows before you play a Reverse. It may hand the turn to someone with one card.",
+      "When you choose a colour, the small numbers show how many cards of it you hold.",
+      "Remember who had to draw on which colour. Playing that colour again often costs them another card.",
+    ],
+    faq: [
+      { q: "Is Last Card the same as UNO?", a: "It belongs to the same family of games as UNO and Crazy Eights and plays much the same way. Last Card has its own cards and look, and it is not made by or connected with the makers of UNO." },
+      { q: "How does stacking work?", a: "When someone plays a +2, you may answer with your own +2 or a +4, and the next player faces the total. On a +4 only another +4 works. Whoever cannot add to it takes all the cards and misses their turn. You can switch stacking off when you start a new game." },
+      { q: "What happens when the deck runs out?", a: "The pile is shuffled and becomes the new deck. Only its top card stays." },
+    ],
+  },
   sunpane: {
     kind: "endless block puzzle",
     intro: [

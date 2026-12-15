@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#d02a3a,#ff8078);--g-accent-fg:light-dark(#ffffff,#33060b);--g-accent-soft:light-dark(#fde0df,#45191d)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last Card</title>
+<meta name="description" content="Last Card, the classic colour and number card game for you and three or four bots. Match, skip, reverse, stack and be the first with an empty hand.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Last Card</b><i></i><span>5 players</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Last Card</h1></div>
+    <div class="gs-stats">
+      <div class="gs-chip"><span>Wins</span><b id="wins">0</b></div>
+      <div class="gs-chip"><span>Best</span><b id="best">0</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Match the colour or the number. First to empty their hand wins.</p>
+  </header>
+
+  <section class="gs-stage" id="stage" aria-label="Card table">
+    <div class="mat" id="mat">
+      <svg class="sigil" id="sigil" viewBox="-12 -12 24 24" aria-hidden="true"><path/></svg>
+      <div class="beam" id="beam" aria-hidden="true"></div>
+      <svg class="ring" id="ring" viewBox="-100 -100 200 200" aria-hidden="true"><g></g></svg>
+    </div>
+    <div id="seats"></div>
+    <button class="deck" id="deck" type="button" aria-label="Draw a card"><span id="deckLabel">Draw</span></button>
+    <div class="pile" id="pile" aria-hidden="true"></div>
+    <div class="owed" id="owed" aria-hidden="true" hidden></div>
+    <div class="glow" id="glow" aria-hidden="true"></div>
+    <div class="hand" id="hand" role="group" aria-label="Your cards. Use the left and right arrow keys to choose and Enter to play."></div>
+    <div class="acts" id="acts">
+      <button id="bKeepCard" type="button" hidden>Keep it</button>
+      <button class="shout" id="bCall" type="button" hidden>Last card!</button>
+      <button class="shout" id="bCatch" type="button" hidden>Catch!</button>
+    </div>
+    <div class="fly" id="fly" aria-hidden="true"></div>
+    <div class="pops" id="pops" aria-hidden="true"></div>
+    <div class="picker" id="picker" role="dialog" aria-label="Choose a colour" hidden></div>
+  </section>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bNew" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>New game</button>
+    <button class="btn" id="bRules" type="button"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="11" height="16" rx="2.5"/><path d="M18 7.5l1.6.5a2 2 0 0 1 1.3 2.5l-3 9a2 2 0 0 1-2.5 1.3"/></svg>Rules</button>
+    <button class="btn toggle" id="bFast" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg>Fast</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="sheet" id="newSheet" role="dialog" aria-modal="true" aria-labelledby="newTitle" hidden>
+  <div class="card setup">
+    <div class="fan" id="newFan" aria-hidden="true"></div>
+    <h2 id="newTitle">New game</h2>
+    <p class="note" id="newNote">Match the colour or the number. First to empty their hand wins.</p>
+    <div class="opt"><span id="oPlayers">Players</span><div class="seg" data-opt="players" role="group" aria-labelledby="oPlayers"><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+    <div class="opt"><span id="oLevel">Bots</span><div class="seg" data-opt="level" role="group" aria-labelledby="oLevel"><button type="button" data-v="easy">Easy</button><button type="button" data-v="normal">Normal</button><button type="button" data-v="hard">Hard</button></div></div>
+    <button class="opt switch" id="oStack" type="button" role="switch" aria-checked="true"><span>Stack draw cards<small>Answer a +2 or +4 with your own and pass it on</small></span><i></i></button>
+    <div class="row">
+      <button id="bBack" type="button">Keep playing</button>
+      <button class="primary" id="bDeal" type="button">Deal</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="rulesSheet" role="dialog" aria-modal="true" aria-labelledby="rulesTitle" hidden>
+  <div class="card">
+    <h2 id="rulesTitle">How to play</h2>
+    <ul class="rules" id="rules"></ul>
+    <div class="row"><button class="primary" id="bGot" type="button">Got it</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="overSheet" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
+  <div class="card">
+    <div class="kicker" id="overKick"></div>
+    <div class="champ" id="champ"></div>
+    <h2 id="overTitle"></h2>
+    <p class="total" id="overScore"></p>
+    <p class="note" id="overNote"></p>
+    <ol class="table" id="overTable"></ol>
+    <div class="row">
+      <button id="bTable" type="button">Change table</button>
+      <button class="primary" id="bAgain" type="button">Play again</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

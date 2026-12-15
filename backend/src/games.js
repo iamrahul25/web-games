@@ -9,9 +9,10 @@ export const LEVELS = {
   "cable-fix": 40, "sizzle-sort": 60, stardrop: 0, tiltwood: 30, "sticker-slide": 50, "rink-rush": 25,
   "crowd-surge": 5, "fickle-floor": 60, "helix-drop": 100, "stack-tower": 100, "knife-toss": 100, "snake-fill": 0,
   "coil-clash": 0, "mind-meter": 0, broadside: 0, 2048: 0, sunpane: 0, jigsaw: 20,
+  "last-card": 0,
 };
 
 export const GAME_SLUGS = new Set(Object.keys(LEVELS));
 
 /** Games without levels: one endless run per attempt, recorded as level 0 with a score. */
-export const ENDLESS = new Set(["stardrop", "snake-fill", "coil-clash", "mind-meter", "broadside", "2048", "sunpane"]);
+export const ENDLESS = new Set(["stardrop", "snake-fill", "coil-clash", "mind-meter", "broadside", "2048", "sunpane", "last-card"]);

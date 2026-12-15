@@ -81,6 +81,66 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free number puzzle"
     }
   },
+  "last-card": {
+    slug: "last-card",
+    name: "Last Card",
+    heading: "Last Card: the colour and number card game for 4 or 5 players",
+    title: "Last Card: Free Online Card Game With Bots, 4 or 5 Players",
+    description: "Play Last Card free in your browser, the classic card game of matching colours and numbers, with three or four bots at the table. Skip, reverse, stack +2 and +4 cards, choose the colour with a wild, and call your last card before someone catches you. Three bot levels, quick rounds, no download, no sign-up.",
+    short: "Match colours and numbers, stack draw cards and empty your hand before three or four bots do.",
+    summary: "Match colours and numbers, stack draw cards and empty your hand before three or four bots do.",
+    genre: [
+      "Card game",
+      "Strategy",
+      "Family"
+    ],
+    keywords: [
+      "card game online",
+      "colour matching card game",
+      "card game with bots",
+      "play cards against computer",
+      "4 player card game",
+      "5 player card game",
+      "games like UNO",
+      "crazy eights online",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/last-card/index.html",
+    howTo: [
+      "Choose a table of 4 or 5 players and how good the bots are, then tap Deal. Everyone gets seven cards.",
+      "On your turn, tap a raised card to play it, or pull it up to the pile. It must match the colour, number or symbol of the top card.",
+      "Nothing fits? Tap the deck to draw a card. If that one fits, you can play it straight away.",
+      "Skip makes the next player miss a turn, Reverse turns play around, and +2 and Wild +4 make the next player draw. A Wild lets you choose the colour.",
+      "With stacking on, answer a draw card with one of your own and the next player has to deal with the total.",
+      "Tap Last card! when you play down to one card. Forget it and a bot may catch you for two cards. When a bot forgets, tap Catch!",
+      "On a keyboard, choose a card with the left and right arrow keys and press Enter. D draws, K keeps the drawn card, 1 to 4 pick a colour, L calls your last card and C catches a bot."
+    ],
+    faq: [
+      {
+        q: "Is Last Card free?",
+        a: "Yes. Last Card is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many people can play?",
+        a: "You play against three or four bots, so there are four or five players at the table. There is no online play with other people."
+      },
+      {
+        q: "Do the bots cheat?",
+        a: "No. They see their own cards and what is on the table, the same as you. Harder bots save their wild cards, remember who had to draw on which colour and stop players who are about to win."
+      },
+      {
+        q: "How is my score worked out?",
+        a: "When you win, you score the cards the others still hold: numbers count their own value, Skip, Reverse and +2 count 20, and wild cards count 50. The total is doubled against Normal bots and tripled against Hard ones."
+      }
+    ],
+    share: {
+      alt: "Last Card: the colour and number card game for 4 or 5 players",
+      title: "Last Card",
+      subtitle: "Match it, stack it, and call your last card before the bots catch you.",
+      badge: "Free card game"
+    }
+  },
   sunpane: {
     slug: "sunpane",
     name: "Sunpane",

@@ -23,6 +23,8 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 - **Jigsaw Puzzle** (`/game/jigsaw`): 20 photos, 12 to 300 pieces. Standalone page in `public/jigsaw/`.
   - Pictures: `public/jigsaw/pictures.js`. To add one, follow the steps at the top of `scripts/jigsaw-photo.py`, then run
     `npm run check:jigsaw`.
+- **Last Card** (`/game/last-card`): an UNO-style card game for one player and three or four bots. Standalone page in `public/last-card/`.
+  - Rules and bots (no DOM): `public/last-card/engine.js`. `npm run check:last-card` tests the rules and plays thousands of rounds.
 
 ## Adding a game
 

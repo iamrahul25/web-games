@@ -483,6 +483,16 @@ export const GAMES: GameEntry[] = [
     levels: 20,
   },
   {
+    slug: "last-card",
+    title: "Last Card",
+    tagline: "Match it. Stack it. Call it.",
+    description:
+      "The classic colour and number card game, for you and three or four bots. Match the top card, hit the next player with a Skip, a Reverse or a +4, and stack draw cards until someone has to take them all. Call your last card before a bot notices, and catch the bots when they forget. Three bot levels, quick rounds, and a table that takes on the colour in play.",
+    tags: ["Cards", "Strategy", "Casual"],
+    status: "live",
+    accent: "from-rose-400 via-amber-400 to-blue-600",
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

@@ -32,7 +32,8 @@
     "check:broadside": "node scripts/check-broadside.mjs",
     "check:2048": "node scripts/check-2048.mjs",
     "check:sunpane": "node scripts/check-sunpane.mjs",
-    "check:jigsaw": "node scripts/check-jigsaw.mjs"
+    "check:jigsaw": "node scripts/check-jigsaw.mjs",
+    "check:last-card": "node scripts/check-last-card.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

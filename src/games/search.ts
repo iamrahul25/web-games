@@ -17,6 +17,7 @@ const EXTRA: Record<string, string> = {
   jigsaw: "picture photo image piece",
   snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
+  "last-card": "uno cards colour number wild skip reverse draw stack four five player bots family party",
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",
   "coil-clash": "worm io",
