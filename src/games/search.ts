@@ -14,6 +14,7 @@ const SAME: Record<string, string> = { color: "colour", colored: "coloured", mat
 /** Words players use that a game's own texts don't have. */
 const EXTRA: Record<string, string> = {
   "2048": "merge merging slide sliding swipe double",
+  sunpane: "blast brick grid fit drag tile endless high score",
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",
   "coil-clash": "worm io",

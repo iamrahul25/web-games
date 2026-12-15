@@ -30,7 +30,8 @@
     "check:stack": "node scripts/check-stack-tower.mjs",
     "check:knife": "node scripts/check-knife-toss.mjs",
     "check:broadside": "node scripts/check-broadside.mjs",
-    "check:2048": "node scripts/check-2048.mjs"
+    "check:2048": "node scripts/check-2048.mjs",
+    "check:sunpane": "node scripts/check-sunpane.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

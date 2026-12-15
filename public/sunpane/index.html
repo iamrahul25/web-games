@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#b3470c,#ffb35c);--g-accent-fg:light-dark(#ffffff,#2c1400);--g-accent-soft:light-dark(#fde8d3,#40290f)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunpane</title>
+<meta name="description" content="Sunpane, an endless stained glass block puzzle. Set the pieces, fill rows and columns, and let the light burst through.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>Sunpane</b><i></i><span>Day 1</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">First light</h1></div>
+    <div class="gs-stats">
+      <div class="gs-chip score"><span>Score</span><b id="score">0</b></div>
+      <div class="gs-chip"><span>Best</span><b id="best">0</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Drag the glass into the window. Fill a row or column to let the light in.</p>
+  </header>
+
+  <section class="gs-stage" id="stage" tabindex="0" role="application" aria-label="Sunpane window, 8 by 8. Press 1, 2 or 3 to pick up a piece, the arrow keys to move it and Enter to set it.">
+    <div class="halo" id="halo" aria-hidden="true"></div>
+    <div class="day" id="day">
+      <div class="track" id="track" role="img" aria-label="Light towards the next sky"><i></i><u></u></div>
+      <div class="streak" id="streak" aria-hidden="true"><b id="mult">×1</b><i></i><i></i><i></i></div>
+    </div>
+    <div class="tray" id="tray" aria-hidden="true"></div>
+    <div class="words" id="words" aria-hidden="true"></div>
+    <div class="stuck" id="stuck" hidden><span>Nothing fits. Tap Reglaze for three new pieces.</span></div>
+  </section>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bNew" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>New game</button>
+    <button class="btn" id="bGlaze" type="button"><svg viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5"/></svg>Reglaze<sup id="charges">1</sup></button>
+    <button class="btn" id="bMusic" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music</button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+<canvas id="view" aria-hidden="true"></canvas>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="sheet" id="newSheet" role="dialog" aria-modal="true" aria-labelledby="newTitle" hidden>
+  <div class="card">
+    <h2 id="newTitle">Start a new window?</h2>
+    <p class="note">This run ends here and its score is counted.</p>
+    <div class="row">
+      <button id="bKeep" type="button">Keep playing</button>
+      <button class="primary" id="bFresh" type="button">New game</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="overSheet" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
+  <div class="card">
+    <canvas class="pane" id="pane" aria-hidden="true"></canvas>
+    <div class="kicker" id="overSky"></div>
+    <h2 id="overTitle">No room left</h2>
+    <p class="total" id="overScore">0</p>
+    <p class="note" id="overNote"></p>
+    <dl class="facts">
+      <div><dt>Lines</dt><dd id="fLines">0</dd></div>
+      <div><dt>Top streak</dt><dd id="fStreak">0</dd></div>
+      <div><dt>Pieces</dt><dd id="fPieces">0</dd></div>
+    </dl>
+    <div class="row"><button class="primary" id="bAgain" type="button">Play again</button></div>
+  </div>
+</div>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="sound.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

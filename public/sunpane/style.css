@@ -1,0 +1,109 @@
+/*
+ * Sunpane. The window, the pieces and every effect are painted on one canvas over the page (game.js and art.js).
+ * This file has the light bar, the sill the pieces rest on, the words that pop up and the result card. The frame
+ * around it all is the shared game shell (/shared/gshell.css).
+ */
+:root { --tint: #ff9d7a; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body { overflow: hidden; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+.gs-stage { display: block !important; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; cursor: default; }
+.gs-stage.can { cursor: grab; }
+.gs-stage.held { cursor: grabbing; }
+.gs-stage > div { position: absolute; }
+
+/* the colour of the sky, spilling out of the window */
+.halo { pointer-events: none; border-radius: 40%; background: var(--tint); filter: blur(60px); opacity: 0.28; transition: background-color 2s, opacity 0.6s; }
+.halo.warm { opacity: 0.6; }
+
+/* ---------- light bar: a sun that travels to the next sky, and the streak ---------- */
+.day { display: flex; align-items: center; gap: 10px; }
+.track { position: relative; flex: 1; height: 8px; border-radius: 99px; background: light-dark(#dcd9e4, #2a2833); }
+.track i {
+  position: absolute; inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); min-width: 8px; border-radius: 99px;
+  background: linear-gradient(90deg, #ff7f6b, #ffb53e 60%, #ffe27a); transition: width 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.track u {
+  position: absolute; top: 50%; left: calc(var(--p, 0) * (100% - 18px)); width: 18px; height: 18px; margin-top: -9px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fffbe0, #ffcf4a 60%, #ff9f2e);
+  box-shadow: 0 0 0 3px rgba(255, 196, 70, 0.3), 0 0 14px rgba(255, 170, 40, 0.75);
+  transition: left 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.track.gain u { animation: sun-pop 0.6s; }
+@keyframes sun-pop { 40% { scale: 1.6; } }
+.streak {
+  display: flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px 0 8px; border-radius: 99px;
+  background: light-dark(#e6e4ec, #24222c); color: var(--g-muted); transition: background-color 0.3s, color 0.3s;
+}
+.streak b { min-width: 23px; font: 700 14px/1 var(--g-display); font-variant-numeric: tabular-nums; }
+/* three lights: how many more pieces the streak can wait for a line */
+.streak i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.25; transition: opacity 0.2s; }
+.streak.lit { background: linear-gradient(90deg, #ff8a3a, #ffc23e); color: #3c1700; }
+.streak.lit i.on { opacity: 1; background: #fffbe0; box-shadow: 0 0 6px #fff6c4; }
+.streak.pop { animation: streak-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes streak-pop { 35% { transform: scale(1.28) rotate(-3deg); } }
+
+.tray { border-radius: 18px; background: var(--g-surface); box-shadow: 0 0 0 1px var(--g-line), inset 0 -3px 0 light-dark(rgba(40, 30, 70, 0.05), rgba(0, 0, 0, 0.25)); }
+
+/* ---------- words ---------- */
+/* fixed, so they sit above the canvas */
+.gs-stage .words { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.word, .pts {
+  position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; white-space: nowrap; text-align: center;
+  font-family: var(--g-display); font-weight: 700; font-size: var(--f); line-height: 1; paint-order: stroke fill;
+}
+.word {
+  color: #fff6d2; -webkit-text-stroke: 0.2em #2a1547;
+  filter: drop-shadow(0 4px 0 rgba(26, 10, 50, 0.45)) drop-shadow(0 0 18px rgba(255, 190, 70, 0.75));
+  animation: word 1.25s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.word small { display: block; margin-top: 0.25em; font-size: 0.5em; color: #ffc95c; }
+.pts { color: #fff; -webkit-text-stroke: 0.22em #2a1547; animation: pts 1s ease-out both; }
+@keyframes word {
+  0% { opacity: 0; transform: scale(0.3) rotate(-7deg); }
+  18% { opacity: 1; transform: scale(1.16) rotate(2deg); }
+  30% { transform: scale(1) rotate(0); }
+  74% { opacity: 1; transform: translateY(-6px); }
+  100% { opacity: 0; transform: translateY(-40px) scale(0.94); }
+}
+@keyframes pts {
+  0% { opacity: 0; transform: scale(0.5); }
+  20% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: translateY(-46px); }
+}
+@keyframes calm { 0%, 100% { opacity: 0; } 15%, 75% { opacity: 1; } }
+
+.stuck { z-index: 5; left: 50%; bottom: 8px; translate: -50% 0; width: max-content; max-width: calc(100% - 16px); pointer-events: none; animation: gs-rise 0.35s both; }
+.stuck[hidden] { display: none; }
+.stuck span { display: block; padding: 10px 16px; border-radius: 99px; background: var(--g-text); color: var(--g-bg); font: 600 14px/1.3 var(--g-font); text-align: center; }
+#bGlaze.call { animation: call 1s ease-in-out infinite; background: var(--g-accent) !important; color: var(--g-accent-fg) !important; }
+#bGlaze.call sup { background: var(--g-accent-fg); color: var(--g-accent); }
+@keyframes call { 50% { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 20px -6px var(--g-accent); } }
+#bMusic[aria-pressed="false"] svg { opacity: 0.35; }
+
+.gs-chip.score { min-width: 78px; }
+.gs-chip.score b { color: var(--g-accent); font-size: 21px !important; }
+
+/* ---------- result ---------- */
+.pane { display: block; width: 148px; height: 148px; margin: 2px auto 16px; border-radius: 14px; box-shadow: 0 10px 30px -10px rgba(30, 10, 60, 0.6); }
+.sheet .kicker { margin-bottom: 8px; }
+.sheet .card .total { margin: 8px 0 0; font: 700 52px/1.05 var(--g-display); font-size: 52px !important; color: var(--g-accent) !important; font-variant-numeric: tabular-nums; }
+.sheet .note { margin: 6px 0 0; }
+.facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 0; }
+.facts div { padding: 10px 4px; border-radius: 12px; background: var(--g-surface); box-shadow: 0 0 0 1px var(--g-line); }
+.facts dt { font: 600 11.5px/1 var(--g-font); color: var(--g-muted); }
+.facts dd { margin: 6px 0 0; font: 700 20px/1 var(--g-display); font-variant-numeric: tabular-nums; }
+
+@media (orientation: portrait) and (max-height: 720px) {
+  .gs-head .gs-tip { -webkit-line-clamp: 1; }
+}
+@media (max-height: 560px) {
+  .pane { display: none; }
+  .sheet .card .total { font-size: 38px !important; }
+  .facts { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .word, .pts { animation: calm 1.1s both; }
+  .streak.pop, .track.gain u, #bGlaze.call, .stuck { animation: none; }
+}

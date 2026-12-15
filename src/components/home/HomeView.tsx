@@ -48,7 +48,7 @@ function CardArt({ slug }: { slug: string }) {
 }
 
 /** "Trending games": hand-picked, shown in this order on one line. */
-const TRENDING = ["lumen-board", "critter-crate", "dig-drop", "picto-sums", "still-bug"];
+const TRENDING = ["coil-clash", "lumen-board", "critter-crate", "dig-drop", "pipe-bloom"];
 
 function Preview({ slug }: { slug: string }) {
   const P = PREVIEWS[slug];

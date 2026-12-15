@@ -81,6 +81,62 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free number puzzle"
     }
   },
+  sunpane: {
+    slug: "sunpane",
+    name: "Sunpane",
+    heading: "Sunpane: the endless stained glass block puzzle",
+    title: "Sunpane: Endless Stained Glass Block Puzzle",
+    description: "Play Sunpane free in your browser. Drag pieces of stained glass into an 8 by 8 window. Fill a whole row or column and it bursts into light and shards, making room for more. Fill several lines at once or keep a streak going to multiply your points, up to ten times. Every few lines the sky behind the window changes, from first light through golden hour to the northern lights, and brings a Reglaze that swaps your pieces for three new ones. There is no timer and no last level: the run goes on until nothing fits. Your run and best score are saved on your device. Free, no download, no sign-up.",
+    short: "Set stained glass pieces into the window, fill rows and columns, and chase your best score through seven skies.",
+    summary: "Set stained glass pieces into the window, fill rows and columns, and chase your best score through seven skies.",
+    genre: [
+      "Puzzle",
+      "Block puzzle",
+      "Casual"
+    ],
+    keywords: [
+      "block puzzle",
+      "endless block puzzle",
+      "stained glass game",
+      "line clearing puzzle",
+      "high score puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/sunpane/index.html",
+    howTo: [
+      "Drag one of the three glass pieces into the window. Pieces can't be turned.",
+      "Fill a whole row or column and it bursts, leaving those panes empty again.",
+      "Fill two or more lines with one piece for far more points.",
+      "Keep a streak going: each piece that fills a line raises your multiplier. The three lights show how many pieces you have left before it goes out.",
+      "Reach a new sky to earn a Reglaze, which swaps your pieces for three new ones.",
+      "On a keyboard, press 1, 2 or 3 to pick up a piece, the arrow keys to move it and Enter to set it. R is Reglaze."
+    ],
+    faq: [
+      {
+        q: "Is Sunpane free?",
+        a: "Yes. Sunpane is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Does Sunpane ever end?",
+        a: "There is no last level and no timer. A run ends only when none of your pieces fit and you have no Reglaze left."
+      },
+      {
+        q: "Does Sunpane save my game?",
+        a: "Yes. The window, your pieces, your score and your best score are saved in your browser, so you can close the page and carry on later."
+      },
+      {
+        q: "Can I turn the sound off?",
+        a: "Yes. Music and Sound have their own buttons under the window, and the game remembers your choice."
+      }
+    ],
+    share: {
+      alt: "Sunpane: the endless stained glass block puzzle",
+      title: "Sunpane",
+      subtitle: "Fill rows and columns with stained glass and let the light burst through.",
+      badge: "Free block puzzle"
+    }
+  },
   "brick-breach": {
     slug: "brick-breach",
     name: "Brick Breach",

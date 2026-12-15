@@ -41,6 +41,34 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What is the chance of getting a 4?", a: "Each new tile is a 2 nine times out of ten and a 4 the rest of the time. It lands on a random empty square." },
     ],
   },
+  sunpane: {
+    kind: "endless block puzzle",
+    intro: [
+      "Sunpane is an endless block puzzle played in a stained glass window. You get three pieces at a time and set them anywhere they fit on an 8 by 8 grid. A full row or column bursts into light and leaves room for the next pieces.",
+      "Nothing hurries you, but every piece matters. Early hands are dealt kindly, so there is always an order that fits all three. As the skies go by, larger and more awkward pieces turn up and the help fades, which makes each new sky harder to reach.",
+    ],
+    features: [
+      "Endless play with one goal: your best score",
+      "Streaks that multiply your points up to ten times",
+      "Seven painted skies, from first light to the northern lights",
+      "Lines that burst into beams of light and spinning shards of glass",
+      "Glass chimes that climb as your streak grows, over quiet music you can switch off",
+      "A preview of every line a piece would fill, before you let go",
+      "Seven glass colours, each with its own cut, so colour is never the only clue",
+      "Touch, mouse and keyboard controls, with your run saved",
+    ],
+    tips: [
+      "Look at all three pieces before you set the first one, and plan the order.",
+      "Keep room for a 3 by 3 block. It is the piece that ends most runs.",
+      "Avoid single empty panes. They are hard to fill and spoil both a row and a column.",
+      "With a streak alive, spread your full lines out: one every second or third piece keeps the multiplier growing.",
+      "Save a Reglaze for when nothing fits. You can hold up to three.",
+    ],
+    faq: [
+      { q: "How is the score counted in Sunpane?", a: "Each pane you set is worth 1 point. One line is worth 10, two at once 30, three 60 and four 100, all multiplied by your streak. A line of a single colour adds 50 before the multiplier, and emptying the whole window adds 300." },
+      { q: "How does the streak work?", a: "Every piece that fills a line raises the streak by one. Three pieces in a row without a full line put it out." },
+    ],
+  },
   "dig-drop": {
     kind: "physics puzzle",
     intro: [

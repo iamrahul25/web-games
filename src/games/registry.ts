@@ -462,6 +462,16 @@ export const GAMES: GameEntry[] = [
     accent: "from-amber-300 via-rose-500 to-indigo-600",
   },
   {
+    slug: "sunpane",
+    title: "Sunpane",
+    tagline: "Fill a line. Let the light in.",
+    description:
+      "An endless stained glass block puzzle. Drag glass pieces into an 8 by 8 window and fill a row or column to burst it into light and shards. Streaks multiply your score, and the sky behind the window moves from first light to the northern lights. No timer: the run goes on as long as you can make room.",
+    tags: ["Puzzle", "Block", "Relaxing"],
+    status: "live",
+    accent: "from-amber-300 via-rose-500 to-violet-600",
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",
