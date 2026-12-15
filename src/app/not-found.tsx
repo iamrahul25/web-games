@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ThemeToggle from "@/components/ThemeToggle";
+import SettingsButton from "@/components/settings/SettingsButton";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 // while visitors get pointed to the games.
 export default function NotFound() {
   return (
-    <main className="relative grid min-h-dvh place-items-center bg-(--s-bg) px-5 text-center text-(--s-text)">
-      <ThemeToggle className="absolute top-4 right-4 h-10 w-10 rounded-[10px] border border-(--s-line) text-(--s-text) transition hover:bg-(--s-surface)" />
+    <main className="ui-zoom ui-page relative grid place-items-center bg-(--s-bg) px-5 text-center text-(--s-text)">
+      <SettingsButton className="grid place-items-center absolute top-4 right-4 h-10 w-10 rounded-[10px] border border-(--s-line) text-(--s-text) transition hover:bg-(--s-surface)" />
       <div className="max-w-md">
         <p className="font-display text-7xl font-bold text-(--s-accent)">404</p>
         <h1 className="font-display mt-4 text-3xl font-bold">This page doesn&apos;t exist</h1>

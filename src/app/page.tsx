@@ -1,10 +1,10 @@
-import { Figtree } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import HomeView from "@/components/home/HomeView";
 import { gamePath } from "@/games/links";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 export default function Home() {
   const liveGames = GAMES.filter((g) => g.status === "live");
@@ -64,7 +64,7 @@ export default function Home() {
   };
 
   return (
-    <HomeView fontClass={figtree.className}>
+    <HomeView fontClass={jakarta.className}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </HomeView>
   );

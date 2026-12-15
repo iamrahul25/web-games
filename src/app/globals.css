@@ -63,6 +63,24 @@ body {
   }
 }
 
+/*
+ * The website size picked in Settings (src/lib/ui-size.ts): --ui zooms everything on a page together. Viewport units
+ * grow with the zoom, so inside these pages divide them by --ui. Games are left out: they already fit the screen.
+ */
+:root { --ui: 1; }
+html[data-size="small"] { --ui: 0.9; }
+html[data-size="large"] { --ui: 1.1; }
+html[data-size="xlarge"] { --ui: 1.2; }
+.oo, .home, .ui-zoom { zoom: var(--ui); }
+.home, .ui-page { min-height: calc(100dvh / var(--ui)); }
+
+/* Extra large on a small laptop: the guide pages' one-row header closes its gaps to keep fitting. */
+@media (min-width: 1280px) and (max-width: 1440px) {
+  html[data-size="xlarge"] .home-header { column-gap: 14px; }
+  html[data-size="xlarge"] .home-header > nav { column-gap: 14px; }
+  html[data-size="xlarge"] .home-header .home-field { width: 170px; }
+}
+
 /* One thin page scrollbar (its colours follow the theme, below). */
 html {
   scrollbar-width: thin;

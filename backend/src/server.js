@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { config, configProblems } from "./config.js";
+import { resummarize } from "./jobs/resummarize.js";
 import { scheduleRollups } from "./jobs/rollup.js";
 
 const problems = configProblems();
@@ -18,4 +19,7 @@ try {
 }
 
 scheduleRollups();
+resummarize()
+  .then((n) => n && console.log(`Refreshed the leaderboard numbers of ${n} profiles`))
+  .catch((error) => console.error("Refreshing profiles failed:", error));
 createApp().listen(config.port, () => console.log(`Backend ready on http://localhost:${config.port}`));

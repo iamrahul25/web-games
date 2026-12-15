@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import ProfileButton from "@/components/player/ProfileButton";
-import ThemeToggle from "@/components/ThemeToggle";
+import SettingsButton from "@/components/settings/SettingsButton";
 import FullscreenToggle from "@/components/FullscreenToggle";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { playPath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
+import { showInContinue } from "@/lib/home-lists";
 import { SITE } from "@/lib/site";
 
 const RECENT_KEY = "oolo:recent";
@@ -18,6 +19,7 @@ export function rememberGame(slug: string) {
   try {
     localStorage.setItem(RECENT_KEY, slug);
   } catch {}
+  showInContinue(slug);
 }
 export { RECENT_KEY };
 
@@ -31,7 +33,7 @@ function SearchIcon({ size = 18 }: { size?: number }) {
 }
 
 /**
- * The site's main header: logo, section links, theme / full screen / install, search, profile and Play Random.
+ * The site's main header: logo, section links, settings / full screen / install, search, profile and Play Random.
  * The home page passes its own search state; on other pages a search takes the player to the home page's results.
  */
 export default function HomeHeader({
@@ -126,7 +128,7 @@ export default function HomeHeader({
 
         {/* Settings-type buttons sit together in one quiet group, apart from the actions. */}
         <div className="home-tools flex items-center">
-          <ThemeToggle size={19} className={ICON} />
+          <SettingsButton size={19} className={ICON} />
           <FullscreenToggle size={19} className={ICON} />
           <InstallAppButton size={19} labelClassName="sr-only" className={`${ICON} hidden! sm:grid!`} />
         </div>

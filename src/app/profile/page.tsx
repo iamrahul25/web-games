@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Figtree } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import Shell from "@/components/home/Shell";
 import ProfileView from "@/components/player/ProfileView";
-import HomeHeader from "@/components/home/HomeHeader";
 
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: "Your profile",
@@ -15,9 +15,8 @@ export const metadata: Metadata = {
 
 export default function ProfilePage() {
   return (
-    <div className={`home ${figtree.className} min-h-dvh`}>
-      <HomeHeader />
+    <Shell fontClass={jakarta.className} page="profile">
       <ProfileView />
-    </div>
+    </Shell>
   );
 }

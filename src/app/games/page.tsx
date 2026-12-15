@@ -4,8 +4,9 @@ import Breadcrumbs, { breadcrumbLd, type Crumb } from "@/components/Breadcrumbs"
 import GameTiles from "@/components/GameTiles";
 import HomeHeader from "@/components/home/HomeHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { groupedGames } from "@/games/groups";
 import { gamePath } from "@/games/links";
-import { LIVE_GAMES, type GameEntry } from "@/games/registry";
+import { LIVE_GAMES } from "@/games/registry";
 import { OG_SIZE } from "@/lib/og";
 import { SITE } from "@/lib/site";
 
@@ -26,25 +27,6 @@ const CRUMBS: Crumb[] = [
   { name: "Home", href: "/" },
   { name: "Games", href: "/games" },
 ];
-
-/** Each game is listed once, in the first group whose tags it carries; the last group takes the rest. */
-const GROUPS: { heading: string; text: string; tags?: string[] }[] = [
-  { heading: "Arcade and action games", text: "Quick reactions, high scores and one more try.", tags: ["Arcade"] },
-  { heading: "Physics puzzle games", text: "Dig, draw and pour, then let gravity do the rest.", tags: ["Physics"] },
-  { heading: "Word, number and sorting puzzles", text: "Maths brain teasers, word finding, merging and sorting.", tags: ["Numbers", "Math", "Words", "Sorting", "Match 3"] },
-  { heading: "Logic puzzle games", text: "No guessing: work out the one answer that fits.", tags: ["Logic"] },
-  { heading: "Relaxing and observation games", text: "Slow down, look closely and unwind.", tags: ["Relaxing", "Observation", "Cute"] },
-  { heading: "More brain games", text: "Puzzles and tests that are a category of their own." },
-];
-
-function grouped() {
-  let left: GameEntry[] = LIVE_GAMES;
-  return GROUPS.map((group) => {
-    const games = group.tags ? left.filter((g) => g.tags.some((t) => group.tags!.includes(t))) : left;
-    left = left.filter((g) => !games.includes(g));
-    return { ...group, games };
-  }).filter((g) => g.games.length > 0);
-}
 
 export default function AllGamesPage() {
   const jsonLd = {
@@ -69,7 +51,7 @@ export default function AllGamesPage() {
   };
 
   return (
-    <div className={`home ${figtree.className} min-h-dvh`}>
+    <div className={`home ${figtree.className}`}>
       <HomeHeader />
       <main className="px-4 pt-4 pb-16 sm:px-8">
         <div className="mx-auto max-w-5xl">
@@ -80,7 +62,7 @@ export default function AllGamesPage() {
             works, then press Play.
           </p>
 
-          {grouped().map((group) => (
+          {groupedGames().map((group) => (
             <section key={group.heading} className="mt-10">
               <h2 className="text-[26px] font-bold">{group.heading}</h2>
               <p className="home-sub mt-1 mb-4">{group.text}</p>

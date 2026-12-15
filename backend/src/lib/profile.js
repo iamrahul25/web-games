@@ -116,42 +116,73 @@ export function streaks(days, now = Date.now()) {
   return { current, best, lastDay: prev };
 }
 
-/** The numbers the leaderboards sort by. */
+/** Midnight UTC of the day `now` falls in. */
+export const dayStart = (now = Date.now()) => new Date(now).setUTCHours(0, 0, 0, 0);
+
+/** Raise this when summarize() changes: the server then refreshes every stored profile once (jobs/resummarize.js). */
+export const SUMMARY_VERSION = 2;
+
+/** One number that sorts a game's board by stars, then by levels cleared. */
+export const boardValue = (stars, clears) => stars * 1000 + clears;
+export const splitBoardValue = (v) => ({ stars: Math.floor(v / 1000), clears: v % 1000 });
+
+/** The numbers the leaderboards sort by. A level counts in the day, week and month it was first cleared. */
 export function summarize(profile, now = Date.now()) {
-  const week = weekStart(now);
-  const month = monthStart(now);
-  let points = 0;
-  let clears = 0;
-  let stars = 0;
-  let weekPts = 0;
-  let monthPts = 0;
+  const tally = () => ({ pts: 0, clears: 0, stars: 0 });
+  const from = { day: dayStart(now), week: weekStart(now), month: monthStart(now), all: -1 };
+  const total = { day: tally(), week: tally(), month: tally(), all: tally() };
   const boards = [];
   for (const [slug, game] of Object.entries(profile.games)) {
-    let gameStars = 0;
-    let gameClears = 0;
+    const mine = { day: tally(), week: tally(), month: tally(), all: tally() };
+    const days = {};
     for (const [s, , , at] of Object.values(game.l ?? {})) {
-      const p = levelPoints(s);
-      points += p;
-      gameClears++;
-      gameStars += s;
-      if (at >= week) weekPts += p;
-      if (at >= month) monthPts += p;
+      if (at) days[dayOf(at)] = 1;
+      for (const period of Object.keys(from)) {
+        if (at < from[period]) continue;
+        for (const t of [total[period], mine[period]]) {
+          t.pts += levelPoints(s);
+          t.clears++;
+          t.stars += s;
+        }
+      }
     }
-    clears += gameClears;
-    stars += gameStars;
-    if (gameClears) boards.push({ g: slug, v: gameStars * 1000 + gameClears, c: gameClears, s: gameStars });
+    const { all } = mine;
+    if (all.clears) {
+      const run = streaks(days, now);
+      boards.push({
+        g: slug,
+        v: boardValue(all.stars, all.clears),
+        c: all.clears,
+        s: all.stars,
+        dv: boardValue(mine.day.stars, mine.day.clears),
+        wv: boardValue(mine.week.stars, mine.week.clears),
+        mv: boardValue(mine.month.stars, mine.month.clears),
+        k: run.current,
+        kb: run.best,
+        kd: run.lastDay ?? "",
+      });
+    }
     // A level game's Endless record is shown on the profile but not ranked: its board sorts by stars.
     else if (game.best && !LEVELS[slug]) boards.push({ g: slug, v: game.best, c: 0, s: 0 });
   }
   const { current, best, lastDay } = streaks(profile.days, now);
   return {
-    points,
-    clears,
-    stars,
-    weekKey: week,
-    weekPts,
-    monthKey: month,
-    monthPts,
+    sv: SUMMARY_VERSION,
+    points: total.all.pts,
+    clears: total.all.clears,
+    stars: total.all.stars,
+    dayKey: from.day,
+    dayPts: total.day.pts,
+    dayClears: total.day.clears,
+    dayStars: total.day.stars,
+    weekKey: from.week,
+    weekPts: total.week.pts,
+    weekClears: total.week.clears,
+    weekStars: total.week.stars,
+    monthKey: from.month,
+    monthPts: total.month.pts,
+    monthClears: total.month.clears,
+    monthStars: total.month.stars,
     streak: current,
     streakDay: lastDay ?? "",
     bestStreak: best,

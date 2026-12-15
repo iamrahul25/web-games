@@ -119,9 +119,18 @@ export function startAccount() {
   subscribeProfile(scheduleSync);
   addEventListener("pagehide", flushOnLeave);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flushOnLeave());
-  call<{ user: User }>("/api/auth/me")
-    .then(({ user }) => connect(user))
-    .catch((e) => set((e as { status?: number }).status === 401 ? { status: "signed-out" } : { status: "unavailable" }));
+  checkAccount();
+}
+
+/** Asks the server who is signed in. Also the "Try again" after it couldn't be reached. */
+export async function checkAccount() {
+  if (!API) return;
+  try {
+    const { user } = await call<{ user: User }>("/api/auth/me");
+    await connect(user);
+  } catch (e) {
+    set((e as { status?: number }).status === 401 ? { status: "signed-out" } : { status: "unavailable" });
+  }
 }
 
 /** The Google button's credential: signs in, then merges this browser's progress into the account. */
@@ -148,16 +157,24 @@ export async function signOut() {
 
 // ---- Leaderboards -----------------------------------------------------------------------------------------------
 
-export type BoardId = "week" | "month" | "all" | "streak" | "game";
+/** The boards that exist for all games together and for each game. */
+export type Period = "today" | "week" | "month" | "all" | "streak";
+/** "game" is one game's all-time board: the name older pages use for it. */
+export type BoardId = Period | "game";
 export interface BoardRow {
   /** The player's profile id: their page is /player/<id>. */
   id: string;
   rank: number;
   name: string;
+  /** Points, days in a row, or a game's sort value (stars then levels, or its best score). */
   value: number;
+  /** Levels and stars in the board's period; this week's on the streak boards. */
   clears: number;
   stars: number;
+  streak: number;
   bestStreak: number;
+  /** The game the player has the most stars in. */
+  best: string | null;
   you: boolean;
 }
 export interface Board {
@@ -166,12 +183,34 @@ export interface Board {
   total: number;
   rows: BoardRow[];
   you: BoardRow | null;
+  /** The player to overtake. */
+  next: { name: string; value: number } | null;
+  /** Where the signed-in player stands in each period (null: not on that board). */
+  ranks: Partial<Record<Period, { rank: number; value: number; stars?: number } | null>>;
+}
+/** Every game's top three on one board, keyed by slug. Games nobody is on yet are left out. */
+export interface Overview {
+  board: Period;
+  games: Record<string, { total: number; top: MiniRow[]; you: { rank: number; value: number; stars?: number } | null }>;
+}
+export interface MiniRow {
+  id: string;
+  rank: number;
+  name: string;
+  value: number;
+  stars?: number;
+  you: boolean;
 }
 
 export function fetchBoard(board: BoardId, game?: string): Promise<Board> {
   if (!API) return Promise.reject(new Error("Leaderboards are not available here yet."));
   const q = new URLSearchParams({ board, limit: "100", ...(game ? { game } : {}) });
   return call<Board>(`/api/leaderboard?${q}`);
+}
+
+export function fetchOverview(board: Period): Promise<Overview> {
+  if (!API) return Promise.reject(new Error("Leaderboards are not available here yet."));
+  return call<Overview>(`/api/leaderboard/overview?board=${board}`);
 }
 
 // ---- Other players' profiles ------------------------------------------------------------------------------------

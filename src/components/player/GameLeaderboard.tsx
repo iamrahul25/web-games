@@ -2,48 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { freezeGame, gameFrame } from "@/components/game/freeze";
 import { fetchBoard, type Board, type BoardRow } from "@/lib/player/account";
 import { colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
 import { useAccount } from "@/lib/player/hooks";
 import GoogleSignIn from "./GoogleSignIn";
 
 const SHOWN = 10;
-
-/**
- * Freezes a standalone game in its frame while the popup covers it, and returns the way to carry on. Its animation
- * frames are held back, which stops the action games (they all cap the time step, so nothing jumps afterwards), and
- * it is told its tab is hidden, which many games answer by pausing their timers and sound.
- */
-function freezeGame(frame: HTMLIFrameElement | null): () => void {
-  try {
-    const win = frame?.contentWindow;
-    const doc = frame?.contentDocument;
-    if (!win || !doc) return () => {};
-    const request = win.requestAnimationFrame;
-    const cancel = win.cancelAnimationFrame;
-    const held = new Map<number, FrameRequestCallback>();
-    // Ids far above the browser's own, so cancelling a held frame can't cancel a real one.
-    let id = 1e9;
-    win.requestAnimationFrame = (cb) => {
-      held.set(++id, cb);
-      return id;
-    };
-    win.cancelAnimationFrame = (n) => {
-      if (!held.delete(n)) cancel.call(win, n);
-    };
-    Object.defineProperty(doc, "hidden", { configurable: true, get: () => true });
-    doc.dispatchEvent(new Event("visibilitychange"));
-    return () => {
-      win.requestAnimationFrame = request;
-      win.cancelAnimationFrame = cancel;
-      held.forEach((cb) => request.call(win, cb));
-      delete (doc as { hidden?: boolean }).hidden;
-      doc.dispatchEvent(new Event("visibilitychange"));
-    };
-  } catch {
-    return () => {}; // not ours
-  }
-}
 
 /** The "Leaderboard" button in the game bar: this game's board in a popup, so the player never leaves the game. */
 export default function GameLeaderboard({ slug, name, className }: { slug: string; name: string; className: string }) {
@@ -67,7 +32,7 @@ export default function GameLeaderboard({ slug, name, className }: { slug: strin
     };
   }, [open, slug, key, account.status]);
 
-  const frame = () => button.current?.closest("main")?.querySelector<HTMLIFrameElement>('iframe[title$=" game"]') ?? null;
+  const frame = () => gameFrame(button.current);
 
   const show = () => {
     setOpen(true);
@@ -178,7 +143,7 @@ export default function GameLeaderboard({ slug, name, className }: { slug: strin
 }
 
 function Entry({ row, slug }: { row: BoardRow; slug: string }) {
-  const v = valueOf("game", slug, row);
+  const v = valueOf(slug, row);
   return (
     <li className={`flex items-center gap-3 rounded-xl px-3 py-2 ring-1 ${row.you ? "bg-(--s-surface) ring-[#1072ED]" : "ring-(--s-line)"}`}>
       <span className="w-6 flex-none text-center text-[14px] font-bold tabular-nums">{row.rank}</span>

@@ -170,3 +170,74 @@ test("only games without levels rank by best score", async () => {
   const { boards } = rank({ games: { "knife-toss": { best: 39000 }, "snake-fill": { best: 1500 } }, days: {} });
   assert.deepEqual(boards, [{ g: "snake-fill", v: 1500, c: 0, s: 0 }]);
 });
+
+const DAY = 86_400_000;
+
+test("every period has a board for all games and for each game", async () => {
+  await Profile.deleteMany({});
+  const eve = await makeUser(10, "Eve Moss");
+  const fay = await makeUser(11, "Fay Reed");
+  const old = now - 70 * DAY;
+  // Eve has more stars overall, Fay more today.
+  await put(cookieFor(eve), { games: { trail: { l: { 1: [3, 0, 0, old], 2: [3, 0, 0, old + DAY], 3: [1, 0, 0, now] } }, mowbot: { l: { 1: [2, 0, 0, old] } } }, days: { [today]: 1 } });
+  await put(cookieFor(fay), { games: { trail: { l: { 1: [3, 0, 0, now] } }, stardrop: { best: 700 } }, days: { [today]: 1 } });
+
+  const names = (b) => b.rows.map((r) => [r.name, r.value, r.clears, r.stars]);
+  assert.deepEqual(names(await board("board=today")), [["Fay R.", 125, 1, 3], ["Eve M.", 75, 1, 1]]);
+  assert.deepEqual(names(await board("board=all")), [["Eve M.", 425, 4, 9], ["Fay R.", 125, 1, 3]]);
+
+  const day = await board("board=today&game=trail", cookieFor(eve));
+  assert.deepEqual(day.rows.map((r) => [r.rank, r.name, r.stars, r.clears, r.best]), [[1, "Fay R.", 3, 1, "trail"], [2, "Eve M.", 1, 1, "trail"]]);
+  assert.equal(day.game, "trail");
+  assert.equal(day.you.rank, 2);
+  assert.equal(day.next.name, "Fay R.");
+  assert.deepEqual([day.ranks.today.rank, day.ranks.today.stars, day.ranks.all.rank, day.ranks.all.stars], [2, 1, 1, 7]);
+
+  const all = await board("board=all&game=trail");
+  assert.deepEqual(all.rows.map((r) => [r.name, r.stars, r.clears]), [["Eve M.", 7, 3], ["Fay R.", 3, 1]]);
+  assert.deepEqual(all.rows, (await board("board=game&game=trail")).rows, "the old address still works");
+
+  const streak = await board("board=streak&game=trail", cookieFor(eve));
+  assert.equal(streak.rows.length, 2);
+  assert.deepEqual([streak.you.value, streak.you.bestStreak, streak.you.stars], [1, 2, 1], "a lapsed run is the best, not the current one");
+
+  const endless = await board("board=today&game=stardrop");
+  assert.deepEqual([endless.period, endless.rows[0].value], ["all", 700], "a game without levels has one board");
+  assert.equal((await board("board=month&game=mowbot")).total, 0);
+  assert.equal((await fetch(`${base}/api/leaderboard?board=nope&game=trail`)).status, 400);
+});
+
+test("the overview has the top three of every game and the player's own place", async () => {
+  for (let i = 0; i < 3; i++) await put(cookieFor(await makeUser(20 + i, `Player${i} Z`)), { games: { trail: { l: { 1: [2, 0, 0, now], 2: [2, 0, 0, now - 70 * DAY] } } } });
+  const eve = await User.findOne({ googleId: "g-10" });
+  const get = (b, cookie) => fetch(`${base}/api/leaderboard/overview?board=${b}`, { headers: cookie ? { Cookie: cookie } : {} }).then((r) => r.json());
+
+  const day = await get("today", cookieFor(eve));
+  assert.equal(day.games.trail.total, 5);
+  assert.deepEqual(day.games.trail.top.map((r) => [r.rank, r.name, r.stars]), [[1, "Fay R.", 3], [2, "Player0 Z.", 2], [2, "Player1 Z.", 2]]);
+  assert.deepEqual([day.games.trail.you.rank, day.games.trail.you.stars], [5, 1]);
+  assert.equal(day.games.mowbot, undefined, "nobody cleared a new level there today");
+  assert.equal(day.games.stardrop.top[0].value, 700);
+
+  const all = await get("all", cookieFor(eve));
+  assert.equal(all.games.trail.you.rank, 1);
+  assert.equal(all.games.mowbot.top[0].you, true);
+  assert.equal((await get("streak")).games.trail.top[0].value, 1);
+  assert.equal((await get("all")).games.trail.you, null);
+  assert.equal((await fetch(`${base}/api/leaderboard/overview?board=game`)).status, 400);
+
+  await Profile.updateMany({ display: /^Player/ }, { hidden: true });
+  assert.equal((await get("today")).games.trail.total, 2, "hidden players are on no board");
+});
+
+test("profiles saved by an older version get the new numbers at start-up", async () => {
+  const { resummarize } = await import("../src/jobs/resummarize.js");
+  assert.equal(await resummarize(), 0);
+  const before = await Profile.findOne({ display: "Fay R." }).lean();
+  await Profile.collection.updateOne({ _id: before._id }, { $unset: { sv: 1, dayKey: 1, dayPts: 1 }, $set: { boards: [{ g: "trail", v: 3001, c: 1, s: 3 }] } });
+  assert.equal((await board("board=today&game=trail")).total, 1);
+  assert.equal(await resummarize(), 1);
+  assert.equal((await board("board=today&game=trail")).total, 2);
+  const after = await Profile.findOne({ _id: before._id }).lean();
+  assert.deepEqual(after, before, "nothing else changes, not even when it was last synced");
+});

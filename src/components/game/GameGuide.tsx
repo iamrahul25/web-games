@@ -7,6 +7,7 @@ import { gamePath, playPath, popularGames, relatedGames } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
 import { LIVE_GAMES } from "@/games/registry";
 import { GAME_SEO } from "@/games/seo";
+import BoardLink from "./BoardLink";
 import { fullFaq, gameCrumbs } from "./gameJsonLd";
 
 const H2 = "mt-12 scroll-mt-28 xl:scroll-mt-20 text-[26px] leading-tight font-bold";
@@ -91,6 +92,7 @@ export default function GameGuide({ slug }: { slug: string }) {
                 ))}
               </dl>
             )}
+            <BoardLink slug={slug} name={page.name} />
           </div>
         </div>
 
