@@ -7,7 +7,7 @@ import { PREVIEWS } from "@/components/home/previews";
 import HomeHeader, { RECENT_KEY } from "@/components/home/HomeHeader";
 import { InstallBanner } from "@/components/pwa/InstallAppButton";
 import { readResume } from "@/lib/resume";
-import { gamePath, playPath } from "@/games/links";
+import { playPath } from "@/games/links";
 import { GAMES, type GameEntry } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
@@ -192,7 +192,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
             {trending.map((g) => (
               <Link
                 key={g.slug}
-                href={gamePath(g.slug)}
+                href={playPath(g.slug)}
                 aria-label={g.title}
                 className="home-reveal home-shine group relative block aspect-[13/10] flex-[0_0_42%] snap-start overflow-hidden rounded-xl sm:flex-auto"
               >
@@ -345,7 +345,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 function GameCard({ g }: { g: GameEntry }) {
   return (
     <Link
-      href={gamePath(g.slug)}
+      href={playPath(g.slug)}
       className="home-card home-reveal home-gamecard group flex flex-col overflow-hidden rounded-xl border"
     >
       <div className="relative aspect-[13/10] overflow-hidden">
