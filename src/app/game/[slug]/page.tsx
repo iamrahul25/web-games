@@ -38,7 +38,7 @@ async function Guide({ params }: Pick<PageProps<"/game/[slug]">, "params">) {
 
 export default function Page({ params }: PageProps<"/game/[slug]">) {
   return (
-    <div className={`home ${figtree.className} pb-20 sm:pb-0`}>
+    <div className={`home ${figtree.className} min-h-dvh pb-20 sm:pb-0`}>
       <HomeHeader />
       <Suspense fallback={<main className="mx-auto min-h-dvh w-full max-w-[1120px] px-4 pt-6 sm:px-8" aria-busy />}>
         <Guide params={params} />

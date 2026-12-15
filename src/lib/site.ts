@@ -35,9 +35,6 @@ export const SITE = {
 };
 
 /** Questions shown on the home page and published as FAQPage structured data. Keep answers short and factual. */
-/** The home page answers this one with a list of links; search engines get the same games as text. */
-export const GAMES_QUESTION = "What games can I play?";
-
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "What is oolo.live?",
@@ -56,7 +53,7 @@ export const FAQ: { q: string; a: string }[] = [
     a: "No. The games run in any modern browser on mobile, tablet or desktop. Your level progress is saved on your device.",
   },
   {
-    q: GAMES_QUESTION,
+    q: "What games can I play?",
     a: `There are ${LIVE_GAMES.length} free games right now: ${LIVE_GAMES.map(
       (g) => `${g.title} (${g.tags.slice(0, 2).join(", ").toLowerCase()}${g.levels ? `, ${g.levels} levels` : ""})`,
     ).join("; ")}. More games are added regularly.`,

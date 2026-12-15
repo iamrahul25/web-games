@@ -23,7 +23,7 @@ export default function PlayPage({ slug, children }: { slug: string; children: R
       <main className="min-h-dvh">
         <h1 className="sr-only">{page.heading}</h1>
         {children}
-        <section aria-labelledby="more-heading" className="ui-zoom border-t border-(--s-line) bg-(--s-bg) px-5 py-10 text-(--s-text)">
+        <section aria-labelledby="more-heading" className="border-t border-(--s-line) bg-(--s-bg) px-5 py-10 text-(--s-text)">
           <div className="mx-auto max-w-2xl">
             <h2 id="more-heading" className="font-display text-2xl font-bold tracking-tight">
               More about {page.name}

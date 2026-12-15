@@ -1,315 +1,399 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { RECENT_KEY } from "@/components/home/HomeHeader";
-import { groupedGames } from "@/games/groups";
-import { playPath } from "@/games/links";
-import { LIVE_GAMES, type GameEntry } from "@/games/registry";
-import { hideFromContinue, useHiddenGames, useSavedGames } from "@/lib/home-lists";
-import { fmt } from "@/lib/player/board";
-import { useStats } from "@/lib/player/hooks";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import HeroHeadline from "@/components/home/HeroHeadline";
+import { PREVIEWS } from "@/components/home/previews";
+import HomeHeader, { RECENT_KEY } from "@/components/home/HomeHeader";
+import { InstallBanner } from "@/components/pwa/InstallAppButton";
 import { readResume } from "@/lib/resume";
-import { FAQ, GAMES_QUESTION, SITE } from "@/lib/site";
-import { CATEGORIES, inGroup, MOODS, NEW_GAMES, TOP_GAMES } from "./catalog";
-import { searchGames } from "./HomeTopBar";
-import { Chevron, Cross, GameCard, Icon, Scene, Solid } from "./parts";
-import Shell, { filterFrom, type Filter } from "./Shell";
+import { playPath } from "@/games/links";
+import { GAMES, type GameEntry } from "@/games/registry";
+import { FAQ, SITE } from "@/lib/site";
 
-type Sort = "rec" | "az" | "lv";
+
+/** Category chips: each matches games that carry any of its tags. */
+const CATEGORIES: { label: string; icon: string; tags: string[] }[] = [
+  { label: "Brain", icon: "/home/cat-1.png", tags: ["Brain"] },
+  { label: "Puzzle", icon: "/home/cat-2.png", tags: ["Puzzle"] },
+  { label: "Physics", icon: "/home/cat-3.png", tags: ["Physics"] },
+  { label: "Arcade", icon: "/home/cat-4.png", tags: ["Arcade", "Timing"] },
+  { label: "Numbers", icon: "/home/cat-5.png", tags: ["Numbers", "Math"] },
+  { label: "Logic", icon: "/home/cat-6.png", tags: ["Logic"] },
+  { label: "Cute", icon: "/home/cat-7.png", tags: ["Cute"] },
+  { label: "Relaxing", icon: "/home/cat-8.png", tags: ["Relaxing", "Satisfying", "Casual"] },
+];
+
+/** Hero art: four HD tiles laid out like the design's single hero picture. */
+const HERO_TILES = [
+  { src: "/home/tile-red-kart.webp", w: 480, h: 479, left: "3%", top: "28%", width: "28%", delay: "0s", depth: 22 },
+  { src: "/home/tile-blue-plus.webp", w: 480, h: 439, left: "33%", top: "3%", width: "25%", delay: "-1.2s", depth: 12 },
+  { src: "/home/tile-green-character.webp", w: 480, h: 492, left: "70%", top: "5%", width: "23%", delay: "-2.4s", depth: 16 },
+  { src: "/home/tile-yellow-kid.webp", w: 480, h: 440, left: "46%", top: "44%", width: "26%", delay: "-3.6s", depth: 28 },
+];
 
 const noopSubscribe = () => () => {};
-function readRecent() {
-  try {
-    return localStorage.getItem(RECENT_KEY);
-  } catch {
-    return null;
-  }
-}
 
-const motion = (): ScrollBehavior => (matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
-const scrollToId = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: motion(), block: "start" });
-
-export default function HomeView({ fontClass, children }: { fontClass: string; children?: React.ReactNode }) {
-  const [filter, setFilter] = useState<Filter | null>(null);
-  const [sort, setSort] = useState<Sort>("rec");
-  const saved = useSavedGames();
-  const hidden = useHiddenGames();
-  const { stats } = useStats();
-  const recentSlug = useSyncExternalStore(noopSubscribe, readRecent, () => null);
-
-  // Games the player has opened or played, latest first.
-  const played = useMemo(() => {
-    const slugs = new Set([...(recentSlug ? [recentSlug] : []), ...(stats?.games.map((g) => g.slug) ?? [])]);
-    return [...slugs].map((s) => LIVE_GAMES.find((g) => g.slug === s)).filter((g): g is GameEntry => !!g);
-  }, [recentSlug, stats]);
-  const unfinished = played.filter((g) => !hidden.has(g.slug)).slice(0, 8);
-
-  // A search or menu choice made on another page arrives in the address (browseHref).
-  useEffect(() => {
-    const wanted = filterFrom(location.search);
-    if (!wanted) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL once on arrival
-    setFilter(wanted);
-    history.replaceState(null, "", "/#games");
-    requestAnimationFrame(() => document.getElementById("games")?.scrollIntoView({ block: "start" }));
-  }, []);
-
-  /** Click handler for a link to the grid: narrows it, then glides there. */
-  const open = (next: Filter | null) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    setFilter(next);
-    requestAnimationFrame(() => scrollToId("games"));
-  };
-  /** Click handler for a link to another section of this page. */
-  const jump = (id: string) => (e: React.MouseEvent) => {
-    e.preventDefault();
-    requestAnimationFrame(() => scrollToId(id));
-  };
-  const toTop = (e: React.MouseEvent) => {
-    e.preventDefault();
-    scrollTo({ top: 0, behavior: motion() });
-  };
-
-  let title = "All games";
-  let empty = "";
-  let list = LIVE_GAMES;
-  if (filter?.kind === "mood" || filter?.kind === "category") {
-    const group = (filter.kind === "mood" ? MOODS : CATEGORIES).find((g) => g.id === filter.id)!;
-    title = group.name;
-    list = LIVE_GAMES.filter((g) => inGroup(g, group));
-  } else if (filter?.kind === "saved") {
-    title = "Saved games";
-    empty = "No saved games yet. Tap the heart on any game to keep it here.";
-    list = LIVE_GAMES.filter((g) => saved.has(g.slug));
-  } else if (filter?.kind === "new") {
-    title = "New games";
-    list = NEW_GAMES;
-  } else if (filter?.kind === "recent") {
-    title = "Recently played";
-    empty = "Games you play will show up here.";
-    list = played;
-  } else if (filter?.kind === "search") {
-    title = `Results for “${filter.query}”`;
-    empty = "No game matches that yet. Try Puzzle, Logic or Relaxing.";
-    list = searchGames(filter.query);
-  }
-  if (sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
-  if (sort === "lv") list = [...list].sort((a, b) => (b.levels ?? 0) - (a.levels ?? 0));
-
+/** A game's card art. Every box that holds it has the scene's own 13:10 shape, so it fills the box edge to edge. */
+function CardArt({ slug }: { slug: string }) {
   return (
-    <Shell
-      fontClass={fontClass}
-      home={{
-        filter,
-        browse: open,
-        jump,
-        search: (query) => {
-          setFilter({ kind: "search", query });
-          requestAnimationFrame(() => scrollToId("games"));
-        },
-        recent: unfinished.length ? jump("continue") : open({ kind: "recent" }),
-        toTop,
-      }}
-      after={children}
-    >
-      <section className="intro" aria-labelledby="oo-h1">
-        <span className="i-dots" aria-hidden>
-          <i />
-          <i />
-          <i />
-          <i />
-        </span>
-        <h1 id="oo-h1">
-          <span className="sr">50+ free games. Play in one click.</span>
-          <span className="h1v" aria-hidden>
-            <span className="w w1">
-              <b className="pop">
-                <i>5</i>
-                <i>0</i>
-                <i>+</i>
-              </b>{" "}
-              free games.
-            </span>{" "}
-            <span className="w w2">
-              Play in <mark>one click.</mark>
-            </span>
-          </span>
-        </h1>
-        <p className="i-sub">No downloads. No sign-up. Works on your phone, tablet and computer.</p>
-      </section>
-
-      <nav className="moods" id="categories" aria-label="Pick a mood">
-        {MOODS.map((m, i) => {
-          const on = filter?.kind === "mood" && filter.id === m.id;
-          return (
-            <a key={m.id} className={`mood md${i + 1} ${on ? "on" : ""}`} href="#games" aria-current={on ? "true" : undefined} onClick={open(on ? null : { kind: "mood", id: m.id })}>
-              <span className="art" aria-hidden>
-                <svg viewBox="0 0 24 24">
-                  <path d={m.path} fill="currentColor" fillRule="evenodd" />
-                </svg>
-              </span>
-              <span>{m.name}</span>
-            </a>
-          );
-        })}
-      </nav>
-
-      <section className="sec" id="trending" aria-labelledby="oo-top">
-        <div className="sec-h">
-          <h2 id="oo-top">Trending games</h2>
-        </div>
-        <div className="mosaic">
-          {TOP_GAMES.map(({ game, big, blurb }, i) => (
-            <Link
-              key={game.slug}
-              className={`mt ${big ?? ""}`}
-              href={playPath(game.slug)}
-              aria-label={`Trending number ${i + 1}: ${game.title}`}
-              style={big === "big big2" ? { background: "#B91C1C" } : undefined}
-            >
-              <Scene slug={game.slug} />
-              <span className="rk">#{i + 1}</span>
-              <span className="cap">
-                <span>
-                  <span className={big && "cap-n"}>{game.title}</span>
-                  {blurb && <span className="cap-d">{blurb}</span>}
-                </span>
-                {big && (
-                  <span className="cap-p">
-                    <Solid d="M7 4v16l13-8z" className="ic-s" />
-                    Play
-                  </span>
-                )}
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {unfinished.length > 0 && (
-        <section className="sec" id="continue" aria-labelledby="oo-cont">
-          <div className="sec-h">
-            <h2 id="oo-cont">Continue playing</h2>
-            <span className="sec-s">Pick up where you left off</span>
-          </div>
-          <div className="cpr">
-            {unfinished.map((g) => (
-              <ContinueCard key={g.slug} g={g} best={stats?.games.find((s) => s.slug === g.slug)?.best ?? 0} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section className="sec" id="games" aria-labelledby="oo-all">
-        <div className="allh">
-          <h2 id="oo-all">{title}</h2>
-          <span className="sec-s" role="status">
-            {list.length} {list.length === 1 ? "game" : "games"}
-          </span>
-          {filter && (
-            <button type="button" className="fchip" aria-label="Clear filter and show all games" onClick={() => setFilter(null)}>
-              Show all
-              <span>
-                <Cross />
-              </span>
-            </button>
-          )}
-          <label className="sort">
-            <span>Sort</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
-              <option value="rec">Recommended</option>
-              <option value="az">A to Z</option>
-              <option value="lv">Most levels</option>
-            </select>
-          </label>
-        </div>
-        <div className="grid">
-          {list.map((g) => (
-            <GameCard key={g.slug} g={g} saved={saved.has(g.slug)} />
-          ))}
-        </div>
-        {!list.length && <p className="none">{empty}</p>}
-      </section>
-
-      <section className="sec" id="about" aria-labelledby="oo-about">
-        <div className="sec-h">
-          <h2 id="oo-about">About {SITE.name}</h2>
-        </div>
-        <p className="about-p">{SITE.summary}</p>
-      </section>
-
-      <section className="sec" aria-labelledby="oo-faq">
-        <div className="sec-h">
-          <h2 id="oo-faq">Frequently asked questions</h2>
-        </div>
-        <div className="faq">
-          {FAQ.map((f) => (
-            <details key={f.q}>
-              <summary>
-                <h3>{f.q}</h3>
-                <Icon width={2.4}>
-                  <path d="M6 9l6 6 6-6" />
-                </Icon>
-              </summary>
-              {f.q === GAMES_QUESTION ? <GameList /> : <p>{f.a}</p>}
-            </details>
-          ))}
-        </div>
-      </section>
-    </Shell>
+    <span className="absolute inset-0 block transition duration-500 group-hover:scale-[1.06]">
+      <Preview slug={slug} />
+    </span>
   );
 }
 
-/** Every game by kind, as links. */
-const GameList = () => (
-  <div className="gl">
-    <p>There are {LIVE_GAMES.length} free games right now, and more are added regularly.</p>
-    {groupedGames().map(({ heading, games }) => (
-      <section key={heading}>
-        <h4>{heading}</h4>
-        <ul>
-          {games.map((g) => (
-            <li key={g.slug}>
-              <Link href={playPath(g.slug)}>{g.title}</Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
-  </div>
-);
+/** "Trending games": hand-picked, shown in this order on one line. */
+const TRENDING = ["lumen-board", "critter-crate", "dig-drop", "picto-sums", "still-bug"];
 
-/** A game in progress. Only ever rendered in the browser, where its saved progress can be read. */
-function ContinueCard({ g, best }: { g: GameEntry; best: number }) {
-  const at = g.levels ? readResume(g.slug, g.levels) : null;
-  const done = at && at.solved >= at.total;
-  const action = at && !done ? `Play level ${at.level}` : "Play again";
+function Preview({ slug }: { slug: string }) {
+  const P = PREVIEWS[slug];
+  return P ? <P /> : null;
+}
+
+/** Hero parallax: the tiles drift a little toward the pointer (mouse only). */
+function moveParallax(e: React.PointerEvent<HTMLElement>) {
+  if (e.pointerType !== "mouse") return;
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+  e.currentTarget.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+}
+function resetParallax(e: React.PointerEvent<HTMLElement>) {
+  e.currentTarget.style.setProperty("--mx", "0");
+  e.currentTarget.style.setProperty("--my", "0");
+}
+
+export default function HomeView({ fontClass, children }: { fontClass: string; children?: React.ReactNode }) {
+  const live = useMemo(() => GAMES.filter((g) => g.status === "live"), []);
+  const trending = useMemo(() => TRENDING.map((slug) => live.find((g) => g.slug === slug)).filter((g): g is GameEntry => !!g), [live]);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<string | null>(null);
+  const gamesRef = useRef<HTMLElement>(null);
+
+  const recentSlug = useSyncExternalStore(
+    noopSubscribe,
+    () => {
+      try {
+        return localStorage.getItem(RECENT_KEY);
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
+  const recent = live.find((g) => g.slug === recentSlug);
+  // Only ever computed in the browser: `recent` is null during server rendering.
+  const resume = useMemo(() => (recent?.levels ? readResume(recent.slug, recent.levels) : null), [recent]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const cat = CATEGORIES.find((c) => c.label === category);
+    return GAMES.filter((g) => {
+      if (cat && !g.tags.some((t) => cat.tags.includes(t))) return false;
+      if (!q) return true;
+      return [g.title, g.tagline, ...g.tags].some((s) => s.toLowerCase().includes(q));
+    });
+  }, [query, category]);
+
+  const showGames = () => gamesRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  // A search typed in the header of another page arrives as /?q=...#games.
+  useEffect(() => {
+    const q = new URLSearchParams(location.search).get("q");
+    if (!q) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL once on arrival
+    setQuery(q.slice(0, 60));
+    history.replaceState(null, "", "/#games");
+    requestAnimationFrame(() => gamesRef.current?.scrollIntoView({ block: "start" }));
+  }, []);
+
+  const pickCategory = (label: string) => {
+    setCategory((c) => (c === label ? null : label));
+    showGames();
+  };
+
   return (
-    <div className="cp">
-      <Link className="cp-m" href={playPath(g.slug)} aria-label={`Continue ${g.title}: ${action.toLowerCase()}`}>
-        <span className="cp-a">
-          <Scene slug={g.slug} />
-        </span>
-        <span className="cp-t">
-          <span className="cp-n">{g.title}</span>
-          <span className="cp-r">
-            <span className="cp-l">{done ? `All ${at.total} levels done` : at ? `Level ${at.level} of ${at.total}` : best ? `Best score ${fmt(best)}` : "Endless game"}</span>
-            <span className="cp-go">
-              {at && !done ? "Play" : "Play again"}
-              <Chevron className="ic-s" />
-            </span>
-          </span>
-          {at && (
-            <span className="cp-bar">
-              <i style={{ width: `${Math.round((at.solved / at.total) * 100)}%` }} />
-            </span>
+    <div className={`home ${fontClass} min-h-dvh`}>
+      <HomeHeader query={query} onQuery={setQuery} onSearch={showGames} />
+      {/* Phones have no room in the header, so the install offer is a dismissible banner instead. */}
+      <InstallBanner className="sm:hidden" />
+
+      <main>
+        <section
+          onPointerMove={moveParallax}
+          onPointerLeave={resetParallax}
+          className="home-hero relative grid overflow-hidden items-center gap-3 px-4 pt-7 pb-8 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-6 lg:px-[60px] lg:py-4">
+          <div className="flex flex-col gap-[18px]">
+            <HeroHeadline />
+            <p style={{ "--d": "620ms" } as React.CSSProperties} className="home-rise home-sub max-w-[30rem] text-base leading-snug sm:text-xl">
+              Play instantly in your browser. No downloads, no sign-up, just tap and play.
+            </p>
+            <div style={{ "--d": "740ms" } as React.CSSProperties} className="home-rise mt-1 flex flex-col gap-3.5 sm:mt-3 sm:flex-row sm:flex-wrap">
+              <button
+                type="button"
+                onClick={showGames}
+                className="home-press home-cta group relative inline-flex cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-[10px] bg-[#1072ED] px-6 py-[11px] text-[17px] font-semibold text-white hover:bg-[#0b63d4]"
+              >
+                Start Playing
+                <svg className="transition-transform duration-300 group-hover:translate-x-1" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+              <a
+                href="#categories"
+                className="home-outline home-press rounded-[10px] border-2 px-5 py-[9px] text-center text-[17px] font-semibold"
+              >
+                Browse Categories
+              </a>
+            </div>
+          </div>
+          <div aria-hidden className="relative order-first mx-auto aspect-[570/271] w-full max-w-[420px] md:order-none md:max-w-none">
+            <div className="home-glow" />
+            {HERO_TILES.map((t, i) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={t.src}
+                src={t.src}
+                alt=""
+                width={t.w}
+                height={t.h}
+                className="home-tile absolute h-auto"
+                style={{ left: t.left, top: t.top, width: t.width, "--i": i, "--fd": t.delay, "--depth": t.depth } as React.CSSProperties}
+              />
+            ))}
+          </div>
+        </section>
+
+        <nav
+          id="categories"
+          aria-label="Categories"
+          className="grid scroll-mt-4 grid-cols-4 gap-x-2 gap-y-[22px] px-4 pt-6 pb-2 text-center text-[15px] font-medium sm:px-8 sm:pt-7 lg:grid-cols-8 lg:px-[60px] lg:pt-4"
+        >
+          {CATEGORIES.map((c, i) => (
+            <button
+              style={{ "--d": `${200 + i * 60}ms` } as React.CSSProperties}
+              key={c.label}
+              type="button"
+              onClick={() => pickCategory(c.label)}
+              aria-pressed={category === c.label}
+              className="home-cat home-rise flex cursor-pointer flex-col items-center gap-2 rounded-xl py-1"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.icon} alt="" width={66} height={66} className="home-cat-icon h-[66px] w-[66px]" />
+              {c.label}
+            </button>
+          ))}
+        </nav>
+
+        <section id="trending" className="scroll-mt-4 px-4 pt-3.5 pb-4 sm:px-8 lg:px-[60px]">
+          <h2 className="home-reveal mb-3 text-[21px] font-bold">Trending games</h2>
+          {/* One line: a swipeable strip on phones, five equal columns from tablet up. */}
+          <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-3 sm:overflow-visible sm:px-0 lg:gap-[18px]">
+            {trending.map((g) => (
+              <Link
+                key={g.slug}
+                href={playPath(g.slug)}
+                aria-label={g.title}
+                className="home-reveal home-shine group relative block aspect-[13/10] flex-[0_0_42%] snap-start overflow-hidden rounded-xl sm:flex-auto"
+              >
+                <CardArt slug={g.slug} />
+                <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-black/75 lg:bottom-2 lg:left-2 lg:px-2.5 lg:py-1 lg:text-sm">
+                  {g.title}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {recent && (
+          <section aria-label="Continue playing" className="home-reveal px-4 pt-3 pb-5 sm:px-8 lg:px-[60px]">
+            <Link
+              href={playPath(recent.slug)}
+              className="home-card home-continue group flex items-center gap-4 rounded-2xl border p-3 pr-4 sm:gap-5 sm:p-3.5 sm:pr-5"
+            >
+              <span className="relative block aspect-[13/10] w-[96px] flex-none overflow-hidden rounded-xl sm:w-[124px]">
+                <CardArt slug={recent.slug} />
+                <span className="absolute inset-0 grid place-items-center bg-black/25 opacity-0 transition group-hover:opacity-100">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-white text-[#0B0B0F] shadow-lg">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                      <path d="M8 5.5v13l10.5-6.5z" />
+                    </svg>
+                  </span>
+                </span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="home-sub flex items-center gap-1.5 text-xs font-semibold tracking-[0.08em] uppercase">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M3 12a9 9 0 1 0 3-6.7" />
+                    <path d="M3 4v4.5h4.5" />
+                  </svg>
+                  Continue playing
+                </span>
+                <span className="mt-0.5 flex min-w-0 items-center gap-2.5">
+                  <span className="truncate text-lg font-bold sm:text-xl">{recent.title}</span>
+                  {resume && (
+                    <span className="home-level flex-none rounded-full px-2.5 py-0.5 text-[13px] font-bold">
+                      Level {resume.level}
+                      <span className="font-semibold opacity-70"> of {resume.total}</span>
+                    </span>
+                  )}
+                </span>
+                {resume ? (
+                  <span className="mt-1.5 flex items-center gap-3">
+                    <span className="home-chip relative block h-1.5 w-full max-w-[220px] overflow-hidden rounded-full" aria-hidden>
+                      <span className="absolute inset-y-0 left-0 rounded-full bg-[#1072ED]" style={{ width: `${Math.max(4, (resume.solved / resume.total) * 100)}%` }} />
+                    </span>
+                    <span className="home-sub flex-none text-[13px] font-medium whitespace-nowrap">
+                      {resume.solved} of {resume.total} solved
+                      {resume.stars > 0 && (
+                        <span className="hidden sm:inline">
+                          {" · "}
+                          <span className="text-[#E0A800]">★</span> {resume.stars}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                ) : (
+                  <span className="home-sub hidden truncate text-[15px] sm:block">{recent.tagline}</span>
+                )}
+              </span>
+              <span className="home-resume flex h-12 w-12 flex-none items-center justify-center gap-2 rounded-full bg-[#1072ED] font-semibold text-white sm:h-11 sm:w-auto sm:rounded-[10px] sm:px-5">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+                  <path d="M8 5.5v13l10.5-6.5z" />
+                </svg>
+                <span className="hidden sm:inline">{resume ? `Resume level ${resume.level}` : "Resume"}</span>
+              </span>
+            </Link>
+          </section>
+        )}
+
+        <section id="games" ref={gamesRef} className="home-line scroll-mt-4 border-t px-4 pt-8 pb-4 sm:px-8 lg:px-[60px]">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <h2 key={category ?? query} className="home-swap text-[26px] font-bold">
+              {category ? `${category} games` : query.trim() ? "Search results" : "All games"}
+            </h2>
+            <div className="flex items-center gap-3 text-sm">
+              <span className="home-sub">{filtered.filter((g) => g.status === "live").length} games</span>
+              {(category || query) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCategory(null);
+                    setQuery("");
+                  }}
+                  className="home-field cursor-pointer rounded-lg border px-3 py-1.5 font-semibold"
+                >
+                  Clear filter
+                </button>
+              )}
+            </div>
+          </div>
+          {filtered.length === 0 ? (
+            <p className="home-sub py-10 text-center text-lg">No games match “{query}”.</p>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 sm:gap-[18px] lg:grid-cols-4">
+              {filtered.map((g) => (g.status === "live" ? <GameCard key={g.slug} g={g} /> : <SoonCard key={g.slug} g={g} />))}
+            </div>
           )}
+        </section>
+
+        <section id="about" aria-labelledby="about-heading" className="scroll-mt-4 px-4 pt-14 pb-16 sm:px-8 lg:px-[60px]">
+          <h2 id="about-heading" className="home-reveal text-[26px] font-bold">
+            About {SITE.name}
+          </h2>
+          <p className="home-reveal home-sub mt-3 max-w-3xl text-lg">{SITE.summary}</p>
+
+          <h2 className="home-reveal mt-12 text-[26px] font-bold">Frequently asked questions</h2>
+          <div className="mt-5 grid gap-3 lg:grid-cols-2">
+            {FAQ.map((f) => (
+              <details key={f.q} className="home-card home-reveal home-faq group rounded-xl border p-5 transition hover:-translate-y-0.5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-semibold">
+                  <h3>{f.q}</h3>
+                  <span aria-hidden className="text-2xl leading-none text-[#1072ED] transition group-open:rotate-45">
+                    +
+                  </span>
+                </summary>
+                <p className="home-faq-a home-sub mt-3">{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+
+      <footer className="home-line home-sub border-t py-8 text-center text-sm">
+        © {SITE.name} · oolo.live · {SITE.tagline}
+        <nav className="mt-2 flex justify-center gap-4">
+          <a href="#about" className="hover:underline">
+            About
+          </a>
+          <Link href="/games" className="hover:underline">
+            All games
+          </Link>
+          <Link href="/privacy" className="hover:underline">
+            Privacy
+          </Link>
+          <Link href="/terms" className="hover:underline">
+            Terms
+          </Link>
+        </nav>
+      </footer>
+      {children}
+    </div>
+  );
+}
+
+function GameCard({ g }: { g: GameEntry }) {
+  return (
+    <Link
+      href={playPath(g.slug)}
+      className="home-card home-reveal home-gamecard group flex flex-col overflow-hidden rounded-xl border"
+    >
+      <div className="relative aspect-[13/10] overflow-hidden">
+        <CardArt slug={g.slug} />
+        <span aria-hidden className="home-play absolute right-2 bottom-2 grid h-9 w-9 place-items-center rounded-full bg-white text-[#0B0B0F] shadow-lg sm:right-3 sm:bottom-3 sm:h-11 sm:w-11">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
         </span>
-      </Link>
-      <button type="button" className="ib cp-x" aria-label={`Remove ${g.title} from Continue playing`} onClick={() => hideFromContinue(g.slug)}>
-        <Cross />
-      </button>
+      </div>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <h3 className="text-base font-bold sm:text-lg">{g.title}</h3>
+        <p className="home-sub mt-0.5 text-[13px] leading-snug sm:text-[15px]">{g.tagline}</p>
+        <div className="mt-2 flex flex-wrap gap-1.5 sm:mt-3">
+          {g.tags.map((t) => (
+            <span key={t} className="home-chip hidden rounded-full px-2.5 py-0.5 text-xs font-medium sm:inline">
+              {t}
+            </span>
+          ))}
+          {g.levels && <span className="rounded-full bg-[#FDD535] px-2.5 py-0.5 text-xs font-semibold text-[#0B0B0F]">{g.levels} levels</span>}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function SoonCard({ g }: { g: GameEntry }) {
+  return (
+    <div className="home-card home-reveal flex flex-col overflow-hidden rounded-xl border">
+      <div className="home-soon relative grid aspect-[13/10] place-items-center overflow-hidden">
+        <span className="home-soon-pill absolute top-3 left-3 rounded-full px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase">Coming soon</span>
+        {/* A wrapped present: a new game on its way. */}
+        <svg className="home-soon-gift" width="104" height="104" viewBox="0 0 64 64" fill="none" aria-hidden>
+          <g className="home-soon-lid">
+            <path d="M32 17c-3-7-13-9-14-3s9 6 14 3zM32 17c3-7 13-9 14-3s-9 6-14 3z" fill="#FDD535" stroke="#e0b400" strokeWidth="1.5" strokeLinejoin="round" />
+            <rect x="11" y="17" width="42" height="11" rx="3" fill="#1072ED" />
+            <rect x="28" y="17" width="8" height="11" fill="#FDD535" />
+          </g>
+          <rect x="14" y="28" width="36" height="24" rx="3" fill="#2F80ED" />
+          <rect x="14" y="28" width="36" height="4" fill="#0b5fd0" opacity=".45" />
+          <rect x="28" y="28" width="8" height="24" fill="#FDD535" />
+        </svg>
+        <svg className="home-soon-spark" style={{ left: "24%", top: "26%" }} width="14" height="14" viewBox="0 0 10 10" aria-hidden><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="#FDD535" /></svg>
+        <svg className="home-soon-spark" style={{ right: "23%", top: "34%", animationDelay: "-0.8s" }} width="11" height="11" viewBox="0 0 10 10" aria-hidden><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="#E53935" /></svg>
+        <svg className="home-soon-spark" style={{ left: "30%", bottom: "20%", animationDelay: "-1.5s" }} width="9" height="9" viewBox="0 0 10 10" aria-hidden><path d="M5 0l1.2 3.8L10 5 6.2 6.2 5 10 3.8 6.2 0 5l3.8-1.2z" fill="#2F80ED" /></svg>
+      </div>
+      <div className="p-3 sm:p-4">
+        <h3 className="text-base font-bold sm:text-lg">{g.title}</h3>
+        <p className="home-sub mt-0.5 text-[13px] leading-snug sm:text-[15px]">{g.tagline}</p>
+      </div>
     </div>
   );
 }

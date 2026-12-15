@@ -61,8 +61,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Applies the saved light/dark and website size choices before first paint (no saved choice: the device's theme, normal size). */
-const THEME_INIT = `try{var t=localStorage.getItem("oolo:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var z=localStorage.getItem("oolo:size");if(z==="small"||z==="large"||z==="xlarge")document.documentElement.dataset.size=z}catch(e){}`;
+/** Applies the home page's saved light/dark choice before first paint (no saved choice: follow the device). */
+const THEME_INIT = `try{var t=localStorage.getItem("oolo:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
 /**
  * No stray text caret: a click (or an in-page jump like "#trending") outside a text field must not leave a blinking
