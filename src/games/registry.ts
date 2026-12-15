@@ -149,11 +149,11 @@ export const GAMES: GameEntry[] = [
     title: "Dig & Drop",
     tagline: "Dig the sand. Sort the balls.",
     description:
-      "A physics puzzle: dig tunnels through the sand so every coloured ball rolls into the matching jar. 20 levels from very easy to master.",
+      "A physics puzzle: dig tunnels through the sand so every coloured ball rolls into the matching jar. 50 levels from very easy to master.",
     tags: ["Puzzle", "Physics", "Brain"],
     status: "live",
     accent: "from-amber-300 via-orange-400 to-rose-500",
-    levels: 20,
+    levels: 50,
   },
   {
     slug: "pipe-bloom",

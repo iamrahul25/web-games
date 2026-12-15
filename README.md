@@ -17,7 +17,7 @@ npm run icons        # regenerate favicon.ico + PNG app icons from src/app/icon.
 Every game has two URLs: `/game/<slug>` is its guide page (the one search engines index) and `/game/<slug>/play` is
 the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect permanently to the guide.
 
-- **Dig & Drop** (`/game/dig-drop`): drag to dig tunnels through sand so coloured balls roll into matching jars. 10 levels.
+- **Dig & Drop** (`/game/dig-drop`): drag to dig tunnels through sand so coloured balls roll into matching jars. 50 levels.
   - Engine (pure TS, no DOM): `src/games/dig-drop/engine/`
   - Levels: `src/games/dig-drop/engine/levels.ts`. Each level stores a known solution, which powers the hint button, the star targets and `check:levels`. Add `--jitter` to retry each solution with imprecise strokes.
 

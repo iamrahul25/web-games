@@ -48,7 +48,7 @@ export const GAME_SEO: Record<string, GameSeo> = {
       "The challenge is routing. Two colours often share the same slope, so a careless tunnel can send a red ball into the blue jar. Good runs use short, clean tunnels that split the colours apart at just the right moment.",
     ],
     features: [
-      "20 hand-made levels, from very easy warm-ups to master puzzles",
+      "50 hand-made levels, from very easy warm-ups to master puzzles",
       "Real ball physics: balls roll, bounce and pile up in the tunnels you dig",
       "Up to three stars per level for digging as little sand as possible",
       "Hint button that shows a path that works",

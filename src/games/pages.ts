@@ -465,8 +465,8 @@ export const GAME_PAGES: Record<string, GamePage> = {
     name: "Dig & Drop",
     heading: "Dig & Drop: sand digging ball sort puzzle",
     title: "Dig & Drop: Sand Digging Ball Sort Puzzle",
-    description: "Dig tunnels through the sand and guide every coloured ball into the matching jar. A free physics puzzle game with 20 levels from very easy to master. Play instantly in your browser.",
-    short: "Dig the sand, sort the balls. 20 brain-teasing levels, free in your browser.",
+    description: "Dig tunnels through the sand and guide every coloured ball into the matching jar. A free physics puzzle game with 50 levels from very easy to master. Play instantly in your browser.",
+    short: "Dig the sand, sort the balls. 50 brain-teasing levels, free in your browser.",
     summary: "A physics puzzle game: dig tunnels in the sand so every coloured ball rolls into the matching jar.",
     genre: [
       "Puzzle",
@@ -494,7 +494,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
       },
       {
         q: "How many levels does Dig & Drop have?",
-        a: "There are 20 levels, from very easy to master. Each level unlocks the next."
+        a: "There are 50 levels, from very easy to master. Each level unlocks the next."
       },
       {
         q: "Does Dig & Drop save my progress?",
@@ -508,7 +508,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     share: {
       alt: "Dig & Drop — sand digging ball sort puzzle game",
       title: "Dig & Drop",
-      subtitle: "Dig the sand. Sort the balls. 20 brain-teasing levels.",
+      subtitle: "Dig the sand. Sort the balls. 50 brain-teasing levels.",
       badge: "Free puzzle game"
     }
   },
