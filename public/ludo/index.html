@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ludo</title>
+<meta name="description" content="Classic Ludo against computer players or with friends on one device. Roll, race, capture and bring all four tokens home.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Geist:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<main class="app" id="app">
+  <p class="status" id="status"></p>
+  <div class="seat" id="seat1"></div>
+  <div class="seat" id="seat2"></div>
+  <section class="board" id="board" aria-label="Ludo board. Press Space to roll, choose a token with the arrow keys and press Enter to move it.">
+    <div class="face" id="face" aria-hidden="true"></div>
+    <div class="lamp" id="lamp" aria-hidden="true"></div>
+    <div class="goals" id="goals" aria-hidden="true"></div>
+    <div class="tokens" id="tokens"></div>
+    <div class="ranks" id="ranks" aria-hidden="true"></div>
+    <div class="pops" id="pops" aria-hidden="true"></div>
+  </section>
+  <div class="seat" id="seat0"></div>
+  <div class="seat" id="seat3"></div>
+  <nav class="bar" aria-label="Game">
+    <button type="button" id="bNew"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg><span>New</span></button>
+    <button type="button" id="bRules"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4 2.7c-.8.4-1.2 1-1.2 1.9v.4M12 17.4v.1"/><circle cx="12" cy="12" r="9"/></svg><span>Rules</span></button>
+    <button type="button" id="bFast" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg><span>Fast</span></button>
+    <button type="button" id="bSound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg><span>Sound</span></button>
+  </nav>
+  <button class="die" id="die" type="button" aria-label="Roll the die" aria-disabled="true"><span class="shade"></span><span class="toss" id="toss"><span class="tilt"><span class="cube" id="cube"></span></span></span></button>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<dialog class="sheet" id="newSheet" aria-labelledby="newTitle">
+  <div class="card">
+    <div class="crew" id="crew" aria-hidden="true"></div>
+    <h2 id="newTitle">Ludo</h2>
+    <p class="note" id="newNote"></p>
+    <div class="opts">
+      <div class="opt"><span id="oPeople">People</span><div class="seg" data-opt="people" role="group" aria-labelledby="oPeople"></div></div>
+      <div class="opt"><span id="oBots">Bots</span><div class="seg" data-opt="bots" role="group" aria-labelledby="oBots"></div></div>
+      <div class="opt" id="levelRow"><span id="oLevel">Bot level</span><div class="seg" data-opt="level" role="group" aria-labelledby="oLevel"></div></div>
+      <div class="opt" id="colourRow"><span id="oColour">Your colour</span><div class="seg pick" data-opt="colour" role="group" aria-labelledby="oColour"></div></div>
+      <div class="opt"><span id="oLength">Game</span><div class="seg" data-opt="length" role="group" aria-labelledby="oLength"></div></div>
+    </div>
+    <p class="small" id="newHint"></p>
+    <div class="row">
+      <button class="plain" id="bBack" type="button">Keep playing</button>
+      <button class="go" id="bPlay" type="button">Play</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="rulesSheet" aria-labelledby="rulesTitle">
+  <div class="card">
+    <h2 id="rulesTitle">How to play</h2>
+    <ul class="rules" id="rules"></ul>
+    <div class="row"><button class="go" id="bGot" type="button">Got it</button></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="overSheet" aria-labelledby="overTitle">
+  <div class="card over" id="overCard"></div>
+</dialog>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

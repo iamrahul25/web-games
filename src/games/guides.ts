@@ -43,6 +43,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Ingrid (2100) and Octavia (2450) punish small mistakes, so play them with a long clock first. When you lose, open the review and look for the first move marked with a question mark. The green arrow shows what would have been better. Fixing one kind of mistake per game takes you further than playing ten more games the same way.",
     ],
   },
+  ludo: {
+    heading: "How to win more games of Ludo",
+    paragraphs: [
+      "You can't choose the roll, but nearly always you can choose the token. Before you move, look at the six squares behind each of your tokens. An opponent standing there needs just one number to send yours back. Leave the token on a star alone, and move the one that is in danger. When nothing is in danger, get a second and a third token out, because with more tokens on the board you can use more of your rolls.",
+      "A capture costs your opponent every step that token has made, and it gives you another roll. So the best target is the token that is nearly home, not the one that has just started. Towards the end, bring your tokens into the home column at different distances from the middle. Then two or three different numbers help you, and you don't have to wait for a single one.",
+    ],
+  },
   broadside: {
     heading: "Choosing your opponent in Broadside",
     paragraphs: [

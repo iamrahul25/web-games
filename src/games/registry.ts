@@ -504,6 +504,17 @@ export const GAMES: GameEntry[] = [
     levels: 7,
   },
   {
+    slug: "ludo",
+    title: "Ludo",
+    tagline: "Roll a six. Run for home.",
+    description:
+      "The classic board game for two to four players. Play against computer players on three levels, or pass one device round with friends. Roll a six to leave the yard, capture whoever is in your way, rest on the stars and bring all four tokens home. One fair die for everyone, a quick game for short breaks, and unfinished games are saved.",
+    tags: ["Board", "Classic", "Casual"],
+    status: "live",
+    accent: "from-red-400 via-amber-300 to-blue-500",
+    levels: 3,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

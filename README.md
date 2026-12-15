@@ -30,6 +30,9 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
     other after a change to their strength. `npm run gen:chess` redraws the pieces and portraits.
 - **Last Card** (`/game/last-card`): an UNO-style card game for one player and three or four bots. Standalone page in `public/last-card/`.
   - Rules and bots (no DOM): `public/last-card/engine.js`. `npm run check:last-card` tests the rules and plays thousands of rounds.
+- **Ludo** (`/game/ludo`): two to four players, bots on three levels and friends on one device. Standalone page in `public/ludo/`.
+  - Rules, die and bots (no DOM): `public/ludo/engine.js`. `npm run check:ludo` tests the rules and the die, and lets the bot
+    levels play each other.
 
 ## Adding a game
 

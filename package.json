@@ -35,7 +35,8 @@
     "check:jigsaw": "node scripts/check-jigsaw.mjs",
     "gen:chess": "node scripts/gen-chess-art.mjs",
     "check:chess": "node scripts/check-chess.mjs",
-    "check:last-card": "node scripts/check-last-card.mjs"
+    "check:last-card": "node scripts/check-last-card.mjs",
+    "check:ludo": "node scripts/check-ludo.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

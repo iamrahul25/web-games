@@ -44,6 +44,7 @@ import SunpanePreview from "@/components/SunpanePreview";
 import JigsawPreview from "@/components/JigsawPreview";
 import ChessPreview from "@/components/ChessPreview";
 import LastCardPreview from "@/components/LastCardPreview";
+import LudoPreview from "@/components/LudoPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -91,4 +92,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   jigsaw: JigsawPreview,
   chess: ChessPreview,
   "last-card": LastCardPreview,
+  ludo: LudoPreview,
 };

@@ -319,6 +319,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free chess game"
     }
   },
+  ludo: {
+    slug: "ludo",
+    name: "Ludo",
+    heading: "Ludo: play against the computer or with friends on one device",
+    title: "Ludo Online: Play vs Computer or Friends, Free",
+    description: "Play Ludo free in your browser, for 2 to 4 players. Race against computer players on three levels or pass one device round with friends. Fair dice, captures, safe stars, a quick game and saved games. No download, no sign-up.",
+    short: "The classic race for 2 to 4 players, against bots or with friends on one device.",
+    summary: "The classic race for 2 to 4 players, against bots or with friends on one device.",
+    genre: [
+      "Board",
+      "Family",
+      "Classic"
+    ],
+    keywords: [
+      "ludo",
+      "ludo online",
+      "play ludo",
+      "ludo vs computer",
+      "ludo with friends",
+      "ludo 2 player",
+      "ludo 4 player",
+      "free ludo game",
+      "Oolo Games"
+    ],
+    src: "/ludo/index.html",
+    howTo: [
+      "Choose how many people and bots play, then press Play. Two to four can sit at the board.",
+      "Tap the die to roll. A 6 brings a token out of your yard onto its start square.",
+      "Move one token clockwise by the number you rolled. If only one token can move, it moves by itself.",
+      "Land on another colour to send its tokens back to their yard. On the eight star squares everyone is safe.",
+      "You roll again after a 6, after a capture and when a token gets home. A third 6 in a row loses the turn.",
+      "After one lap, a token turns into its own coloured column. It needs the exact number to reach the middle.",
+      "All four tokens home wins. In a quick game, one token starts on the board and two home are enough."
+    ],
+    faq: [
+      {
+        q: "Is this Ludo game free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play Ludo with friends?",
+        a: "Yes, with up to four people on one device. Set how many people play and pass the phone or tablet round. Bots can take the empty seats."
+      },
+      {
+        q: "Are the dice fair?",
+        a: "Yes. People and bots use the same random die, and each number comes up one time in six. After the game you can see how many sixes everyone rolled."
+      },
+      {
+        q: "How long does a game take?",
+        a: "About 5 minutes for two players and 15 for four. A quick game takes about half as long, and the Fast button speeds up the bots."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every roll, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Ludo: the classic board game against bots or with friends",
+      title: "Ludo",
+      subtitle: "Roll a six, capture and race home. 2 to 4 players.",
+      badge: "Free Ludo game"
+    }
+  },
   "brick-breach": {
     slug: "brick-breach",
     name: "Brick Breach",

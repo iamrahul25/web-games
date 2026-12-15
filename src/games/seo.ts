@@ -70,6 +70,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What happens when the deck runs out?", a: "The pile is shuffled and becomes the new deck. Only its top card stays." },
     ],
   },
+  ludo: {
+    kind: "board game for one to four players",
+    intro: [
+      "Ludo is the board game of four colours, four tokens each and one die. A six brings a token out of your yard. It then runs once round the board and up its own coloured column to the middle. Land on someone else's token and it has to start again from its yard. The first player with all four tokens home wins.",
+      "Here you can play alone against one, two or three computer players, or with up to four people who pass one phone, tablet or laptop round. You can also mix the two and let bots fill the empty seats. The die moves to whoever's turn it is, and every token carries a heart, a clover, a sun or a diamond, so you can tell the players apart without seeing the colours.",
+    ],
+    features: [
+      "Two to four players: people, bots or both at one board",
+      "Easy, Normal and Hard bots that play in clearly different ways",
+      "One fair die for everyone. The result shows how many sixes each player rolled",
+      "Classic game with four tokens home, or a quick game with two",
+      "A star for every bot you finish ahead of, up to three on each level",
+      "A Fast button that nearly halves the waiting",
+      "Touch, mouse and keyboard controls, light and dark mode",
+      "The game is saved after every roll, so you can leave and carry on later",
+    ],
+    tips: [
+      "Bring a new token out with a six while you have few on the board.",
+      "Count the squares behind your token. Up to six squares away, one roll is enough to capture it.",
+      "Stop on a star when you can. Nobody is captured there.",
+      "Don't hurry one token home alone. With two or three on the way you can use more rolls.",
+      "Capture the token that has come furthest. It costs its owner the most.",
+    ],
+    faq: [
+      { q: "Do the bots get better rolls than I do?", a: "No. Every roll comes from the same random source, for people and for bots, and each number comes up one time in six. Bots can't see the next roll either. The harder ones only choose their tokens better." },
+      { q: "What happens when I roll three sixes in a row?", a: "The third six is lost and the turn passes to the next player. What you did with the first two sixes stays." },
+      { q: "Can two tokens block a square?", a: "No. Any number of tokens can pass or share a square. On a square without a star, landing on another colour sends all of its tokens there back to the yard." },
+    ],
+  },
   sunpane: {
     kind: "endless block puzzle",
     intro: [
