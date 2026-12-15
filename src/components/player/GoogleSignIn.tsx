@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { signInWithGoogle } from "@/lib/player/account";
+import { signInWithGoogle, type AccountState } from "@/lib/player/account";
 import { useAccount } from "@/lib/player/hooks";
 
 interface GoogleId {
@@ -14,6 +14,11 @@ interface GoogleId {
 }
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+/** This site is set up for signing in. The server may still be down; then the button says so after a try. */
+const SET_UP = !!CLIENT_ID && !!process.env.NEXT_PUBLIC_API_URL;
+
+/** Whether to offer signing in: nobody is signed in, and the site is set up for it (also when the server can't be reached). */
+export const canSignIn = (account: AccountState) => account.status === "signed-out" || (account.status === "unavailable" && SET_UP);
 
 function loadScript(): Promise<void> {
   const w = window as unknown as { google?: GoogleId };
@@ -30,7 +35,7 @@ function loadScript(): Promise<void> {
 }
 
 /** Google's own "Sign in with Google" button. Signing in merges this browser's progress into the account. */
-export default function GoogleSignIn({ width = 260, text = "continue_with" }: { width?: number; text?: "signin_with" | "continue_with" }) {
+export default function GoogleSignIn({ width = 260, text = "continue_with", light = false }: { width?: number; text?: "signin_with" | "continue_with"; /** Always the white button, for coloured cards. */ light?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const account = useAccount();
 
@@ -42,19 +47,19 @@ export default function GoogleSignIn({ width = 260, text = "continue_with" }: { 
       if (cancelled || !google || !ref.current) return;
       google.accounts.id.initialize({ client_id: CLIENT_ID, callback: ({ credential }) => signInWithGoogle(credential) });
       const html = document.documentElement;
-      const dark = html.dataset.theme === "dark" || (!html.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+      const dark = !light && (html.dataset.theme === "dark" || (!html.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches));
       google.accounts.id.renderButton(ref.current, { theme: dark ? "filled_black" : "outline", size: "large", shape: "pill", text, width });
     });
     return () => {
       cancelled = true;
     };
-  }, [width, text]);
+  }, [width, text, light]);
 
-  if (!CLIENT_ID || account.status === "unavailable") return <p className="pl-muted text-sm">Sign-in isn&apos;t available right now.</p>;
+  if (!SET_UP) return <p className="pl-muted text-sm">Sign-in isn&apos;t available right now.</p>;
   return (
     <div className="flex flex-col items-center gap-2">
       <div ref={ref} className="min-h-[44px]" style={{ minWidth: width }} />
-      {account.status === "signed-out" && account.error && <p className="text-sm text-[#e5484d]">{account.error}</p>}
+      {account.status === "signed-out" && account.error && <p className="pl-signin-error text-sm text-[#e5484d]">{account.error}</p>}
     </div>
   );
 }

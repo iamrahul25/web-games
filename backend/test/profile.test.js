@@ -129,6 +129,46 @@ test("sync merges devices and feeds the leaderboards", async () => {
   assert.equal((await fetch(`${base}/api/leaderboard?board=game&game=nope`)).status, 400);
 });
 
+test("every board can be limited to today, this week or this month", async () => {
+  const DAY = 86_400_000;
+  const old = now - 45 * DAY; // before this month, whatever today is
+  const eve = await makeUser(5, "Eve Period");
+  const fay = await makeUser(6, "Fay Period");
+  const run = Object.fromEntries([0, 1, 2, 3].map((n) => [addDays(today, -n), 1]));
+  const past = Object.fromEntries([45, 46, 47, 48, 49, 50].map((n) => [addDays(today, -n), 1]));
+  // Eve did most of her levels long ago; Fay did hers today.
+  await put(cookieFor(eve), { games: { "pipe-bloom": { l: { 1: [3, 0, 0, old], 2: [3, 0, 0, old], 3: [1, 0, 0, now] }, p: now }, "snake-fill": { best: 700, p: old } }, days: { ...past, [today]: 1 } });
+  await put(cookieFor(fay), { games: { "pipe-bloom": { l: { 1: [2, 0, 0, now], 2: [2, 0, 0, now] }, p: now }, "snake-fill": { best: 500, p: now } }, days: run });
+  const only = (b, names = ["Eve P.", "Fay P."]) => b.rows.filter((r) => names.includes(r.name)).map((r) => [r.name, r.value]);
+
+  const day = await board("board=day", cookieFor(eve));
+  assert.deepEqual(only(day), [["Fay P.", 200], ["Eve P.", 75]]);
+  assert.equal(day.you.value, 75);
+
+  for (const period of ["day", "week", "month"]) {
+    const game = await board(`board=game&game=pipe-bloom&period=${period}`, cookieFor(eve));
+    assert.deepEqual(game.rows.map((r) => [r.rank, r.name, r.stars, r.clears]), [[1, "Fay P.", 4, 2], [2, "Eve P.", 1, 1]], period);
+    assert.equal(game.total, 2);
+    assert.equal(game.you.rank, 2);
+    const endless = await board(`board=game&game=snake-fill&period=${period}`, cookieFor(eve));
+    assert.deepEqual(endless.rows.map((r) => [r.name, r.value]), [["Fay P.", 500]], "only who played it in the period");
+    assert.equal(endless.you, null);
+    // A streak counts in full, even the days before the period began.
+    assert.deepEqual(only(await board(`board=streak&period=${period}`)), [["Fay P.", 4], ["Eve P.", 1]], period);
+  }
+  const allGame = await board("board=game&game=pipe-bloom&period=all");
+  assert.deepEqual(allGame.rows.map((r) => [r.name, r.stars]), [["Eve P.", 7], ["Fay P.", 4]]);
+  assert.deepEqual(await board("board=game&game=pipe-bloom"), allGame, "no period means all time");
+  assert.deepEqual(only(await board("board=streak&period=all")), [["Eve P.", 6], ["Fay P.", 4]]);
+  assert.deepEqual(only(await board("board=streak")), [["Fay P.", 4], ["Eve P.", 1]], "no period: the streaks still going");
+
+  const limited = await board("board=game&game=pipe-bloom&period=day&limit=1", cookieFor(eve));
+  assert.deepEqual([limited.rows.length, limited.total, limited.you.rank], [1, 2, 2]);
+  assert.deepEqual((await board("board=game&game=mowbot&period=day")).rows, []);
+  for (const bad of ["nope", "toString"]) assert.equal((await fetch(`${base}/api/leaderboard?board=streak&period=${bad}`)).status, 400);
+  await Profile.deleteMany({ userId: { $in: [eve._id, fay._id] } });
+});
+
 test("leaderboard rows open a player's profile; admins see who it is", async () => {
   const cyd = await makeUser(3, "Cyd Charisse");
   await put(cookieFor(cyd), {

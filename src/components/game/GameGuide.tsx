@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
+import GameIcon from "@/components/GameIcon";
 import GameTiles from "@/components/GameTiles";
 import { PREVIEWS } from "@/components/home/previews";
 import { GAME_GUIDES } from "@/games/guides";
@@ -53,10 +54,13 @@ export default function GameGuide({ slug }: { slug: string }) {
       <div className="mx-auto max-w-5xl">
         <Breadcrumbs items={gameCrumbs(slug)} />
 
-        <h1 className="mt-4 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
-          {page.name}
-          {seo && <span className="home-sub mt-1 block text-lg font-semibold tracking-normal sm:text-xl">Free online {seo.kind}</span>}
-        </h1>
+        <div className="mt-4 flex items-center gap-3.5 sm:gap-5">
+          <GameIcon slug={slug} size={72} />
+          <h1 className="min-w-0 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">
+            {page.name}
+            {seo && <span className="home-sub mt-1 block text-lg leading-snug font-semibold tracking-normal sm:text-xl">Free online {seo.kind}</span>}
+          </h1>
+        </div>
 
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
           <Link href={play} aria-label={`Play ${page.name} free online`} className="home-card home-shine group relative block aspect-[13/10] overflow-hidden rounded-2xl border">
@@ -218,7 +222,8 @@ export default function GameGuide({ slug }: { slug: string }) {
           <ul className="flex flex-wrap gap-2 text-sm font-semibold">
             {searches.map((g) => (
               <li key={g.slug}>
-                <Link href={gamePath(g.slug)} className="home-chip inline-block rounded-full px-3.5 py-2 hover:underline">
+                <Link href={gamePath(g.slug)} className="home-chip flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2 hover:underline">
+                  <GameIcon slug={g.slug} size={24} />
                   {g.title}: {GAME_SEO[g.slug]?.kind ?? g.tagline}
                 </Link>
               </li>

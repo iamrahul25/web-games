@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="oi-brain" role="img" aria-label="Brain">
+<style>
+.oi-brain .brain{transform-box:fill-box;transform-origin:center;animation:oi-brain-breathe 4.8s ease-in-out infinite}
+.oi-brain .aura{opacity:0;transform-box:fill-box;transform-origin:center;animation:oi-brain-aura 4.8s ease-out infinite}
+.oi-brain .a2{animation-delay:2.4s}
+.oi-brain .sig{stroke-dasharray:12 120;stroke-dashoffset:12;opacity:0;animation:oi-brain-sig 4.8s ease-in-out infinite}
+.oi-brain .s0{animation-delay:0.0s}
+.oi-brain .s1{animation-delay:0.4s}
+.oi-brain .s2{animation-delay:0.8s}
+.oi-brain .s3{animation-delay:1.2s}
+.oi-brain .s4{animation-delay:1.6s}
+.oi-brain .s5{animation-delay:2.0s}
+.oi-brain .s6{animation-delay:2.4s}
+.oi-brain .s7{animation-delay:2.8s}
+.oi-brain .s8{animation-delay:3.2s}
+.oi-brain .s9{animation-delay:3.6s}
+.oi-brain .s10{animation-delay:4.0s}
+.oi-brain .s11{animation-delay:4.4s}
+.oi-brain .spark{transform-box:fill-box;transform-origin:center;animation:oi-brain-twinkle 4.8s ease-in-out infinite}
+@keyframes oi-brain-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)} }
+@keyframes oi-brain-aura{0%{transform:scale(.9);opacity:0}20%{opacity:.55}100%{transform:scale(1.45);opacity:0} }
+@keyframes oi-brain-sig{0%{stroke-dashoffset:12;opacity:0}8%{opacity:1}55%{stroke-dashoffset:-100;opacity:1}62%,100%{stroke-dashoffset:-100;opacity:0} }
+@keyframes oi-brain-twinkle{0%,100%{transform:scale(.3) rotate(0deg);opacity:0}40%{opacity:1}60%{transform:scale(1) rotate(45deg);opacity:1}85%{opacity:0} }
+.oi-brain{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.oi-brain:hover{transform:translateY(-3px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){.oi-brain *{animation:none!important} }
+</style>
+<circle cx="60" cy="60" r="56" fill="#E4F2FE" stroke="#A7D3F7" stroke-width="1.5"/>
+<circle class="aura" cx="60" cy="60" r="33" fill="none" stroke="#8EC9F5" stroke-width="2"/>
+<circle class="aura a2" cx="60" cy="60" r="33" fill="none" stroke="#8EC9F5" stroke-width="2"/>
+<g class="brain">
+<path d="M58 34 C52 28 42 29 39 36 C31 36 27 44 30 50 C24 55 25 64 31 67 C28 74 33 82 41 81 C44 88 53 90 58 86 Z" fill="#F59BBB" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M 62 34 C 68 28 78 29 81 36 C 89 36 93 44 90 50 C 96 55 95 64 89 67 C 92 74 87 82 79 81 C 76 88 67 90 62 86 Z" fill="#F59BBB" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M36 44 C40 39 46 37 51 38" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M69 38 C74 37 80 39 84 44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.4" stroke-linecap="round"/>
+<path d="M58 45 C53 42 47 44 46 49" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M31 52 C36 51 40 54 40 58" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M58 62 C52 60 47 63 47 68" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M33 69 C38 68 42 72 41 76" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M45 35 C46 40 50 42 53 41" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M50 80 C51 76 55 74 58 75" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M 62 45 C 67 42 73 44 74 49" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M 89 52 C 84 51 80 54 80 58" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M 62 62 C 68 60 73 63 73 68" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M 87 69 C 82 68 78 72 79 76" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M 75 35 C 74 40 70 42 67 41" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/><path d="M 70 80 C 69 76 65 74 62 75" fill="none" stroke="#1E2A4A" stroke-width="2" stroke-linecap="round"/>
+<path class="sig s0" d="M58 45 C53 42 47 44 46 49" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s1" d="M 89 52 C 84 51 80 54 80 58" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s2" d="M58 62 C52 60 47 63 47 68" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s3" d="M 87 69 C 82 68 78 72 79 76" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s4" d="M45 35 C46 40 50 42 53 41" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s5" d="M 70 80 C 69 76 65 74 62 75" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s6" d="M31 52 C36 51 40 54 40 58" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s7" d="M 62 62 C 68 60 73 63 73 68" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s8" d="M33 69 C38 68 42 72 41 76" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s9" d="M 75 35 C 74 40 70 42 67 41" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s10" d="M50 80 C51 76 55 74 58 75" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/><path class="sig s11" d="M 62 45 C 67 42 73 44 74 49" pathLength="100" fill="none" stroke="#FFF6CF" stroke-width="2.6" stroke-linecap="round"/>
+</g>
+<path class="spark" d="M92 22 Q92.9 27.6 98.5 28.5 Q92.9 29.4 92 35 Q91.1 29.4 85.5 28.5 Q91.1 27.6 92 22Z" fill="#FFD166" stroke="#1E2A4A" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+</svg>

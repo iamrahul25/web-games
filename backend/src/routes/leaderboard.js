@@ -1,17 +1,20 @@
 // Public leaderboards, built from synced profiles. Only signed-in players are on them.
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
-import mongoose from "mongoose";
 import { clientKey } from "../lib/client-key.js";
 import { addDays, dayOf } from "../lib/day.js";
-import { monthStart, weekStart } from "../lib/profile.js";
-import { GAME_SLUGS } from "../games.js";
+import { dayStart, longestStreak, monthStart, pointsSince, weekStart } from "../lib/profile.js";
+import { Profile, statsReady, statsUserId } from "../lib/stats-source.js";
+import { GAME_SLUGS, LEVELS } from "../games.js";
 import { optionalUserId } from "../middleware/session.js";
-import { Profile } from "../models/Profile.js";
 
 export const leaderboardRouter = Router();
 
-leaderboardRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+leaderboardRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 120, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+leaderboardRouter.use(statsReady);
+
+/** When each period began. A game's board and the streak board take one as ?period=; "all" has no start. */
+const PERIODS = { day: dayStart, week: weekStart, month: monthStart, all: () => 0 };
 
 /** For each board: which profiles are on it and the field it sorts by. */
 function boardSpec(board, now) {
@@ -49,17 +52,68 @@ function ranked(rows) {
   });
 }
 
+/**
+ * One game's board for a period that has a start: stars, then levels, from the levels first cleared since then.
+ * Read from the profiles themselves, as only all-time totals are stored per game. Games without levels keep one best
+ * score and no date for it, so their board is that score among the players who played the game in the period.
+ */
+async function gameBoardSince(game, start, limit, me) {
+  const level = (i) => ({ $arrayElemAt: ["$$l.v", i] });
+  const values = LEVELS[game]
+    ? [
+        { $set: { since: { $filter: { input: { $objectToArray: { $ifNull: [`$data.games.${game}.l`, {}] } }, as: "l", cond: { $gte: [level(3), start] } } } } },
+        { $set: { c: { $size: "$since" }, s: { $sum: { $map: { input: "$since", as: "l", in: level(0) } } } } },
+        { $set: { v: { $add: [{ $multiply: ["$s", 1000] }, "$c"] } } },
+      ]
+    : [{ $set: { c: { $literal: 0 }, s: { $literal: 0 }, v: `$data.games.${game}.best` } }];
+  // A level cleared since then was also synced since then.
+  const active = LEVELS[game] ? { updatedAt: { $gte: new Date(start) } } : { [`data.games.${game}.p`]: { $gte: start } };
+  const [{ top, count, mine }] = await Profile.aggregate([
+    { $match: { hidden: false, "boards.g": game, ...active } },
+    ...values,
+    { $match: { v: { $gt: 0 } } },
+    { $project: { userId: 1, display: 1, bestStreak: 1, updatedAt: 1, v: 1, c: 1, s: 1 } },
+    { $setWindowFields: { sortBy: { v: -1 }, output: { rank: { $rank: {} } } } },
+    { $facet: { top: [{ $sort: { rank: 1, updatedAt: 1 } }, { $limit: limit }], count: [{ $count: "n" }], mine: [{ $match: { userId: me } }] } },
+  ]);
+  const entry = (d) => ({ rank: d.rank, ...row({ ...d, clears: d.c, stars: d.s }, d.v, me ? d.userId.equals(me) : false) });
+  return { total: count[0]?.n ?? 0, rows: top.map(entry), you: me && mine[0] ? entry(mine[0]) : null };
+}
+
+/** A board worked out from the profiles themselves: `part` of the data is read, and `valueOf` turns it into the number to rank by. */
+async function computedBoard(filter, part, valueOf, limit, me) {
+  const docs = await Profile.find({ hidden: false, ...filter }, { userId: 1, display: 1, clears: 1, stars: 1, bestStreak: 1, updatedAt: 1, [`data.${part}`]: 1 }).lean();
+  const players = docs
+    .map((d) => ({ d, value: valueOf(d.data?.[part] ?? {}) }))
+    .filter((p) => p.value > 0)
+    .sort((a, b) => b.value - a.value || a.d.updatedAt - b.d.updatedAt);
+  const rows = ranked(players.map(({ d, value }) => row(d, value, me ? d.userId.equals(me) : false)));
+  return { total: rows.length, rows: rows.slice(0, limit), you: rows.find((r) => r.you) ?? null };
+}
+
+/** Today's points. Only players who synced today can have any. */
+const dayBoard = (start, limit, me) => computedBoard({ updatedAt: { $gte: new Date(start) } }, "games", (games) => pointsSince(games, start), limit, me);
+
+/** The longest streak each player reached in a period that has a start. */
+function streakBoardSince(start, limit, me) {
+  const from = dayOf(start);
+  return computedBoard({ streakDay: { $gte: from } }, "days", (days) => longestStreak(days, from), limit, me);
+}
+
 leaderboardRouter.get("/", async (req, res) => {
   const board = String(req.query.board ?? "week");
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
-  const userId = optionalUserId(req);
-  const me = userId && mongoose.isValidObjectId(userId) ? new mongoose.Types.ObjectId(String(userId)) : null;
+  const me = await statsUserId(optionalUserId(req));
   const now = Date.now();
   res.set("Cache-Control", "private, no-store");
+  const period = req.query.period === undefined ? null : String(req.query.period);
+  if (period !== null && !Object.hasOwn(PERIODS, period)) return res.status(400).json({ error: "Unknown period" });
+  const start = period ? PERIODS[period](now) : 0;
 
   if (board === "game") {
     const game = String(req.query.game ?? "");
     if (!GAME_SLUGS.has(game)) return res.status(400).json({ error: "Unknown game" });
+    if (start) return res.json({ board, game, period, ...(await gameBoardSince(game, start, limit, me)) });
     const base = [{ $match: { hidden: false, "boards.g": game } }, { $unwind: "$boards" }, { $match: { "boards.g": game } }];
     const [top, total, mine] = await Promise.all([
       Profile.aggregate([...base, { $sort: { "boards.v": -1, updatedAt: 1 } }, { $limit: limit }]),
@@ -76,7 +130,10 @@ leaderboardRouter.get("/", async (req, res) => {
     return res.json({ board, game, total, rows, you });
   }
 
-  const spec = boardSpec(board, now);
+  if (board === "day") return res.json({ board, ...(await dayBoard(dayStart(now), limit, me)) });
+  if (board === "streak" && start) return res.json({ board, period, ...(await streakBoardSince(start, limit, me)) });
+  // Without a period the streak board is the streaks still going; for all time it is the best each player ever had.
+  const spec = board === "streak" && period === "all" ? { filter: { bestStreak: { $gt: 0 } }, field: "bestStreak" } : boardSpec(board, now);
   if (!spec) return res.status(400).json({ error: "Unknown board" });
   const filter = { hidden: false, ...spec.filter };
   const [top, total, mine] = await Promise.all([

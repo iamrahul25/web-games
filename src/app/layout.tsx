@@ -12,8 +12,6 @@ import "./globals.css";
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const fredoka = Fredoka({ variable: "--font-fredoka", subsets: ["latin"], weight: ["500", "600", "700"] });
 
-const HOME_TITLE = `${SITE.name}: Free Online Puzzle Games · oolo.live`;
-
 // Search-console ownership tokens. Set these in the hosting env (e.g. Vercel) once you have them.
 // Bing Webmaster Tools (also verified by public/BingSiteAuth.xml). Public by design; the env var can override it.
 const verificationOther: Record<string, string> = {
@@ -22,7 +20,7 @@ const verificationOther: Record<string, string> = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: HOME_TITLE, template: `%s · ${SITE.name}` },
+  title: { default: SITE.title, template: `%s · ${SITE.name}` },
   description: SITE.description,
   applicationName: SITE.name,
   keywords: SITE.keywords,
@@ -30,7 +28,7 @@ export const metadata: Metadata = {
   creator: SITE.name,
   publisher: SITE.name,
   category: "games",
-  classification: "Games / Puzzle",
+  classification: "Games",
   alternates: { canonical: "/" },
   robots: {
     index: true,
@@ -48,10 +46,10 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE.url,
     locale: "en_US",
-    title: HOME_TITLE,
+    title: SITE.title,
     description: SITE.description,
   },
-  twitter: { card: "summary_large_image", title: HOME_TITLE, description: SITE.description },
+  twitter: { card: "summary_large_image", title: SITE.title, description: SITE.description },
 };
 
 export const viewport: Viewport = {
@@ -61,8 +59,8 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-/** Applies the home page's saved light/dark choice before first paint (no saved choice: follow the device). */
-const THEME_INIT = `try{var t=localStorage.getItem("oolo:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
+/** Applies the saved light/dark and website size choices before first paint (no saved choice: the device's theme, normal size). */
+const THEME_INIT = `try{var t=localStorage.getItem("oolo:theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;var z=localStorage.getItem("oolo:size");if(z==="small"||z==="large"||z==="xlarge")document.documentElement.dataset.size=z}catch(e){}`;
 
 /**
  * No stray text caret: a click (or an in-page jump like "#trending") outside a text field must not leave a blinking

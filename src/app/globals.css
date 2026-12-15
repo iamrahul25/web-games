@@ -319,6 +319,19 @@ html[data-theme="dark"] .puzzle.stardrop .gshell {
 :root .puzzle.stardrop .gshell-chip { box-shadow: 0 0 0 1px var(--g-line), 0 3px 0 0 var(--sd-ledge); }
 :root .puzzle.stardrop .gshell-btn { box-shadow: 0 3px 0 0 var(--sd-ledge); }
 
+/*
+ * The text size picked in Settings (src/lib/ui-size.ts): --ui zooms a page's content. Viewport units grow with the
+ * zoom, so full-height pages divide them by --ui. The header and the games have no width to spare: they keep their
+ * size. --ui-here is the zoom around an element, which the Settings panel undoes so it never moves while in use.
+ */
+:root { --ui: 1; }
+html[data-size="small"] { --ui: 0.9; }
+html[data-size="large"] { --ui: 1.1; }
+html[data-size="xlarge"] { --ui: 1.2; }
+.home, .ui-zoom { zoom: var(--ui); --ui-here: var(--ui); }
+.home, .ui-page { min-height: calc(100dvh / var(--ui)); }
+.home .home-header { zoom: calc(1 / var(--ui)); --ui-here: 1; }
+
 /* Home page: light theme by default, dark when the device prefers it or the toggle picks it. */
 .home {
   color-scheme: light;
@@ -479,24 +492,39 @@ html[data-theme="dark"] .theme-icon-sun { display: block; }
   background: var(--h-bg);
 }
 
-/* Nav links: underline grows from the centre. */
-/* The phone nav can swipe sideways, but never shows a scrollbar. */
-.home .home-noscroll { scrollbar-width: none; }
-.home .home-noscroll::-webkit-scrollbar { display: none; }
-.home .home-navlink { position: relative; padding-block: 10px; }
-.home .home-navlink::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--h-link-hover);
-  scale: 0 1;
-  transition: scale 0.25s ease;
+/* Menu links: icon above the label on phones, beside it from tablet up, with a soft pill behind. */
+.home .home-navlink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 6px 6px 5px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--h-text);
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
-.home .home-navlink:hover::after { scale: 1 1; }
+.home .home-navicon { width: 20px; height: 20px; flex: none; transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), rotate 0.25s ease; }
+.home .home-navlink.is-active { color: var(--h-link-hover); background: color-mix(in srgb, #1072ed 11%, transparent); }
+.home .home-navlink:focus-visible { outline: 2px solid #1072ed; outline-offset: 1px; }
+@media (hover: hover) {
+  .home .home-navlink:not(.is-active):hover { background: var(--h-chip); }
+  .home .home-navlink:hover .home-navicon { scale: 1.15; rotate: -6deg; }
+}
+@media (min-width: 640px) {
+  .home .home-navlink { flex-direction: row; gap: 7px; padding: 8px 12px; font-size: 15px; }
+  .home .home-navicon { width: 18px; height: 18px; }
+  /* The first icon lines up with the logo above it. */
+  .home .home-navlink:first-child { margin-left: -12px; }
+}
+@media (min-width: 1280px) {
+  .home .home-navlink { padding-inline: 10px; }
+  .home .home-navlink:first-child { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home .home-navlink:hover .home-navicon { scale: 1; rotate: 0deg; }
+}
 
 /* Quiet icon buttons (theme, full screen, install, search on phones). */
 .home .home-iconbtn { color: var(--h-sub); transition: background-color 0.15s ease, color 0.15s ease; }

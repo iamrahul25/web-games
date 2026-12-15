@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import GameIcon from "@/components/GameIcon";
 import { gamePath, relatedGames } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
 import GameTopBar from "./GameTopBar";
@@ -23,7 +24,7 @@ export default function PlayPage({ slug, children }: { slug: string; children: R
       <main className="min-h-dvh">
         <h1 className="sr-only">{page.heading}</h1>
         {children}
-        <section aria-labelledby="more-heading" className="border-t border-(--s-line) bg-(--s-bg) px-5 py-10 text-(--s-text)">
+        <section aria-labelledby="more-heading" className="ui-zoom border-t border-(--s-line) bg-(--s-bg) px-5 py-10 text-(--s-text)">
           <div className="mx-auto max-w-2xl">
             <h2 id="more-heading" className="font-display text-2xl font-bold tracking-tight">
               More about {page.name}
@@ -36,9 +37,12 @@ export default function PlayPage({ slug, children }: { slug: string; children: R
             <ul className="mt-3 grid gap-3 sm:grid-cols-2">
               {relatedGames(slug).map((g) => (
                 <li key={g.slug}>
-                  <Link href={gamePath(g.slug)} className="block h-full rounded-xl bg-(--s-surface) px-4 py-3 ring-1 ring-(--s-line) transition hover:ring-(--s-accent)">
-                    <span className="font-display font-bold">{g.title}</span>
-                    <span className="mt-1 block text-sm text-(--s-sub)">{g.tagline}</span>
+                  <Link href={gamePath(g.slug)} className="flex h-full items-center gap-3.5 rounded-xl bg-(--s-surface) px-4 py-3 ring-1 ring-(--s-line) transition hover:ring-(--s-accent)">
+                    <GameIcon slug={g.slug} size={48} />
+                    <span className="min-w-0">
+                      <span className="font-display font-bold">{g.title}</span>
+                      <span className="mt-0.5 block text-sm text-(--s-sub)">{g.tagline}</span>
+                    </span>
                   </Link>
                 </li>
               ))}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef } from "react";
+import GameIcon from "@/components/GameIcon";
 import { gamePath } from "@/games/links";
 
 /**
@@ -31,9 +32,12 @@ export default function HowToPlayButton({ slug, name, steps, className }: { slug
       >
         <div className="max-h-[calc(100dvh-32px)] overflow-auto rounded-3xl bg-(--s-bg) p-5 ring-1 ring-(--s-line) sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
-            <h2 id="howto-title" className="font-display text-[24px] leading-tight font-bold">
-              How to play {name}
-            </h2>
+            <div className="flex min-w-0 items-center gap-3">
+              <GameIcon slug={slug} size={44} />
+              <h2 id="howto-title" className="font-display text-[24px] leading-tight font-bold">
+                How to play {name}
+              </h2>
+            </div>
             <button
               type="button"
               onClick={close}

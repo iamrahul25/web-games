@@ -1,6 +1,6 @@
 # Oolo Games
 
-Browser puzzle games built with Next.js. Intended for https://oolo.live.
+Free browser games of every kind (arcade, action, sports, strategy, puzzle and more), built with Next.js. Intended for https://oolo.live.
 
 ## Run
 

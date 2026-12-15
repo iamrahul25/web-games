@@ -10,10 +10,10 @@ const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700
 
 const PAGE: SitePage = {
   path: "/leaderboard",
-  title: "Leaderboard: Weekly Puzzle Game Rankings",
+  title: "Leaderboard: Weekly Online Game Rankings",
   crumb: "Leaderboard",
-  description: "The top Oolo puzzle players this week, this month and of all time, plus the longest daily streaks and the best player of every game.",
-  keywords: ["puzzle game leaderboard", "weekly puzzle challenge", "online game rankings", "Oolo leaderboard"],
+  description: "The top Oolo Games players today, this week, this month and of all time, plus the longest daily streaks and the best players of every game.",
+  keywords: ["online game leaderboard", "weekly game challenge", "online game rankings", "Oolo leaderboard"],
 };
 
 export const metadata: Metadata = pageMetadata(PAGE);

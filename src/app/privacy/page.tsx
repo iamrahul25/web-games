@@ -18,7 +18,7 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy Policy" updated="12 December 2026">
       <JsonLd graph={pageLd(PAGE)} />
       <p>
-        {SITE.name} ({SITE.url.replace("https://", "")}) is a website of free puzzle games. This page explains what we
+        {SITE.name} ({SITE.url.replace("https://", "")}) is a website of free browser games. This page explains what we
         collect when you play, why, and what you can do about it. We do not sell your data and we do not show
         personalised ads.
       </p>

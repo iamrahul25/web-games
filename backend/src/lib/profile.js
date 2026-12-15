@@ -91,6 +91,8 @@ export function merge(a, b) {
   return out;
 }
 
+/** 00:00 UTC of the day `now` falls in. */
+export const dayStart = (now = Date.now()) => new Date(now).setUTCHours(0, 0, 0, 0);
 /** Monday 00:00 UTC of the week `now` falls in. */
 export function weekStart(now = Date.now()) {
   const d = new Date(now);
@@ -114,6 +116,26 @@ export function streaks(days, now = Date.now()) {
   // Days are in the player's own time zone, so "recent" allows a day either side of today in UTC.
   const current = prev && prev >= addDays(dayOf(now), -1) ? run : 0;
   return { current, best, lastDay: prev };
+}
+
+/** Points from the levels first cleared at `start` or later. */
+export function pointsSince(games, start) {
+  let points = 0;
+  for (const game of Object.values(games)) for (const [stars, , , at] of Object.values(game.l ?? {})) if (at >= start) points += levelPoints(stars);
+  return points;
+}
+
+/** The longest run of days in a row reached on `from` or later. The run may have started before that day. */
+export function longestStreak(days, from) {
+  let best = 0;
+  let run = 0;
+  let prev = null;
+  for (const day of Object.keys(days).filter((d) => days[d] > 0).sort()) {
+    run = prev && addDays(prev, 1) === day ? run + 1 : 1;
+    if (day >= from) best = Math.max(best, run);
+    prev = day;
+  }
+  return best;
 }
 
 /** The numbers the leaderboards sort by. */

@@ -1,6 +1,7 @@
 import Link from "next/link";
+import GameIcon from "@/components/GameIcon";
 import FullscreenToggle from "@/components/FullscreenToggle";
-import ThemeToggle from "@/components/ThemeToggle";
+import SettingsButton from "@/components/settings/SettingsButton";
 import { gamePath } from "@/games/links";
 import HowToPlayButton from "./HowToPlayButton";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
@@ -14,7 +15,7 @@ const HOWTO_BTN = "gbar-btn flex h-10 w-8 cursor-pointer items-center justify-ce
 /**
  * The bar above every game: the Oolo logo (home) and a "Games › <game>" trail back to the game list and the game's
  * guide page, then this game's leaderboard,
- * how-to, install, theme and full screen as same-size buttons.
+ * how-to, install, settings and full screen as same-size buttons.
  */
 export default function GameTopBar({ slug, name, howTo }: { slug: string; name: string; /** The rules, shown in a popup by the "How to play" button. */ howTo: string[] }) {
   return (
@@ -35,6 +36,7 @@ export default function GameTopBar({ slug, name, howTo }: { slug: string; name: 
         <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="hidden shrink-0 self-center opacity-35 sm:block">
           <path d="m9 6 6 6-6 6" />
         </svg>
+        <GameIcon slug={slug} size={24} className="hidden self-center sm:block" />
         <Link href={gamePath(slug)} title={`About ${name}`} className="font-display min-w-0 truncate py-1 text-[16px] leading-none font-semibold hover:underline sm:text-[17px]">
           {name}
         </Link>
@@ -44,7 +46,7 @@ export default function GameTopBar({ slug, name, howTo }: { slug: string; name: 
         <GameLeaderboard slug={slug} name={name} className={HOWTO_BTN} />
         <HowToPlayButton slug={slug} name={name} steps={howTo} className={HOWTO_BTN} />
         <InstallAppButton size={18} labelClassName="sr-only" className={ICON_BTN} />
-        <ThemeToggle size={18} className={ICON_BTN} />
+        <SettingsButton size={18} className={ICON_BTN} />
         <FullscreenToggle size={18} className={ICON_BTN} />
         <ProfileButton className="gbar-btn ml-0.5 rounded-lg" />
       </nav>

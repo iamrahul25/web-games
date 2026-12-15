@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="oi-relaxing" role="img" aria-label="Relaxing">
+<style>
+.oi-relaxing .cube{transform-box:fill-box;transform-origin:center;animation:oi-relaxing-float 5s ease-in-out infinite alternate}
+.oi-relaxing .sh{transform-box:fill-box;transform-origin:center;animation:oi-relaxing-sh 5s ease-in-out infinite alternate}
+.oi-relaxing .leaf{transform-box:view-box;transform-origin:78px 76px;animation:oi-relaxing-leaf 3.4s ease-in-out infinite alternate}
+.oi-relaxing .sheen{transform:translateX(-30px);animation:oi-relaxing-sheen 6.5s ease-in-out infinite}
+.oi-relaxing .mote{opacity:0;animation:oi-relaxing-mote 6s ease-in-out infinite}
+.oi-relaxing .m2{animation-delay:2s}
+.oi-relaxing .m3{animation-delay:4s}
+@keyframes oi-relaxing-float{from{transform:translateY(2px) rotate(-2deg)}to{transform:translateY(-5px) rotate(2deg)} }
+@keyframes oi-relaxing-sh{from{transform:scale(1);opacity:.16}to{transform:scale(.78);opacity:.07} }
+@keyframes oi-relaxing-leaf{from{transform:rotate(-10deg)}to{transform:rotate(8deg)} }
+@keyframes oi-relaxing-sheen{0%,55%{transform:translateX(-30px)}85%,100%{transform:translateX(34px)} }
+@keyframes oi-relaxing-mote{0%{transform:translateY(0);opacity:0}30%{opacity:.9}100%{transform:translateY(-22px);opacity:0} }
+.oi-relaxing{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.oi-relaxing:hover{transform:translateY(-3px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){.oi-relaxing *{animation:none!important} }
+</style>
+<circle cx="60" cy="60" r="56" fill="#E4F2FE" stroke="#A7D3F7" stroke-width="1.5"/>
+<defs><clipPath id="oi-relaxing-top"><polygon points="60,28 84,40 60,52 36,40"/></clipPath></defs>
+<ellipse class="sh" cx="60" cy="97" rx="20" ry="3.5" fill="#1E2A4A" opacity=".14"/>
+<circle class="mote m1" cx="30" cy="70" r="1.8" fill="#7CC4F5"/>
+<circle class="mote m2" cx="26" cy="54" r="1.3" fill="#7CC4F5"/>
+<circle class="mote m3" cx="94" cy="82" r="1.5" fill="#7CC4F5"/>
+<g class="cube">
+<polygon points="36,40 60,52 60,84 36,72" fill="#3A86E8" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="60,52 84,40 84,72 60,84" fill="#EF4B4B" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="60,28 84,40 60,52 36,40" fill="#9ED8FF" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g clip-path="url(#oi-relaxing-top)"><polygon class="sheen" points="56,26 62,26 54,54 48,54" fill="#fff" opacity=".55"/></g>
+<g class="leaf"><path d="M78 76 C78 64 87 56 99 55 C100 67 92 76 78 76 Z" fill="#6BCB77" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M78 76 Q87 68 95 60" fill="none" stroke="#1E2A4A" stroke-width="1.6" stroke-linecap="round"/></g>
+</g>
+</svg>

@@ -147,7 +147,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round
 
 /* ---------- menu ---------- */
 .screen {
-  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px; overflow: auto;
+  position: absolute; inset: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 20px; overflow: auto;
   background: linear-gradient(180deg, rgba(14, 10, 36, 0.15), rgba(14, 10, 36, 0) 30%, rgba(14, 10, 36, 0) 55%, rgba(14, 10, 36, 0.5));
 }
 .menu-in { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; width: min(420px, 100%); min-height: 100%; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) 0 max(8px, env(safe-area-inset-bottom)); }
@@ -191,6 +191,11 @@ h1 .w2 { color: var(--sun); }
   .menu-btns .big { grid-column: span 2; padding: 8px 16px; }
   .btn.big b { font-size: 24px; }
   .btn { padding: 8px 12px; }
+}
+/* Narrow and short (small phones): four buttons do not fit side by side. */
+@media (max-height: 600px) and (max-width: 440px) {
+  .menu-btns { grid-template-columns: minmax(0, 1fr); }
+  .menu-btns .big { grid-column: auto; }
 }
 
 /* ---------- sheets ---------- */

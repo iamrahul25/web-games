@@ -1,68 +1,91 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { LIVE_GAMES } from "@/games/registry";
-import { fetchBoard, type Board, type BoardId, type BoardRow } from "@/lib/player/account";
+import { fetchBoard, type Board, type BoardId, type BoardRow, type Period } from "@/lib/player/account";
 import { colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
 import { useAccount, useStats } from "@/lib/player/hooks";
 import { FlameIcon } from "./BadgeMedal";
-import GoogleSignIn from "./GoogleSignIn";
+import GamePicker from "./GamePicker";
+import GoogleSignIn, { canSignIn } from "./GoogleSignIn";
 
-const TABS: { id: BoardId; label: string }[] = [
-  { id: "week", label: "This week" },
-  { id: "month", label: "This month" },
-  { id: "all", label: "All time" },
-  { id: "streak", label: "Streaks" },
-  { id: "game", label: "By game" },
+const PERIODS: { id: Period; label: string; text: string }[] = [
+  { id: "day", label: "Today", text: "today" },
+  { id: "week", label: "This week", text: "this week" },
+  { id: "month", label: "This month", text: "this month" },
+  { id: "all", label: "All time", text: "" },
 ];
 
-const BLURB: Record<BoardId, string> = {
+const POINTS_BLURB: Record<Period, string> = {
+  day: "Points from levels cleared today. Resets at midnight UTC.",
   week: "Points from levels cleared since Monday (UTC). Resets every week.",
   month: "Points from levels cleared this month.",
   all: "Every point ever earned: 50 for each level cleared plus 25 per star.",
-  streak: "Players on the longest run of days in a row with a cleared level.",
-  game: "Most stars in one game, then most levels cleared.",
 };
+
+function gameBlurb(game: string, period: Period, text: string) {
+  if (isEndless(game)) return period === "all" ? "Best score in one game." : `Best score ever, from players who played it ${text}.`;
+  return period === "all" ? "Most stars, then most levels cleared." : `Most stars from levels first cleared ${text}.`;
+}
 
 /** Your own row opens your profile; anyone else's opens theirs. */
 const profileHref = (row: BoardRow) => (row.you ? "/profile" : `/player/${row.id}`);
 
-export default function LeaderboardView() {
+interface Result {
+  data?: Board;
+  error?: string;
+}
+
+/** One board, loaded again when the player signs in or their progress syncs. A board seen before shows at once while it refreshes. */
+function useBoard(board: BoardId, game?: string, period?: Period): Result | undefined {
   const account = useAccount();
-  const { stats } = useStats();
-  const [tab, setTab] = useState<BoardId>("week");
-  const [game, setGame] = useState(stats?.games.find((g) => g.cleared)?.slug ?? "pipe-bloom");
-  const [state, setState] = useState<{ key: string; data?: Board; error?: string } | null>(null);
+  const [results, setResults] = useState<Record<string, Result>>({});
   const syncedAt = account.status === "signed-in" ? account.syncedAt : 0;
-  const key = `${tab}:${tab === "game" ? game : ""}:${account.status}:${syncedAt}`;
+  const key = [board, game, period, account.status, syncedAt].join(":");
 
   useEffect(() => {
     if (account.status === "loading") return;
     let live = true;
-    fetchBoard(tab, tab === "game" ? game : undefined)
-      .then((data) => live && setState({ key, data }))
-      .catch((e) => live && setState({ key, error: (e as Error).message || "Couldn't load the leaderboard." }));
+    const done = (r: Result) => live && setResults((all) => ({ ...all, [key]: r }));
+    fetchBoard(board, game, period)
+      .then((data) => done({ data }))
+      .catch((e) => done({ error: (e as Error).message || "Couldn't load the leaderboard." }));
     return () => {
       live = false;
     };
-  }, [tab, game, key, account.status]);
+  }, [board, game, period, key, account.status]);
 
-  // A play page links here as /leaderboard?game=<slug>.
+  return results[key];
+}
+
+export default function LeaderboardView() {
+  const account = useAccount();
+  const { stats } = useStats();
+  const [period, setPeriod] = useState<Period>("week");
+  const [game, setGame] = useState(stats?.games.find((g) => g.cleared)?.slug ?? "pipe-bloom");
+  const points = useBoard(period);
+  const byGame = useBoard("game", game, period);
+  const streaks = useBoard("streak", undefined, period);
+  const when = PERIODS.find((p) => p.id === period)!;
+
+  // A play page links here as /leaderboard?game=<slug>, from a popup that shows the game's all-time board.
+  const gameSection = useRef<HTMLElement>(null);
+  const toGame = useRef(false);
   useEffect(() => {
     const wanted = new URLSearchParams(location.search).get("game");
     if (!wanted || !LIVE_GAMES.some((g) => g.slug === wanted)) return;
+    toGame.current = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL once on arrival
-    setTab("game");
+    setPeriod("all");
     setGame(wanted);
   }, []);
-
-  const loading = !state || state.key !== key;
-  const board = loading ? null : state.data;
-  const rows = board?.rows ?? [];
-  const podium = rows.slice(0, 3);
-  const rest = rows.slice(3);
-  const youShown = rows.some((r) => r.you);
+  // Scrolls there once the board above has its full height.
+  useEffect(() => {
+    if (!toGame.current || period !== "all" || !points) return;
+    toGame.current = false;
+    gameSection.current?.scrollIntoView({ block: "start" });
+  }, [period, points]);
 
   return (
     <main className="pl-page mx-auto w-full max-w-[880px] px-4 pt-6 pb-24 sm:px-8 sm:pt-8">
@@ -70,7 +93,7 @@ export default function LeaderboardView() {
         <div className="pl-hero-glow" aria-hidden />
         <div className="relative">
           <p className="pl-hero-kicker">Oolo</p>
-          <h1 className="text-[30px] leading-tight font-extrabold sm:text-[40px]">Leaderboard</h1>
+          <h1 className="text-[clamp(25px,8vw,30px)] leading-tight font-extrabold sm:text-[40px]">Leaderboard</h1>
           <p className="pl-hero-sub mt-1 max-w-[460px] text-[15px]">Clear levels, collect stars and keep your streak alive to climb the ranks.</p>
         </div>
         <svg className="pl-lb-cup" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
@@ -78,7 +101,7 @@ export default function LeaderboardView() {
         </svg>
       </section>
 
-      {account.status === "signed-out" && (
+      {canSignIn(account) && (
         <section className="pl-card pl-save mt-5 flex flex-col items-center gap-4 p-5 sm:flex-row">
           <div className="flex-1 text-center sm:text-left">
             <h2 className="text-[17px] font-bold">Get your name on the board</h2>
@@ -86,74 +109,126 @@ export default function LeaderboardView() {
               {stats?.points ? `You already have ${fmt(stats.points)} points on this device. ` : ""}Sign in with Google to join; your progress comes with you.
             </p>
           </div>
-          <GoogleSignIn width={230} />
+          <div className="pl-save-btn">
+            <GoogleSignIn width={230} light />
+          </div>
         </section>
       )}
 
-      <div className="mt-6 flex flex-wrap items-center gap-2">
-        <div role="tablist" aria-label="Leaderboards" className="pl-tabs">
-          {TABS.map((t) => (
-            <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="pl-tab">
-              {t.label}
-            </button>
-          ))}
-        </div>
-        {tab === "game" && (
-          <select value={game} onChange={(e) => setGame(e.target.value)} aria-label="Game" className="home-field pl-select">
-            {LIVE_GAMES.map((g) => (
-              <option key={g.slug} value={g.slug}>
-                {g.title}
-              </option>
-            ))}
-          </select>
-        )}
+      <div role="group" aria-label="Leaderboard period" className="pl-tabs mt-6 w-fit">
+        {PERIODS.map((p) => (
+          <button key={p.id} type="button" aria-pressed={period === p.id} onClick={() => setPeriod(p.id)} className="pl-tab">
+            {p.label}
+          </button>
+        ))}
       </div>
-      <p className="pl-muted mt-2 text-[13px]">{tab === "game" && isEndless(game) ? "Best score in one game." : BLURB[tab]}</p>
 
-      {loading ? (
-        <div className="mt-6 grid gap-2" aria-busy>
-          <div className="pl-skel h-[190px] rounded-3xl" />
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="pl-skel h-[60px] rounded-2xl" />
-          ))}
-        </div>
-      ) : state?.error ? (
-        <div className="pl-card mt-6 p-8 text-center">
-          <p className="font-bold">Leaderboard unavailable</p>
-          <p className="pl-muted mt-1 text-[14px]">{state.error}</p>
-        </div>
-      ) : rows.length === 0 ? (
-        <div className="pl-card mt-6 flex flex-col items-center p-10 text-center">
-          <span className="pl-empty-cup" aria-hidden>
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M7 3.5h10v2h3v2.5a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.8V17h3v3.5H8V17h3v-2.2A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5.5h3z" />
+      <section aria-labelledby="lb-points" className="mt-5">
+        <h2 id="lb-points" className="text-[20px] font-extrabold">
+          All games
+        </h2>
+        <p className="pl-muted mt-0.5 text-[13px]">{POINTS_BLURB[period]}</p>
+        <Ranking key={period} result={points} board={period} empty="Clear a level while signed in and you'll show up here." />
+      </section>
+
+      <section ref={gameSection} aria-labelledby="lb-game" className="mt-12 scroll-mt-28">
+        <div className="flex items-center gap-3">
+          <span className="pl-lb-icon is-game">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden>
+              <path d="M7.5 6.5h9A5.5 5.5 0 0 1 22 12v2.8a3.2 3.2 0 0 1-5.8 1.9L14.8 15H9.2l-1.4 1.7A3.2 3.2 0 0 1 2 14.8V12a5.5 5.5 0 0 1 5.5-5.5zM7.2 9v1.3H5.9v1.6h1.3v1.3h1.6v-1.3h1.3v-1.6H8.8V9zM16.3 9.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" />
             </svg>
           </span>
-          <p className="mt-3 text-[18px] font-bold">No one here yet</p>
-          <p className="pl-muted mt-1 max-w-sm text-[14px]">Be the first on this board: clear a level while signed in and you&apos;ll show up here.</p>
+          <h2 id="lb-game" className="flex-none text-[20px] font-extrabold">
+            By game
+          </h2>
         </div>
-      ) : (
-        <>
-          <Podium rows={podium} board={tab} game={game} />
-          {rest.length > 0 && (
-            <ol className="mt-4 grid gap-2">
-              {rest.map((r) => (
-                <Row key={r.id} row={r} board={tab} game={game} />
-              ))}
-            </ol>
-          )}
-          <p className="pl-muted mt-4 text-center text-[13px]">
-            {fmt(board?.total ?? 0)} {board?.total === 1 ? "player" : "players"} on this board
-          </p>
-        </>
-      )}
+        <GamePicker value={game} onChange={setGame} />
+        <h3 className="mt-5 text-[17px] font-bold">{LIVE_GAMES.find((g) => g.slug === game)?.title}</h3>
+        <p className="pl-muted mt-0.5 text-[13px]">{gameBlurb(game, period, when.text)}</p>
+        <Ranking key={`${game}:${period}`} result={byGame} board="game" game={game} empty={`${isEndless(game) ? "Finish a run" : "Clear a level"} in this game while signed in to take first place.`} />
+      </section>
 
-      {!loading && board?.you && !youShown && (
-        <div className="pl-you-dock">
-          <Row row={board.you} board={tab} game={game} />
+      <section aria-labelledby="lb-streak" className="mt-12">
+        <div className="flex min-h-[42px] items-center gap-3">
+          <span className="pl-lb-icon">
+            <FlameIcon size={24} />
+          </span>
+          <h2 id="lb-streak" className="text-[20px] font-extrabold">
+            Streaks
+          </h2>
         </div>
-      )}
+        <p className="pl-muted mt-2 text-[13px]">{period === "all" ? "Most days played in a row, ever." : `Most days played in a row, from players active ${when.text}.`}</p>
+        <Ranking key={period} result={streaks} board="streak" empty="Clear a level while signed in to start a streak." />
+      </section>
     </main>
+  );
+}
+
+/** How many players a board shows before "Show top": the podium and two more. */
+const SHOWN = 5;
+
+/** A board's players: the podium, the next few, the rest on request, and always the player's own place. */
+function Ranking({ result, board, game = "", empty }: { result?: Result; board: BoardId; game?: string; empty: string }) {
+  const [all, setAll] = useState(false);
+
+  if (!result) {
+    return (
+      <div className="mt-4 grid gap-2" aria-busy>
+        <div className="pl-skel h-[190px] rounded-3xl" />
+        {Array.from({ length: 2 }, (_, i) => (
+          <div key={i} className="pl-skel h-[60px] rounded-2xl" />
+        ))}
+      </div>
+    );
+  }
+  if (!result.data) {
+    return (
+      <div className="pl-card mt-4 p-6 text-center">
+        <p className="font-bold">Leaderboard unavailable</p>
+        <p className="pl-muted mt-1 text-[14px]">{result.error}</p>
+      </div>
+    );
+  }
+  const { rows, total, you } = result.data;
+  if (rows.length === 0) {
+    return (
+      <div className="pl-card mt-4 flex flex-col items-center p-8 text-center">
+        <span className="pl-empty-cup" aria-hidden>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M7 3.5h10v2h3v2.5a4 4 0 0 1-4 4h-.4A5 5 0 0 1 13 14.8V17h3v3.5H8V17h3v-2.2A5 5 0 0 1 8.4 12H8a4 4 0 0 1-4-4V5.5h3z" />
+          </svg>
+        </span>
+        <p className="mt-3 text-[17px] font-bold">No one here yet</p>
+        <p className="pl-muted mt-1 max-w-sm text-[14px]">{empty}</p>
+      </div>
+    );
+  }
+
+  const visible = all ? rows : rows.slice(0, SHOWN);
+  const listed = visible.slice(3);
+  const own = you && !visible.some((r) => r.you) ? you : null;
+  return (
+    <>
+      <Podium rows={visible.slice(0, 3)} board={board} game={game} />
+      {(listed.length > 0 || own) && (
+        <ol className="mt-4 grid gap-2">
+          {listed.map((r) => (
+            <Row key={r.id} row={r} board={board} game={game} />
+          ))}
+          {own && <Row row={own} board={board} game={game} />}
+        </ol>
+      )}
+      <div className="mt-3 flex flex-col items-center gap-2">
+        {rows.length > SHOWN && (
+          <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="pl-more">
+            {all ? "Show fewer" : `Show top ${rows.length}`}
+          </button>
+        )}
+        <p className="pl-muted text-center text-[13px]">
+          {fmt(total)} {total === 1 ? "player" : "players"} on this board
+        </p>
+      </div>
+    </>
   );
 }
 

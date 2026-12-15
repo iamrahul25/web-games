@@ -6,10 +6,10 @@ import { BADGES } from "@/lib/player/badges";
 import { fetchBoard, fetchPlayer, signOut, type PlayerPage } from "@/lib/player/account";
 import { useAccount, useStats } from "@/lib/player/hooks";
 import { addDays, localDay, playerLevel, statsOf, type GameStat, type Profile, type Stats } from "@/lib/player/profile";
-import { PREVIEWS } from "@/components/home/previews";
+import GameIcon from "@/components/GameIcon";
 import { playPath } from "@/games/links";
 import BadgeMedal, { FlameIcon } from "./BadgeMedal";
-import GoogleSignIn from "./GoogleSignIn";
+import GoogleSignIn, { canSignIn } from "./GoogleSignIn";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -43,9 +43,9 @@ export default function ProfileView() {
   return (
     <main className={PAGE}>
       <Hero stats={stats} since={profile.since} person={person} sub={<SyncStatus />} own />
-      {account.status === "signed-out" && <SaveBanner />}
+      {canSignIn(account) && <SaveBanner />}
       <StatGrid stats={stats} own />
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <StreakCalendar days={profile.days} stats={stats} />
         <OwnRankCard stats={stats} />
       </div>
@@ -103,7 +103,7 @@ export function PlayerProfileView({ id }: { id: string }) {
       {admin && <AdminBar id={player.id} admin={admin} />}
       <Hero stats={stats} since={profile.since} person={{ name, picture: admin?.picture, initial: initialOf(name) }} sub={sub} own={false} />
       <StatGrid stats={stats} own={false} />
-      <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <StreakCalendar days={profile.days} stats={stats} />
         <RankCard week={ranks.week} all={ranks.all} />
       </div>
@@ -208,7 +208,7 @@ function Hero({ stats, since, person, sub, own }: { stats: Stats; since: number;
           </div>
           <div className="min-w-0">
             <p className="pl-hero-kicker">{titleFor(lvl.level)}</p>
-            <h1 className="truncate text-[26px] leading-tight font-extrabold sm:text-[34px]">{person.name}</h1>
+            <h1 className="line-clamp-2 text-[26px] break-words leading-tight font-extrabold sm:text-[34px]">{person.name}</h1>
             <p className="pl-hero-sub mt-1 flex flex-wrap items-center gap-x-2 text-[14px]">
               {sinceLabel && (
                 <>
@@ -265,7 +265,7 @@ function SyncStatus() {
 
 function SaveBanner() {
   return (
-    <section className="pl-card pl-save mt-5 flex flex-col items-center gap-4 p-5 sm:flex-row sm:p-6">
+    <section id="sign-in" className="pl-card pl-save mt-5 flex scroll-mt-24 flex-col items-center gap-4 p-5 sm:flex-row sm:p-6">
       <span className="pl-save-icon" aria-hidden>
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.5 1.6A3.8 3.8 0 0 1 17.5 18z" />
@@ -276,7 +276,9 @@ function SaveBanner() {
         <h2 className="text-[18px] font-bold">Keep your progress forever</h2>
         <p className="pl-muted mt-0.5 text-[14px]">Your progress is saved in this browser. Sign in to back it up, play on any device and join the leaderboard.</p>
       </div>
-      <GoogleSignIn width={240} />
+      <div className="pl-save-btn">
+        <GoogleSignIn width={240} light />
+      </div>
     </section>
   );
 }
@@ -367,8 +369,8 @@ function StreakCalendar({ days, stats }: { days: Record<string, number>; stats: 
           </span>
         </div>
       </div>
-      <div className="pl-cal-scroll mt-4">
-        <div className="pl-cal" style={{ gridTemplateColumns: `22px repeat(${WEEKS}, 1fr)` }}>
+      <div className="mt-4">
+        <div className="pl-cal" style={{ gridTemplateColumns: `22px repeat(${WEEKS}, minmax(0, 1fr))` }}>
           <span />
           {weeks.map((_, w) => (
             <span key={w} className="pl-cal-month">
@@ -485,16 +487,23 @@ function RankStat({ label, row, loading }: { label: string; row: Rank | null; lo
 
 const TIER_ORDER = { platinum: 0, gold: 1, silver: 2, bronze: 3 };
 
+/** Earned badges first, then the rest; in both, the highest tier first (then the newest, or the closest to earning). Only the top rows show (player.css) until the player asks for all. */
 function BadgeShelf({ profile, stats }: { profile: Profile; stats: Stats }) {
+  const [all, setAll] = useState(false);
   const list = useMemo(
     () =>
       BADGES.map((b) => {
         const [have, need] = b.progress(stats);
         return { ...b, have: Math.min(have, need), need, at: profile.badges[b.id] ?? 0 };
-      }).sort((a, b) => (b.at ? 1 : 0) - (a.at ? 1 : 0) || (a.at && b.at ? b.at - a.at : b.have / b.need - a.have / a.need || TIER_ORDER[b.tier] - TIER_ORDER[a.tier])),
+      }).sort((a, b) => (b.at ? 1 : 0) - (a.at ? 1 : 0) || TIER_ORDER[a.tier] - TIER_ORDER[b.tier] || (a.at ? b.at - a.at : b.have / b.need - a.have / a.need)),
     [profile.badges, stats],
   );
   const earned = list.filter((b) => b.at).length;
+  const toggle = () => {
+    setAll(!all);
+    // Closing the long list would otherwise leave the player far down the page.
+    if (all) document.getElementById("badges")?.scrollIntoView();
+  };
 
   return (
     <section id="badges" className="mt-10 scroll-mt-24" aria-labelledby="badges-h">
@@ -506,7 +515,7 @@ function BadgeShelf({ profile, stats }: { profile: Profile; stats: Stats }) {
           {earned} of {BADGES.length} earned
         </span>
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      <div id="badge-list" className={`pl-badges grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${all ? "" : "is-short"}`}>
         {list.map((b) => (
           <div key={b.id} className={`pl-card pl-badge ${b.at ? "is-earned" : ""}`} title={b.at ? `Earned ${new Date(b.at).toLocaleDateString()}` : undefined}>
             <BadgeMedal tier={b.tier} glyph={b.glyph} locked={!b.at} size={58} />
@@ -526,6 +535,14 @@ function BadgeShelf({ profile, stats }: { profile: Profile; stats: Stats }) {
             )}
           </div>
         ))}
+      </div>
+      <div className="mt-4 flex justify-center">
+        <button type="button" className="pl-more" aria-expanded={all} aria-controls="badge-list" onClick={toggle}>
+          {all ? "Show less" : `Show all ${list.length} badges`}
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d={all ? "M6 15l6-6 6 6" : "M6 9l6 6 6-6"} />
+          </svg>
+        </button>
       </div>
     </section>
   );
@@ -555,7 +572,7 @@ function GameShelf({ games, own }: { games: GameStat[]; own: boolean }) {
           )}
         </div>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,335px),1fr))] gap-3">
           {games.map((g) => (
             <GameCard key={g.slug} g={g} own={own} />
           ))}
@@ -567,21 +584,18 @@ function GameShelf({ games, own }: { games: GameStat[]; own: boolean }) {
 
 function GameCard({ g, own }: { g: GameStat; own: boolean }) {
   const done = g.total > 0 && g.cleared >= g.total;
-  const Art = PREVIEWS[g.slug];
   const pct = g.total ? (g.cleared / g.total) * 100 : 0;
   return (
     <Link href={playPath(g.slug)} className="pl-card pl-game group">
-      <span className={`pl-game-art bg-gradient-to-br ${g.accent}`} aria-hidden>
-        {Art ? <Art /> : <span className="pl-game-letter">{g.title.slice(0, 1)}</span>}
-      </span>
+      <GameIcon slug={g.slug} size={60} />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="truncate text-[16px] font-bold">{g.title}</span>
+        <span className="flex items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[16px] font-bold">{g.title}</span>
           {done && <span className="pl-done">Complete</span>}
         </span>
         {g.total ? (
           <>
-            <span className="pl-muted mt-0.5 flex items-center gap-2 text-[12.5px] whitespace-nowrap">
+            <span className="pl-muted mt-0.5 flex flex-wrap items-center gap-x-2 text-[12.5px]">
               <span>
                 {g.cleared} / {g.total} levels
               </span>

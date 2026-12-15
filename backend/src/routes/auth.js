@@ -2,11 +2,15 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { OAuth2Client } from "google-auth-library";
 import { config } from "../config.js";
+import { isAdminEmail } from "../middleware/admin.js";
 import { endSession, requireAuth, startSession } from "../middleware/session.js";
 import { User } from "../models/User.js";
 import { clientKey } from "../lib/client-key.js";
 
 const google = new OAuth2Client();
+
+/** What a signed-in person gets about themselves. `admin` only shows the dashboard link: /api/admin checks for itself. */
+const ownDetails = (user) => ({ ...user.toPublic(), ...(isAdminEmail(user.email) ? { admin: true } : {}) });
 
 export const authRouter = Router();
 
@@ -36,7 +40,7 @@ authRouter.post("/google", async (req, res) => {
     { upsert: true, returnDocument: "after", runValidators: true },
   );
   startSession(res, user.id);
-  res.json({ user: user.toPublic() });
+  res.json({ user: ownDetails(user) });
 });
 
 authRouter.get("/me", requireAuth, async (req, res) => {
@@ -45,7 +49,7 @@ authRouter.get("/me", requireAuth, async (req, res) => {
     endSession(res);
     return res.status(401).json({ error: "Not signed in" });
   }
-  res.json({ user: user.toPublic() });
+  res.json({ user: ownDetails(user) });
 });
 
 authRouter.post("/logout", (req, res) => {

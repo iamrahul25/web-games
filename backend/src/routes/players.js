@@ -6,14 +6,15 @@ import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { clientKey } from "../lib/client-key.js";
 import { COUNTERS, sanitize, weekStart } from "../lib/profile.js";
+import { Profile, statsReady, statsUserId, User } from "../lib/stats-source.js";
 import { isAdminEmail } from "../middleware/admin.js";
 import { optionalUserId } from "../middleware/session.js";
-import { Profile } from "../models/Profile.js";
-import { User } from "../models/User.js";
+import { User as Viewer } from "../models/User.js";
 
 export const playersRouter = Router();
 
 playersRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+playersRouter.use(statsReady);
 
 /** Per-device counters are keyed by browser id: add them up into one so no id leaves the server. */
 function publicData(data) {
@@ -43,9 +44,10 @@ playersRouter.get("/:id", async (req, res) => {
   if (!mongoose.isValidObjectId(id) || String(new mongoose.Types.ObjectId(id)) !== id) return res.status(404).json({ error: "No such player" });
 
   const viewerId = optionalUserId(req);
-  const [doc, viewer] = await Promise.all([
+  const [doc, viewer, me] = await Promise.all([
     Profile.findById(id).lean(),
-    viewerId && mongoose.isValidObjectId(viewerId) ? User.findById(viewerId, { email: 1 }).lean() : null,
+    viewerId && mongoose.isValidObjectId(viewerId) ? Viewer.findById(viewerId, { email: 1 }).lean() : null,
+    statsUserId(viewerId),
   ]);
   const admin = isAdminEmail(viewer?.email);
   if (!doc || (doc.hidden && !admin)) return res.status(404).json({ error: "No such player" });
@@ -59,7 +61,7 @@ playersRouter.get("/:id", async (req, res) => {
     player: {
       id,
       name: doc.display,
-      you: viewer ? doc.userId.equals(viewer._id) : false,
+      you: me ? doc.userId.equals(me) : false,
       ...(admin && {
         admin: {
           name: account?.name ?? "",

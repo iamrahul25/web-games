@@ -7,12 +7,14 @@ export const SITE = {
   alternateNames: ["Oolo", "Oolo Live", "oolo.live"],
   url: "https://oolo.live",
   tagline: "Tiny games. Big brain.",
+  /** Home page title: the brand first, then what people search for. Keep it under ~60 characters. */
+  title: "Oolo Games: Free Online Browser Games · oolo.live",
   /** ~150 chars: used as the meta description and in search snippets. */
   description:
-    "Oolo Games (oolo.live) is a free online games website. Play brain-teasing puzzle games instantly in your browser. No download, no sign-up.",
+    "Play free online games of every kind on Oolo Games (oolo.live): arcade, action, sports, strategy, puzzle and more. No download, no sign-up.",
   /** One plain sentence that answers "what is oolo.live?" for search and AI answer engines. */
   summary:
-    "Oolo Games, at oolo.live, is a website of free puzzle games that you play in your web browser on phone, tablet or computer, with no download or account.",
+    "Oolo Games, at oolo.live, is a free online games website for every type of browser game: arcade, action, platform, sports, strategy, puzzle, word and casual games. Play on your phone, tablet or computer with no download and no sign-up.",
   logo: "/icon-512.png",
   /** Public contact address, shown on the privacy page. Set NEXT_PUBLIC_CONTACT_EMAIL before launch. */
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
@@ -23,12 +25,17 @@ export const SITE = {
     "oolo.live",
     "Oolo Live",
     "free online games",
-    "free puzzle games",
+    "browser games",
+    "free browser games",
+    "web games",
+    "no download games",
+    "games without sign up",
+    "arcade games",
+    "action games",
+    "casual games",
+    "strategy games",
     "puzzle games",
     "brain games",
-    "logic puzzles",
-    "browser games",
-    "no download games",
     "games to play on phone",
     ...LIVE_GAMES.map((g) => g.title),
   ],
@@ -38,7 +45,11 @@ export const SITE = {
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "What is oolo.live?",
-    a: "oolo.live is the home of Oolo Games, a website of free puzzle and brain games you play directly in your web browser. There is nothing to install and no account to create.",
+    a: "oolo.live is the home of Oolo Games, a website where you play free games of every type directly in your web browser. There is nothing to download and no sign-up needed.",
+  },
+  {
+    q: "Is Oolo only a puzzle games website?",
+    a: "No. Oolo Games is for every type of browser game, not just puzzles. You can play arcade, action, platform, running, sports, strategy, physics, word, number, brain, puzzle and relaxing games, and new games of all kinds are added regularly.",
   },
   {
     q: "Is Oolo a video chat or random chat site?",
@@ -46,7 +57,7 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Are Oolo games free?",
-    a: "Yes. Every game on Oolo Games is free to play, with no sign-up and no in-game purchases.",
+    a: "Yes. Every game on Oolo Games is free to play, with no in-game purchases. You do not need an account to play; signing in is optional.",
   },
   {
     q: "Do I need to download anything?",
@@ -57,9 +68,5 @@ export const FAQ: { q: string; a: string }[] = [
     a: `There are ${LIVE_GAMES.length} free games right now: ${LIVE_GAMES.map(
       (g) => `${g.title} (${g.tags.slice(0, 2).join(", ").toLowerCase()}${g.levels ? `, ${g.levels} levels` : ""})`,
     ).join("; ")}. More games are added regularly.`,
-  },
-  {
-    q: "What kinds of games are on Oolo?",
-    a: "Mostly puzzle and brain games: logic puzzles, number and maths puzzles, word puzzles, physics puzzles, spot-the-difference and observation games, plus a few relaxing merge and arcade games. Every game has levels that get harder as you go and saves your stars on your device.",
   },
 ];

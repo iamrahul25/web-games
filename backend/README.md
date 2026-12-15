@@ -8,6 +8,13 @@ Node.js (Express) API with MongoDB and Google sign-in.
 2. Fill in `.env` (see `.env.example`).
 3. `npm run dev`, then open http://localhost:4000 to try signing in.
 
+To sign in and test on localhost without touching real accounts, use `npm run dev:local` instead: the same server with
+its own database in `backend/.local-db`. `npm run dev` uses the database in `.env`.
+
+With `dev:local` the `/developer` dashboard, the leaderboards and the player pages still show real players: they read the
+database in `.env.production` over a second, read-only connection (`src/lib/stats-source.js`). This computer's IP address has to be in Atlas > Network Access. Set
+`STATS_MONGODB_URI=local` to see the local database there instead.
+
 `npm test` checks the routes, and runs the telemetry pipeline against a throwaway in-memory MongoDB (downloaded on
 first run).
 
@@ -20,7 +27,7 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | --- | --- | --- |
 | GET | `/api/health` | Server and database status |
 | POST | `/api/auth/google` | Body `{ "credential": "<Google ID token>" }`; creates or updates the user and sets the session cookie |
-| GET | `/api/auth/me` | Current user, or 401 |
+| GET | `/api/auth/me` | Current user (with `admin: true` for an address in `ADMIN_EMAILS`), or 401 |
 | POST | `/api/auth/logout` | Clears the session cookie |
 | POST | `/api/events` | Play telemetry batch from the site (`src/lib/telemetry`); anyone, rate-limited |
 | GET | `/api/admin/me` | The signed-in admin; 401 signed out, 403 not in `ADMIN_EMAILS` |

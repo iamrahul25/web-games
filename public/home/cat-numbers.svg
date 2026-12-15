@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="oi-numbers" role="img" aria-label="Numbers">
+<style>
+.oi-numbers .col{animation:oi-numbers-roll 7.2s cubic-bezier(.65,0,.35,1) infinite}
+.oi-numbers .c2{animation-delay:.25s}
+.oi-numbers .c3{animation-delay:.5s}
+.oi-numbers .shine{transform:translateX(-20px);animation:oi-numbers-shine 7.2s ease-in-out infinite}
+@keyframes oi-numbers-roll{0%,18%{transform:translateY(0)}25%,43%{transform:translateY(-30px)}50%,68%{transform:translateY(-60px)}75%,100%{transform:translateY(-90px)} }
+@keyframes oi-numbers-shine{0%,70%{transform:translateX(-20px)}92%,100%{transform:translateX(90px)} }
+.oi-numbers{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.oi-numbers:hover{transform:translateY(-3px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){.oi-numbers *{animation:none!important} }
+</style>
+<circle cx="60" cy="60" r="56" fill="#DDF6E9" stroke="#8EDDB3" stroke-width="1.5"/>
+<defs><clipPath id="oi-numbers-win"><rect x="20" y="44" width="80" height="32" rx="7.5"/></clipPath></defs>
+<rect x="18" y="42" width="84" height="36" rx="9" fill="#EF4444" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g clip-path="url(#oi-numbers-win)" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Plus Jakarta Sans', system-ui, sans-serif" font-size="27" font-weight="800" fill="#fff" text-anchor="middle">
+<g class="col c1"><text x="38" y="69.5">1</text><text x="38" y="99.5">2</text><text x="38" y="129.5">3</text><text x="38" y="159.5">1</text></g>
+<g class="col c2"><text x="60" y="69.5">2</text><text x="60" y="99.5">3</text><text x="60" y="129.5">4</text><text x="60" y="159.5">2</text></g>
+<g class="col c3"><text x="82" y="69.5">3</text><text x="82" y="99.5">4</text><text x="82" y="129.5">5</text><text x="82" y="159.5">3</text></g>
+<polygon class="shine" points="26,44 34,44 24,76 16,76" fill="#fff" opacity=".22"/>
+</g>
+</svg>

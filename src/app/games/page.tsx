@@ -11,8 +11,8 @@ import { SITE } from "@/lib/site";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
-const TITLE = "All Free Online Puzzle and Brain Games";
-const DESCRIPTION = `Browse all ${LIVE_GAMES.length} free games on ${SITE.name}: logic, physics, word, number and arcade games. Play in your browser with no download.`;
+const TITLE = "All Free Online Games to Play in Your Browser";
+const DESCRIPTION = `Browse all ${LIVE_GAMES.length} free games on ${SITE.name}: arcade, action, sports, strategy, physics, word and puzzle games. No download, no sign-up.`;
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -29,12 +29,12 @@ const CRUMBS: Crumb[] = [
 
 /** Each game is listed once, in the first group whose tags it carries; the last group takes the rest. */
 const GROUPS: { heading: string; text: string; tags?: string[] }[] = [
-  { heading: "Arcade and action games", text: "Quick reactions, high scores and one more try.", tags: ["Arcade"] },
-  { heading: "Physics puzzle games", text: "Dig, draw and pour, then let gravity do the rest.", tags: ["Physics"] },
-  { heading: "Word, number and sorting puzzles", text: "Maths brain teasers, word finding, merging and sorting.", tags: ["Numbers", "Math", "Words", "Sorting", "Match 3"] },
-  { heading: "Logic puzzle games", text: "No guessing: work out the one answer that fits.", tags: ["Logic"] },
+  { heading: "Arcade, action and sports games", text: "Quick reactions, high scores and one more try.", tags: ["Arcade"] },
+  { heading: "Physics games", text: "Dig, draw and pour, then let gravity do the rest.", tags: ["Physics"] },
+  { heading: "Word, number and sorting games", text: "Maths brain teasers, word finding, merging and sorting.", tags: ["Numbers", "Math", "Words", "Sorting", "Match 3"] },
+  { heading: "Logic and strategy games", text: "Think ahead, plan your moves and work out the answer.", tags: ["Logic"] },
   { heading: "Relaxing and observation games", text: "Slow down, look closely and unwind.", tags: ["Relaxing", "Observation", "Cute"] },
-  { heading: "More brain games", text: "Puzzles and tests that are a category of their own." },
+  { heading: "More puzzle and brain games", text: "Puzzles and tests that are a category of their own." },
 ];
 
 function grouped() {
@@ -76,8 +76,8 @@ export default function AllGamesPage() {
           <Breadcrumbs items={CRUMBS} />
           <h1 className="mt-4 text-4xl leading-tight font-extrabold tracking-tight sm:text-5xl">{TITLE}</h1>
           <p className="home-sub mt-3 max-w-3xl text-lg">
-            Every game on {SITE.name} is free and runs in your browser on phone, tablet or computer, with no download and no account. Pick a game to read how it
-            works, then press Play.
+            Arcade, action, sports, strategy, puzzles and more: every game on {SITE.name} is free and runs in your browser on phone, tablet or computer, with no
+            download and no sign-up. Pick a game to read how it works, then press Play.
           </p>
 
           {grouped().map((group) => (

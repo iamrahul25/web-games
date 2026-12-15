@@ -6,20 +6,22 @@
 // - Per-level detail (times, moves, stars): raw attempts, so it covers at most the last 45 days.
 // - "Better than X%" distributions: level_histograms, all time.
 import { Router } from "express";
-import mongoose from "mongoose";
 import { ENDLESS, GAME_SLUGS } from "../games.js";
 import { addDays, dayOf } from "../lib/day.js";
 import { requireAdmin } from "../middleware/admin.js";
-import { Profile } from "../models/Profile.js";
-import { User } from "../models/User.js";
+import { ACTIVITY_KEEP_DAYS } from "../models/telemetry.js";
 import {
-  ACTIVITY_KEEP_DAYS,
   Attempt,
+  connection,
   DailyActivity,
   DailyGameStat,
   DailySiteStat,
   LevelHistogram,
-} from "../models/telemetry.js";
+  Profile,
+  statsAreRemote,
+  statsReady,
+  User,
+} from "../lib/stats-source.js";
 
 export const adminRouter = Router();
 adminRouter.use(requireAdmin);
@@ -231,6 +233,9 @@ adminRouter.get("/me", (req, res) => {
   const { _id, email, name, picture } = req.user;
   res.json({ user: { id: String(_id), email, name, picture } });
 });
+
+// Everything below reads play data.
+adminRouter.use(statsReady);
 
 adminRouter.get("/overview", async (req, res) => {
   const r = rangeOf(req);
@@ -621,12 +626,14 @@ adminRouter.get("/players/:anonId", async (req, res) => {
     const userId = days.find((d) => d.userId)?.userId;
     if (userId) account = await User.findById(userId, { email: 1, name: 1, picture: 1, createdAt: 1, lastLoginAt: 1 }).lean();
   }
-  // The synced profile (signed-in players only): opens the player's full profile page.
+  // The synced profile (signed-in players only): opens the player's full profile page. Players read from the live database
+  // have theirs on the live site.
   const profile = account ? await Profile.findOne({ userId: account._id }, { _id: 1 }).lean() : null;
   res.json({
     anonId,
     user: account ? { name: account.name, email: account.email, picture: account.picture, createdAt: account.createdAt, lastLoginAt: account.lastLoginAt } : null,
     profileId: profile ? String(profile._id) : null,
+    profileSite: statsAreRemote() ? "https://oolo.live" : "",
     days: days.map((d) => ({ day: d.day, activeMinutes: d.activeMs / MINUTE, sessions: d.sessions?.length ?? 0, games: d.games ?? [], isNew: d.isNew })),
     games: games.map((g) => ({
       game: g._id,
@@ -684,7 +691,7 @@ adminRouter.get("/live", async (req, res) => {
 });
 
 adminRouter.get("/health", async (req, res) => {
-  const db = mongoose.connection.db;
+  const db = connection.db;
   const today = dayOf(Date.now());
   const names = ["attempts", "daily_activity", "level_histograms", "daily_site_stats", "daily_game_stats", "daily_level_stats", "users"];
   const [dbStats, collections, perDay, perHour, lastRollup] = await Promise.all([

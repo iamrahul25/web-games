@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="oi-arcade" role="img" aria-label="Arcade">
+<style>
+.oi-arcade .joy{transform-box:view-box;transform-origin:49px 66px;animation:oi-arcade-joy 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
+.oi-arcade .ship{animation:oi-arcade-ship 3.2s cubic-bezier(.45,0,.55,1) infinite alternate}
+.oi-arcade .scan{animation:oi-arcade-scan 2.8s linear infinite}
+.oi-arcade .glow{opacity:0;animation:oi-arcade-glow 4.2s ease-in-out infinite}
+.oi-arcade .tw{animation:oi-arcade-tw 2.4s ease-in-out infinite}
+.oi-arcade .t2{animation-delay:1.2s}
+.oi-arcade .bt{transform-box:fill-box;transform-origin:center;animation:oi-arcade-press 3.2s ease-in-out infinite}
+.oi-arcade .b2{animation-delay:1.6s}
+.oi-arcade .lt{animation:oi-arcade-lt 1.8s ease-in-out infinite}
+.oi-arcade .l2{animation-delay:.3s}
+.oi-arcade .l3{animation-delay:.6s}
+@keyframes oi-arcade-joy{from{transform:rotate(-16deg)}to{transform:rotate(16deg)} }
+@keyframes oi-arcade-ship{from{transform:translateX(-8px)}to{transform:translateX(8px)} }
+@keyframes oi-arcade-scan{from{transform:translateY(-3px)}to{transform:translateY(21px)} }
+@keyframes oi-arcade-glow{0%,100%{opacity:0}50%{opacity:.28} }
+@keyframes oi-arcade-tw{0%,100%{opacity:.2}50%{opacity:1} }
+@keyframes oi-arcade-press{0%,40%,60%,100%{transform:scale(1)}50%{transform:scale(.7)} }
+@keyframes oi-arcade-lt{0%,100%{opacity:.35}50%{opacity:1} }
+.oi-arcade{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.oi-arcade:hover{transform:translateY(-3px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){.oi-arcade *{animation:none!important} }
+</style>
+<circle cx="60" cy="60" r="56" fill="#E4F2FE" stroke="#A7D3F7" stroke-width="1.5"/>
+<defs><clipPath id="oi-arcade-scr"><rect x="47.25" y="37.75" width="25.5" height="17.5" rx="1"/></clipPath></defs>
+<rect x="40" y="70" width="40" height="22" rx="2" fill="#3A86E8" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="55" y="77" width="10" height="4" rx="1.5" fill="#1E2A4A" opacity=".5"/>
+<rect x="41" y="32" width="38" height="31" fill="#3A86E8" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="46" y="36.5" width="28" height="20" rx="2" fill="#A9DCFC" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g clip-path="url(#oi-arcade-scr)">
+<circle class="tw" cx="51" cy="41" r="1" fill="#fff"/>
+<circle class="tw t2" cx="68.5" cy="43.5" r="1" fill="#fff"/>
+<g class="ship"><rect x="57" y="50" width="6" height="3" rx=".6" fill="#2E6FD3"/><rect x="59" y="48" width="2" height="2.5" fill="#2E6FD3"/></g>
+<rect class="scan" x="46" y="36.5" width="28" height="2.5" fill="#fff" opacity=".45"/>
+<rect class="glow" x="46" y="36.5" width="28" height="20" fill="#fff"/>
+</g>
+<rect x="38" y="22" width="44" height="11" rx="2.5" fill="#EF4B4B" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle class="lt l1" cx="51" cy="27.5" r="1.5" fill="#FFE08A"/>
+<circle class="lt l2" cx="60" cy="27.5" r="1.5" fill="#FFE08A"/>
+<circle class="lt l3" cx="69" cy="27.5" r="1.5" fill="#FFE08A"/>
+<path d="M37 63 H83 L81 70 H39 Z" fill="#2E6FD3" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="joy"><line x1="49" y1="66" x2="49" y2="61.5" stroke="#1E2A4A" stroke-width="2.5" stroke-linecap="round"/><circle cx="49" cy="60" r="3.2" fill="#EF4B4B" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g>
+<circle class="bt b1" cx="62" cy="66.5" r="2.6" fill="#EF4B4B" stroke="#1E2A4A" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<circle class="bt b2" cx="71" cy="66.5" r="2.6" fill="#8FA6C8" stroke="#1E2A4A" stroke-width="2" vector-effect="non-scaling-stroke"/>
+</svg>

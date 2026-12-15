@@ -53,6 +53,12 @@ test("only admins get in", async () => {
   assert.equal(me.body.user.email, "boss@example.com");
 });
 
+test("only an admin is told they are one", async () => {
+  const me = async (cookie) => (await (await fetch(`${base}/api/auth/me`, { headers: { cookie } })).json()).user;
+  assert.equal((await me(adminCookie)).admin, true);
+  assert.equal("admin" in (await me(userCookie)), false);
+});
+
 test("the dashboard reads data from a localhost page (only collecting is blocked there)", async () => {
   const headers = { cookie: adminCookie, Origin: "http://localhost:3000" };
   const before = await T.Attempt.countDocuments();

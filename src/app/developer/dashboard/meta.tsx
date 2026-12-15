@@ -1,3 +1,4 @@
+import GameArt from "@/components/GameIcon";
 import { GAMES } from "@/games/registry";
 
 const BY_SLUG = new Map(GAMES.map((g) => [g.slug, g]));
@@ -5,9 +6,10 @@ const BY_SLUG = new Map(GAMES.map((g) => [g.slug, g]));
 export const gameTitle = (slug: string) => BY_SLUG.get(slug)?.title ?? slug;
 export const gameMeta = (slug: string) => BY_SLUG.get(slug);
 
-/** A small square in the game's own colours, with its initial. */
+/** The game's icon, or a square with its initial for a slug that is not a game on the site. */
 export function GameIcon({ slug, size = 28 }: { slug: string; size?: number }) {
   const g = BY_SLUG.get(slug);
+  if (g?.status === "live") return <GameArt slug={slug} size={size} />;
   return (
     <span
       aria-hidden

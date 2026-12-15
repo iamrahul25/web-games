@@ -224,6 +224,8 @@ export interface PlayerDetail {
   user: { name: string; email: string; picture: string; createdAt: string; lastLoginAt: string } | null;
   /** The account's synced profile, shown in full at /player/<profileId>. Null for guests and accounts that never synced. */
   profileId: string | null;
+  /** The site that page is on; empty or missing for this one. */
+  profileSite?: string;
   days: { day: string; activeMinutes: number; sessions: number; games: string[]; isNew: boolean }[];
   games: {
     game: string;

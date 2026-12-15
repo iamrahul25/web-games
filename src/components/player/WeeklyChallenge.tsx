@@ -19,8 +19,8 @@ export default async function WeeklyChallenge() {
   const start = today - ((now.getUTCDay() + 6) % 7) * DAY;
   const end = start + 7 * DAY - 1000;
   const url = `${SITE.url}/leaderboard`;
-  const name = "Oolo Weekly Puzzle Challenge";
-  const about = "A free online competition: clear puzzle levels on Oolo Games while signed in, earn points and climb this week's leaderboard. A new round starts every Monday (UTC).";
+  const name = "Oolo Weekly Challenge";
+  const about = "A free online competition: clear levels in any game on Oolo Games while signed in, earn points and climb this week's leaderboard. A new round starts every Monday (UTC).";
 
   return (
     <section aria-labelledby="weekly-heading" className="pl-page mx-auto w-full max-w-[880px] px-4 pb-16 sm:px-8">

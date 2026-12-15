@@ -13,6 +13,8 @@ export const config = {
   port: Number(process.env.PORT) || 4000,
   isProduction: process.env.NODE_ENV === "production",
   mongoUri: process.env.MONGODB_URI ?? "",
+  /** The /developer dashboard, the leaderboards and the player pages read from this database instead, when set (see lib/stats-source.js). Leave empty in production. */
+  statsMongoUri: process.env.STATS_MONGODB_URI ?? "",
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
   jwtSecret: process.env.JWT_SECRET ?? "",
   corsOrigins: list(process.env.CORS_ORIGINS ?? "http://localhost:3000"),

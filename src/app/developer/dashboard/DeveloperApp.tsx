@@ -1,12 +1,14 @@
 "use client";
 
-// The /developer page: an analytics dashboard for admins, plus this browser's testing tools for everyone.
+// The /developer page: an analytics dashboard and this browser's testing tools, for admins only. Everyone else is sent
+// to the home page; the server checks every request for data itself.
 // Views live in the URL hash (#games/water-sort), so the back button and links work without new routes.
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
-import { anonId } from "@/lib/telemetry";
-import { API, ApiError, api } from "./api";
+import HomeHeader from "@/components/home/HomeHeader";
+import { ApiError, api } from "./api";
 import "./dashboard.css";
 import { GameDetailView } from "./views/GameDetail";
 import { GamesView } from "./views/Games";
@@ -33,8 +35,6 @@ export interface ViewProps {
 type Auth =
   | { state: "loading" }
   | { state: "admin"; user: { email: string; name: string; picture: string } }
-  | { state: "signed-out" }
-  | { state: "forbidden"; email?: string }
   | { state: "offline"; message: string };
 
 const TABS: Tab[] = ["overview", "games", "players", "live", "health", "tools"];
@@ -75,7 +75,8 @@ const LABEL: Record<Tab, string> = {
 
 const ANALYTICS: Tab[] = ["overview", "games", "players", "live", "health"];
 
-export default function DeveloperApp() {
+export default function DeveloperApp({ navFont }: { navFont: string }) {
+  const router = useRouter();
   const [route, setRoute] = useState<Route>({ tab: "overview" });
   const [days, setDays] = useState(7);
   const [stamp, setStamp] = useState(0);
@@ -101,13 +102,11 @@ export default function DeveloperApp() {
       setAuth({ state: "admin", user });
     } catch (e) {
       const err = e as ApiError;
-      if (err.status === 401) setAuth({ state: "signed-out" });
-      else if (err.status === 403) {
-        const me = await api<{ user: { email: string } }>("/api/auth/me").catch(() => null);
-        setAuth({ state: "forbidden", email: me?.user.email });
-      } else setAuth({ state: "offline", message: err.message });
+      // Signed out, or not an admin. The page stays blank until the home page takes over.
+      if (err.status === 401 || err.status === 403) router.replace("/");
+      else setAuth({ state: "offline", message: err.message });
     }
-  }, []);
+  }, [router]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one check on load
@@ -116,7 +115,9 @@ export default function DeveloperApp() {
 
   const go = useCallback((hash: string) => {
     window.location.hash = hash;
+    // The dashboard scrolls inside its own box on wide screens, and with the page below that.
     mainRef.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const pickDays = (d: number) => {
@@ -126,8 +127,11 @@ export default function DeveloperApp() {
 
   const signOut = async () => {
     await api("/api/auth/logout", { method: "POST" }).catch(() => {});
-    setAuth({ state: "signed-out" });
+    // A full load, so the home page starts out knowing nobody is signed in.
+    window.location.replace("/");
   };
+
+  if (auth.state !== "admin") return <Gate auth={auth} onRetry={checkAuth} navFont={navFont} />;
 
   const props: ViewProps = { days, stamp, go, setBusy };
   const analytics = ANALYTICS.includes(route.tab);
@@ -145,8 +149,7 @@ export default function DeveloperApp() {
   }
 
   let view: ReactNode;
-  if (analytics && auth.state !== "admin") view = <Gate auth={auth} onSignedIn={checkAuth} onSignOut={signOut} />;
-  else if (route.tab === "overview") view = <OverviewView {...props} />;
+  if (route.tab === "overview") view = <OverviewView {...props} />;
   else if (route.tab === "games") view = route.id ? <GameDetailView {...props} slug={route.id} /> : <GamesView {...props} />;
   else if (route.tab === "players") view = route.id ? <PlayerDetailView {...props} anonId={route.id} /> : <PlayersView {...props} />;
   else if (route.tab === "live") view = <LiveView {...props} />;
@@ -156,28 +159,23 @@ export default function DeveloperApp() {
   const from = today ? new Date(Date.parse(`${today}T00:00:00Z`) - (days - 1) * 86400000).toISOString().slice(0, 10) : "";
 
   return (
-    <div className="dash flex h-dvh bg-(--d-page) text-(--d-ink)">
-      {/* Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-(--d-line) bg-(--d-side) lg:flex">
-        <div className="flex h-16 items-center gap-2.5 px-5">
-          <Link href="/" className="flex items-center gap-2" title="Back to Oolo Games">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="dash-logo-light h-6 w-auto" src="/home/logo-light.svg" alt="oolo" width={67} height={24} />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="dash-logo-dark h-6 w-auto" src="/home/logo-dark.svg" alt="oolo" width={67} height={24} />
-          </Link>
-          <span className="rounded-md bg-(--d-accent-wash) px-1.5 py-0.5 text-[11px] font-semibold text-(--d-accent)">Developer</span>
-        </div>
-        <nav className="flex-1 space-y-0.5 px-3 py-2" aria-label="Dashboard">
-          <p className="px-3 pt-2 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">Analytics</p>
-          {ANALYTICS.map((t) => (
-            <NavItem key={t} tab={t} active={route.tab === t} />
-          ))}
-          <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">This browser</p>
-          <NavItem tab="tools" active={route.tab === "tools"} />
-        </nav>
-        <div className="border-t border-(--d-line) p-3">
-          {auth.state === "admin" ? (
+    <div className="dash flex min-h-dvh flex-col bg-(--d-page) text-(--d-ink) lg:h-dvh">
+      <SiteNav font={navFont} />
+      <div className="flex min-h-0 flex-1">
+        {/* Sidebar */}
+        <aside className="hidden w-60 shrink-0 flex-col border-r border-(--d-line) bg-(--d-side) lg:flex">
+          <div className="flex h-16 items-center px-5">
+            <span className="rounded-md bg-(--d-accent-wash) px-2 py-1 text-xs font-semibold text-(--d-accent)">Developer</span>
+          </div>
+          <nav className="flex-1 space-y-0.5 px-3 py-2" aria-label="Dashboard">
+            <p className="px-3 pt-2 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">Analytics</p>
+            {ANALYTICS.map((t) => (
+              <NavItem key={t} tab={t} active={route.tab === t} />
+            ))}
+            <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">This browser</p>
+            <NavItem tab="tools" active={route.tab === "tools"} />
+          </nav>
+          <div className="border-t border-(--d-line) p-3">
             <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
               {auth.user.picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -197,80 +195,87 @@ export default function DeveloperApp() {
                 </svg>
               </button>
             </div>
-          ) : (
-            <p className="px-2 text-xs text-(--d-faint)">{API ? `API: ${API.replace(/^https?:\/\//, "")}` : "API address not set"}</p>
-          )}
-        </div>
-      </aside>
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top bar */}
-        <header className="z-10 border-b border-(--d-line) bg-(--d-card)/85 backdrop-blur">
-          <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-2.5 sm:px-5 lg:px-8">
-            <div className="min-w-0 flex-1">
-              {crumb && (
-                <button type="button" onClick={() => go(crumb.hash)} className="text-xs text-(--d-sub) hover:text-(--d-ink)">
-                  ← {crumb.label}
-                </button>
-              )}
-              <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
-              {showRange && auth.state === "admin" && today && (
-                <p className="truncate text-xs text-(--d-faint)">
-                  {days === 1 ? longDay(today) : `${fmtDay(from)} – ${fmtDay(today)}`} · UTC days
-                </p>
-              )}
-            </div>
-            {showRange && auth.state === "admin" && (
-              <div role="radiogroup" aria-label="Date range" className="order-last flex w-full rounded-lg bg-(--d-hover) p-0.5 ring-1 ring-(--d-line) sm:order-none sm:w-auto">
-                {RANGES.map(([d, label]) => (
-                  <button
-                    key={d}
-                    type="button"
-                    role="radio"
-                    aria-checked={days === d}
-                    onClick={() => pickDays(d)}
-                    className={`flex-1 rounded-md px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition sm:flex-none ${days === d ? "bg-(--d-card) text-(--d-ink) shadow-sm ring-1 ring-(--d-line)" : "text-(--d-sub) hover:text-(--d-ink)"}`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="flex shrink-0 items-center gap-2">
-              {analytics && auth.state === "admin" && (
-                <button
-                  type="button"
-                  onClick={() => setStamp((s) => s + 1)}
-                  title="Refresh"
-                  aria-label="Refresh"
-                  className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)"
-                >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={busy ? "animate-spin" : ""}>
-                    <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
-                  </svg>
-                </button>
-              )}
-              <ThemeToggle size={16} className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)" />
-            </div>
           </div>
-          {/* Tabs for small screens */}
-          <nav className="flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:hidden" aria-label="Dashboard">
-            {TABS.map((t) => (
-              <a
-                key={t}
-                href={`#${t}`}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${route.tab === t ? "bg-(--d-accent-wash) text-(--d-accent)" : "text-(--d-sub)"}`}
-              >
-                {LABEL[t]}
-              </a>
-            ))}
-          </nav>
-        </header>
+        </aside>
 
-        <main ref={mainRef} className="flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-[1480px] px-5 py-6 lg:px-8">{view}</div>
-        </main>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Top bar */}
+          <header className="sticky top-0 z-10 border-b border-(--d-line) bg-(--d-card)/85 backdrop-blur">
+            <div className="flex min-h-16 flex-wrap items-center gap-x-4 gap-y-2.5 px-4 py-2.5 sm:px-5 lg:px-8">
+              <div className="min-w-0 flex-1">
+                {crumb && (
+                  <button type="button" onClick={() => go(crumb.hash)} className="text-xs text-(--d-sub) hover:text-(--d-ink)">
+                    ← {crumb.label}
+                  </button>
+                )}
+                <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
+                {showRange && today && (
+                  <p className="truncate text-xs text-(--d-faint)">
+                    {days === 1 ? longDay(today) : `${fmtDay(from)} – ${fmtDay(today)}`} · UTC days
+                  </p>
+                )}
+              </div>
+              {showRange && (
+                <div role="radiogroup" aria-label="Date range" className="order-last flex w-full rounded-lg bg-(--d-hover) p-0.5 ring-1 ring-(--d-line) sm:order-none sm:w-auto">
+                  {RANGES.map(([d, label]) => (
+                    <button
+                      key={d}
+                      type="button"
+                      role="radio"
+                      aria-checked={days === d}
+                      onClick={() => pickDays(d)}
+                      className={`flex-1 rounded-md px-3 py-1.5 text-[13px] font-medium whitespace-nowrap transition sm:flex-none ${days === d ? "bg-(--d-card) text-(--d-ink) shadow-sm ring-1 ring-(--d-line)" : "text-(--d-sub) hover:text-(--d-ink)"}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="flex shrink-0 items-center gap-2">
+                {analytics && (
+                  <button
+                    type="button"
+                    onClick={() => setStamp((s) => s + 1)}
+                    title="Refresh"
+                    aria-label="Refresh"
+                    className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={busy ? "animate-spin" : ""}>
+                      <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" />
+                    </svg>
+                  </button>
+                )}
+                <ThemeToggle size={16} className="flex h-9 w-9 items-center justify-center rounded-lg ring-1 ring-(--d-line) hover:bg-(--d-hover)" />
+              </div>
+            </div>
+            {/* Tabs for small screens */}
+            <nav className="flex gap-1 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:hidden" aria-label="Dashboard">
+              {TABS.map((t) => (
+                <a
+                  key={t}
+                  href={`#${t}`}
+                  className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${route.tab === t ? "bg-(--d-accent-wash) text-(--d-accent)" : "text-(--d-sub)"}`}
+                >
+                  {LABEL[t]}
+                </a>
+              ))}
+            </nav>
+          </header>
+
+          <main ref={mainRef} className="flex-1 lg:overflow-y-auto">
+            <div className="mx-auto max-w-[1480px] px-5 py-6 lg:px-8">{view}</div>
+          </main>
+        </div>
       </div>
+    </div>
+  );
+}
+
+/** The site's main navbar, the same one as on the game pages. It scrolls away on small screens, where height is short. */
+function SiteNav({ font }: { font: string }) {
+  return (
+    <div className={`home dash-sitenav ${font}`}>
+      <HomeHeader />
     </div>
   );
 }
@@ -291,120 +296,33 @@ function NavItem({ tab, active }: { tab: Tab; active: boolean }) {
   );
 }
 
-// ---- Sign-in gate -----------------------------------------------------------------------------------------------
+// ---- Before the dashboard ----------------------------------------------------------------------------------------
 
-interface GoogleId {
-  accounts: {
-    id: {
-      initialize: (o: { client_id: string; callback: (r: { credential: string }) => void }) => void;
-      renderButton: (el: HTMLElement, o: Record<string, string | number>) => void;
-    };
-  };
-}
-
-function GoogleButton({ onSignedIn }: { onSignedIn: () => void }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [error, setError] = useState<string | null>(null);
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
-
-  useEffect(() => {
-    if (!clientId) return;
-    const render = () => {
-      const google = (window as unknown as { google?: GoogleId }).google;
-      if (!google || !ref.current) return;
-      google.accounts.id.initialize({
-        client_id: clientId,
-        callback: async ({ credential }) => {
-          try {
-            await api("/api/auth/google", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ credential, anonId: anonId() }),
-            });
-            onSignedIn();
-          } catch (e) {
-            setError((e as Error).message);
-          }
-        },
-      });
-      const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
-      google.accounts.id.renderButton(ref.current, { theme: dark ? "filled_black" : "outline", size: "large", shape: "pill", text: "signin_with", width: 260 });
-    };
-    if ((window as unknown as { google?: GoogleId }).google) return render();
-    let script = document.querySelector<HTMLScriptElement>("script[data-gsi]");
-    if (!script) {
-      script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.async = true;
-      script.dataset.gsi = "1";
-      document.head.appendChild(script);
-    }
-    script.addEventListener("load", render);
-    return () => script?.removeEventListener("load", render);
-  }, [clientId, onSignedIn]);
-
-  if (!clientId) return <p className="text-sm text-(--bad-text)">NEXT_PUBLIC_GOOGLE_CLIENT_ID is not set, so the sign-in button can&apos;t load.</p>;
+/** Blank while the server says who is asking; a way to try again when it can't be reached. */
+function Gate({ auth, onRetry, navFont }: { auth: Auth; onRetry: () => void; navFont: string }) {
   return (
-    <div className="flex flex-col items-center gap-2">
-      <div ref={ref} className="min-h-11" />
-      {error && <p className="text-sm text-(--bad-text)">{error}</p>}
-    </div>
-  );
-}
-
-function Gate({ auth, onSignedIn, onSignOut }: { auth: Auth; onSignedIn: () => void; onSignOut: () => void }) {
-  if (auth.state === "loading")
-    return (
-      <div className="grid gap-4 md:grid-cols-4">
-        {Array.from({ length: 8 }, (_, i) => (
-          <div key={i} className="dash-skeleton h-28" />
-        ))}
-      </div>
-    );
-  return (
-    <div className="mx-auto mt-10 max-w-md">
-      <div className="dash-card p-8 text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-(--d-accent-wash) text-(--d-accent)">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-            {Icon.overview}
-          </svg>
-        </div>
-        {auth.state === "signed-out" && (
-          <>
-            <h2 className="mt-4 text-lg font-semibold">Sign in to see analytics</h2>
-            <p className="mt-1.5 text-sm text-(--d-sub)">Player numbers are for admins only. Sign in with an admin Google account.</p>
-            <div className="mt-6 flex justify-center">
-              <GoogleButton onSignedIn={onSignedIn} />
-            </div>
-          </>
-        )}
-        {auth.state === "forbidden" && (
-          <>
-            <h2 className="mt-4 text-lg font-semibold">This account isn&apos;t an admin</h2>
-            <p className="mt-1.5 text-sm text-(--d-sub)">
-              {auth.email ? `${auth.email} is signed in, ` : "You are signed in, "}but it is not in the server&apos;s ADMIN_EMAILS list.
-            </p>
-            <button type="button" onClick={onSignOut} className="mt-6 rounded-lg px-4 py-2 text-sm font-medium ring-1 ring-(--d-line) hover:bg-(--d-hover)">
-              Sign out
-            </button>
-          </>
-        )}
-        {auth.state === "offline" && (
-          <>
-            <h2 className="mt-4 text-lg font-semibold">Analytics server unavailable</h2>
+    <div className="dash flex min-h-dvh flex-col bg-(--d-page) text-(--d-ink)">
+      {auth.state === "offline" && <SiteNav font={navFont} />}
+      <main className="grid flex-1 place-items-center p-5">
+        {auth.state === "offline" ? (
+          <div className="dash-card w-full max-w-md p-8 text-center">
+            <h1 className="text-lg font-semibold">Server unavailable</h1>
             <p className="mt-1.5 text-sm text-(--d-sub)">{auth.message}.</p>
-            <button type="button" onClick={onSignedIn} className="mt-6 rounded-lg px-4 py-2 text-sm font-medium ring-1 ring-(--d-line) hover:bg-(--d-hover)">
-              Try again
-            </button>
-          </>
+            <div className="mt-6 flex justify-center gap-2">
+              <button type="button" onClick={onRetry} className="rounded-lg px-4 py-2 text-sm font-medium ring-1 ring-(--d-line) hover:bg-(--d-hover)">
+                Try again
+              </button>
+              <Link href="/" className="rounded-lg px-4 py-2 text-sm font-medium text-(--d-sub) hover:bg-(--d-hover)">
+                Home page
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <p role="status" className="sr-only">
+            Loading
+          </p>
         )}
-        <p className="mt-6 text-xs text-(--d-faint)">
-          Testing tools work without signing in.{" "}
-          <a href="#tools" className="font-medium text-(--d-accent) hover:underline">
-            Open them
-          </a>
-        </p>
-      </div>
+      </main>
     </div>
   );
 }

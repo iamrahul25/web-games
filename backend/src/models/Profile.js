@@ -27,9 +27,11 @@ const profileSchema = new Schema(
   { timestamps: true, versionKey: false, minimize: false },
 );
 profileSchema.index({ points: -1 });
+profileSchema.index({ updatedAt: -1 });
 profileSchema.index({ weekKey: 1, weekPts: -1 });
 profileSchema.index({ monthKey: 1, monthPts: -1 });
 profileSchema.index({ streakDay: 1, streak: -1 });
+profileSchema.index({ bestStreak: -1 });
 profileSchema.index({ "boards.g": 1, "boards.v": -1 });
 
 export const Profile = mongoose.model("Profile", profileSchema, "profiles");

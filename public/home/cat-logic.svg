@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="oi-logic" role="img" aria-label="Logic">
+<style>
+.oi-logic .piece{animation:oi-logic-drop 4.8s cubic-bezier(.45,0,.55,1) infinite}
+.oi-logic .row{animation:oi-logic-clear 4.8s ease-in-out infinite}
+.oi-logic .glare{transform:translateX(-24px);animation:oi-logic-glare 6s ease-in-out infinite}
+.oi-logic .bt{transform-box:fill-box;transform-origin:center;animation:oi-logic-press 2.4s ease-in-out infinite}
+.oi-logic .b2{animation-delay:1.2s}
+.oi-logic .dpad{transform-box:fill-box;transform-origin:center;animation:oi-logic-pad 4.8s ease-in-out infinite}
+@keyframes oi-logic-drop{0%{transform:translateY(-24px)}45%,88%{transform:translateY(0)}89%,100%{transform:translateY(-24px)} }
+@keyframes oi-logic-clear{0%,55%{opacity:1}61%{opacity:.25}66%{opacity:1}71%{opacity:.25}80%,89%{opacity:0}100%{opacity:1} }
+@keyframes oi-logic-glare{0%,60%{transform:translateX(-24px)}85%,100%{transform:translateX(40px)} }
+@keyframes oi-logic-press{0%,40%,60%,100%{transform:scale(1)}50%{transform:scale(.72)} }
+@keyframes oi-logic-pad{0%,14%,30%,100%{transform:scale(1)}22%{transform:scale(.9)} }
+.oi-logic{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.oi-logic:hover{transform:translateY(-3px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){.oi-logic *{animation:none!important} }
+</style>
+<circle cx="60" cy="60" r="56" fill="#FDE4EC" stroke="#F5A9C1" stroke-width="1.5"/>
+<defs><clipPath id="oi-logic-scr"><rect x="43.25" y="28.25" width="33.5" height="24.5" rx="2.5"/></clipPath></defs>
+<rect x="36" y="20" width="48" height="78" rx="9" fill="#F78FB3" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="42" y="27" width="36" height="27" rx="3.5" fill="#A9DCFC" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g clip-path="url(#oi-logic-scr)">
+<g class="row"><rect x="45" y="46" width="5" height="5" rx="1" fill="#5B8DEF" stroke="#A9DCFC" stroke-width=".6"/><rect x="50" y="46" width="5" height="5" rx="1" fill="#5B8DEF" stroke="#A9DCFC" stroke-width=".6"/><rect x="55" y="46" width="5" height="5" rx="1" fill="#5B8DEF" stroke="#A9DCFC" stroke-width=".6"/><rect x="65" y="46" width="5" height="5" rx="1" fill="#5B8DEF" stroke="#A9DCFC" stroke-width=".6"/><rect x="70" y="46" width="5" height="5" rx="1" fill="#5B8DEF" stroke="#A9DCFC" stroke-width=".6"/><rect class="piece" x="60" y="46" width="5" height="5" rx="1" fill="#F9A03F" stroke="#A9DCFC" stroke-width=".6"/></g>
+<polygon class="glare" points="50,28 56,28 48,53 42,53" fill="#fff" opacity=".3"/>
+</g>
+<path class="dpad" d="M47 66 h6 v5 h5 v6 h-5 v5 h-6 v-5 h-5 v-6 h5 Z" fill="#3A86E8" stroke="#1E2A4A" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<circle class="bt b1" cx="72" cy="70" r="3.2" fill="#6BCB77" stroke="#1E2A4A" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<circle class="bt b2" cx="65" cy="76" r="3.2" fill="#F9C74F" stroke="#1E2A4A" stroke-width="2" vector-effect="non-scaling-stroke"/>
+<path d="M67 91 l4 -4 M72 91 l4 -4" stroke="#1E2A4A" stroke-opacity=".45" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

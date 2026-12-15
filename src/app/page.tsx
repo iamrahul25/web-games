@@ -34,7 +34,7 @@ export default function Home() {
         "@type": "WebPage",
         "@id": `${SITE.url}/#webpage`,
         url: SITE.url,
-        name: `${SITE.name}: Free Online Puzzle Games`,
+        name: SITE.title,
         description: SITE.description,
         isPartOf: { "@id": `${SITE.url}/#website` },
         about: { "@id": `${SITE.url}/#org` },

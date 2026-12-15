@@ -1,17 +1,17 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import ThemeToggle from "@/components/ThemeToggle";
+import SettingsButton from "@/components/settings/SettingsButton";
 
 /** Plain reading layout for the privacy policy and terms. */
 export default function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
-    <div className="min-h-dvh bg-(--s-bg) text-(--s-text)">
+    <div className="ui-zoom ui-page bg-(--s-bg) text-(--s-text)">
       <main className="mx-auto max-w-2xl px-5 py-8">
         <div className="flex items-center justify-between">
           <Link href="/" className="text-sm text-(--s-sub) hover:text-(--s-text)">
             ← Oolo Games
           </Link>
-          <ThemeToggle className="h-10 w-10 rounded-[10px] border border-(--s-line) transition hover:bg-(--s-surface)" />
+          <SettingsButton className="grid place-items-center h-10 w-10 rounded-[10px] border border-(--s-line) transition hover:bg-(--s-surface)" />
         </div>
         <h1 className="font-display mt-6 text-4xl font-bold">{title}</h1>
         <p className="mt-2 text-sm text-(--s-sub)">Last updated {updated}</p>

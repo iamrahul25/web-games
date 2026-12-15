@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="oi-puzzle" role="img" aria-label="Puzzle">
+<style>
+.oi-puzzle .pc{transform-box:fill-box;transform-origin:50% 100%;animation:oi-puzzle-float 4.4s cubic-bezier(.45,0,.55,1) infinite}
+.oi-puzzle .psh{transform-box:fill-box;transform-origin:center;animation:oi-puzzle-shadow 4.4s cubic-bezier(.45,0,.55,1) infinite}
+.oi-puzzle .slab{transform-box:fill-box;transform-origin:50% 100%;animation:oi-puzzle-land 4.4s ease-out infinite}
+@keyframes oi-puzzle-float{0%,12%{transform:translateY(0) rotate(0deg)}45%{transform:translateY(-13px) rotate(-7deg)}62%{transform:translateY(-11px) rotate(3deg)}88%,100%{transform:translateY(0) rotate(0deg)} }
+@keyframes oi-puzzle-shadow{0%,12%{transform:scale(1);opacity:.16}45%,62%{transform:scale(.55);opacity:.06}88%,100%{transform:scale(1);opacity:.16} }
+@keyframes oi-puzzle-land{0%,87%,100%{transform:scale(1,1)}92%{transform:scale(1.02,.96)}96%{transform:scale(.996,1.01)} }
+.oi-puzzle{transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.oi-puzzle:hover{transform:translateY(-3px) scale(1.05)}
+@media (prefers-reduced-motion:reduce){.oi-puzzle *{animation:none!important} }
+</style>
+<circle cx="60" cy="60" r="56" fill="#FEEBDD" stroke="#F6B98A" stroke-width="1.5"/>
+<g class="slab">
+<rect x="28" y="62" width="64" height="26" rx="5" fill="#F7A863"/>
+<path d="M33 62 H60 V69.5 a4.5 4.5 0 1 1 0 9 V88 H33 a5 5 0 0 1 -5 -5 V67 a5 5 0 0 1 5 -5 Z" fill="#EF8638"/>
+<path d="M33 82.5 H87" stroke="#1E2A4A" stroke-opacity=".16" stroke-width="2" stroke-linecap="round"/>
+<path d="M60 62 V69.5 a4.5 4.5 0 1 1 0 9 V88" fill="none" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="28" y="62" width="64" height="26" rx="5" fill="none" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<ellipse class="psh" cx="59" cy="63" rx="12" ry="2" fill="#1E2A4A" opacity=".16"/>
+<path class="pc" d="M48 38 H54 a5 5 0 1 1 10 0 H70 V46 a5 5 0 1 1 0 10 V62 H48 Z" fill="#FFF4E8" stroke="#1E2A4A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

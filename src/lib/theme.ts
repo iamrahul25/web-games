@@ -6,6 +6,8 @@
  * (CSS `prefers-color-scheme`), and `data-theme` is absent.
  */
 export type Theme = "light" | "dark";
+/** What the player picked; "auto" follows the device. */
+export type ThemeChoice = Theme | "auto";
 
 export const THEME_KEY = "oolo:theme";
 export const THEME_EVENT = "oolo:themechange";
@@ -17,12 +19,19 @@ export function currentTheme(): Theme {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-export function setTheme(theme: Theme) {
-  document.documentElement.dataset.theme = theme;
+export function themeChoice(): ThemeChoice {
+  const set = document.documentElement.dataset.theme;
+  return set === "light" || set === "dark" ? set : "auto";
+}
+
+export function setTheme(choice: ThemeChoice) {
+  if (choice === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = choice;
   try {
-    localStorage.setItem(THEME_KEY, theme);
+    if (choice === "auto") localStorage.removeItem(THEME_KEY);
+    else localStorage.setItem(THEME_KEY, choice);
   } catch {}
-  window.dispatchEvent(new CustomEvent<Theme>(THEME_EVENT, { detail: theme }));
+  window.dispatchEvent(new CustomEvent<Theme>(THEME_EVENT, { detail: currentTheme() }));
 }
 
 export function toggleTheme() {

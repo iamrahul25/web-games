@@ -8,7 +8,7 @@ import { SITE } from "@/lib/site";
 const PAGE: SitePage = {
   path: "/terms",
   title: "Terms of Use",
-  description: `The rules for playing the free online puzzle games on ${SITE.name}: what you may do, how accounts and leaderboards work, and how to stop using them.`,
+  description: `The rules for playing the free online games on ${SITE.name}: what you may do, how accounts and leaderboards work, and how to stop using them.`,
 };
 
 export const metadata: Metadata = pageMetadata(PAGE);

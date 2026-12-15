@@ -175,7 +175,7 @@ export function PlayerDetailView({ anonId, stamp, go, setBusy }: ViewProps & { a
           <p className="mt-1 font-mono text-xs break-all text-(--d-faint)">{data.anonId}</p>
           {data.profileId ? (
             <a
-              href={`/player/${data.profileId}`}
+              href={`${data.profileSite ?? ""}/player/${data.profileId}`}
               target="_blank"
               rel="noopener"
               className="mt-3 inline-flex h-8 items-center gap-1.5 rounded-lg bg-(--d-accent-wash) px-3 text-xs font-semibold text-(--d-accent) ring-1 ring-(--d-accent)/30 hover:ring-(--d-accent)"

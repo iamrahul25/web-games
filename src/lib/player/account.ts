@@ -20,6 +20,8 @@ export interface User {
   name: string;
   email: string;
   picture: string;
+  /** Set for admins only: shows the way to /developer. The server checks every dashboard request itself. */
+  admin?: boolean;
 }
 
 export type AccountState =
@@ -148,7 +150,9 @@ export async function signOut() {
 
 // ---- Leaderboards -----------------------------------------------------------------------------------------------
 
-export type BoardId = "week" | "month" | "all" | "streak" | "game";
+/** The points board has one board per period; a game's board and the streak board take the period separately. */
+export type Period = "day" | "week" | "month" | "all";
+export type BoardId = Period | "streak" | "game";
 export interface BoardRow {
   /** The player's profile id: their page is /player/<id>. */
   id: string;
@@ -168,9 +172,9 @@ export interface Board {
   you: BoardRow | null;
 }
 
-export function fetchBoard(board: BoardId, game?: string): Promise<Board> {
+export function fetchBoard(board: BoardId, game?: string, period?: Period): Promise<Board> {
   if (!API) return Promise.reject(new Error("Leaderboards are not available here yet."));
-  const q = new URLSearchParams({ board, limit: "100", ...(game ? { game } : {}) });
+  const q = new URLSearchParams({ board, limit: "100", ...(game ? { game } : {}), ...(period ? { period } : {}) });
   return call<Board>(`/api/leaderboard?${q}`);
 }
 

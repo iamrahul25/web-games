@@ -209,20 +209,8 @@ html[data-theme="dark"] .dash {
   animation: dash-shimmer 0.9s ease-in-out infinite alternate;
 }
 
-.dash-logo-dark {
-  display: none;
-}
-html[data-theme="dark"] .dash-logo-light {
-  display: none;
-}
-html[data-theme="dark"] .dash-logo-dark {
-  display: block;
-}
-@media (prefers-color-scheme: dark) {
-  html:not([data-theme="light"]) .dash-logo-light {
-    display: none;
-  }
-  html:not([data-theme="light"]) .dash-logo-dark {
-    display: block;
-  }
+/* The site navbar brings the home page's colours with it, but not its full-page height. */
+.dash .dash-sitenav {
+  min-height: 0;
+  flex: none;
 }
