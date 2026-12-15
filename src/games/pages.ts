@@ -137,6 +137,65 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free block puzzle"
     }
   },
+  jigsaw: {
+    slug: "jigsaw",
+    name: "Jigsaw Puzzle",
+    heading: "Jigsaw Puzzle: free online jigsaws from 12 to 300 pieces",
+    title: "Jigsaw Puzzle: Free Online Jigsaws, 12 to 300 Pieces",
+    description: "Play jigsaw puzzles free in your browser. Choose from 20 photos of animals, places and flowers, and set the difficulty with the number of pieces: 12, 24, 48, 108, 192 or 300. Pieces click into place, join each other on the table and wait for you when you leave. No download, no sign-up.",
+    short: "Pick one of 20 photos, choose from 12 to 300 pieces and put the picture together.",
+    summary: "Pick one of 20 photos, choose from 12 to 300 pieces and put the picture together.",
+    genre: [
+      "Puzzle",
+      "Jigsaw",
+      "Relaxing"
+    ],
+    keywords: [
+      "jigsaw puzzle",
+      "online jigsaw puzzle",
+      "free jigsaw puzzles",
+      "picture puzzle",
+      "photo jigsaw",
+      "300 piece jigsaw",
+      "jigsaw for kids",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/jigsaw/index.html",
+    howTo: [
+      "Tap Puzzles to choose a picture and the number of pieces. More pieces make it harder and earn more stars.",
+      "Drag a piece from the tray into the picture. It clicks and stays when it is in the right place.",
+      "Pieces that belong together also join outside the picture. Drag one and the rest come along.",
+      "Edges shows only the border pieces, Picture shows the whole photo, and Guide hides or shows the faded picture under the board. Hide it for a harder puzzle.",
+      "Hint lights up a piece and the place where it belongs. Hints are free.",
+      "Zoom with two fingers or the mouse wheel, and drag an empty spot to move around.",
+      "On a keyboard, choose a piece with the left and right arrow keys, pick it up with Enter, move it with the arrow keys and press Enter to place it."
+    ],
+    faq: [
+      {
+        q: "Is Jigsaw Puzzle free?",
+        a: "Yes. Every picture and every size is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many pieces do the puzzles have?",
+        a: "You choose: 12, 24, 48, 108, 192 or 300 pieces. All 20 pictures can be played at every size."
+      },
+      {
+        q: "Can I leave a puzzle and finish it later?",
+        a: "Yes. Your pieces and your time are saved in your browser, for up to 12 unfinished puzzles."
+      },
+      {
+        q: "Can I play on a phone?",
+        a: "Yes. Drag the pieces with your finger and pinch to zoom in. 12 to 108 pieces are the most comfortable on a small screen."
+      }
+    ],
+    share: {
+      alt: "Jigsaw Puzzle: free online jigsaws from 12 to 300 pieces",
+      title: "Jigsaw Puzzle",
+      subtitle: "20 beautiful photos. 12 to 300 pieces. Find where each one fits.",
+      badge: "Free jigsaw puzzle"
+    }
+  },
   "brick-breach": {
     slug: "brick-breach",
     name: "Brick Breach",

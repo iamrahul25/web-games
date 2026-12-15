@@ -22,6 +22,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Then learn to use the streak. It survives two pieces without a line, so you don't have to clear every turn. Get two or three lines almost full, finish one, place a piece that prepares the next, and finish that one. A double line at a streak of five is worth as much as fifteen single lines.",
     ],
   },
+  jigsaw: {
+    heading: "How to finish a big jigsaw faster",
+    paragraphs: [
+      "Start with the frame. Switch on Edges and the tray shows only the pieces with a straight side. Place the four corners, then work along each side. With the frame done, every other piece has something to line up with.",
+      "Next, work by colour instead of by position. Pull out the pieces of one clear thing, such as a red roof or a beak, and join them on the free part of the table. Joined pieces move together, so you can drag the finished part into place in one go. Keep plain areas such as sky, water and grass for last, when only a few shapes are left to try.",
+    ],
+  },
   broadside: {
     heading: "Choosing your opponent in Broadside",
     paragraphs: [

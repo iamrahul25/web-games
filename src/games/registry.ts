@@ -472,6 +472,17 @@ export const GAMES: GameEntry[] = [
     accent: "from-amber-300 via-rose-500 to-violet-600",
   },
   {
+    slug: "jigsaw",
+    title: "Jigsaw Puzzle",
+    tagline: "Pick a photo. Pick your pieces.",
+    description:
+      "Jigsaw puzzles made from beautiful photos of animals, places and flowers. Choose one of 20 pictures and how hard it should be, from 12 big pieces to 300 small ones. Pieces click together on the table or in the picture, and an unfinished puzzle waits until you come back.",
+    tags: ["Puzzle", "Picture", "Relaxing"],
+    status: "live",
+    accent: "from-teal-300 via-emerald-500 to-cyan-700",
+    levels: 20,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

@@ -31,7 +31,8 @@
     "check:knife": "node scripts/check-knife-toss.mjs",
     "check:broadside": "node scripts/check-broadside.mjs",
     "check:2048": "node scripts/check-2048.mjs",
-    "check:sunpane": "node scripts/check-sunpane.mjs"
+    "check:sunpane": "node scripts/check-sunpane.mjs",
+    "check:jigsaw": "node scripts/check-jigsaw.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

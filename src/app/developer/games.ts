@@ -49,4 +49,5 @@ export const GAMES: DevGame[] = [
   { slug: "broadside", title: "Broadside", key: "broadside-v1" },
   { slug: "2048", title: "2048", key: "2048-v1" },
   { slug: "sunpane", title: "Sunpane", key: "sunpane-v1" },
+  { slug: "jigsaw", title: "Jigsaw Puzzle", key: "jigsaw-v1" },
 ];

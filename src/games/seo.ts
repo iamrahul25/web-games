@@ -69,6 +69,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "How does the streak work?", a: "Every piece that fills a line raises the streak by one. Three pieces in a row without a full line put it out." },
     ],
   },
+  jigsaw: {
+    kind: "picture jigsaw puzzle",
+    intro: [
+      "Jigsaw Puzzle turns 20 photos into classic jigsaws with interlocking pieces. There is a butterfly on a marigold, a toucan, a capybara, a fairytale castle, a harbour in Greece, an old library and more. Pick a picture, decide how many pieces you want, and drag them from the tray into place.",
+      "The number of pieces sets the difficulty. Twelve large pieces take a minute or two and suit young children. With 300 small ones the same picture becomes a long, quiet project. Every picture can be played at all six sizes, and each new puzzle is cut and shuffled differently.",
+    ],
+    features: [
+      "20 photos of animals, places, flowers and food, all open from the start",
+      "Six levels of difficulty: 12, 24, 48, 108, 192 and 300 pieces",
+      "Pieces that click into the picture, or join each other anywhere on the table and then move as one",
+      "A faint guide picture under the board that you can switch off for more of a challenge",
+      "An Edges button that shows only the border pieces, and hints that light up a piece and its place",
+      "Zoom with two fingers, the mouse wheel or the buttons for the puzzles with small pieces",
+      "Unfinished puzzles and best times saved in your browser",
+      "Touch, mouse and keyboard controls",
+    ],
+    tips: [
+      "Use Edges first and build the frame before anything else.",
+      "Look at the picture for strong colours and lines, and start with the pieces that show them.",
+      "Join loose pieces next to the picture when you don't know yet where they belong.",
+      "Switch off Guide when a puzzle feels too easy.",
+      "Zoom in for 192 and 300 pieces, above all on a phone.",
+    ],
+    faq: [
+      { q: "How do the stars work in Jigsaw Puzzle?", a: "Each picture can earn three stars. Finishing it with 12 or 24 pieces earns one star, with 48 pieces two, and with 108 or more all three. Using hints or the guide doesn't cost stars." },
+      { q: "Do pieces have to be turned?", a: "No. Every piece is already the right way up, so you only have to find its place." },
+      { q: "Where do the photos come from?", a: "From Wikimedia Commons. All of them were released by their photographers for anyone to use (CC0). The photographer is named when you finish a puzzle." },
+    ],
+  },
   "dig-drop": {
     kind: "physics puzzle",
     intro: [

@@ -9,11 +9,13 @@ import { LIVE_GAMES, type GameEntry } from "./registry";
 const FILLER = new Set("a an and the of to for in on with my me i free online play playing game fun best new top browser web level oolo".split(" "));
 
 /** Other spellings of the same word. */
-const SAME: Record<string, string> = { color: "colour", colored: "coloured", maths: "math", mathematics: "math", jigsaw: "picture" };
+const SAME: Record<string, string> = { color: "colour", colored: "coloured", maths: "math", mathematics: "math", zigsaw: "jigsaw" };
 
 /** Words players use that a game's own texts don't have. */
 const EXTRA: Record<string, string> = {
   "2048": "merge merging slide sliding swipe double",
+  jigsaw: "picture photo image piece",
+  snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",

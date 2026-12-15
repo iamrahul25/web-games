@@ -20,6 +20,9 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 - **Dig & Drop** (`/game/dig-drop`): drag to dig tunnels through sand so coloured balls roll into matching jars. 50 levels.
   - Engine (pure TS, no DOM): `src/games/dig-drop/engine/`
   - Levels: `src/games/dig-drop/engine/levels.ts`. Each level stores a known solution, which powers the hint button, the star targets and `check:levels`. Add `--jitter` to retry each solution with imprecise strokes.
+- **Jigsaw Puzzle** (`/game/jigsaw`): 20 photos, 12 to 300 pieces. Standalone page in `public/jigsaw/`.
+  - Pictures: `public/jigsaw/pictures.js`. To add one, follow the steps at the top of `scripts/jigsaw-photo.py`, then run
+    `npm run check:jigsaw`.
 
 ## Adding a game
 
