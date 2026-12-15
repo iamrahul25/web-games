@@ -33,6 +33,8 @@
     "check:2048": "node scripts/check-2048.mjs",
     "check:sunpane": "node scripts/check-sunpane.mjs",
     "check:jigsaw": "node scripts/check-jigsaw.mjs",
+    "gen:chess": "node scripts/gen-chess-art.mjs",
+    "check:chess": "node scripts/check-chess.mjs",
     "check:last-card": "node scripts/check-last-card.mjs"
   },
   "dependencies": {

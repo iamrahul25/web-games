@@ -36,6 +36,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Watch the numbers beside the faces. While everyone holds five or more cards, keep your Skips and draw cards. Once the player after you is down to two, spend them at once. If you win, you score what the others still hold, and if you lose, only the round is gone. So there is no reason to save a +4 for later when someone is about to go out.",
     ],
   },
+  chess: {
+    heading: "How to climb the ladder of chess bots",
+    paragraphs: [
+      "Start with the bot just above the last one you beat. Pip (400) and Dana (800) lose because they leave pieces where you can take them, so before every move ask one question: what can be captured, by them and by me? That alone wins most games up to Otis (1200). Mei (1500) and Ravi (1800) rarely give anything away for free. Against them, develop every piece, castle early and look for forks and pins.",
+      "Ingrid (2100) and Octavia (2450) punish small mistakes, so play them with a long clock first. When you lose, open the review and look for the first move marked with a question mark. The green arrow shows what would have been better. Fixing one kind of mistake per game takes you further than playing ten more games the same way.",
+    ],
+  },
   broadside: {
     heading: "Choosing your opponent in Broadside",
     paragraphs: [

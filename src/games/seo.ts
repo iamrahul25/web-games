@@ -127,6 +127,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Where do the photos come from?", a: "From Wikimedia Commons. All of them were released by their photographers for anyone to use (CC0). The photographer is named when you finish a puzzle." },
     ],
   },
+  chess: {
+    kind: "chess game against the computer",
+    intro: [
+      "Chess is the classic game for two, played here against seven computer opponents. Each has a name, a face and a rating, and each plays in a different way. Pip has only just learned the rules and forgets what is under attack. Otis is a solid club player. Octavia, at 2450, looks at half a million positions for every move.",
+      "You decide how to play them: with White, Black or a random colour, on a clock from 1 to 15 minutes or with no clock at all. A win earns up to three stars and a score that rewards stronger bots, time left on your clock and short games. Your own rating goes up and down with your results.",
+    ],
+    features: [
+      "Seven bots rated 400, 800, 1200, 1500, 1800, 2100 and 2450, all open from the start",
+      "Six time settings: 1 min, 3 | 2, 5 min, 10 min, 15 | 10 and no clock",
+      "A score, three stars and a fastest win to beat for every bot",
+      "Game review with accuracy, marked mistakes, the better move and a graph of who was ahead",
+      "Names of more than 100 openings as you play them",
+      "Drag or tap to move, plan a move during the bot's turn, and draw arrows with the right mouse button",
+      "Hints and undo when you are learning, at the price of points and stars",
+      "Five board colours, sound you can switch off, and unfinished games saved in your browser",
+    ],
+    tips: [
+      "Bring out knights and bishops before the queen, and castle in the first ten moves.",
+      "Before you let go of a piece, check whether the bot can take it for free.",
+      "When you are ahead, trade pieces. Fewer pieces make your advantage bigger.",
+      "Plan your answer while the bot thinks. A move planned ahead costs almost no time.",
+      "Look through a lost game with Review and find the first mistake, not the last one.",
+    ],
+    faq: [
+      { q: "How do I get three stars against a bot?", a: "Win on any clock without using hints or undo. A win without a clock and without help earns two stars, and any win with help earns one." },
+      { q: "Are the bot ratings exact?", a: "They are estimates. The bots are ordered by strength and were tuned in games against each other, but a rating on another site can differ by a few hundred points." },
+      { q: "How is the score worked out?", a: "You get the bot's rating in points, plus extra for a faster clock, for time left, for winning in fewer than 60 moves and for playing without help. Every hint or undo takes 75 points off." },
+    ],
+  },
   "dig-drop": {
     kind: "physics puzzle",
     intro: [

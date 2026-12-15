@@ -493,6 +493,17 @@ export const GAMES: GameEntry[] = [
     accent: "from-rose-400 via-amber-400 to-blue-600",
   },
   {
+    slug: "chess",
+    title: "Chess",
+    tagline: "Seven bots. One ladder. Your move.",
+    description:
+      "Classic chess against seven bots with their own faces, words and style, from Pip the beginner (400) to Octavia the grandmaster (2450). Choose your colour and a clock from 1 to 15 minutes, score points for fast wins and spare time, earn three stars per bot, and go through every game afterwards with a move-by-move review.",
+    tags: ["Strategy", "Board", "Brain"],
+    status: "live",
+    accent: "from-lime-300 via-green-600 to-stone-800",
+    levels: 7,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

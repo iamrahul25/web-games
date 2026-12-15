@@ -15,6 +15,7 @@ const SAME: Record<string, string> = { color: "colour", colored: "coloured", mat
 const EXTRA: Record<string, string> = {
   "2048": "merge merging slide sliding swipe double",
   jigsaw: "picture photo image piece",
+  chess: "checkmate king queen knight bishop rook pawn computer bot elo rating opponent classic",
   snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
   "last-card": "uno cards colour number wild skip reverse draw stack four five player bots family party",

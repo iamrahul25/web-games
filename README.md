@@ -23,6 +23,11 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 - **Jigsaw Puzzle** (`/game/jigsaw`): 20 photos, 12 to 300 pieces. Standalone page in `public/jigsaw/`.
   - Pictures: `public/jigsaw/pictures.js`. To add one, follow the steps at the top of `scripts/jigsaw-photo.py`, then run
     `npm run check:jigsaw`.
+- **Chess** (`/game/chess`): seven bots rated 400 to 2450, clocks, scores and a game review. Standalone page in `public/chess/`.
+  - Rules and engine (pure JS, no DOM): `public/chess/engine.js`. Bots think in `worker.js`; who they are and how strong they
+    play is in `bots.js`, opening lines in `openings.js`.
+  - `npm run check:chess` tests the rules, openings and bots. `node scripts/check-chess.mjs --ladder` lets the bots play each
+    other after a change to their strength. `npm run gen:chess` redraws the pieces and portraits.
 - **Last Card** (`/game/last-card`): an UNO-style card game for one player and three or four bots. Standalone page in `public/last-card/`.
   - Rules and bots (no DOM): `public/last-card/engine.js`. `npm run check:last-card` tests the rules and plays thousands of rounds.
 

@@ -256,6 +256,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free jigsaw puzzle"
     }
   },
+  chess: {
+    slug: "chess",
+    name: "Chess",
+    heading: "Chess: play against seven computer bots rated 400 to 2450",
+    title: "Chess vs Computer: 7 Bots Rated 400 to 2450, Free",
+    description: "Play chess free against the computer. Seven bots from a 400-rated beginner to a 2450-rated grandmaster, clocks from 1 to 15 minutes or none, a score and stars for every bot you beat, and a review that shows your mistakes after the game. No download, no sign-up.",
+    short: "Play chess against seven bots rated 400 to 2450, on the clock, and climb the ladder.",
+    summary: "Play chess against seven bots rated 400 to 2450, on the clock, and climb the ladder.",
+    genre: [
+      "Strategy",
+      "Board",
+      "Classic"
+    ],
+    keywords: [
+      "chess",
+      "play chess online",
+      "chess vs computer",
+      "chess bots",
+      "chess against computer",
+      "free chess game",
+      "blitz chess",
+      "chess with clock",
+      "Oolo Games"
+    ],
+    src: "/chess/index.html",
+    howTo: [
+      "Choose a bot, your colour and the time for each player, then press Play.",
+      "Drag a piece, or tap it and then tap a marked square. You win by checkmate: attack the king so that it cannot escape.",
+      "During the bot's turn you can already plan your next move. It is played at once if it is still allowed.",
+      "On a clock, your time runs while you think. If it runs out, you lose.",
+      "Every win scores points: more for stronger bots, faster clocks, time left and short games.",
+      "Win without hints or undo for two stars, and do it on a clock for all three.",
+      "After the game, Review marks your mistakes and shows the better move."
+    ],
+    faq: [
+      {
+        q: "Is this chess game free?",
+        a: "Yes. All seven bots are free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How strong are the chess bots?",
+        a: "They are rated about 400, 800, 1200, 1500, 1800, 2100 and 2450, from a beginner who leaves pieces hanging to a grandmaster."
+      },
+      {
+        q: "Can I play without a clock?",
+        a: "Yes. Choose the ∞ setting to think as long as you like. Clocks of 1, 3, 5, 10 and 15 minutes are there when you want pressure."
+      },
+      {
+        q: "Can I take a move back or get a hint?",
+        a: "Yes, as often as you like. Each one costs points, and a win with help earns one star and doesn't change your rating."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. An unfinished game waits in your browser with its clocks stopped, and you can carry on when you come back."
+      }
+    ],
+    share: {
+      alt: "Chess: play against seven bots rated 400 to 2450",
+      title: "Chess",
+      subtitle: "Seven bots from 400 to 2450. Beat them on the clock.",
+      badge: "Free chess game"
+    }
+  },
   "brick-breach": {
     slug: "brick-breach",
     name: "Brick Breach",

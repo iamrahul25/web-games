@@ -8,7 +8,7 @@ export const LEVELS = {
   "fair-slice": 45, "critter-crate": 45, "snip-island": 45, "picto-sums": 100, "brick-breach": 30, "double-take": 40,
   "cable-fix": 40, "sizzle-sort": 60, stardrop: 0, tiltwood: 30, "sticker-slide": 50, "rink-rush": 25,
   "crowd-surge": 5, "fickle-floor": 60, "helix-drop": 100, "stack-tower": 100, "knife-toss": 100, "snake-fill": 0,
-  "coil-clash": 0, "mind-meter": 0, broadside: 0, 2048: 0, sunpane: 0, jigsaw: 20,
+  "coil-clash": 0, "mind-meter": 0, broadside: 0, 2048: 0, sunpane: 0, jigsaw: 20, chess: 7,
   "last-card": 0,
 };
 
