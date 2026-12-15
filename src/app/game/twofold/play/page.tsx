@@ -1,4 +1,4 @@
-import PlayPage, { PlayTopBar } from "@/components/game/PlayPage";
+import PlayPage from "@/components/game/PlayPage";
 import { playMetadata } from "@/components/game/metadata";
 import { ACCENTS } from "@/components/game/accents";
 import TwofoldApp from "@/games/twofold/TwofoldApp";
@@ -10,7 +10,6 @@ export default function Page() {
     <PlayPage slug="twofold">
       <div className="puzzle twofold">
         <div className="gshell" style={ACCENTS.twofold}>
-          <PlayTopBar slug="twofold" />
           <TwofoldApp />
         </div>
       </div>

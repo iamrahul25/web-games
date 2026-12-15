@@ -1,6 +1,7 @@
 /**
  * The site's game search. Every word has to match something about a game: its name, tags, tagline, description or the
  * extra words below. Games whose name or tags match come first. Only when nothing matches are typing mistakes allowed.
+ * Results show on every key press, so the last word counts as unfinished until a space follows it.
  */
 import { LIVE_GAMES, type GameEntry } from "./registry";
 
@@ -12,6 +13,7 @@ const SAME: Record<string, string> = { color: "colour", colored: "coloured", mat
 
 /** Words players use that a game's own texts don't have. */
 const EXTRA: Record<string, string> = {
+  "2048": "merge merging slide sliding swipe double",
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",
   "coil-clash": "worm io",
@@ -54,7 +56,7 @@ const INDEX = LIVE_GAMES.map((game) => ({
     { words: words(game.title), score: 100, prefix: 1 },
     { words: words(game.tags.join(" ")), score: 60, prefix: 2 },
     { words: words(EXTRA[game.slug] ?? ""), score: 45, prefix: 3 },
-    { words: words(game.tagline), score: 35, prefix: 4 },
+    { words: words(game.tagline), score: 35, prefix: 3 },
     { words: words(game.description), score: 12, prefix: 4 },
   ] satisfies Field[],
 }));
@@ -76,37 +78,71 @@ function close(a: string, b: string, max: number): boolean {
   return last[b.length] <= max;
 }
 
-function wordScore(word: string, fields: Field[], typos: boolean): number {
+/** How a word may match: "loose" ignores the letters a beginning needs, "typos" allows typing mistakes. */
+type Mode = "exact" | "loose" | "typos";
+
+function wordScore(word: string, fields: Field[], mode: Mode): number {
   let best = 0;
   for (const f of fields) {
     if (f.score <= best) continue;
     if (f.words.includes(word)) best = f.score;
-    else if (word.length >= f.prefix && f.words.some((w) => w.startsWith(word))) best = Math.max(best, f.score * 0.8);
+    else if ((mode === "loose" || word.length >= f.prefix) && f.words.some((w) => w.startsWith(word))) best = Math.max(best, f.score * 0.8);
     // Descriptions are too long to guess in.
-    else if (typos && word.length >= 4 && f.score > 12 && f.words.some((w) => w.length >= 4 && close(word, w, word.length >= 8 ? 2 : 1))) best = Math.max(best, f.score * 0.5);
+    else if (mode === "typos" && word.length >= 4 && f.score > 12 && f.words.some((w) => w.length >= 4 && close(word, w, word.length >= 8 ? 2 : 1))) best = Math.max(best, f.score * 0.5);
   }
   return best;
+}
+
+/** Games where every word matches, best first. */
+function find(wanted: string[], mode: Mode): GameEntry[] {
+  // "knifetoss" and "dig drop" both find their game by its whole name.
+  const joined = wanted.join("");
+  return INDEX.map(({ game, name, fields }) => {
+    // Only the last word can be unfinished, so only that one may match loosely.
+    const scores = wanted.map((w, i) => wordScore(w, fields, mode === "loose" && i < wanted.length - 1 ? "exact" : mode));
+    const named = joined.length >= 3 && name.startsWith(joined) ? 200 : 0;
+    const score = scores.every((s) => s > 0) ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+    return { game, score: score + named };
+  })
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map((r) => r.game);
+}
+
+/** Games whose name, or else whose tags, have a word that starts like this. */
+function startingWith(start: string): GameEntry[] {
+  const inField = (n: number) => INDEX.filter(({ fields }) => fields[n].words.some((w) => w.startsWith(start))).map((e) => e.game);
+  const named = inField(0);
+  return named.length ? named : inField(1);
 }
 
 /** Live games that match, best first. A search of only filler words ("free games") gives every game. */
 export function searchGames(query: string): GameEntry[] {
   const typed = words(query);
-  const wanted = typed.filter((w) => !FILLER.has(w));
-  if (!wanted.length) return typed.length ? LIVE_GAMES : [];
-  // "knifetoss" and "dig drop" both find their game by its whole name.
-  const joined = wanted.join("");
+  if (!typed.length) return [];
+  const last = typed[typed.length - 1];
+  const unfinished = /[\p{L}\p{N}\p{M}]$/u.test(query);
+  const keep = typed.filter((w) => !FILLER.has(w));
+  const withoutLast = typed.slice(0, -1).filter((w) => !FILLER.has(w));
 
-  const find = (typos: boolean) =>
-    INDEX.map(({ game, name, fields }) => {
-      const scores = wanted.map((w) => wordScore(w, fields, typos));
-      const named = joined.length >= 3 && name.startsWith(joined) ? 200 : 0;
-      const score = scores.every((s) => s > 0) ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
-      return { game, score: score + named };
-    })
-      .filter((r) => r.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .map((r) => r.game);
+  // "to" can be the start of "tower", and "me" of "meter". If no game fits, it is the filler word after all.
+  if (unfinished && FILLER.has(last)) {
+    const started = startingWith(last);
+    const both = withoutLast.length ? find(withoutLast, "exact").filter((g) => started.includes(g)) : started;
+    if (both.length) return both;
+  }
+  if (!keep.length) return LIVE_GAMES;
 
-  const exact = find(false);
-  return exact.length ? exact : find(true);
+  const exact = find(keep, "exact");
+  if (exact.length) return exact;
+  if (unfinished && !FILLER.has(last)) {
+    const loose = find(keep, "loose");
+    if (loose.length) return loose;
+    // "jigs" is on its way to "jigsaw", which the games call "picture".
+    const same = Object.keys(SAME).find((w) => w.startsWith(last));
+    if (same) return find([...withoutLast, SAME[same]], "exact");
+    // "snake fr" is on its way to "snake free".
+    if ([...FILLER].some((w) => w.startsWith(last))) return withoutLast.length ? find(withoutLast, "exact") : LIVE_GAMES;
+  }
+  return find(keep, "typos");
 }

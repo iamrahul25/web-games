@@ -60,6 +60,7 @@ export function readEndlessBest(slug: string): number {
   if (slug === "coil-clash") return n(saved.best);
   if (slug === "mind-meter") return n(saved.brainBest);
   if (slug === "broadside") return n(saved.best);
+  if (slug === "2048") return n(saved.best);
   return 0;
 }
 

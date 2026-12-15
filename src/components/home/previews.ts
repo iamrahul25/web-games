@@ -36,6 +36,7 @@ import HelixDropPreview from "@/components/HelixDropPreview";
 import StackTowerPreview from "@/components/StackTowerPreview";
 import KnifeTossPreview from "@/components/KnifeTossPreview";
 import SnakeFillPreview from "@/components/SnakeFillPreview";
+import Game2048Preview from "@/components/Game2048Preview";
 import CoilClashPreview from "@/components/CoilClashPreview";
 import MindMeterPreview from "@/components/MindMeterPreview";
 import BroadsidePreview from "@/components/BroadsidePreview";
@@ -81,4 +82,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "coil-clash": CoilClashPreview,
   "mind-meter": MindMeterPreview,
   broadside: BroadsidePreview,
+  "2048": Game2048Preview,
 };

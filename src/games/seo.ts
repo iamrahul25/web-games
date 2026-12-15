@@ -14,6 +14,33 @@ export interface GameSeo {
 }
 
 export const GAME_SEO: Record<string, GameSeo> = {
+  "2048": {
+    kind: "number puzzle",
+    intro: [
+      "2048 is a sliding number puzzle on a 4 by 4 board. One swipe moves every tile at once, and two tiles with the same number join into one worth double. The goal is to build a single 2048 tile out of the 2s and 4s that keep arriving before the board fills up.",
+      "This version is made to be calm. Tiles change from pale mist to deep blue, violet and coral as they grow, until 2048 glows gold. Every merge sends a ripple through the tiles around it, and each number has its own note on a five-note scale, so a run of merges sounds like a small tune.",
+    ],
+    features: [
+      "Swipe, drag, arrow key and WASD controls that never make you wait for an animation",
+      "Merges that ripple across the board, stronger for bigger tiles",
+      "Soft mallet notes that climb with the numbers, with a mute button",
+      "Three undos per game",
+      "Keep playing after 2048, with new dark tiles from 4096 up",
+      "The board is saved, so you can leave and carry on later",
+      "Light and dark themes",
+    ],
+    tips: [
+      "Pick one corner for your biggest tile and keep it there for the whole game.",
+      "Use mostly two directions, such as down and left, and a third only when you have to.",
+      "Keep the row with your biggest tile full, so it cannot slide away from its corner.",
+      "Line tiles up in falling order next to the biggest one. Then one merge often sets off the next.",
+      "Save your undos for the moment a new tile lands in the one square you needed.",
+    ],
+    faq: [
+      { q: "How is the score counted in 2048?", a: "Each merge adds the number on the new tile. Joining two 64s gives you 128 points. Moves without a merge add nothing." },
+      { q: "What is the chance of getting a 4?", a: "Each new tile is a 2 nine times out of ten and a 4 the rest of the time. It lands on a random empty square." },
+    ],
+  },
   "dig-drop": {
     kind: "physics puzzle",
     intro: [
@@ -920,7 +947,7 @@ export const GAME_SEO: Record<string, GameSeo> = {
       "100 levels from Easy to Expert",
       "Ten boss targets, each with its own knife to win",
       "Gems on the rim and 22 knives to collect",
-      "An Endless run and a new daily challenge",
+      "An Endless log with unlimited knives, and a new daily challenge",
       "One-button control: tap, click or press Space",
     ],
     tips: [

@@ -1,0 +1,101 @@
+/*
+ * 2048. The tiles warm up as they grow, like a sky before sunrise: pale mist, sea green, deep blue, violet, coral and
+ * then 2048 itself, the sun. Past it comes the night, dark tiles with bright numbers. The frame around the board is
+ * the shared game shell (/shared/gshell.css).
+ */
+:root {
+  --board: light-dark(#d6dae6, #1a1c25);
+  --cell: light-dark(#c7cddc, #252833);
+  --slide: 120ms;
+}
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body { overflow: hidden; }
+
+.gs-stage { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+.gs-stage:active { cursor: grabbing; }
+/* the effects cover the whole page, so a glow never ends in a straight line at the edge of the stage */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+/* ---------- board: game.js sets --s (side), --g (gap) and --c (cell) ---------- */
+.board { position: relative; flex: none; width: var(--s); height: var(--s); border-radius: calc(var(--g) * 1.9); background: var(--board); }
+.cells i, .tile { position: absolute; top: var(--g); left: var(--g); width: var(--c); height: var(--c); translate: calc(var(--x) * (var(--c) + var(--g))) calc(var(--y) * (var(--c) + var(--g))); }
+.cells i { border-radius: calc(var(--c) * 0.15); background: var(--cell); }
+
+.tile { transition: translate var(--slide) cubic-bezier(0.25, 0.7, 0.3, 1); will-change: translate; }
+.board.still .tile { transition: none; }
+.tile.top { z-index: 2; }
+.face {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  border-radius: calc(var(--c) * 0.15);
+  background: var(--bg); color: var(--fg);
+  font: 600 calc(var(--c) * var(--f)) / 1 "Fredoka", system-ui, sans-serif;
+  letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+  /* a soft lip below and a thread of light above, so each tile reads as a smooth pebble */
+  box-shadow: inset 0 calc(var(--c) * -0.045) 0 rgba(20, 22, 50, 0.13), inset 0 1.5px 0 rgba(255, 255, 255, 0.28), var(--glow, 0 0 #0000);
+}
+.tile[data-e="11"] .face { overflow: hidden; }
+.tile[data-e="11"] .face::after {
+  content: ""; position: absolute; inset: -20%;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.55) 50%, transparent 58%) no-repeat;
+  animation: sheen 4.5s ease-in-out infinite;
+}
+@keyframes sheen { 0%, 55% { transform: translateX(-80%); } 100% { transform: translateX(80%); } }
+
+/* ---------- tile colours, by power of two ---------- */
+[data-e="1"]  { --bg: light-dark(#fdfcfa, #3a3f4d); --fg: light-dark(#41475c, #e3e8f4); }
+[data-e="2"]  { --bg: light-dark(#dcf3e9, #35544f); --fg: light-dark(#215547, #d3f5e9); }
+[data-e="3"]  { --bg: light-dark(#a5e2d1, #2f7a70); --fg: light-dark(#0d4a3f, #e4fff8); }
+[data-e="4"]  { --bg: light-dark(#58c7c2, #36aaa6); --fg: light-dark(#04363a, #03282b); }
+[data-e="5"]  { --bg: #1c86bd; --fg: #ffffff; }
+[data-e="6"]  { --bg: #3566d1; --fg: #ffffff; }
+[data-e="7"]  { --bg: #5a4ecf; --fg: #ffffff; --glow: 0 0 calc(var(--c) * 0.16) rgba(90, 78, 207, 0.35); }
+[data-e="8"]  { --bg: #8b44c8; --fg: #ffffff; --glow: 0 0 calc(var(--c) * 0.18) rgba(139, 68, 200, 0.4); }
+[data-e="9"]  { --bg: #c93d8c; --fg: #ffffff; --glow: 0 0 calc(var(--c) * 0.2) rgba(201, 61, 140, 0.45); }
+[data-e="10"] { --bg: #ea5743; --fg: #ffffff; --glow: 0 0 calc(var(--c) * 0.22) rgba(234, 87, 67, 0.5); }
+[data-e="11"] { --bg: #ffb629; --fg: #4d2600; --glow: 0 0 calc(var(--c) * 0.3) rgba(255, 182, 41, 0.65); }
+[data-e="12"] { --bg: #231f47; --fg: #ffd16b; --glow: 0 0 0 2px #ffd16b, 0 0 calc(var(--c) * 0.2) rgba(255, 209, 107, 0.4); }
+[data-e="13"] { --bg: #0f3440; --fg: #7df0d8; --glow: 0 0 0 2px #7df0d8, 0 0 calc(var(--c) * 0.2) rgba(125, 240, 216, 0.4); }
+[data-e="14"] { --bg: #42113a; --fg: #ffa3d1; --glow: 0 0 0 2px #ffa3d1, 0 0 calc(var(--c) * 0.2) rgba(255, 163, 209, 0.4); }
+[data-e="15"] { --bg: #10265c; --fg: #9cc8ff; --glow: 0 0 0 2px #9cc8ff, 0 0 calc(var(--c) * 0.2) rgba(156, 200, 255, 0.4); }
+[data-e="16"], [data-e="17"] { --bg: #17171c; --fg: #ffffff; --glow: 0 0 0 2px #ffffff, 0 0 calc(var(--c) * 0.2) rgba(255, 255, 255, 0.4); }
+
+/* out of moves: the colour drains from the top row down */
+.face { transition: filter 0.5s ease calc(var(--y) * 90ms), opacity 0.5s ease calc(var(--y) * 90ms); }
+.board.over .face { filter: saturate(0.25); opacity: 0.6; }
+
+/* ---------- points that float up over the score ---------- */
+.gs-chip.score { position: relative; min-width: 64px; }
+.gain {
+  position: absolute; left: 50%; top: -2px; z-index: 4; translate: -50% 0; pointer-events: none;
+  color: var(--g-accent); font: 700 17px/1 var(--g-font); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+/* ---------- ladder: every tile up to 2048, coloured once it has been made ---------- */
+.gs-meter.ladder { gap: 4px !important; justify-content: space-between; padding: 6px !important; }
+.ladder span {
+  flex: 1 1 0; min-width: 0; height: 28px; display: grid; place-items: center; box-sizing: border-box;
+  border-radius: 7px; background: var(--g-surface-2); color: var(--g-muted);
+  font: 600 10px/1 var(--g-font); letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  transition: background-color 0.4s, color 0.4s;
+}
+.ladder span.got { background: var(--bg); color: var(--fg); box-shadow: inset 0 0 0 1px light-dark(rgba(20, 22, 50, 0.1), rgba(255, 255, 255, 0.08)); }
+.ladder span.now { outline: 2px solid var(--g-text); outline-offset: 1px; }
+
+/* ---------- popups ---------- */
+.medal { --c: 92px; position: relative; width: var(--c); height: var(--c); margin: 4px auto 16px; }
+.sheet .card .total { margin: 8px 0 0; font: 700 44px/1.1 var(--g-display); font-size: 44px !important; color: var(--g-text) !important; font-variant-numeric: tabular-nums; }
+.sheet .note { margin: 6px 0 0; }
+.sheet .card .row button[hidden] { display: none !important; }
+
+@media (orientation: landscape) and (min-width: 640px) {
+  .gs-meter.ladder { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px !important; padding: 10px !important; }
+  .ladder span { height: 34px; font-size: 12px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .gs-meter.ladder { display: none !important; }
+  .medal { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile[data-e="11"] .face::after { display: none; }
+  .face { transition: none; }
+}

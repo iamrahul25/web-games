@@ -58,7 +58,7 @@ export default function GoogleSignIn({ width = 260, text = "continue_with", ligh
   if (!SET_UP) return <p className="pl-muted text-sm">Sign-in isn&apos;t available right now.</p>;
   return (
     <div className="flex flex-col items-center gap-2">
-      <div ref={ref} className="min-h-[44px]" style={{ minWidth: width }} />
+      <div ref={ref} className="min-h-[44px]" style={{ minWidth: width, colorScheme: "light" /* on a dark page the browser paints Google's frame white otherwise */ }} />
       {account.status === "signed-out" && account.error && <p className="pl-signin-error text-sm text-[#e5484d]">{account.error}</p>}
     </div>
   );

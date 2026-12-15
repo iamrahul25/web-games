@@ -30,6 +30,8 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | GET | `/api/auth/me` | Current user (with `admin: true` for an address in `ADMIN_EMAILS`), or 401 |
 | POST | `/api/auth/logout` | Clears the session cookie |
 | POST | `/api/events` | Play telemetry batch from the site (`src/lib/telemetry`); anyone, rate-limited |
+| GET | `/api/ratings` | Every game's average rating and number of ratings, plus the signed-in player's own ratings |
+| PUT | `/api/ratings/:game` | Body `{ "stars": 1-5 }`; sets the signed-in player's rating and returns the new average; 401 signed out |
 | GET | `/api/admin/me` | The signed-in admin; 401 signed out, 403 not in `ADMIN_EMAILS` |
 | GET | `/api/admin/overview?days=1\|7\|30\|90&tz=` | Headline numbers vs the period before, daily trend, play times by hour, retention |
 | GET | `/api/admin/games?days=` | One row per game: players, opens, clears, clear / quit / hint rates, return rate, liking |

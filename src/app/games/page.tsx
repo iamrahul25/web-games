@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
+import AllGames from "@/components/AllGames";
 import Breadcrumbs, { breadcrumbLd, type Crumb } from "@/components/Breadcrumbs";
-import GameTiles from "@/components/GameTiles";
 import HomeHeader from "@/components/home/HomeHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { gamePath } from "@/games/links";
@@ -80,13 +80,7 @@ export default function AllGamesPage() {
             download and no sign-up. Pick a game to read how it works, then press Play.
           </p>
 
-          {grouped().map((group) => (
-            <section key={group.heading} className="mt-10">
-              <h2 className="text-[26px] font-bold">{group.heading}</h2>
-              <p className="home-sub mt-1 mb-4">{group.text}</p>
-              <GameTiles games={group.games} />
-            </section>
-          ))}
+          <AllGames groups={grouped()} />
         </div>
       </main>
       <SiteFooter />

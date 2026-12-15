@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" style="--g-accent:light-dark(#cf432c,#ff9078);--g-accent-fg:light-dark(#ffffff,#2b0d06);--g-accent-soft:light-dark(#fde3dc,#43201a)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2048</title>
+<meta name="description" content="2048, the number merging puzzle. Slide the tiles, join matching numbers and reach 2048.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/shared/gshell.css">
+</head>
+<body>
+<main class="app gs">
+  <header class="gs-head">
+    <div class="gs-eye" id="gsEye"><b>2048</b><i></i><span>Best tile 2</span></div>
+    <div class="gs-info"><h1 class="gs-title" id="gsTitle">Reach 2048</h1></div>
+    <div class="gs-stats">
+      <div class="gs-chip score"><span>Score</span><b id="score">0</b></div>
+      <div class="gs-chip score"><span>Best</span><b id="best">0</b></div>
+    </div>
+    <p class="gs-tip" id="gsTip">Swipe or use the arrow keys. Two tiles with the same number join into one.</p>
+  </header>
+
+  <section class="gs-stage" id="stage">
+    <div class="board" id="board" role="group" aria-label="2048 board, 4 by 4. Use the arrow keys to slide the tiles.">
+      <div class="cells" id="cells" aria-hidden="true"></div>
+      <div class="tiles" id="tiles" aria-hidden="true"></div>
+    </div>
+    <canvas id="fx" aria-hidden="true"></canvas>
+  </section>
+
+  <div class="gs-meter ladder" id="ladder" role="img" aria-label="Highest tile so far"></div>
+
+  <nav class="gs-ctrl">
+    <button class="btn" id="bNew" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>New game</button>
+    <button class="btn" id="bUndo" type="button"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/></svg>Undo<sup id="undoN">3</sup></button>
+    <button class="btn" id="bSound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+  </nav>
+</main>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<div class="sheet" id="newSheet" role="dialog" aria-modal="true" aria-labelledby="newTitle" hidden>
+  <div class="card">
+    <h2 id="newTitle">Start a new game?</h2>
+    <p class="note">This board will be cleared. Your best score is kept.</p>
+    <div class="row">
+      <button id="bKeep" type="button">Keep playing</button>
+      <button class="primary" id="bFresh" type="button">New game</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="winSheet" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+  <div class="card">
+    <div class="medal" id="winMedal" aria-hidden="true"></div>
+    <h2 id="winTitle">You made 2048</h2>
+    <p class="note" id="winNote"></p>
+    <div class="row">
+      <button id="bWinNew" type="button">New game</button>
+      <button class="primary" id="bOn" type="button">Keep going</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="overSheet" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
+  <div class="card">
+    <div class="medal" id="overMedal" aria-hidden="true"></div>
+    <h2 id="overTitle">No moves left</h2>
+    <p class="total" id="overScore">0</p>
+    <p class="note" id="overNote"></p>
+    <div class="row">
+      <button id="bBack" type="button">Undo last move</button>
+      <button class="primary" id="bAgain" type="button">New game</button>
+    </div>
+  </div>
+</div>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="sound.js"></script>
+<script src="fx.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

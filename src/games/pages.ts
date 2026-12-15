@@ -25,6 +25,62 @@ export interface GamePage {
 }
 
 export const GAME_PAGES: Record<string, GamePage> = {
+  "2048": {
+    slug: "2048",
+    name: "2048",
+    heading: "2048: slide the tiles and join the numbers",
+    title: "2048: Play the Number Merging Puzzle Online",
+    description: "Play 2048 free in your browser. Swipe or use the arrow keys to slide every tile on a 4 by 4 board. Two tiles with the same number join into one tile worth double, so 2 and 2 make 4, 4 and 4 make 8, all the way up to 2048. After each move a new tile appears, and the game ends when the board is full and nothing matches. Each merge ripples across the board and plays a soft mallet note that climbs as the numbers grow. You get three undos per game, you can keep going past 2048, and your board and best score are saved on your device. Free, no download, no sign-up.",
+    short: "Slide the tiles, join matching numbers and double your way to 2048, with rippling merges and soft mallet notes.",
+    summary: "Slide the tiles, join matching numbers and double your way to 2048, with rippling merges and soft mallet notes.",
+    genre: [
+      "Puzzle",
+      "Number puzzle",
+      "Casual"
+    ],
+    keywords: [
+      "2048",
+      "2048 game",
+      "play 2048 online",
+      "number merge game",
+      "sliding tile puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/2048/index.html",
+    howTo: [
+      "Swipe on the board, or press the arrow keys or WASD. Every tile slides as far as it can that way.",
+      "Two tiles with the same number join into one worth double. A tile can join only once per move.",
+      "After every move a new 2 appears on an empty square, or now and then a 4.",
+      "Each merge adds the new tile's number to your score.",
+      "Reach 2048 to win, then keep going for 4096 and more. The game ends when no tile can move.",
+      "Made a mistake? Undo takes back a move, three times per game."
+    ],
+    faq: [
+      {
+        q: "Is 2048 free to play here?",
+        a: "Yes. 2048 is free to play in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I keep playing after 2048?",
+        a: "Yes. When you make the 2048 tile you can keep going on the same board and aim for 4096, 8192 and higher."
+      },
+      {
+        q: "Does 2048 save my game?",
+        a: "Yes. The board, your score, your best score and the undos you have left are saved in your browser, so you can close the page and carry on later."
+      },
+      {
+        q: "Can I turn the sound off?",
+        a: "Yes. The Sound button under the board mutes everything, and the game remembers your choice."
+      }
+    ],
+    share: {
+      alt: "2048: slide the tiles and join the numbers",
+      title: "2048",
+      subtitle: "Slide the tiles, join matching numbers and double your way to the golden 2048.",
+      badge: "Free number puzzle"
+    }
+  },
   "brick-breach": {
     slug: "brick-breach",
     name: "Brick Breach",
@@ -762,7 +818,8 @@ export const GAME_PAGES: Record<string, GamePage> = {
       "Hit the gems on the rim for gems. Hit every gem and finish without a second chance for three stars.",
       "Watch the spin: some targets swing back, rest between spins, rush faster and faster, or turn back every time a knife goes in.",
       "Later levels add steel plates (knives bounce off them) and pebbles that circle the target: throw once a pebble has passed.",
-      "Beat the boss on every tenth level to win its knife. Spend gems on more knives or on a second chance."
+      "Beat the boss on every tenth level to win its knife. Spend gems on more knives or on a second chance.",
+      "In Endless you get one log that turns at random and unlimited knives. Fit in as many as you can before you hit one or the log is full."
     ],
     faq: [
       {

@@ -283,6 +283,13 @@
       for (const [tx, ty] of G.tiles) {
         const bx = tx + g.ox, by = ty + g.oy;
         if (!hit(p.x, p.y, PH.w, PH.h, bx, by, T, T)) continue;
+        // Riding along leaves rounding errors. An edge that only just overlaps is a touch, not a hit: without this, a
+        // sinking platform took its own rider for someone below it and threw them out underneath.
+        const eps = 0.01;
+        if (p.y + PH.h - by < eps) { p.y = by - PH.h; continue; }
+        if (by + T - p.y < eps) { p.y = by + T; continue; }
+        if (p.x + PH.w - bx < eps) { p.x = bx - PH.w; continue; }
+        if (bx + T - p.x < eps) { p.x = bx + T; continue; }
         if (Math.abs(g.dy) >= Math.abs(g.dx)) {
           if (g.dy > 0) { p.y = by + T; if (p.vy < g.dy / DT) p.vy = Math.max(p.vy, 0); }
           else { p.y = by - PH.h; if (p.vy > 0) p.vy = 0; }

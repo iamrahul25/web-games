@@ -13,13 +13,13 @@ const ICON_BTN = "gbar-btn grid h-10 w-8 sm:w-9 place-items-center rounded-lg";
 const HOWTO_BTN = "gbar-btn flex h-10 w-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg sm:w-auto sm:px-2.5";
 
 /**
- * The bar above every game: the Oolo logo (home) and a "Games › <game>" trail back to the game list and the game's
- * guide page, then this game's leaderboard,
- * how-to, install, settings and full screen as same-size buttons.
+ * The bar above every game, the same on each one but for the game's icon, name and rules. PlayPage draws it: the Oolo
+ * logo (home) and a "Games › <game>" trail back to the game list and the game's guide page, then this game's
+ * leaderboard, how-to, install, settings and full screen as same-size buttons.
  */
 export default function GameTopBar({ slug, name, howTo }: { slug: string; name: string; /** The rules, shown in a popup by the "How to play" button. */ howTo: string[] }) {
   return (
-    <header id="top" className="gbar flex h-14 items-center gap-1 border-b px-2 sm:gap-3 sm:px-5">
+    <header id="top" className="gbar flex h-14 flex-none items-center gap-1 border-b px-2 sm:gap-3 sm:px-5">
       <Link href="/" aria-label={`${SITE.name} home`} className="flex shrink-0 items-center rounded-lg p-1 transition-opacity hover:opacity-80">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="site-logo-light h-4 w-auto sm:h-6" src="/home/logo-light.svg" alt={SITE.name} width={66} height={24} />

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { playMetadata } from "@/components/game/metadata";
-import PlayPage, { PlayTopBar } from "@/components/game/PlayPage";
+import PlayPage from "@/components/game/PlayPage";
 import ThemedFrame from "@/components/game/ThemedFrame";
 import { GAME_PAGES } from "@/games/pages";
 
@@ -30,7 +30,6 @@ async function Game({ params }: Pick<PageProps<"/game/[slug]/play">, "params">) 
   if (!src) notFound();
   return (
     <PlayPage slug={slug}>
-      <PlayTopBar slug={slug} />
       <ThemedFrame key={slug} src={src} title={`${GAME_PAGES[slug].name} game`} className="block h-[calc(100dvh-3.5rem)] w-full border-0 bg-(--s-bg)" />
     </PlayPage>
   );

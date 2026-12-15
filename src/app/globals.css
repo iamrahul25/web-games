@@ -526,7 +526,7 @@ html[data-theme="dark"] .theme-icon-sun { display: block; }
   .home .home-navlink:hover .home-navicon { scale: 1; rotate: 0deg; }
 }
 
-/* Quiet icon buttons (theme, full screen, install, search on phones). */
+/* Quiet icon buttons (theme, full screen, install). */
 .home .home-iconbtn { color: var(--h-sub); transition: background-color 0.15s ease, color 0.15s ease; }
 .home .home-iconbtn:hover { background: var(--h-chip); color: var(--h-text); }
 @media (min-width: 640px) {
@@ -604,6 +604,35 @@ html[data-theme="dark"] .home .home-tile { filter: drop-shadow(0 14px 16px rgba(
 .home .home-gamecard:hover { translate: 0 -5px; box-shadow: 0 18px 32px -16px rgba(16, 40, 90, 0.4); border-color: var(--h-link-hover); }
 .home .home-play { opacity: 0; translate: 0 10px; scale: 0.8; transition: opacity 0.25s ease, translate 0.3s cubic-bezier(0.3, 1.5, 0.5, 1), scale 0.3s cubic-bezier(0.3, 1.5, 0.5, 1); }
 .home .home-gamecard:hover .home-play { opacity: 1; translate: 0 0; scale: 1; }
+
+/* The title's link covers the whole card; the rating button sits above it. */
+.home .home-cardlink::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.home .home-cardlink:focus-visible { outline: none; }
+.home .home-cardlink:focus-visible::after { outline: 2px solid #1072ed; outline-offset: -2px; border-radius: 11px; }
+.home .home-rating {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin: -1px -7px 0 0;
+  padding: 0 7px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--h-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.home .home-rating:hover { background: var(--h-chip); color: var(--h-text); }
+.home .home-rating:focus-visible { outline: 2px solid #1072ed; outline-offset: -2px; }
+/* Phones: two cards a row leave little room beside the title. */
+@media (max-width: 639px) {
+  .home .home-rating { gap: 3px; padding-left: 3px; font-size: 12.5px; }
+}
+.home .home-rating-avg { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--h-text); }
 
 /* Filter heading slides in when the filter changes; FAQ answers fade in. */
 .home .home-swap { animation: home-swap 0.35s ease both; }
@@ -902,8 +931,8 @@ html[data-theme="dark"] .gshell {
   --g-accent-fg: #1a0d05;
   --g-accent-soft: #3a2115;
 }
-html:has(.gshell),
-html:has(.gshell) body {
+html:has(.gbar),
+html:has(.gbar) body {
   background: var(--s-bg);
 }
 
@@ -1017,9 +1046,8 @@ html:has(.gshell) body {
   .gshell-tip { font-size: 13px; }
 }
 
-/* Game page bar: same colours as the game below it. */
+/* Game page bar: always the site's own colours, whatever the game below it looks like. */
 .gbar { background: var(--s-bg); border-color: var(--s-line); color: var(--s-text); --gbar-sub: var(--s-sub); --gbar-hover: var(--s-surface); }
-.gshell .gbar { background: var(--g-bg); border-color: var(--g-line); color: var(--g-text); --gbar-sub: var(--g-muted); --gbar-hover: var(--g-surface-2); }
 .gbar-btn { color: var(--gbar-sub); transition: background-color 0.15s, color 0.15s; }
 .gbar-btn:hover { background: var(--gbar-hover); color: inherit; }
 

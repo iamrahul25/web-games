@@ -48,7 +48,8 @@ export function subscribeAccount(fn: () => void) {
   return () => listeners.delete(fn);
 }
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+/** A request to our API with the sign-in cookie. Throws an Error with the server's message and `status` (0: not reached). */
+export async function call<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${API}${path}`, { credentials: "include", ...init });
@@ -138,6 +139,12 @@ export async function signInWithGoogle(credential: string) {
   } catch (e) {
     set({ status: "signed-out", error: (e as Error).message || "Sign-in failed" });
   }
+}
+
+/** The server no longer knows this sign-in (it ran out, or was ended elsewhere). */
+export function sessionEnded() {
+  lastSent = "";
+  set({ status: "signed-out" });
 }
 
 /** Signs out. This browser keeps its progress. */

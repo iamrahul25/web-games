@@ -78,6 +78,8 @@
     sound: true, music: true, vibe: true, endless: 0, daily: { key: 0, best: 0, done: false }, seen: [],
   };
   try { prog = Object.assign(prog, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked */ }
+  // Endless used to count knives over many targets; those records cannot be compared with knives on one wheel
+  if (prog.endlessV !== 2) { prog.endless = 0; prog.endlessV = 2; }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* ignore */ } };
   const unlockAll = () => { try { return localStorage.getItem('oolo.dev.unlockAll') === '1'; } catch (e) { return false; } };
   const isOpen = (n) => n <= prog.unlocked || unlockAll();
@@ -757,7 +759,33 @@
       bump($('scoreN')); $('scoreN').textContent = run.score;
       buzz(8);
     }
-    if (tg.left <= 0) breakTarget();
+    if (run.kind === 'endless') endlessLanded();
+    else if (tg.left <= 0) breakTarget();
+  }
+
+  /** Endless: count the room left, and pay gems for every tenth knife. */
+  function endlessLanded() {
+    const n = run.landed;
+    run.room = KT.room(tg.knives.map((k) => k.a), tg.r);
+    if (n % 10 === 0) {
+      prog.gems += 5; run.gemsEarned += 5; save();
+      popWorld(0, -10, `${n} knives<small>+5 <i class="gem"></i></small>`, 'rgba(255,230,180,0.8)', true);
+      bump($('gemN'));
+    }
+    if (run.room === 0) {
+      // no gap left that a knife could go into: the run is complete, not failed
+      state = 'fail'; run.failReason = 'full';
+      sfx.win(); flash('white'); buzz(40);
+      later(1.2, showFail);
+    }
+    updateHud();
+  }
+  function recordEndless() {
+    if (!run || run.kind !== 'endless') return false;
+    GS.score(run.score);
+    if (run.score <= prog.endless) return false;
+    prog.endless = run.score; save();
+    return true;
   }
 
   function collectGem(g, x, y) {
@@ -826,7 +854,6 @@
     flash('white');
     state = 'clear';
     run.cleared++;
-    if (run.kind === 'endless') { const v = t.boss ? 5 : 1; prog.gems += v; run.gemsEarned += v; save(); $('gemN').textContent = prog.gems; }
     popWorld(0, -10, t.boss ? `${t.boss}<small>defeated!</small>` : pick(['Nice!', 'Clean!', 'Lovely!', 'Smooth!', 'Sweet!']), t.boss ? 'rgba(255,140,170,0.9)' : 'rgba(255,230,180,0.8)', true);
     updateHud();
     later(0.95, nextTarget);
@@ -836,11 +863,8 @@
   function nextTarget() {
     if (!run || run.kind === 'demo') return;
     run.ti++;
-    if (run.kind === 'endless') {
-      setTheme(Math.floor(run.ti / 5) % 4);
-      spawnTarget(KT.endlessTarget(run.seed, run.ti), Math.floor(run.ti / 5) % 4);
-    } else if (run.ti >= run.targets.length) { return winRun(); }
-    else spawnTarget(run.targets[run.ti], run.wood);
+    if (run.ti >= run.targets.length) return winRun();
+    spawnTarget(run.targets[run.ti], run.wood);
     state = 'play';
     if (tg.boss) bossIntro();
     updateHud();
@@ -877,9 +901,9 @@
     }
   }
   function startEndless() {
-    newRun('endless', { seed: Math.floor(Math.random() * 1e9) });
+    newRun('endless', { room: KT.room([], KT.R) });
     setTheme(0);
-    spawnTarget(KT.endlessTarget(run.seed, 0), 0);
+    spawnTarget(KT.endlessWheel(Math.floor(Math.random() * 1e9)), 0);
     updateHud();
   }
   function startDaily() {
@@ -893,6 +917,7 @@
   }
   function restart() {
     if (!run) return;
+    recordEndless();
     if (run.kind === 'level') startLevel(run.n);
     else if (run.kind === 'endless') startEndless();
     else if (run.kind === 'daily') startDaily();
@@ -978,6 +1003,7 @@
     if (tg) {
       tg.born += gdt; tg.t += gdt;
       tg.dirS = lerp(tg.dirS, tg.dir, 1 - Math.exp(-gdt * 11));
+      if (run.kind === 'endless') KT.wander(tg.spin, gdt, run.landed, Math.random);
       tg.rot += KT.omega(tg.spin, tg.t) * tg.dirS * gdt;
       tg.kick *= Math.exp(-gdt * 16); tg.flash *= Math.exp(-gdt * 9);
       for (const o of tg.orbit) o.a = o.ph + o.w * tg.t;
@@ -1163,6 +1189,12 @@
     const q = $('quiver');
     if (!tg || !run || run.kind === 'demo') { q.innerHTML = ''; return; }
     if (quiverFor !== prog.knife) { quiverFor = prog.knife; quiverUrl = quiverIcon(prog.knife); }
+    if (run.kind === 'endless') {
+      q.innerHTML = '<i class="next"></i><b>∞</b>';
+      q.firstChild.style.backgroundImage = `url(${quiverUrl})`;
+      q.setAttribute('aria-label', 'Unlimited knives');
+      return;
+    }
     if (q.childElementCount !== tg.total) {
       q.innerHTML = '';
       for (let i = 0; i < tg.total; i++) { const el = document.createElement('i'); el.style.backgroundImage = `url(${quiverUrl})`; q.appendChild(el); }
@@ -1180,11 +1212,10 @@
     $('scoreN').textContent = run.score;
     $('gemN').textContent = prog.gems;
     const dots = $('dots'); dots.innerHTML = '';
-    let count, cur, bossAt;
-    if (run.kind === 'endless') {
-      $('hudKick').textContent = `Stage ${run.ti + 1}`;
-      count = 5; cur = run.ti % 5; bossAt = 4;
-    } else {
+    $('scoreLbl').textContent = run.kind === 'endless' ? 'knives' : 'score';
+    let count = 0, cur, bossAt;
+    if (run.kind === 'endless') $('hudKick').textContent = 'Endless';
+    else {
       $('hudKick').textContent = run.kind === 'daily' ? 'Daily challenge' : `Level ${run.n} · ${run.L.tier}`;
       count = run.targets.length; cur = run.ti; bossAt = run.targets[count - 1].boss ? count - 1 : -1;
     }
@@ -1198,6 +1229,7 @@
     const chips = $('chips'); chips.innerHTML = '';
     if (tg && !tg.breaking) {
       const add = (txt, cls) => { const s = document.createElement('span'); s.textContent = txt; if (cls) s.className = cls; chips.appendChild(s); };
+      if (run.kind === 'endless') { add(run.room ? `Room for ${run.room} more` : 'Log full', 'still'); if (prog.endless) add(`Best ${prog.endless}`, 'still'); }
       if (tg.boss) add('♛ ' + tg.boss, 'boss');
       if (tg.flip) add('⇄ Jumpy', 'flip');
       if (tg.plates.length) add('⛨ Steel');
@@ -1213,15 +1245,15 @@
 
   function showFail() {
     if (state !== 'fail') return;
-    const kick = run.kind === 'level' ? `Level ${run.n} · ${run.L.tier}` : run.kind === 'daily' ? 'Daily challenge' : `Endless · stage ${run.ti + 1}`;
+    const kick = run.kind === 'level' ? `Level ${run.n} · ${run.L.tier}` : run.kind === 'daily' ? 'Daily challenge' : 'Endless';
     $('failKick').textContent = kick;
-    $('failTitle').textContent = run.failReason === 'plate' ? 'Bounced off steel' : run.failReason === 'pebble' ? 'Hit the pebble' : pick(['Clang!', 'Knife on knife!', 'So close!']);
+    $('failTitle').textContent = run.failReason === 'full' ? 'Log full!' : run.failReason === 'plate' ? 'Bounced off steel' : run.failReason === 'pebble' ? 'Hit the pebble' : pick(['Clang!', 'Knife on knife!', 'So close!']);
     let num, of, frac, note = '';
     if (run.kind === 'endless') {
-      num = run.score; of = 'score'; frac = clamp(run.score / Math.max(1, prog.endless || 1), 0, 1);
-      GS.score(run.score);
-      if (run.score > prog.endless) { prog.endless = run.score; save(); note = 'A new best! Keep going with a second chance, or start again.'; frac = 1; }
-      else note = `Best: ${prog.endless}. You reached stage ${run.ti + 1}.`;
+      num = run.score; of = 'knives in'; frac = clamp(run.score / Math.max(1, prog.endless || 1), 0, 1);
+      const best = recordEndless();
+      if (best) frac = 1;
+      note = (best ? 'A new best! ' : `Best: ${prog.endless}. `) + (run.room ? `There was room for ${run.room} more.` : 'Not one more knife would fit.');
     } else {
       num = run.cleared; of = `of ${run.targets.length} targets`; frac = run.cleared / run.targets.length;
       note = tg ? `${tg.total - tg.left - 1} of ${tg.total} knives were in.` : '';
@@ -1232,7 +1264,7 @@
     requestAnimationFrame(() => requestAnimationFrame(() => ($('failArc').style.strokeDashoffset = 314.16 * (1 - frac))));
     const cost = REVIVES[run.revives];
     const rb = $('bRevive');
-    rb.hidden = cost === undefined;
+    rb.hidden = cost === undefined || run.failReason === 'full';
     if (cost !== undefined) { $('reviveCost').innerHTML = `${cost} <i class="gem"></i> · you have ${prog.gems}`; rb.disabled = prog.gems < cost; }
     openSheet('failSheet');
   }
@@ -1283,7 +1315,7 @@
     pausedFrom = state; state = 'paused';
     $('pauseKick').textContent = $('hudKick').textContent;
     const st = $('pauseStats'); st.innerHTML = '';
-    for (const [v, l] of [[run.score, 'score'], [tg ? tg.left : 0, 'knives left'], [prog.gems, 'gems']]) {
+    for (const [v, l] of [[run.score, run.kind === 'endless' ? 'knives in' : 'score'], run.kind === 'endless' ? [run.room, 'room left'] : [tg ? tg.left : 0, 'knives left'], [prog.gems, 'gems']]) {
       const d = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
       b.textContent = v; sm.textContent = l; d.append(b, sm); st.appendChild(d);
     }
@@ -1293,7 +1325,7 @@
   function resume() { if (state !== 'paused') return; state = pausedFrom || 'play'; pausedFrom = null; hideSheets(); lastT = performance.now(); }
 
   function toMenu() {
-    if (run && run.kind === 'endless' && run.score > prog.endless) { prog.endless = run.score; save(); GS.score(run.score); }
+    recordEndless();
     hideSheets(); $('hud').hidden = true; $('menu').hidden = false;
     $('toast').innerHTML = '';
     refreshMenu();
@@ -1454,5 +1486,5 @@
   requestAnimationFrame(frame);
   // a handle for testing in the browser console
   window.__kt = { get state() { return state; }, get tg() { return tg; }, get run() { return run; }, startLevel, prog: () => prog, throwKnife: () => throwKnife(true),
-    skip: () => { if (run && run.kind !== 'demo' && state === 'play') { fk = null; tg = null; nextTarget(); } } };
+    skip: () => { if (run && run.targets && state === 'play') { fk = null; tg = null; nextTarget(); } } };
 })();

@@ -452,6 +452,16 @@ export const GAMES: GameEntry[] = [
     levels: 30,
   },
   {
+    slug: "2048",
+    title: "2048",
+    tagline: "Slide. Merge. Reach the sun.",
+    description:
+      "The classic number merging puzzle. Slide every tile at once, join matching numbers and double your way from 2 to 2048 and beyond. Tiles warm from pale mist to a golden 2048, each merge sends a ripple across the board, and every number plays its own soft mallet note. Three undos per game, and your board is saved when you leave.",
+    tags: ["Puzzle", "Numbers", "Relaxing"],
+    status: "live",
+    accent: "from-amber-300 via-rose-500 to-indigo-600",
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

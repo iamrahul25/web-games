@@ -896,8 +896,7 @@ function step(h) {
       if (vn < 0) {
         const rest = -vn > 0.35 ? 0.4 : 0;
         vx -= (1 + rest) * vn * nx; vy -= (1 + rest) * vn * ny;
-        const tx = -ny, ty = nx, vt = vx * tx + vy * ty;
-        vx -= vt * 0.03 * tx; vy -= vt * 0.03 * ty;
+        // no friction along the wall: contact repeats every step, so even a small loss here feels like glue
         if (-vn > impact) { impact = -vn; impactMetal = !!r.gate; }
       }
     }

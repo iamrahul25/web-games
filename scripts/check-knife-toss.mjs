@@ -81,7 +81,27 @@ for (let n = 1; n <= KT.LEVELS; n++) {
     if (L.targets.some(has[F.k])) bad(`level ${n}`, `has ${F.k} before level ${F.at}`);
   }
 }
-for (let i = 0; i < 60; i++) { checkTarget(KT.endlessTarget(12345, i), `endless ${i}`); total++; }
+// Endless: an empty wheel, unlimited knives, and a room count that falls with every knife until the wheel is full
+for (let i = 0; i < 60; i++) {
+  const t = KT.endlessWheel(i);
+  total++;
+  if (t.knives !== Infinity || t.stuck.length || t.plates.length || t.orbit.length) bad(`endless ${i}`, 'not an open wheel');
+  // the random spin: turns both ways within a minute and never gets too fast
+  let lo = 0, hi = 0;
+  for (let s = 0; s < 3600; s++) { KT.wander(t.spin, 1 / 60, 50, Math.random); lo = Math.min(lo, t.spin.s); hi = Math.max(hi, t.spin.s); }
+  if (lo > -0.4 || hi < 0.4 || Math.max(-lo, hi) > 2.7) bad(`endless ${i}`, `spin from ${lo.toFixed(2)} to ${hi.toFixed(2)}`);
+  const sep = KT.sepAt(t.r), inn = [];
+  let left = KT.room(inn, t.r);
+  for (let k = 0; left > 0 && k < 1e5; k++) {
+    const a = ((i * 0.37 + k * 2.39996) % (Math.PI * 2));
+    if (inn.some((b) => KT.adist(a, b) < sep)) continue;
+    inn.push(a);
+    const now = KT.room(inn, t.r);
+    if (now >= left) bad(`endless ${i}`, `room went from ${left} to ${now}`);
+    left = now;
+  }
+  if (left > 0 || inn.length < 25) bad(`endless ${i}`, `ended with ${inn.length} knives in and room for ${left}`);
+}
 for (const day of [20261213, 20270101, 20270615]) KT.daily(day).targets.forEach((t, i) => { checkTarget(t, `daily ${day} ${i}`); total++; });
 
 if (problems.length) {

@@ -53,3 +53,7 @@ test("only listed sites get CORS access", async () => {
 test("mind meter scores say so when the database is away", async () => {
   assert.equal((await fetch(`${base}/api/bench`)).status, 503);
 });
+
+test("ratings say so when the database is away", async () => {
+  assert.equal((await fetch(`${base}/api/ratings`)).status, 503);
+});

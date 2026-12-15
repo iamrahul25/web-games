@@ -8,6 +8,13 @@ export interface GameGuide {
 }
 
 export const GAME_GUIDES: Record<string, GameGuide> = {
+  "2048": {
+    heading: "The corner strategy for 2048",
+    paragraphs: [
+      "Most good 2048 games look alike: the biggest tile sits in one corner and never leaves it. Choose a corner, say bottom left, and play down and left as long as either one moves something. Press right when you are stuck, and press up only when nothing else works, because up is the move that lets a new 2 slip in under your biggest tile.",
+      "Next, build a chain. Keep the bottom row in falling order, such as 512, 256, 128 and 64, and feed the small end. When another 64 arrives, the whole row folds up in four moves. If a small tile does get trapped in the corner, stop chasing points and clear the tiles around it first, or spend an undo while the mistake is still fresh.",
+    ],
+  },
   broadside: {
     heading: "Choosing your opponent in Broadside",
     paragraphs: [

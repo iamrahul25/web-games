@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata(PAGE);
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="12 December 2026">
+    <LegalPage title="Privacy Policy" updated="15 December 2026">
       <JsonLd graph={pageLd(PAGE)} />
       <p>
         {SITE.name} ({SITE.url.replace("https://", "")}) is a website of free browser games. This page explains what we
@@ -41,7 +41,8 @@ export default function PrivacyPage() {
       <p>
         If you choose to sign in, Google shares your name, email address, profile picture and Google account ID with
         us. We use them to create your account, save your progress to it so it works on every device, and (later) to
-        show your name on leaderboards. Your play records are then linked to your account. We keep a sign-in cookie on
+        show your name on leaderboards. Your play records are then linked to your account,
+        and so are the star ratings you give games; other people only see each game&apos;s average. We keep a sign-in cookie on
         your device so you stay signed in; it is used for nothing else.
       </p>
 

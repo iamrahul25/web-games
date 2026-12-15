@@ -242,13 +242,41 @@
     return { n, targets, boss, tier: tierOf(n).name, tierIndex: tierIndex(n), intro };
   }
 
-  /** Endless: stage i (0-based) of a run; every fifth stage is a boss. */
-  function endlessTarget(seed, i) {
-    const r = rng(seed * 31 + i * 7349 + 11);
-    const d = clamp(0.12 + i / 45, 0, 1);
-    const n = clamp(Math.round(4 + i * 2.2), 4, LEVELS);
-    if (i % 5 === 4) return bossTarget(r, Math.floor(i / 5), d);
-    return makeTarget(r, n, d, null);
+  const ROOM_SLACK = 0.05; // spare angle a gap needs on top of the bare fit, so a throw into it is hard but possible
+
+  /** How many more knives fit on a rim of radius r that already holds knives at these angles. */
+  function room(angles, r) {
+    const sep = sepAt(r);
+    if (!angles.length) return Math.floor((TAU - ROOM_SLACK) / sep);
+    const s = angles.map(norm).sort((a, b) => a - b);
+    let n = 0;
+    for (let i = 0; i < s.length; i++) {
+      const gap = i + 1 < s.length ? s[i + 1] - s[i] : s[0] + TAU - s[i];
+      n += Math.max(0, Math.floor((gap - ROOM_SLACK) / sep) - 1);
+    }
+    return n;
+  }
+
+  /** Endless: one wheel that never breaks and an unlimited supply of knives; the run is about how many fit. */
+  function endlessWheel(seed) {
+    const r = rng(seed * 31 + 11);
+    const t = { kind: 'log', boss: null, r: R, knives: Infinity, stuck: [], gems: [], plates: [], spin: { type: 'steady', s: r() < 0.5 ? 1 : -1, p: 3, b: 0, goal: 0, hold: 0 }, flip: false, orbit: [] };
+    place(r, t, 0, 4, 0, 0.25);
+    return t;
+  }
+  /**
+   * The Endless wheel wanders: every second or two it picks a new speed, and often a new direction, at random and eases
+   * into it. Its top speed grows a little with the n knives already in. Changes sp in place.
+   */
+  function wander(sp, dt, n, rnd) {
+    sp.hold -= dt;
+    if (sp.hold <= 0) {
+      const top = 1.9 + Math.min(n, 50) * 0.014;
+      const dir = (sp.s < 0 ? -1 : 1) * (rnd() < 0.4 ? -1 : 1);
+      sp.goal = dir * (0.5 + rnd() * (top - 0.5));
+      sp.hold = 0.8 + rnd() * 1.8;
+    }
+    sp.s += (sp.goal - sp.s) * (1 - Math.exp(-dt * 3.5));
   }
 
   /** The daily run: five targets from the day's seed, the last a boss. */
@@ -262,7 +290,7 @@
 
   const api = {
     LEVELS, R, KNIFE_HW, GEM_OUT, GEM_R, PEBBLE_R, FEATURES, TIERS, BOSSES,
-    tierOf, featureAt, sepAt, omega, capacity, blocked, adist, norm, level, endlessTarget, daily,
+    tierOf, featureAt, sepAt, omega, capacity, blocked, adist, norm, level, room, endlessWheel, wander, daily,
   };
   root.KT = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
