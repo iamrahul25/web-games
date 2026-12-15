@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { playMetadata } from "@/components/game/metadata";
 import PlayPage, { PlayTopBar } from "@/components/game/PlayPage";
 import ThemedFrame from "@/components/game/ThemedFrame";
@@ -22,7 +23,8 @@ export async function generateMetadata({ params }: PageProps<"/game/[slug]/play"
   return framed(slug) ? playMetadata(slug) : {};
 }
 
-export default async function Page({ params }: PageProps<"/game/[slug]/play">) {
+/** The game named in the URL. It is read inside Suspense, so every game shares one prefetched page shell. */
+async function Game({ params }: Pick<PageProps<"/game/[slug]/play">, "params">) {
   const { slug } = await params;
   const src = framed(slug);
   if (!src) notFound();
@@ -31,5 +33,20 @@ export default async function Page({ params }: PageProps<"/game/[slug]/play">) {
       <PlayTopBar slug={slug} />
       <ThemedFrame key={slug} src={src} title={`${GAME_PAGES[slug].name} game`} className="block h-[calc(100dvh-3.5rem)] w-full border-0 bg-(--s-bg)" />
     </PlayPage>
+  );
+}
+
+export default function Page({ params }: PageProps<"/game/[slug]/play">) {
+  return (
+    <Suspense
+      fallback={
+        // The game bar and an empty board, the same size as the page that replaces them.
+        <div className="min-h-dvh bg-(--s-bg)" aria-busy>
+          <div className="gbar h-14 border-b" />
+        </div>
+      }
+    >
+      <Game params={params} />
+    </Suspense>
   );
 }
