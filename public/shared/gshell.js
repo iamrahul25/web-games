@@ -3,6 +3,15 @@
   const DIFF = ['Easy', 'Medium', 'Hard', 'Expert'];
   const byId = (id) => document.getElementById(id);
 
+  // ---------- whose saves ----------
+  // When another account signs in on this browser, the saves change hands (src/lib/player/save-owner.ts). A game that
+  // was already open still has the previous player's progress in memory: from then on it must not save it.
+  try {
+    const switched = () => localStorage.getItem('oolo.switched.v1');
+    const atLoad = switched(), put = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) { if (switched() === atLoad) put.call(this, key, value); };
+  } catch (e) { /* no storage: nothing to protect */ }
+
   // ---------- play telemetry ----------
   // Games report what happens; the page around the frame (src/lib/telemetry) turns it into attempts, restarts,
   // quits and play time. Opened on its own (not in the site's frame), these calls do nothing.

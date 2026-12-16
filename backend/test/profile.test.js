@@ -91,6 +91,21 @@ test("sync needs a session", async () => {
   assert.equal((await put("", {})).status, 401);
 });
 
+test("sync refuses a profile that a page still holds for another account", async () => {
+  const ann = await makeUser(51, "Ann One");
+  const ben = await makeUser(52, "Ben Two");
+  const send = (user) =>
+    fetch(`${base}/api/me/profile`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", Cookie: cookieFor(ben) },
+      body: JSON.stringify({ user: user.id, profile: { dev: { "dev-aaaa-1111": { wins: 1 } } } }),
+    });
+  assert.equal((await send(ann)).status, 409);
+  assert.equal(await Profile.countDocuments({ userId: ben._id }), 0, "nothing was stored");
+  assert.equal((await send(ben)).status, 200);
+  await Profile.deleteOne({ userId: ben._id });
+});
+
 test("sync merges devices and feeds the leaderboards", async () => {
   const ada = await makeUser(1, "Ada Lovelace");
   const bob = await makeUser(2, "Bob Stone");

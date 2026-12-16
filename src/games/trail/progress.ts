@@ -1,5 +1,7 @@
 "use client";
 
+import { writeSave } from "@/lib/player/save-owner";
+
 export const PROGRESS_KEY = "oolo.trail.progress.v1";
 
 export interface Progress {
@@ -28,11 +30,7 @@ export function saveResult(p: Progress, levelId: number, stars: number, ms: numb
     stars: { ...p.stars, [levelId]: Math.max(p.stars[levelId] ?? 0, stars) },
     best: { ...p.best, [levelId]: prevBest === undefined ? ms : Math.min(prevBest, ms) },
   };
-  try {
-    localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
-  } catch {
-    /* ignore */
-  }
+  writeSave(PROGRESS_KEY, JSON.stringify(next));
   return next;
 }
 

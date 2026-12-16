@@ -1,5 +1,7 @@
 "use client";
 
+import { writeSave } from "@/lib/player/save-owner";
+
 /** Per-game level progress (best stars and best time per level), saved in this browser. */
 export interface Progress {
   stars: Record<number, number>;
@@ -27,11 +29,7 @@ export function saveResult(key: string, p: Progress, levelId: number, stars: num
     stars: { ...p.stars, [levelId]: Math.max(p.stars[levelId] ?? 0, stars) },
     best: { ...p.best, [levelId]: prevBest === undefined ? ms : Math.min(prevBest, ms) },
   };
-  try {
-    localStorage.setItem(key, JSON.stringify(next));
-  } catch {
-    /* ignore */
-  }
+  writeSave(key, JSON.stringify(next));
   return next;
 }
 

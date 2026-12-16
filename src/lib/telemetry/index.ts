@@ -13,6 +13,7 @@ import { track } from "@/lib/analytics";
 import { isLocalTesting } from "@/lib/testing";
 import { savedStars } from "@/lib/resume";
 import { recordBest, recordEvent } from "@/lib/player/profile";
+import { pageIsStale } from "@/lib/player/save-owner";
 import { GAMES } from "@/games/registry";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
@@ -130,6 +131,8 @@ export function flush() {
   // Localhost, the local network and dev servers are testing: nothing leaves the browser. Developer mode (all levels
   // unlocked) on the live site is still recorded, so playing to check the dashboard shows up on it.
   if (isLocalTesting()) return;
+  // Another account signed in since this page loaded: this play is not theirs.
+  if (pageIsStale()) return;
   const body = JSON.stringify({ ...identity(), sessionId: sessionId(), events });
   const url = `${API}/api/events`;
   try {

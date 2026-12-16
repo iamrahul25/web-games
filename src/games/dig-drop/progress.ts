@@ -1,5 +1,7 @@
 "use client";
 
+import { writeSave } from "@/lib/player/save-owner";
+
 const KEY = "oolo.dig-drop.progress.v1";
 
 export interface Progress {
@@ -24,11 +26,7 @@ function migrate(p: Progress): Progress {
     stars[REMAP_1_TO_2[id] ?? id] = v;
   }
   const next: Progress = { stars, order: ORDER };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* ignore */
-  }
+  writeSave(KEY, JSON.stringify(next));
   return next;
 }
 
@@ -50,11 +48,7 @@ export function saveStars(p: Progress, levelId: number, stars: number): Progress
     stars: { ...p.stars, [levelId]: Math.max(p.stars[levelId] ?? 0, stars) },
     order: ORDER,
   };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(next));
-  } catch {
-    /* ignore */
-  }
+  writeSave(KEY, JSON.stringify(next));
   return next;
 }
 

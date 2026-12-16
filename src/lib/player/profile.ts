@@ -9,7 +9,8 @@
  * load, from the progress the games themselves saved, so play from before this existed still counts.
  */
 import { GAMES, LIVE_GAMES } from "@/games/registry";
-import { readEndlessBest, readGameStars, writeGameStars, writeStardropBest } from "./game-saves";
+import { readEndlessBest, readGameStars, saveKeys, writeGameStars, writeStardropBest } from "./game-saves";
+import { pageIsStale, swapSaves, writeSave } from "./save-owner";
 import { evaluateBadges } from "./badges";
 
 /** [stars, best ms, best moves, first clear time]; 0 means unknown. */
@@ -82,13 +83,8 @@ function read(): Profile {
   return empty();
 }
 
-function persist(p: Profile) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(p));
-  } catch {
-    /* storage full or unavailable: the profile still works for this visit */
-  }
-}
+/** When storage is full or unavailable the profile still works for this visit. */
+const persist = (p: Profile) => writeSave(KEY, JSON.stringify(p));
 
 function emit() {
   for (const fn of listeners) fn();
@@ -175,7 +171,7 @@ const minKnown = (a: number, b: number) => (a && b ? Math.min(a, b) : a || b);
 
 /** Called by the tracker for every event it queues. */
 export function recordEvent(e: PlayEvent) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || pageIsStale()) return;
   const p = getProfile();
   const id = deviceId();
   const c = (p.dev[id] ??= zeroCounters());
@@ -288,11 +284,21 @@ export function adoptAccountProfile(server: Omit<Profile, "owner">, owner: strin
   commit(p);
 }
 
-/** Another account signs in on this browser: start from that account's data, not the previous player's. */
-export function resetForAccount(owner: string) {
-  const p = empty();
-  p.owner = owner;
-  commit(p);
+/**
+ * Another account signs in on this browser: the previous player's profile and game saves are put aside for them, and
+ * this account continues with its own (or with nothing, the first time). The page must be reloaded after this.
+ */
+export function switchAccount(owner: string) {
+  current = null;
+  const previous = read().owner;
+  if (!previous || previous === owner) return; // another tab already did it
+  swapSaves(previous, owner, [KEY, ...saveKeys()]);
+  if (read().owner === owner) return;
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...empty(), owner }));
+  } catch {
+    /* no profile at all: the next page starts a new one */
+  }
 }
 
 export function setOwner(owner: string | null) {

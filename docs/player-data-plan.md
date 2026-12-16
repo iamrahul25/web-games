@@ -132,9 +132,9 @@ read the roll-ups only.
   answer in any order.
 - **While signed in**: each `level_win` also updates `progress` on the server. On every page load the site pulls
   and merges before the game loads, so a level cleared on the phone is unlocked on the laptop.
-- **Sign out**: local progress stays on the device (it is already merged). Signing in as someone else merges
-  into that account, so on a shared device we ask "Add this device's progress to your account?" when the
-  local progress came from another account.
+- **Sign out**: local progress stays on the device (it is already merged). Signing in as someone else
+  never merges it: that player's saves are put aside on the device until they sign in there again
+  (`src/lib/player/save-owner.ts`). Only play from before anyone signed in goes to the first account that does.
 - **Delete account**: `DELETE /api/me` removes the user, progress and points; attempts are anonymised.
 
 ## 8. "Better than X%" and sharing

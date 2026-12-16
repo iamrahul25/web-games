@@ -1,5 +1,6 @@
 "use client";
 
+import { writeSave } from "@/lib/player/save-owner";
 import { TIERS } from "./physics";
 import { spriteUrl } from "./sprites";
 
@@ -33,11 +34,7 @@ export function loadScores(): ScoreEntry[] {
 /** Adds a finished run and returns the new top list (best first). */
 export function saveScore(entry: ScoreEntry): ScoreEntry[] {
   const list = [...loadScores(), entry].sort((a, b) => b.score - a.score || a.at - b.at).slice(0, TOP_N);
-  try {
-    localStorage.setItem(SCORES_KEY, JSON.stringify(list));
-  } catch {
-    /* storage unavailable */
-  }
+  writeSave(SCORES_KEY, JSON.stringify(list));
   return list;
 }
 

@@ -5,8 +5,9 @@ Free browser games of every kind (arcade, action, sports, strategy, puzzle and m
 ## Run
 
 ```bash
+python app.py        # website and backend together (stops old Oolo servers; moves to a free port if needed)
 npm install
-npm run dev          # http://localhost:3000
+npm run dev          # only the website, http://localhost:3000
 npm run build        # production build
 npm run check:levels # plays every Dig & Drop level's solution headlessly and checks it wins
 npm run icons        # regenerate favicon.ico + PNG app icons from src/app/icon.svg

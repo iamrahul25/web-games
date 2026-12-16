@@ -54,6 +54,10 @@ keeping the best of both (`src/lib/profile.js`), and play on it while signed out
 The dashboard counts an account once, with all its browsers added up; a guest is a browser that never signed in.
 The nightly job links anything that was missed, and runs once when the server starts.
 
+Only guest progress is merged. When another account signs in on the same browser, the site puts the previous player's
+saves aside until they sign in there again (`src/lib/player/save-owner.ts`). A sync names the account it is for, and
+`PUT /api/me/profile` answers 409 when that is not the one signed in.
+
 ## Testing is never stored
 
 Play on localhost, the local network (192.168.x, 10.x, *.local), a `next dev` server, or with developer mode on

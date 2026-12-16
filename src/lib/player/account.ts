@@ -7,13 +7,17 @@
  * - Signing in: this browser's profile is merged into the account, and the combined profile comes back and is put
  *   into the games' own saves, so a new device continues where the player left off.
  * - Signed in: every change is sent a few seconds later (and when the page closes).
- * - Another account signs in on the same browser: it starts from its own data, not the previous player's.
+ * - Another account signs in on the same browser: it gets its own saves, and the previous player's are put aside until
+ *   they sign in again (src/lib/player/save-owner.ts).
  */
-import { anonId } from "@/lib/telemetry";
-import { adoptAccountProfile, forUpload, getProfile, resetForAccount, subscribeProfile, type Profile } from "./profile";
+import { anonId, flush } from "@/lib/telemetry";
+import { adoptAccountProfile, forUpload, getProfile, subscribeProfile, switchAccount, type Profile } from "./profile";
+import { pageIsStale, reloadWhenStale } from "./save-owner";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
 const SYNC_DELAY = 4000;
+/** How long signing out waits for the last changes to be sent. */
+const SIGN_OUT_WAIT = 3000;
 
 export interface User {
   id: string;
@@ -62,9 +66,16 @@ export async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+/** What a sync sends. It names the account, so the server can refuse it when another one has signed in since. */
+const payloadFor = (user: User) => JSON.stringify({ user: user.id, profile: forUpload(getProfile()) });
+
+/** This page still shows this account, and the saves in this browser are still that account's. */
+const isCurrent = (user: User) => state.status === "signed-in" && state.user.id === user.id && !pageIsStale();
+
 /** Sends this browser's profile, takes back the account's combined one. */
 async function sync(user: User) {
-  const payload = JSON.stringify({ profile: forUpload(getProfile()) });
+  if (!isCurrent(user)) return;
+  const payload = payloadFor(user);
   if (payload === lastSent && state.status === "signed-in" && state.syncedAt) return;
   if (state.status === "signed-in") set({ ...state, syncing: true });
   try {
@@ -73,16 +84,21 @@ async function sync(user: User) {
       headers: { "Content-Type": "application/json" },
       body: payload,
     });
-    const playedMeanwhile = JSON.stringify({ profile: forUpload(getProfile()) }) !== payload;
+    // Signed out, or another account signed in, while the request was on its way.
+    if (!isCurrent(user)) return;
+    const playedMeanwhile = payloadFor(user) !== payload;
     applying = true;
     adoptAccountProfile(profile, user.id);
     applying = false;
     // Play from while the request was on its way has not been sent yet: the waiting sync must not skip it.
-    lastSent = playedMeanwhile ? "" : JSON.stringify({ profile: forUpload(getProfile()) });
+    lastSent = playedMeanwhile ? "" : payloadFor(user);
     set({ status: "signed-in", user, syncing: false, syncedAt: Date.now() });
   } catch (e) {
     applying = false;
-    if ((e as { status?: number }).status === 401) return set({ status: "signed-out" });
+    if (!isCurrent(user)) return;
+    const { status } = e as { status?: number };
+    if (status === 401) return set({ status: "signed-out" });
+    if (status === 409) return findAccount(); // another account signed in, in another tab
     set({ status: "signed-in", user, syncing: false, syncedAt: state.status === "signed-in" ? state.syncedAt : 0, error: "Couldn't sync. We'll try again." });
   }
 }
@@ -90,8 +106,14 @@ async function sync(user: User) {
 /** First sync after sign-in (or on page load while signed in). */
 async function connect(user: User) {
   const owner = getProfile().owner;
-  // This browser's play belongs to someone else's account: don't hand it to this one.
-  if (owner && owner !== user.id) resetForAccount(user.id);
+  if (pageIsStale() || (owner && owner !== user.id)) {
+    // This browser's play belongs to someone else's account: don't hand it to this one. Games on this page (also the
+    // hidden ones Next.js keeps alive) still have it in memory, so everything starts again from the new saves.
+    switchAccount(user.id);
+    set({ status: "loading" });
+    location.reload();
+    return;
+  }
   set({ status: "signed-in", user, syncing: true, syncedAt: 0 });
   await sync(user);
 }
@@ -108,29 +130,35 @@ function scheduleSync() {
 
 /** Sends a waiting change straight away while the page closes. */
 function flushOnLeave() {
-  if (!timer || state.status !== "signed-in") return;
+  if (!timer || state.status !== "signed-in" || pageIsStale()) return;
   clearTimeout(timer);
   timer = null;
-  const body = JSON.stringify({ profile: forUpload(getProfile()) });
+  const body = payloadFor(state.user);
   if (body.length > 60_000) return; // keepalive requests are capped at 64 kB; the next visit syncs it instead
   fetch(`${API}/api/me/profile`, { method: "PUT", body, keepalive: true, credentials: "include", headers: { "Content-Type": "application/json" } }).catch(() => {});
 }
 
-/** Starts once per page load: finds out who is signed in and syncs. */
+/** Finds out who is signed in and syncs. */
+const findAccount = () =>
+  call<{ user: User }>("/api/auth/me")
+    .then(({ user }) => connect(user))
+    .catch((e) => set((e as { status?: number }).status === 401 ? { status: "signed-out" } : { status: "unavailable" }));
+
+/** Starts once per page load. */
 export function startAccount() {
   if (started || typeof window === "undefined") return;
   started = true;
   if (!API) return set({ status: "unavailable" });
+  reloadWhenStale();
   subscribeProfile(scheduleSync);
   addEventListener("pagehide", flushOnLeave);
   document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && flushOnLeave());
-  call<{ user: User }>("/api/auth/me")
-    .then(({ user }) => connect(user))
-    .catch((e) => set((e as { status?: number }).status === 401 ? { status: "signed-out" } : { status: "unavailable" }));
+  findAccount();
 }
 
 /** The Google button's credential: signs in, then merges this browser's progress into the account. */
 export async function signInWithGoogle(credential: string) {
+  flush(); // what was played so far is not this account's, or is linked to it by the server
   try {
     const { user } = await call<{ user: User }>("/api/auth/google", {
       method: "POST",
@@ -151,7 +179,10 @@ export function sessionEnded() {
 
 /** Signs out. This browser keeps its progress. */
 export async function signOut() {
-  flushOnLeave();
+  if (timer) clearTimeout(timer);
+  timer = null;
+  // Anything not sent yet goes first: once someone else signs in here, it only comes back with the next sign-in here.
+  if (state.status === "signed-in") await Promise.race([sync(state.user), new Promise((done) => setTimeout(done, SIGN_OUT_WAIT))]);
   await call("/api/auth/logout", { method: "POST" }).catch(() => {});
   lastSent = "";
   set({ status: "signed-out" });

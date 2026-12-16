@@ -36,6 +36,8 @@ meRouter.put("/profile", async (req, res) => {
       return res.status(400).json({ error: "Bad profile" });
     }
   }
+  // A tab that still shows the account before: its progress is not this account's. (Older pages do not say who they are.)
+  if (body?.user && body.user !== req.userId) return res.status(409).json({ error: "Another account is signed in" });
   const user = await User.findById(req.userId);
   if (!user) return res.status(401).json({ error: "Not signed in" });
 
