@@ -20,6 +20,7 @@ const EXTRA: Record<string, string> = {
   sunpane: "blast brick grid fit drag tile endless high score",
   "last-card": "uno cards colour number wild skip reverse draw stack four five player bots family party",
   "crater-duel": "tank tanks artillery cannon shoot shooter war battle bots angle power wind weapons bomb crater two player multiplayer friends",
+  carrom: "carom karrom carrum caroom board striker coins queen flick finger pool pocket disc india two three four player bots friends family party multiplayer classic",
   ludo: "parchisi parcheesi pachisi dice die token pawn race king computer bots friends two three four player party multiplayer kids",
   "dots-and-boxes": "dots boxes squares pencil paper line grid territory two three four player bots friends party multiplayer kids classic chain",
   ninefold: "sudoku number numbers 9x9 grid logic digits soduku sudoko suduku math classic notes pencil",

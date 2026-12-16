@@ -319,6 +319,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free chess game"
     }
   },
+  carrom: {
+    slug: "carrom",
+    name: "Carrom",
+    heading: "Carrom: play against the computer or with friends",
+    title: "Carrom Online: Play vs Computer or Friends, Free",
+    description: "Play Carrom free in your browser, for 2 to 4 players. Flick the striker, pocket your coins and cover the queen against computer players on Easy, Medium, Hard, Elite or Adaptive, or with friends on one device. No download, no sign-up.",
+    short: "Flick the striker, pocket your coins, cover the queen. 2 to 4 players, bots or friends.",
+    summary: "Flick the striker, pocket your coins, cover the queen. 2 to 4 players, bots or friends.",
+    genre: [
+      "Board",
+      "Physics",
+      "Sports"
+    ],
+    keywords: [
+      "carrom",
+      "carrom online",
+      "play carrom",
+      "carrom board game",
+      "carrom vs computer",
+      "carrom with friends",
+      "carrom 2 player",
+      "carrom 4 player",
+      "free carrom game",
+      "Oolo Games"
+    ],
+    src: "/carrom/index.html",
+    howTo: [
+      "Choose how many people and bots play, the bots' level and the kind of game, then press Play.",
+      "Slide the striker along your base line with the rail under the board, or drag it sideways.",
+      "Press anywhere on the board, pull back and let go. The further you pull, the harder the stroke. Let go near where you started to cancel.",
+      "On a keyboard, A and D place the striker, the left and right arrows aim, up and down set the power and Enter shoots.",
+      "Pocket one of your own coins and you go again. One of the other side's coins counts for them.",
+      "Pocket the queen and then one of your coins to cover it. Pocket all nine of your coins, with the queen covered, to win the board."
+    ],
+    faq: [
+      {
+        q: "Is this Carrom game free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play Carrom with friends?",
+        a: "Yes, with up to four people on one device. The board turns to whoever plays. Bots can take the empty seats, and four players make two pairs in a classic game."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "The Adaptive bots follow how you play. They remember how strong you are from board to board, aim less steadily when you fall behind and better when you run away with it, so most boards stay open until the last coins."
+      },
+      {
+        q: "What is the difference between Classic and Points?",
+        a: "In Classic one side plays white and the other black, and the first to pocket all nine coins with the queen covered wins. In Points everyone takes any coin: white is 20, black is 10 and the queen is 50. Three players always play for points."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The board is saved in your browser after every stroke, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Carrom: flick the striker and pocket your coins",
+      title: "Carrom",
+      subtitle: "Flick, pocket, cover the queen. 2 to 4 players.",
+      badge: "Free Carrom game"
+    }
+  },
   ludo: {
     slug: "ludo",
     name: "Ludo",

@@ -43,6 +43,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Ingrid (2100) and Octavia (2450) punish small mistakes, so play them with a long clock first. When you lose, open the review and look for the first move marked with a question mark. The green arrow shows what would have been better. Fixing one kind of mistake per game takes you further than playing ten more games the same way.",
     ],
   },
+  carrom: {
+    heading: "How to win more boards of Carrom",
+    paragraphs: [
+      "Think of the line first and the power second. For a coin to go into a pocket, the striker has to touch it on the side exactly opposite that pocket. Slide the striker along the base line until the striker, that point on the coin and the pocket are nearly in one line. Straight shots forgive a small mistake, thin ones don't. Most misses come from hitting too hard: a gentle stroke drops into the pocket, where a fast one knocks off the frame, and it leaves your other coins where they were.",
+      "Then plan for the queen. Nobody can finish while the queen is on the board, and it has to be covered at once with one of your own coins. So go for the queen when you already have an easy coin waiting at a pocket, and don't leave it until you have only one coin left. When nothing is on, push one of your coins to the mouth of a pocket or leave your rival's coins behind the base line, where they can only be reached off the frame.",
+    ],
+  },
   ludo: {
     heading: "How to win more games of Ludo",
     paragraphs: [

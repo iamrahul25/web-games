@@ -33,6 +33,11 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 - **Ludo** (`/game/ludo`): two to four players, bots on three levels and friends on one device. Standalone page in `public/ludo/`.
   - Rules, die and bots (no DOM): `public/ludo/engine.js`. `npm run check:ludo` tests the rules and the die, and lets the bot
     levels play each other.
+- **Carrom** (`/game/carrom`): two to four players, bots on Easy, Medium, Hard, Elite and Adaptive, friends on one device. Standalone
+  page in `public/carrom/`.
+  - Physics, rules and bots (no DOM): `public/carrom/engine.js`. The same stroke always ends the same way, so bots try shots before
+    they play one. `npm run check:carrom` tests the physics and rules, and lets the bot levels play each other (pass a number to set
+    the boards per match, `0` to skip the matches).
 - **Crater Duel** (`/game/crater-duel`): a tank artillery duel with 20 weapons, wind and diggable ground. Bots on four levels plus an
   Adaptive one, two players on one device, and a practice target. Standalone page in `public/crater-duel/`.
   - Rules, physics, weapons and bots (no DOM): `public/crater-duel/engine.js`. `npm run check:crater-duel` tests them and lets the

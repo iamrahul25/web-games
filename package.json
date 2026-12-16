@@ -36,6 +36,7 @@
     "gen:chess": "node scripts/gen-chess-art.mjs",
     "check:chess": "node scripts/check-chess.mjs",
     "check:last-card": "node scripts/check-last-card.mjs",
+    "check:carrom": "node scripts/check-carrom.mjs",
     "check:ludo": "node scripts/check-ludo.mjs",
     "check:crater-duel": "node scripts/check-crater-duel.mjs",
     "check:dots-and-boxes": "node scripts/check-dots-and-boxes.mjs",

@@ -70,6 +70,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What happens when the deck runs out?", a: "The pile is shuffled and becomes the new deck. Only its top card stays." },
     ],
   },
+  carrom: {
+    kind: "flicking board game for two to four players",
+    intro: [
+      "Carrom is played on a square wooden board with a pocket in every corner. You flick a heavy disc, the striker, from your base line to knock your nine coins into the pockets. One coin is special: the red queen in the middle has to be pocketed and covered with one of your own coins before anyone can win the board.",
+      "Here you can play alone against one, two or three computer players, or with up to four people who pass one phone, tablet or laptop round, or mix the two. The board turns to whoever plays. Coins slide, spin and knock into each other the way wooden discs do on a powdered board, and every knock is heard where it happens and as hard as it was.",
+    ],
+    features: [
+      "Two to four players: people, bots or both at one board, and pairs when four play",
+      "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how you play, shot by shot",
+      "Classic Carrom with white, black and the queen, or a game for points where every coin counts",
+      "Physics with friction, spin and hits off the frame, and an aim line up to the first coin",
+      "Eight strikers to earn and three boards to choose from",
+      "Up to three stars on each bot level: win, cover the queen, and win by a good margin",
+      "Touch, mouse and keyboard controls, light and dark mode",
+      "The board is saved after every stroke, so you can leave and carry on later",
+    ],
+    tips: [
+      "Use the rail under the board to place the striker first. A better place beats a better angle.",
+      "Pull only as far as you need. Soft strokes drop into the pocket, hard ones bounce off the frame.",
+      "Pocket the queen when you have an easy coin ready to cover it.",
+      "Coins behind your base line can't be hit straight. Bounce the striker off the far side of the frame.",
+      "Watch where the striker goes after the hit. If it follows the coin into the pocket, you lose the turn and a coin.",
+    ],
+    faq: [
+      { q: "Who goes first?", a: "You break in your first game, and the start moves on to the next player in every new game. In a classic game whoever breaks plays white." },
+      { q: "What does covering the queen mean?", a: "After you pocket the queen, you have to pocket one of your own coins with the same stroke or the next one. If you don't, the queen goes back to the middle." },
+      { q: "What happens when the striker falls into a pocket?", a: "You lose the turn, the coins you pocketed with that stroke come back, and one more of yours goes back on the board. In a game for points it costs ten points." },
+    ],
+  },
   ludo: {
     kind: "board game for one to four players",
     intro: [

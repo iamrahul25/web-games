@@ -504,6 +504,17 @@ export const GAMES: GameEntry[] = [
     levels: 7,
   },
   {
+    slug: "carrom",
+    title: "Carrom",
+    tagline: "Pull back. Let go. Pocket the lot.",
+    description:
+      "The board game of flicked coins, for two to four players. Slide the striker along your base line, pull back and let go, and send your coins into the corner pockets. Cover the queen before anyone can finish. Real sliding, knocking and spin, wooden sounds, and bots on Easy, Medium, Hard, Elite or Adaptive, which follows your play shot by shot. Classic white against black, or a game for points. Earn new strikers, and carry on with an unfinished board later.",
+    tags: ["Board", "Physics", "Multiplayer"],
+    status: "live",
+    accent: "from-amber-200 via-orange-500 to-teal-700",
+    levels: 5,
+  },
+  {
     slug: "ludo",
     title: "Ludo",
     tagline: "Roll a six. Run for home.",
