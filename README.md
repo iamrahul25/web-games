@@ -63,6 +63,12 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   device. Standalone page in `public/dots-and-boxes/`.
   - Rules and bots (no DOM): `public/dots-and-boxes/engine.js`. `npm run check:dots-and-boxes` tests the rules and the chain
     count, and lets the bot levels play each other.
+- **Kettle Corps** (`/game/kettle-corps`): a retro 2D jetpack shooter, one player against 1 to 20 bots on Easy, Medium, Hard, Elite and
+  Adaptive, in a random or hand-made mix. Standalone page in `public/kettle-corps/`.
+  - Arena, physics, weapons and bots (no DOM): `public/kettle-corps/engine.js`. What a bot level is worth is one row in `SKILL`.
+    `npm run check:kettle-corps` checks the arena and lets the bot levels play each other.
+  - Sprites and tiles are character grids in `art.js`. On a phone held upright the whole stage is turned a quarter (`resize` in `game.js`),
+    so the game is always landscape; pointer positions go through `loc()`.
 - **Ninefold** (`/game/ninefold`): Sudoku, 60 puzzles in six worlds. Standalone page in `public/ninefold/`.
   - Solver and grading (no DOM): `public/ninefold/engine.js`. `npm run check:ninefold` checks that every puzzle in `levels.js`
     has exactly one solution.

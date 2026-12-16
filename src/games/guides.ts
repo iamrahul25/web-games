@@ -78,6 +78,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "A capture costs your opponent every step that token has made, and it gives you another roll. So the best target is the token that is nearly home, not the one that has just started. Towards the end, bring your tokens into the home column at different distances from the middle. Then two or three different numbers help you, and you don't have to wait for a single one.",
     ],
   },
+  "kettle-corps": {
+    heading: "How to win more matches in Kettle Corps",
+    paragraphs: [
+      "Steam is worth more than health. With a full tank you can climb away, dash out of a blast or get above somebody; with an empty one you are a pot on the floor. So fly in short puffs, land to refill before a fight rather than during it, and learn where the floor vents are: they lift you and fill the tank in a second or two.",
+      "Fight at the distance your weapon likes. A Pepper Mill is deadly at arm's length and useless across the yard, and a Long Needle is the other way round, so carry one for near and one for far and swap before you turn the corner. When somebody fires a rocket at you, don't run in a straight line. Dash sideways, or face it and swing the skillet: a shot you bat back counts as yours.",
+    ],
+  },
   ninefold: {
     heading: "How to get better at Sudoku, world by world",
     paragraphs: [

@@ -219,6 +219,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can two tokens block a square?", a: "No. Any number of tokens can pass or share a square. On a square without a star, landing on another colour sends all of its tokens there back to the yard." },
     ],
   },
+  "kettle-corps": {
+    kind: "2D jetpack arena shooter for one player against bots",
+    intro: [
+      "Kettle Corps is a fast side-view shooter in chunky pixel art. You are a small kettle with boots, a steam jet and a short temper, and the Old Teaworks is full of mugs, pots, moka pots and samovars who want the place for themselves. Everybody fights for themselves, and whoever scores most when the clock runs out is the last pot standing.",
+      "A match takes three to five minutes, or runs until somebody reaches 15 or 30. You start with two weapons of your choice and find the heavy ones in the arena. Crates, windows and cracked walls break, tea urns explode, and after a while everything grows back. On a phone the game turns itself on its side and puts a stick under each thumb.",
+    ],
+    features: [
+      "12 weapons: from a quick pistol to a rocket launcher, chain lightning and a beam that goes through walls",
+      "Egg timers, jam jars and tea bombs to throw, and a skillet that bats shots back",
+      "1 to 20 bots, with a random mix up to the level you choose or your own mix",
+      "Easy, Medium, Hard and Elite bots, and Adaptive ones that follow your form",
+      "Steam flight, dashes, gratings to drop through and vents that throw you upwards",
+      "A practice yard with every weapon and endless ammo",
+      "Two thumb sticks on phones, keyboard and mouse on a computer",
+    ],
+    tips: [
+      "Tap to hop and hold to fly. Short puffs take you further than one long burst.",
+      "Shoot the red tea urns when somebody stands next to one.",
+      "Reload when nobody is in sight, not when the magazine is empty.",
+      "A jam jar on a narrow walkway stops whoever is chasing you.",
+      "Out of steam? Stand on a floor vent.",
+    ],
+    faq: [
+      { q: "How do stars work?", a: "Coming first is worth one star. You get another for a run of five without falling, and a third for doing it against five or more bots. The match counts for the level of its toughest bot, and each level keeps its best result." },
+      { q: "Do the bots cheat?", a: "No. They see only what is in view, hear shots that are close, and remember where you were. Higher levels react faster, aim better and judge distance better, but they have the same health, steam and weapons as you." },
+      { q: "How do I get better weapons?", a: "Choose two light weapons in the armoury. The six heavy ones lie on stands in the arena and come back after a while. Fallen pots also drop what they were carrying." },
+      { q: "What are ranks?", a: "Every match earns steam, more for stronger rivals and for winning. Steam raises your rank from Teaspoon to Grand Samovar. Ranks are only for show and give no advantage." },
+    ],
+  },
   ninefold: {
     kind: "Sudoku puzzle game",
     intro: [

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Kettle Corps</title>
+<meta name="description" content="Kettle Corps, a retro jetpack arena shooter. Steam-powered kitchenware settles its differences in an abandoned tea factory.">
+<meta name="theme-color" content="#14202b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jersey+10&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+<canvas id="cv" aria-label="Kettle Corps arena"></canvas>
+<div id="hurtFx"></div>
+
+<!-- in the match -->
+<div id="hud" hidden>
+  <div class="vitals">
+    <div class="bar hp" role="img" aria-label="Health"><i></i><u></u><b id="hpN">100</b></div>
+    <div class="bar st" role="img" aria-label="Steam"><i></i></div>
+  </div>
+  <div class="clock"><b id="clock">3:00</b><span id="stand"></span></div>
+  <div class="corner"><canvas id="map" width="88" height="44" aria-label="Map"></canvas><div id="feed" aria-live="polite"></div></div>
+  <div class="arms">
+    <div class="throw" id="throwBox"><canvas id="throwPic"></canvas><b id="throwN">2</b></div>
+    <div class="gun"><canvas id="gunPic"></canvas><span id="gunName"></span></div>
+    <div class="ammo"><b id="ammo">12</b><span id="spare"></span></div>
+    <div class="rel"><i id="relBar"></i></div>
+  </div>
+  <div id="rack" hidden></div>
+  <div id="prompt" hidden></div>
+  <div id="shout" aria-live="polite"></div>
+  <div id="down" hidden><canvas id="downPic"></canvas><div><p id="downBy"></p><b id="downT"></b></div></div>
+  <button class="sq" id="pauseBtn" aria-label="Pause"><i class="i-pause"></i></button>
+</div>
+<div id="count" hidden></div>
+
+<!-- phones: a thumb on each side. Tapping the weapon swaps it, tapping the ammo reloads. -->
+<div id="touch" hidden>
+  <div class="stick" id="stL"><i></i><span>Move, fly</span></div>
+  <div class="stick aim" id="stR"><em></em><i></i><span>Aim, fire</span></div>
+  <button class="pad" id="bDash" data-do="dash"><canvas></canvas>Dash</button>
+  <button class="pad" id="bToss" data-do="toss"><canvas></canvas><span>Throw</span></button>
+  <button class="pad" id="bPan" data-do="melee"><canvas></canvas>Skillet</button>
+</div>
+
+<!-- title -->
+<section id="title" class="screen">
+  <div class="col">
+    <h1><span>Kettle</span><span>Corps</span></h1>
+    <p class="lead">Full steam. No lids. Last pot standing.</p>
+    <nav>
+      <button class="go" data-go="setup">Fight bots</button>
+      <button data-act="practice">Practice yard</button>
+      <button data-go="armoury">Armoury</button>
+      <button data-go="how">Controls</button>
+    </nav>
+    <div class="rank"><b id="rankName">Teaspoon</b><div class="xp"><i id="rankBar"></i></div><span id="rankNext"></span></div>
+  </div>
+</section>
+
+<!-- match setup -->
+<section id="setup" class="screen" hidden>
+  <div class="panel">
+    <header><button class="back" data-go="title">Back</button><h2>Pick your fight</h2></header>
+    <div class="field"><label id="lN">Bots</label>
+      <div class="seg" id="nSeg" role="group" aria-labelledby="lN"></div></div>
+    <div class="field" id="topField"><label id="lT">Toughest bot</label>
+      <div class="seg lv" id="topSeg" role="group" aria-labelledby="lT"></div></div>
+    <div class="field"><label id="lM">Mix</label>
+      <div class="seg" id="mixSeg" role="group" aria-labelledby="lM"><button data-v="random">Surprise me</button><button data-v="custom">My own mix</button></div></div>
+    <div id="custom" hidden></div>
+    <div class="line"><p id="lineTxt"></p><button class="small" id="reroll">Shuffle</button></div>
+    <div id="lineup"></div>
+    <div class="field"><label id="lL">Match</label>
+      <div class="seg" id="lenSeg" role="group" aria-labelledby="lL"></div></div>
+    <button class="go wide" id="start">Start match</button>
+  </div>
+</section>
+
+<!-- armoury -->
+<section id="armoury" class="screen" hidden>
+  <div class="panel wide">
+    <header><button class="back" data-go="title">Back</button><h2>Armoury</h2></header>
+    <div class="arm">
+      <div>
+        <div class="slots" id="slots"></div>
+        <h3>Carry two of these</h3><div class="grid" id="gLight"></div>
+        <h3>Found in the arena</h3><div class="grid" id="gHeavy"></div>
+        <h3>Thrown</h3><div class="grid three" id="gThrow"></div>
+      </div>
+      <div class="detail" id="detail"></div>
+    </div>
+    <div class="field coats"><label>Your enamel</label><div id="coats"></div></div>
+  </div>
+</section>
+
+<!-- controls -->
+<section id="how" class="screen" hidden>
+  <div class="panel">
+    <header><button class="back" id="howBack">Back</button><h2>Controls</h2></header>
+    <dl class="keys touchkeys">
+      <div><dt>Left thumb</dt><dd>Move. Push up to fly, down to drop</dd></div>
+      <div><dt>Right thumb</dt><dd>Aim. Push past the square to fire</dd></div>
+      <div><dt>Tap your weapon</dt><dd>Swap to the other one</dd></div>
+      <div><dt>Tap the ammo count</dt><dd>Reload</dd></div>
+      <div><dt>Tap the throwable</dt><dd>Change what you throw</dd></div>
+      <div><dt>Skillet button</dt><dd>Hits hard and bats shots back</dd></div>
+    </dl>
+    <dl class="keys deskkeys">
+      <div><dt><kbd>A</kbd><kbd>D</kbd></dt><dd>Move</dd></div>
+      <div><dt><kbd>W</kbd> or <kbd>Space</kbd></dt><dd>Tap to hop, hold to fly</dd></div>
+      <div><dt><kbd>S</kbd></dt><dd>Drop through gratings</dd></div>
+      <div><dt><kbd>Shift</kbd></dt><dd>Steam dash</dd></div>
+      <div><dt>Left click</dt><dd>Fire</dd></div>
+      <div><dt>Right click or <kbd>G</kbd></dt><dd>Throw</dd></div>
+      <div><dt><kbd>F</kbd></dt><dd>Skillet: hits hard and bats shots back</dd></div>
+      <div><dt><kbd>R</kbd></dt><dd>Reload</dd></div>
+      <div><dt><kbd>Q</kbd> or wheel</dt><dd>Swap weapon</dd></div>
+      <div><dt><kbd>T</kbd></dt><dd>Change throwable</dd></div>
+      <div><dt><kbd>E</kbd></dt><dd>Pick up a weapon</dd></div>
+      <div><dt><kbd>Tab</kbd></dt><dd>Scores</dd></div>
+    </dl>
+    <p class="note">Steam refills on the ground, and fast over a vent.</p>
+  </div>
+</section>
+
+<!-- pause -->
+<section id="pause" class="screen dim" hidden>
+  <div class="panel narrow">
+    <h2>Paused</h2>
+    <button class="go wide" id="resume">Resume</button>
+    <button class="wide" data-act="restart">Restart</button>
+    <button class="wide" id="pHow">Controls</button>
+    <button class="wide" data-act="quit">Leave match</button>
+    <div class="toggles"><button data-snd="sfx">Sound</button><button data-snd="music">Music</button></div>
+  </div>
+</section>
+
+<!-- scores while Tab is held -->
+<section id="scores" class="screen dim pass" hidden><div class="panel"><table id="tab"></table></div></section>
+
+<!-- result -->
+<section id="over" class="screen dim" hidden>
+  <div class="panel">
+    <div class="ovtop"><h2 id="ovHead"></h2><div id="ovStars"></div></div><p class="lead" id="ovSub"></p>
+    <div class="nums" id="ovNums"></div>
+    <table id="ovTab"></table>
+    <div class="rank"><b id="ovRank"></b><div class="xp"><i id="ovBar"></i></div><span id="ovXp"></span></div>
+    <div class="two"><button class="go" data-act="restart">Play again</button><button data-act="change">Change bots</button><button data-act="quit">Home</button></div>
+  </div>
+</section>
+
+<div class="toggles corner-t" id="tglT"><button data-snd="sfx">Sound</button><button data-snd="music">Music</button></div>
+</div>
+
+<script src="/shared/gshell.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

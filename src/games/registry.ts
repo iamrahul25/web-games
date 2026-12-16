@@ -581,6 +581,17 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "kettle-corps",
+    title: "Kettle Corps",
+    tagline: "Full steam. No lids. Last pot standing.",
+    description:
+      "A retro jetpack shooter where steam-powered kitchenware fights it out in an abandoned tea factory. Fly on your own steam, dash, smash crates and walls, and bat shots back with a skillet. Pick from 12 weapons, from the Pepper Mill to the Pressure Cooker, and three things to throw. Face 1 to 20 bots on Easy, Medium, Hard, Elite or Adaptive, or mix the levels yourself.",
+    tags: ["Action", "Arcade", "Skill"],
+    status: "live",
+    accent: "from-amber-200 via-orange-500 to-slate-800",
+    levels: 5,
+  },
+  {
     slug: "ninefold",
     title: "Ninefold",
     tagline: "Sudoku, one calm world at a time.",

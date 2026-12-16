@@ -58,6 +58,7 @@ export const GAMES: DevGame[] = [
   { slug: "moon-market", title: "Moon Market", key: "moon-market-v1" },
   { slug: "ludo", title: "Ludo", key: "ludo-v1" },
   { slug: "crater-duel", title: "Crater Duel", key: "crater-duel-v1" },
+  { slug: "kettle-corps", title: "Kettle Corps", key: "kettle-corps-v1" },
   { slug: "dots-and-boxes", title: "Dots and Boxes", key: "dots-and-boxes-v1" },
   { slug: "ninefold", title: "Ninefold", key: "ninefold-v1" },
   { slug: "hangman", title: "Hangman", key: "hangman-v1" },

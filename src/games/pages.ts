@@ -632,6 +632,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free Ludo game"
     }
   },
+  "kettle-corps": {
+    slug: "kettle-corps",
+    name: "Kettle Corps",
+    heading: "Kettle Corps: the retro jetpack shooter",
+    title: "Kettle Corps: Free 2D Jetpack Shooter vs Bots",
+    description: "Play Kettle Corps free in your browser: a retro 2D jetpack shooter with 12 weapons and up to 20 bots on Easy, Medium, Hard, Elite or Adaptive. Works on phones. No download, no sign-up.",
+    short: "Fly on steam, grab a weapon and outlast up to 20 bots in an old tea factory.",
+    summary: "Fly on steam, grab a weapon and outlast up to 20 bots in an old tea factory.",
+    genre: [
+      "Action",
+      "Shooter",
+      "Arcade"
+    ],
+    keywords: [
+      "kettle corps",
+      "jetpack shooter",
+      "2d shooter online",
+      "arena shooter vs bots",
+      "pixel art shooter",
+      "retro shooting game",
+      "shooting game with bots",
+      "twin stick shooter mobile",
+      "free browser shooter",
+      "Oolo Games"
+    ],
+    src: "/kettle-corps/index.html",
+    howTo: [
+      "Choose how many bots you want and how tough the toughest may be, or build your own mix, then start the match.",
+      "On a computer, move with A and D, tap W or Space to hop and hold it to fly. Aim with the mouse and click to fire.",
+      "On a phone, the left thumb moves and flies. The right thumb aims, and fires when you push further out.",
+      "Steam runs out while you fly. It refills on the ground, and fast over a floor vent.",
+      "Throw with the right mouse button or G, dash with Shift, and swing the skillet with F to bat shots back.",
+      "Pick up heavy weapons, health and supplies in the arena. The most kills when time runs out wins."
+    ],
+    faq: [
+      {
+        q: "Is Kettle Corps free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. The game turns itself on its side, so just hold the phone sideways. You get a stick for each thumb and buttons for dash, throw and skillet."
+      },
+      {
+        q: "Can I play with friends?",
+        a: "Not yet. Kettle Corps is for one player against 1 to 20 bots."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "Adaptive bots follow your form. They get sharper when you score and ease off when you fall, and they remember how you did from match to match."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Your rank, stars, weapons and match settings are kept in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Kettle Corps, a retro jetpack shooter with steam-powered kettles",
+      title: "Kettle Corps",
+      subtitle: "Full steam. No lids. Last pot standing.",
+      badge: "Free 2D shooter"
+    }
+  },
   ninefold: {
     slug: "ninefold",
     name: "Ninefold",
