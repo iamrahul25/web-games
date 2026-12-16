@@ -617,7 +617,7 @@ export const GAMES: GameEntry[] = [
     title: "Hangman",
     tagline: "Guess the word before the drawing is done.",
     description:
-      "The classic word guessing game with 1,000 words, sorted from Easy to Hard. Read the category, guess one letter at a time and solve the word before six mistakes finish the stick figure. Earn up to three stars per level, ask for a letter when you are stuck, or play endless random words in the word generator and build a streak.",
+      "The classic word guessing game with 1,000 words, sorted from Easy to Hard. Read the category and the one-word hint, guess one letter at a time and solve the word before six mistakes finish the stick figure. Then see what the word means. Earn up to three stars per level, ask for a letter when you are stuck, or play endless random words in the word generator and build a streak.",
     tags: ["Puzzle", "Words", "Casual"],
     status: "live",
     accent: "from-amber-200 via-orange-400 to-rose-500",

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hangman</title>
-<meta name="description" content="Hangman with 1,000 word levels in Easy, Medium and Hard, and an endless word generator. Guess the word one letter at a time before the figure is finished.">
+<meta name="description" content="Hangman with 1,000 word levels in Easy, Medium and Hard, a hint and a meaning for every word, and an endless word generator. Guess the word one letter at a time before the figure is finished.">
 <meta name="theme-color" content="#f6f1e7">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -87,8 +87,9 @@
     <div class="info">
       <div class="cat" id="gCat"><em>🐾</em><span>Animals</span><small>· 5</small></div>
       <div class="sp"></div>
-      <button class="hintb" id="bHint"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Hint</button>
+      <button class="hintb" id="bHint"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Show letter</button>
     </div>
+    <div class="clue">Hint: <b id="gClue"></b></div>
     <div class="scene" id="scene">
       <div class="tries" id="tries"></div>
       <div class="wrong" id="wrongL"></div>
@@ -126,14 +127,19 @@
 </section>
 
 <!-- RESULT -->
-<div class="veil" id="vRes" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+<div class="veil" id="vRes" role="dialog" aria-modal="true" aria-labelledby="rTitle" aria-describedby="rMean">
   <div class="sheet">
+    <div>
     <div class="stars" id="rStars"></div>
     <h3 id="rTitle">Solved!</h3>
     <p id="rSub"></p>
     <div class="rw" id="rWord"></div>
     <div class="rcat" id="rCat"></div>
+    </div>
+    <div>
+    <div class="mean"><small>Meaning</small><span id="rMean"></span></div>
     <div class="acts" id="rActs"></div>
+    </div>
   </div>
 </div>
 

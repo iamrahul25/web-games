@@ -103,7 +103,7 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
     heading: "Which letters to guess first in Hangman",
     paragraphs: [
       "Every right letter gives you information, and every wrong one costs one of six tries. So begin with letters that are in many words: E, A, R, T, O, I, N and S. Two vowels in the right places often show the shape of the word, and the category does the rest. As soon as you can think of real words that fit, stop following the list and test those.",
-      "The Hard levels turn this around. Many of their words are short and built from rare letters, so the usual list runs out of tries. When E, A and O are all missing, or one of them stands alone in a four-letter word, think of J, K, V, W, X, Y and Z, and go through the words of the category in your head before you press anything.",
+      "The length of the word changes the plan. The Easy words have only three or four letters, so a letter from the list can easily miss. Start with the one-word hint instead, and think of short words that fit it. The Hard words have seven letters or more. There the usual letters nearly always hit something, and endings such as ING, ER or TION give you several at once. Read the meaning after each round, because a word you have just learned is a word you will know next time.",
     ],
   },
   "marble-mosaic": {

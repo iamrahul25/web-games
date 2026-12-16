@@ -8,7 +8,7 @@ const DEV_ALL = (() => { try { return localStorage.getItem('oolo.dev.unlockAll')
 /** The site's shared mute switch. */
 const siteMuted = () => { try { return localStorage.getItem('oolo.sound.muted') === '1'; } catch (e) { return false; } };
 const saveSiteMuted = (m) => { try { localStorage.setItem('oolo.sound.muted', m ? '1' : '0'); } catch (e) {} };
-const CATS = HANGMAN_WORDS.cats, WORDS = HANGMAN_WORDS.words;   // WORDS[i] = [word, categoryIndex]
+const CATS = HANGMAN_WORDS.cats, WORDS = HANGMAN_WORDS.words;   // WORDS[i] = [word, categoryIndex, hint, meaning]
 const TIERS = [
   { id: 'easy', name: 'Easy', from: 0, to: 334 },
   { id: 'medium', name: 'Medium', from: 334, to: 667 },
@@ -172,7 +172,7 @@ function pickRandom(tid) {
 }
 
 /* ---------- game ---------- */
-const G = { mode: 'level', idx: 0, gen: 'easy', word: '', cat: 0, guessed: new Set(), wrong: 0, hints: 0, over: true };
+const G = { mode: 'level', idx: 0, gen: 'easy', word: '', cat: 0, meaning: '', guessed: new Set(), wrong: 0, hints: 0, over: true };
 const kb = $('#kb');
 ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'].forEach((r, ri) => {
   const row = document.createElement('div'); row.className = 'row' + (ri === 1 ? ' mid' : '');
@@ -183,23 +183,24 @@ kb.addEventListener('click', e => { const k = e.target.closest('.k'); if (k) gue
 
 function startLevel(i) {
   G.mode = 'level'; G.idx = i; save.tier = tierOf(i).id; persist();
-  setup(WORDS[i][0], WORDS[i][1]);
+  setup(WORDS[i]);
   GS.level(i + 1);
 }
 function startRandom(tid) {
   G.mode = 'random'; G.gen = tid; const i = pickRandom(tid); G.idx = i; persist();
-  setup(WORDS[i][0], WORDS[i][1]);
+  setup(WORDS[i]);
   GS.level(0); // the word generator is not one of the levels
 }
-function setup(word, cat) {
-  Object.assign(G, { word, cat, guessed: new Set(), wrong: 0, hints: 0, over: false });
+function setup([word, cat, hint, meaning]) {
+  Object.assign(G, { word, cat, meaning, guessed: new Set(), wrong: 0, hints: 0, over: false });
   bits = [];
   $('#vRes').classList.remove('show');
   const t = tierOf(G.idx);
   if (G.mode === 'level') { $('#gTitle').textContent = 'Level ' + (G.idx + 1); setChip(t.id, t.name); }
   else { $('#gTitle').textContent = 'Word generator'; setChip(G.gen === 'mixed' ? t.id : G.gen, G.gen === 'mixed' ? 'Mixed · ' + t.name : TIER[G.gen].name); }
   const [cn, ci] = CATS[cat];
-  $('#gCat').innerHTML = `<em>${ci}</em><span>${cn}</span><small>· ${word.length} letters</small>`;
+  $('#gCat').innerHTML = `<em>${ci}</em><span>${cn}</span><small>· ${word.length}<i> letters</i></small>`;
+  $('#gClue').textContent = hint;
   const st = $('#streak');
   if (G.mode === 'random') { const s = save.streak[G.gen]; st.textContent = `Streak ${s[0]} · best ${s[1]}`; st.classList.add('on'); } else st.classList.remove('on');
   // word slots
@@ -217,7 +218,7 @@ function setup(word, cat) {
   void scene.offsetWidth; art.classList.add('build');
   updateTries(); setMood(); updateHint();
   show('game');
-  say(`${word.length} letter word. Category ${cn}.`);
+  say(`${word.length} letter word. Category ${cn}. Hint: ${hint}.`);
 }
 function setChip(cls, txt) { const c = $('#gChip'); c.className = 'chip ' + cls; c.textContent = txt; }
 function sizeWord() {
@@ -280,7 +281,7 @@ $('#bHint').onclick = () => {
   const c = hidden[Math.floor(Math.random() * hidden.length)];
   G.hints++; G.wrong++; G.guessed.add(c); GS.hint();
   const k = kb.querySelector(`[data-k="${c}"]`); k.classList.add('hit'); k.disabled = true;
-  addPart(); reveal(c); Snd.hint(); toast(`Hint: ${c} (cost 1 try)`);
+  addPart(); reveal(c); Snd.hint(); toast(`Letter ${c} (cost 1 try)`);
   updateHint(); check();
 };
 function check() {
@@ -333,12 +334,13 @@ function showResult(win, stars) {
   $('#rTitle').textContent = win ? (stars === 3 && G.mode === 'level' ? 'Perfect!' : praise[Math.floor(Math.random() * praise.length)]) : 'Out of tries';
   const bits = [];
   bits.push(mistakes === 0 ? 'No wrong guesses' : `${mistakes} wrong ${mistakes === 1 ? 'guess' : 'guesses'}`);
-  if (G.hints) bits.push(`${G.hints} ${G.hints === 1 ? 'hint' : 'hints'}`);
+  if (G.hints) bits.push(`${G.hints} ${G.hints === 1 ? 'letter' : 'letters'} shown`);
   if (G.mode === 'random') { const s = save.streak[G.gen]; bits.push(win ? `streak ${s[0]}` : 'streak reset'); }
   $('#rSub').textContent = win ? bits.join(' · ') : 'The word was';
   const rw = $('#rWord'); rw.className = 'rw' + (win ? '' : ' bad');
   rw.innerHTML = [...G.word].map((c, i) => `<span style="--i:${i}">${c}</span>`).join('');
   const [cn, ci] = CATS[G.cat]; $('#rCat').textContent = `${ci} ${cn}`;
+  $('#rMean').textContent = G.meaning;
   const acts = $('#rActs');
   if (G.mode === 'level') {
     const nxt = G.idx + 1 < 1000 ? G.idx + 1 : -1;

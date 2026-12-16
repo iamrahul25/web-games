@@ -828,7 +828,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     name: "Hangman",
     heading: "Hangman: guess the word one letter at a time",
     title: "Hangman Online: 1,000 Free Word Levels",
-    description: "Play Hangman free in your browser. 1,000 words in 35 categories, sorted into Easy, Medium and Hard, with hints, stars and an endless word generator. No download, no sign-up.",
+    description: "Play Hangman free in your browser. 1,000 words in 35 categories, from short and easy to long and hard, each with a hint and its meaning, plus an endless word generator. No sign-up.",
     short: "Guess the hidden word before the stick figure is finished. 1,000 words, or endless random ones.",
     summary: "Guess the hidden word before the stick figure is finished. 1,000 words, or endless random ones.",
     genre: [
@@ -850,10 +850,10 @@ export const GAME_PAGES: Record<string, GamePage> = {
     src: "/hangman/index.html",
     howTo: [
       "Press Play for your next level, or open Levels and choose Easy, Medium or Hard.",
-      "Look at the category and the number of letters, then tap a letter or type it on your keyboard.",
+      "Look at the category, the one-word hint and the number of letters, then tap a letter or type it on your keyboard.",
       "A right letter shows up everywhere it is in the word. A wrong one adds a part to the drawing.",
       "Six mistakes and the figure is finished. Solve the word before that.",
-      "Hint shows one letter of the word, but costs you one of the six tries.",
+      "Show letter fills in one letter of the word, but costs you one of the six tries.",
       "Up to one lost try earns three stars, two or three earn two, and more earn one."
     ],
     faq: [
@@ -863,7 +863,11 @@ export const GAME_PAGES: Record<string, GamePage> = {
       },
       {
         q: "How many wrong guesses do I get?",
-        a: "Six. Every wrong letter draws one part of the figure: the head, the body, two arms and two legs. A hint uses up one try as well."
+        a: "Six. Every wrong letter draws one part of the figure: the head, the body, two arms and two legs. Show letter uses up one try as well."
+      },
+      {
+        q: "How long are the words?",
+        a: "Easy words have 3 or 4 letters, Medium words 5 or 6, and Hard words 7 or more. You can start with any of the three."
       },
       {
         q: "What is the word generator?",
@@ -871,7 +875,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
       },
       {
         q: "What happens when I don't solve a word?",
-        a: "You see the word and can try the level again. The next level opens either way, so one hard word never blocks you."
+        a: "You see the word with its meaning and can try the level again. The next level opens either way, so one hard word never blocks you."
       },
       {
         q: "Is my progress saved?",

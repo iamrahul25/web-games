@@ -308,13 +308,15 @@ export const GAME_SEO: Record<string, GameSeo> = {
     kind: "word guessing game",
     intro: [
       "Hangman is the word game many people know from the back of a school notebook. One word is hidden behind blanks, you guess letters, and every wrong one adds a line to the drawing. Find the word before the figure is complete.",
-      "This version has 1,000 words in 35 categories, from animals, fruit and jobs to space, countries and feelings. They are sorted from easy to hard, and the first level of each difficulty is open from the start, so you can begin where you like. The figure looks more worried with every mistake, and jumps for joy when you save it.",
+      "This version has 1,000 words in 35 categories, from animals, fruit and jobs to space, countries and feelings. Easy has short everyday words of three or four letters, Medium has five or six, and Hard starts at seven. Every word comes with a one-word hint, and after each round you read what it means, so you learn new words as you play. The first level of each difficulty is open from the start. The figure looks more worried with every mistake, and jumps for joy when you save it.",
     ],
     features: [
       "1,000 word levels: 334 Easy, 333 Medium and 333 Hard",
       "35 categories, shown before your first guess",
       "An endless word generator with a best streak for each difficulty",
-      "A hint that shows one letter for the price of a try",
+      "A one-word hint for every word",
+      "The meaning of the word after every round",
+      "A button that shows one letter for the price of a try",
       "Up to three stars per level",
       "Play by touch, by mouse or on your own keyboard",
       "Light and dark themes",
@@ -323,11 +325,11 @@ export const GAME_SEO: Record<string, GameSeo> = {
       "Start with the vowels, E and A first.",
       "After the vowels, try R, T, N, S and L before rare letters such as J, Q, X or Z.",
       "Use the category. In Countries, an ending such as IA or LAND is likely.",
-      "Ask for a hint early, while you can spare the try. With one try left the hint is switched off.",
+      "Use Show letter early, while you can spare the try. With one try left it is switched off.",
     ],
     faq: [
-      { q: "What makes a word hard?", a: "Not its length. Short words with rare letters, such as JAZZ or FIX, are harder to guess than long ones full of common letters, so they come last." },
-      { q: "Can I play with a keyboard?", a: "Yes. Type letters to guess them, press ? for a hint and Escape to go back." },
+      { q: "What makes a word hard?", a: "Mostly its length and how common it is. Easy has short everyday words, while Hard has long ones and more that may be new to you. Within a difficulty, words with rare letters tend to come later." },
+      { q: "Can I play with a keyboard?", a: "Yes. Type letters to guess them, press ? to show a letter and Escape to go back." },
     ],
   },
   "marble-mosaic": {

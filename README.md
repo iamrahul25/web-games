@@ -83,7 +83,8 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   - Solver and grading (no DOM): `public/ninefold/engine.js`. `npm run check:ninefold` checks that every puzzle in `levels.js`
     has exactly one solution.
 - **Hangman** (`/game/hangman`): 1,000 word levels and an endless word generator. Standalone page in `public/hangman/`.
-  - Words, easiest first: `public/hangman/words.js`. `npm run check:hangman` checks the list.
+  - Words, each with a category, a one-word hint and a meaning: `public/hangman/words.js`. Easy has 3-4 letters, Medium 5-6,
+    Hard 7 or more. `npm run check:hangman` checks the list.
 - **Marble Mosaic** (`/game/marble-mosaic`): roll a marble from wall to wall and paint every tile, 60 levels. Standalone page in
   `public/marble-mosaic/`.
   - Boards: `public/marble-mosaic/levels.js`. `npm run check:marble-mosaic` solves each one and checks its move goal.
