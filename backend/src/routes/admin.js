@@ -4,10 +4,12 @@
 // - Players, new players, sessions, active time and retention: daily_activity (kept 90 days).
 // - Attempts, clears, fails and quits: raw attempts for the last 45 days, the daily_game_stats roll-up before that.
 // - Per-level detail (times, moves, stars): raw attempts, so it covers at most the last 45 days.
+// - A player is an account with all its browsers, or a guest's browser (WHO in lib/link.js).
 // - "Better than X%" distributions: level_histograms, all time.
 import { Router } from "express";
 import { ENDLESS, GAME_SLUGS } from "../games.js";
 import { addDays, dayOf } from "../lib/day.js";
+import { rowsOf, WHO } from "../lib/link.js";
 import { requireAdmin } from "../middleware/admin.js";
 import { ACTIVITY_KEEP_DAYS } from "../models/telemetry.js";
 import {
@@ -35,6 +37,7 @@ const is = (outcome) => ({ $eq: ["$outcome", outcome] });
 const firstWin = { $and: [is("win"), { $ne: ["$replay", true] }] };
 const pct = (field, p) => ({ $percentile: { input: field, p, method: "approximate" } });
 const ratio = (a, b) => (b > 0 ? a / b : null);
+const OBJECT_ID = /^[0-9a-f]{24}$/;
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Today, the chosen range and the period before it, as UTC days. `days` is 1 (today), 7, 30 or 90. */
@@ -130,12 +133,12 @@ async function activityTotals(from, to) {
     { $match: { day: { $gte: from, $lte: to } } },
     {
       $group: {
-        _id: "$anonId",
+        _id: WHO,
         isNew: { $max: "$isNew" },
         signedIn: { $max: { $cond: [{ $ifNull: ["$userId", false] }, 1, 0] } },
         activeMs: { $sum: "$activeMs" },
         sessions: { $sum: { $size: { $ifNull: ["$sessions", []] } } },
-        days: { $sum: 1 },
+        days: { $addToSet: "$day" },
         opens: {
           $sum: { $reduce: { input: { $objectToArray: { $ifNull: ["$opens", {}] } }, initialValue: 0, in: { $add: ["$$value", "$$this.v"] } } },
         },
@@ -147,7 +150,7 @@ async function activityTotals(from, to) {
         players: { $sum: 1 },
         newPlayers: countIf("$isNew"),
         signedIn: { $sum: "$signedIn" },
-        returning: countIf({ $gt: ["$days", 1] }),
+        returning: countIf({ $gt: [{ $size: "$days" }, 1] }),
         activeMs: { $sum: "$activeMs" },
         sessions: { $sum: "$sessions" },
         opens: { $sum: "$opens" },
@@ -157,14 +160,15 @@ async function activityTotals(from, to) {
   return row ?? { players: 0, newPlayers: 0, signedIn: 0, returning: 0, activeMs: 0, sessions: 0, opens: 0 };
 }
 
-async function uniquePlayers(from, to) {
+async function countPlayers(match) {
   const [row] = await DailyActivity.aggregate([
-    { $match: { day: { $gte: from, $lte: to } } },
-    { $group: { _id: "$anonId" } },
+    { $match: match },
+    { $group: { _id: WHO } },
     { $count: "n" },
   ]);
   return row?.n ?? 0;
 }
+const uniquePlayers = (from, to) => countPlayers({ day: { $gte: from, $lte: to } });
 
 function kpis(activity, counts) {
   return {
@@ -191,7 +195,7 @@ async function retention(today, cohortDays) {
   const asDate = (s) => ({ $dateFromString: { dateString: s, format: "%Y-%m-%d" } });
   const rows = await DailyActivity.aggregate([
     { $match: { day: { $gte: from, $lte: today } } },
-    { $group: { _id: "$anonId", newDay: { $max: { $cond: ["$isNew", "$day", null] } }, days: { $addToSet: "$day" } } },
+    { $group: { _id: WHO, newDay: { $min: { $cond: ["$isNew", "$day", null] } }, days: { $addToSet: "$day" } } },
     { $match: { newDay: { $ne: null } } },
     {
       $project: {
@@ -253,11 +257,19 @@ adminRouter.get("/overview", async (req, res) => {
       { $match: { day: { $gte: trendFrom, $lte: r.to } } },
       {
         $group: {
-          _id: "$day",
+          _id: { day: "$day", who: WHO },
+          isNew: { $max: "$isNew" },
+          activeMs: { $sum: "$activeMs" },
+          sessions: { $sum: { $size: { $ifNull: ["$sessions", []] } } },
+        },
+      },
+      {
+        $group: {
+          _id: "$_id.day",
           players: { $sum: 1 },
           newPlayers: countIf("$isNew"),
           activeMs: { $sum: "$activeMs" },
-          sessions: { $sum: { $size: { $ifNull: ["$sessions", []] } } },
+          sessions: { $sum: "$sessions" },
         },
       },
     ]),
@@ -315,26 +327,27 @@ async function gameRows(r, game) {
       { $match: { ...match, ...(game ? { games: game } : {}) } },
       { $unwind: "$games" },
       ...(game ? [{ $match: { games: game } }] : []),
-      { $group: { _id: { a: "$anonId", g: "$games" }, days: { $sum: 1 }, isNew: { $max: "$isNew" } } },
-      { $group: { _id: "$_id.g", players: { $sum: 1 }, returners: countIf({ $gt: ["$days", 1] }), newPlayers: countIf("$isNew") } },
+      { $group: { _id: { a: WHO, g: "$games" }, days: { $addToSet: "$day" }, isNew: { $max: "$isNew" } } },
+      { $group: { _id: "$_id.g", players: { $sum: 1 }, returners: countIf({ $gt: [{ $size: "$days" }, 1] }), newPlayers: countIf("$isNew") } },
     ]),
     DailyActivity.aggregate([
       { $match: match },
-      { $project: { anonId: 1, o: { $objectToArray: { $ifNull: ["$opens", {}] } } } },
+      { $project: { who: WHO, o: { $objectToArray: { $ifNull: ["$opens", {}] } } } },
       { $unwind: "$o" },
       ...(game ? [{ $match: { "o.k": game } }] : []),
-      { $group: { _id: { a: "$anonId", g: "$o.k" }, n: { $sum: "$o.v" } } },
+      { $group: { _id: { a: "$who", g: "$o.k" }, n: { $sum: "$o.v" } } },
       { $group: { _id: "$_id.g", opens: { $sum: "$n" }, openers: { $sum: 1 } } },
     ]),
     DailyActivity.aggregate([
       { $match: { ...match, ...(game ? { games: game } : {}) } },
       { $unwind: "$games" },
       ...(game ? [{ $match: { games: game } }] : []),
-      { $group: { _id: { g: "$games", d: "$day" }, n: { $sum: 1 } } },
+      { $group: { _id: { g: "$games", d: "$day", a: WHO } } },
+      { $group: { _id: { g: "$_id.g", d: "$_id.d" }, n: { $sum: 1 } } },
     ]),
     Attempt.aggregate([
       { $match: { day: { $gte: recentFrom, $lte: r.to }, outcome: "win", ...(game ? { game } : {}) } },
-      { $group: { _id: { a: "$anonId", g: "$game" }, levels: { $addToSet: "$level" } } },
+      { $group: { _id: { a: WHO, g: "$game" }, levels: { $addToSet: "$level" } } },
       { $group: { _id: "$_id.g", median: pct({ $size: "$levels" }, [0.5]) } },
     ]),
   ]);
@@ -398,15 +411,16 @@ adminRouter.get("/games/:slug", async (req, res) => {
     countAttempts(r.from, r.to, "day", game),
     DailyActivity.aggregate([
       { $match: { day: { $gte: r.from, $lte: r.to }, games: game } },
-      { $group: { _id: "$day", players: { $sum: 1 }, opens: { $sum: { $ifNull: [`$opens.${game}`, 0] } } } },
+      { $group: { _id: { day: "$day", who: WHO }, opens: { $sum: { $ifNull: [`$opens.${game}`, 0] } } } },
+      { $group: { _id: "$_id.day", players: { $sum: 1 }, opens: { $sum: "$opens" } } },
     ]),
     Attempt.aggregate([
       { $match: { ...levelMatch, level: { $gt: 0 } } },
       {
         $group: {
           _id: "$level",
-          players: { $addToSet: "$anonId" },
-          clearers: { $addToSet: { $cond: [is("win"), "$anonId", "$$REMOVE"] } },
+          players: { $addToSet: WHO },
+          clearers: { $addToSet: { $cond: [is("win"), WHO, "$$REMOVE"] } },
           ...attemptCounts,
           stars1: countIf({ $and: [is("win"), { $eq: ["$stars", 1] }] }),
           stars2: countIf({ $and: [is("win"), { $eq: ["$stars", 2] }] }),
@@ -525,12 +539,11 @@ adminRouter.get("/players", async (req, res) => {
 
   if (q) {
     const re = new RegExp(escapeRegex(q), "i");
-    const users = await User.find({ $or: [{ email: re }, { name: re }] }, { _id: 1, anonIds: 1 }).limit(50).lean();
-    match.$or = [
-      { anonId: { $regex: `^${escapeRegex(q)}` } },
-      { userId: { $in: users.map((u) => u._id) } },
-      { anonId: { $in: users.flatMap((u) => u.anonIds ?? []) } },
-    ];
+    const browser = { $regex: `^${escapeRegex(q)}` };
+    const byId = OBJECT_ID.test(q) ? [{ _id: q }] : [];
+    const users = await User.find({ $or: [{ email: re }, { name: re }, { anonIds: browser }, ...byId] }, { _id: 1 }).limit(50).lean();
+    // An account matches with all its play; a browser id on its own only finds a guest.
+    match.$or = [{ userId: { $in: users.map((u) => u._id) } }, { anonId: browser, userId: null }];
   }
 
   const recentFrom = r.from > r.attemptsFrom ? r.from : r.attemptsFrom;
@@ -539,8 +552,8 @@ adminRouter.get("/players", async (req, res) => {
       { $match: match },
       {
         $group: {
-          _id: "$anonId",
-          days: { $sum: 1 },
+          _id: WHO,
+          days: { $addToSet: "$day" },
           activeMs: { $sum: "$activeMs" },
           sessions: { $sum: { $size: { $ifNull: ["$sessions", []] } } },
           games: { $addToSet: "$games" },
@@ -557,15 +570,26 @@ adminRouter.get("/players", async (req, res) => {
     User.countDocuments({ createdAt: { $gte: new Date(`${r.from}T00:00:00Z`) } }),
   ]);
 
-  const anonIds = rows.map((row) => row._id);
+  const guests = rows.filter((row) => !row.userId).map((row) => row._id);
+  const accounts = rows.map((row) => row.userId).filter(Boolean);
   const [play, users] = await Promise.all([
     Attempt.aggregate([
-      { $match: { anonId: { $in: anonIds }, day: { $gte: recentFrom, $lte: r.to } } },
-      { $group: { _id: "$anonId", firstClears: countIf(firstWin), attempts: { $sum: 1 }, quits: countIf(is("quit")), stars: { $sum: { $cond: [firstWin, { $ifNull: ["$stars", 0] }, 0] } } } },
+      { $match: { day: { $gte: recentFrom, $lte: r.to }, $or: [{ userId: { $in: accounts } }, { anonId: { $in: guests }, userId: null }] } },
+      // A level cleared on two of a player's browsers counts once, with the better stars.
+      {
+        $group: {
+          _id: { who: WHO, game: "$game", level: "$level" },
+          cleared: { $max: { $cond: [firstWin, 1, 0] } },
+          stars: { $max: { $cond: [firstWin, { $ifNull: ["$stars", 0] }, 0] } },
+          attempts: { $sum: 1 },
+          quits: countIf(is("quit")),
+        },
+      },
+      { $group: { _id: "$_id.who", firstClears: { $sum: "$cleared" }, stars: { $sum: "$stars" }, attempts: { $sum: "$attempts" }, quits: { $sum: "$quits" } } },
     ]),
-    User.find({ _id: { $in: rows.map((row) => row.userId).filter(Boolean) } }, { email: 1, name: 1, picture: 1 }).lean(),
+    User.find({ _id: { $in: accounts } }, { email: 1, name: 1, picture: 1 }).lean(),
   ]);
-  const playBy = new Map(play.map((row) => [row._id, row]));
+  const playBy = new Map(play.map((row) => [String(row._id), row]));
   const userBy = new Map(users.map((u) => [String(u._id), u]));
 
   res.json({
@@ -573,11 +597,11 @@ adminRouter.get("/players", async (req, res) => {
     totals: { players: totals.players, newPlayers: totals.newPlayers, signedIn: totals.signedIn, accounts: usersTotal, newAccounts: usersNew },
     players: rows.map((row) => {
       const u = row.userId ? userBy.get(String(row.userId)) : null;
-      const p = playBy.get(row._id) ?? {};
+      const p = playBy.get(String(row._id)) ?? {};
       return {
-        anonId: row._id,
+        id: String(row._id),
         user: u ? { name: u.name, email: u.email, picture: u.picture } : null,
-        days: row.days,
+        days: row.days.length,
         activeMinutes: row.activeMs / MINUTE,
         sessions: row.sessions,
         games: new Set(row.games.flat()).size,
@@ -592,14 +616,21 @@ adminRouter.get("/players", async (req, res) => {
   });
 });
 
-adminRouter.get("/players/:anonId", async (req, res) => {
-  const anonId = req.params.anonId;
-  if (!/^[A-Za-z0-9_-]{8,64}$/.test(anonId)) return res.status(404).json({ error: "No such player" });
-  const [days, user, games, recent] = await Promise.all([
-    DailyActivity.find({ anonId }, { _id: 0, day: 1, activeMs: 1, sessions: 1, games: 1, isNew: 1, lastAt: 1, userId: 1 }).sort({ day: 1 }).lean(),
-    User.findOne({ anonIds: anonId }, { email: 1, name: 1, picture: 1, createdAt: 1, lastLoginAt: 1 }).lean(),
+/** One player by account id or browser id. A browser that belongs to an account opens the whole account. */
+adminRouter.get("/players/:id", async (req, res) => {
+  const { id } = req.params;
+  if (!/^[A-Za-z0-9_-]{8,64}$/.test(id)) return res.status(404).json({ error: "No such player" });
+  const fields = { email: 1, name: 1, picture: 1, createdAt: 1, lastLoginAt: 1 };
+  let account = OBJECT_ID.test(id) ? await User.findById(id, fields).lean() : null;
+  if (!account) {
+    const row = await DailyActivity.findOne({ anonId: id, userId: { $ne: null } }, { userId: 1 }).sort({ day: -1 }).lean();
+    if (row) account = await User.findById(row.userId, fields).lean();
+  }
+  const match = account ? rowsOf(account._id) : { anonId: id };
+  const [rows, games, recent] = await Promise.all([
+    DailyActivity.find(match, { _id: 0, day: 1, anonId: 1, activeMs: 1, sessions: 1, games: 1, isNew: 1 }).sort({ day: 1 }).lean(),
     Attempt.aggregate([
-      { $match: { anonId } },
+      { $match: match },
       {
         $group: {
           _id: "$game",
@@ -615,26 +646,32 @@ adminRouter.get("/players/:anonId", async (req, res) => {
       },
       { $sort: { lastAt: -1 } },
     ]),
-    Attempt.find({ anonId }, { _id: 0, at: 1, game: 1, level: 1, outcome: 1, reason: 1, ms: 1, activeMs: 1, moves: 1, stars: 1, hints: 1, score: 1, replay: 1 })
+    Attempt.find(match, { _id: 0, at: 1, game: 1, level: 1, outcome: 1, reason: 1, ms: 1, activeMs: 1, moves: 1, stars: 1, hints: 1, score: 1, replay: 1 })
       .sort({ at: -1 })
       .limit(50)
       .lean(),
   ]);
-  if (!days.length && !recent.length) return res.status(404).json({ error: "No such player" });
-  let account = user;
-  if (!account) {
-    const userId = days.find((d) => d.userId)?.userId;
-    if (userId) account = await User.findById(userId, { email: 1, name: 1, picture: 1, createdAt: 1, lastLoginAt: 1 }).lean();
+  if (!rows.length && !recent.length) return res.status(404).json({ error: "No such player" });
+  // Two browsers on the same day are one day played.
+  const byDay = new Map();
+  for (const row of rows) {
+    const d = byDay.get(row.day) ?? { day: row.day, activeMs: 0, sessions: 0, games: new Set(), isNew: false };
+    d.activeMs += row.activeMs;
+    d.sessions += row.sessions?.length ?? 0;
+    for (const game of row.games ?? []) d.games.add(game);
+    d.isNew ||= row.isNew;
+    byDay.set(row.day, d);
   }
   // The synced profile (signed-in players only): opens the player's full profile page. Players read from the live database
   // have theirs on the live site.
   const profile = account ? await Profile.findOne({ userId: account._id }, { _id: 1 }).lean() : null;
   res.json({
-    anonId,
+    id: account ? String(account._id) : id,
+    browsers: [...new Set(rows.map((row) => row.anonId))],
     user: account ? { name: account.name, email: account.email, picture: account.picture, createdAt: account.createdAt, lastLoginAt: account.lastLoginAt } : null,
     profileId: profile ? String(profile._id) : null,
     profileSite: statsAreRemote() ? "https://oolo.live" : "",
-    days: days.map((d) => ({ day: d.day, activeMinutes: d.activeMs / MINUTE, sessions: d.sessions?.length ?? 0, games: d.games ?? [], isNew: d.isNew })),
+    days: [...byDay.values()].map(({ activeMs, games, ...d }) => ({ ...d, activeMinutes: activeMs / MINUTE, games: [...games] })),
     games: games.map((g) => ({
       game: g._id,
       attempts: g.attempts,
@@ -655,9 +692,9 @@ adminRouter.get("/live", async (req, res) => {
   const now = Date.now();
   const since = new Date(now - 30 * MINUTE);
   const [active5, active30, playersToday, outcomes, perMinute, feed] = await Promise.all([
-    DailyActivity.countDocuments({ lastAt: { $gte: new Date(now - 5 * MINUTE) } }),
-    DailyActivity.countDocuments({ lastAt: { $gte: since } }),
-    DailyActivity.countDocuments({ day: dayOf(now) }),
+    countPlayers({ lastAt: { $gte: new Date(now - 5 * MINUTE) } }),
+    countPlayers({ lastAt: { $gte: since } }),
+    countPlayers({ day: dayOf(now) }),
     Attempt.aggregate([
       { $match: { at: { $gte: since } } },
       { $group: { _id: { game: "$game", outcome: "$outcome" }, n: { $sum: 1 } } },
@@ -709,7 +746,7 @@ adminRouter.get("/health", async (req, res) => {
     ),
     Attempt.aggregate([
       { $match: { day: { $gte: addDays(today, -13) } } },
-      { $group: { _id: "$day", n: { $sum: 1 }, players: { $addToSet: "$anonId" } } },
+      { $group: { _id: "$day", n: { $sum: 1 }, players: { $addToSet: WHO } } },
       { $project: { n: 1, players: { $size: "$players" } } },
     ]),
     Attempt.aggregate([

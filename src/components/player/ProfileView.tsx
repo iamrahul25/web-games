@@ -131,7 +131,6 @@ const when = (t: string | null) => (t ? new Date(t).toLocaleString("en-US", { da
 
 /** What only admins see: who the player really is, with a way back to their analytics. */
 function AdminBar({ id, admin }: { id: string; admin: NonNullable<PlayerPage["player"]["admin"]> }) {
-  const anonId = admin.anonIds.at(-1);
   return (
     <section className="pl-card pl-admin mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-[13px]" aria-label="Admin details">
       <span className="pl-admin-tag">Admin view</span>
@@ -153,11 +152,9 @@ function AdminBar({ id, admin }: { id: string; admin: NonNullable<PlayerPage["pl
       </span>
       {admin.hidden && <span className="pl-admin-hidden">Hidden from leaderboards</span>}
       <span className="pl-muted font-mono text-[11.5px]">{id}</span>
-      {anonId && (
-        <Link href={`/developer#players/${anonId}`} className="pl-link ml-auto font-semibold">
-          Open in developer
-        </Link>
-      )}
+      <Link href={`/developer#players/${admin.accountId}`} className="pl-link ml-auto font-semibold">
+        Open in developer
+      </Link>
     </section>
   );
 }

@@ -151,7 +151,7 @@ export default function DeveloperApp({ navFont }: { navFont: string }) {
   let view: ReactNode;
   if (route.tab === "overview") view = <OverviewView {...props} />;
   else if (route.tab === "games") view = route.id ? <GameDetailView {...props} slug={route.id} /> : <GamesView {...props} />;
-  else if (route.tab === "players") view = route.id ? <PlayerDetailView {...props} anonId={route.id} /> : <PlayersView {...props} />;
+  else if (route.tab === "players") view = route.id ? <PlayerDetailView {...props} id={route.id} /> : <PlayersView {...props} />;
   else if (route.tab === "live") view = <LiveView {...props} />;
   else if (route.tab === "health") view = <HealthView {...props} />;
   else view = <ToolsView />;

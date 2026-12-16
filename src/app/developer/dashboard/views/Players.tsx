@@ -10,11 +10,11 @@ import { ErrorBox } from "./common";
 
 type Key = "activeMinutes" | "days" | "sessions" | "games" | "firstClears" | "stars" | "lastAt";
 
-function Avatar({ p, size = 32 }: { p: { anonId: string; user: { name: string; picture: string } | null }; size?: number }) {
+function Avatar({ p, size = 32 }: { p: { id: string; user: { name: string; picture: string } | null }; size?: number }) {
   if (p.user?.picture)
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={p.user.picture} alt="" width={size} height={size} className="shrink-0 rounded-full" referrerPolicy="no-referrer" />;
-  const hue = [...p.anonId].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
+  const hue = [...p.id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 0);
   return (
     <span className="inline-flex shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white" style={{ width: size, height: size, background: `hsl(${hue} 45% 52%)` }}>
       {p.user ? p.user.name.charAt(0).toUpperCase() : "G"}
@@ -22,7 +22,7 @@ function Avatar({ p, size = 32 }: { p: { anonId: string; user: { name: string; p
   );
 }
 
-const guestName = (anonId: string) => `Guest ${anonId.replace(/^[a-z]+-/, "").slice(0, 6)}`;
+const guestName = (id: string) => `Guest ${id.replace(/^[a-z]+-/, "").slice(0, 6)}`;
 
 export function PlayersView({ days, stamp, go, setBusy }: ViewProps) {
   const [q, setQ] = useState("");
@@ -61,7 +61,7 @@ export function PlayersView({ days, stamp, go, setBusy }: ViewProps) {
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">
           <div>
             <h3 className="text-[15px] font-semibold">Players</h3>
-            <p className="mt-0.5 text-xs text-(--d-sub)">Top 200 by play time{query ? ` matching “${query}”` : ""}. Guests are browsers that never signed in.</p>
+            <p className="mt-0.5 text-xs text-(--d-sub)">Top 200 by play time{query ? ` matching “${query}”` : ""}. An account is one player on all its browsers; guests are browsers that never signed in.</p>
           </div>
           <div className="flex items-center gap-3">
             <label className="flex items-center gap-2 text-xs text-(--d-sub)">
@@ -108,12 +108,12 @@ export function PlayersView({ days, stamp, go, setBusy }: ViewProps) {
             </thead>
             <tbody>
               {rows.map((p) => (
-                <tr key={p.anonId} className="dash-row" onClick={() => go(`players/${p.anonId}`)}>
+                <tr key={p.id} className="dash-row" onClick={() => go(`players/${p.id}`)}>
                   <td className="pl-5!">
                     <span className="inline-flex items-center gap-2.5">
                       <Avatar p={p} />
                       <span className="min-w-0">
-                        <span className="block max-w-56 truncate font-medium">{p.user?.name || guestName(p.anonId)}</span>
+                        <span className="block max-w-56 truncate font-medium">{p.user?.name || guestName(p.id)}</span>
                         <span className="block max-w-56 truncate text-xs text-(--d-faint)">
                           {p.user?.email ?? (p.firstDay ? `First seen ${day(p.firstDay)}` : "Returning guest")}
                         </span>
@@ -144,8 +144,8 @@ export function PlayersView({ days, stamp, go, setBusy }: ViewProps) {
   );
 }
 
-export function PlayerDetailView({ anonId, stamp, go, setBusy }: ViewProps & { anonId: string }) {
-  const { data, error, loading, reload, fetchedAt } = useAdmin<PlayerDetail>(`/players/${encodeURIComponent(anonId)}`, { stamp });
+export function PlayerDetailView({ id, stamp, go, setBusy }: ViewProps & { id: string }) {
+  const { data, error, loading, reload, fetchedAt } = useAdmin<PlayerDetail>(`/players/${encodeURIComponent(id)}`, { stamp });
   useEffect(() => setBusy(loading), [loading, setBusy]);
   if (error) return <ErrorBox error={error} retry={reload} />;
   if (!data) return <Skeleton className="h-[600px]" />;
@@ -170,9 +170,14 @@ export function PlayerDetailView({ anonId, stamp, go, setBusy }: ViewProps & { a
       <section className="dash-card flex flex-wrap items-center gap-5 p-5">
         <Avatar p={data} size={56} />
         <div className="min-w-0 flex-1 basis-48">
-          <h2 className="text-xl font-semibold">{data.user?.name || guestName(data.anonId)}</h2>
+          <h2 className="text-xl font-semibold">{data.user?.name || guestName(data.id)}</h2>
           <p className="mt-0.5 text-sm text-(--d-sub)">{data.user ? data.user.email : "Guest: never signed in"}</p>
-          <p className="mt-1 font-mono text-xs break-all text-(--d-faint)">{data.anonId}</p>
+          <p className="mt-1 font-mono text-xs break-all text-(--d-faint)">{data.id}</p>
+          {data.user && data.browsers.length > 0 && (
+            <p className="mt-0.5 text-xs text-(--d-faint)" title={data.browsers.join("\n")}>
+              Played on {num(data.browsers.length)} {data.browsers.length === 1 ? "browser" : "browsers"}
+            </p>
+          )}
           {data.profileId ? (
             <a
               href={`${data.profileSite ?? ""}/player/${data.profileId}`}

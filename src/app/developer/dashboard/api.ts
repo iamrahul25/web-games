@@ -184,7 +184,8 @@ export interface GameDetail {
 }
 
 export interface PlayerRow {
-  anonId: string;
+  /** The account id, or the browser id of a guest. */
+  id: string;
   user: { name: string; email: string; picture: string } | null;
   days: number;
   activeMinutes: number;
@@ -220,7 +221,10 @@ export interface Attempt {
 }
 
 export interface PlayerDetail {
-  anonId: string;
+  /** The account id, or the browser id of a guest. */
+  id: string;
+  /** Ids of the browsers this player used (last 90 days). */
+  browsers: string[];
   user: { name: string; email: string; picture: string; createdAt: string; lastLoginAt: string } | null;
   /** The account's synced profile, shown in full at /player/<profileId>. Null for guests and accounts that never synced. */
   profileId: string | null;

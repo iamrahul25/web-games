@@ -18,4 +18,6 @@ userSchema.methods.toPublic = function toPublic() {
   return { id: this.id, email: this.email, name: this.name, picture: this.picture };
 };
 
+userSchema.index({ anonIds: 1 });
+
 export const User = mongoose.model("User", userSchema);

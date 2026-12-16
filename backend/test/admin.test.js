@@ -137,12 +137,12 @@ test("players list, search and profile", async () => {
   const signed = body.players.find((p) => p.user);
   if (signed) {
     const found = await get(`/players?days=30&q=${encodeURIComponent(signed.user.email.slice(0, 12))}`);
-    assert.ok(found.body.players.some((p) => p.anonId === signed.anonId));
+    assert.ok(found.body.players.some((p) => p.id === signed.id));
   }
   const nothing = await get("/players?days=30&q=.*");
   assert.equal(nothing.body.players.length, 0, "search text is not a regex");
 
-  const profile = await get(`/players/${top.anonId}`);
+  const profile = await get(`/players/${top.id}`);
   assert.equal(profile.status, 200);
   assert.ok(profile.body.days.length > 0 && profile.body.games.length > 0);
   assert.equal((await get("/players/nobody-here-123")).status, 404);

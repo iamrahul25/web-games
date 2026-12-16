@@ -2,6 +2,7 @@
 // Raw attempts expire after 45 days, so a day must be rolled up before then; on start-up the last 7 days are
 // filled in if missing. Only one server runs it at a time (job_locks).
 import { addDays, dayOf } from "../lib/day.js";
+import { linkAllBrowsers, WHO } from "../lib/link.js";
 import { Attempt, DailyActivity, DailyGameStat, DailyLevelStat, DailySiteStat, JobLock } from "../models/telemetry.js";
 
 const pct = (field, p) => ({ $percentile: { input: field, p, method: "approximate" } });
@@ -15,7 +16,7 @@ export async function rollupDay(day) {
     {
       $group: {
         _id: "$game",
-        playerIds: { $addToSet: "$anonId" },
+        playerIds: { $addToSet: WHO },
         attempts: { $sum: 1 },
         wins: countIf(is("win")),
         firstClears: countIf(firstWin),
@@ -36,7 +37,7 @@ export async function rollupDay(day) {
     {
       $group: {
         _id: { game: "$game", level: "$level" },
-        playerIds: { $addToSet: "$anonId" },
+        playerIds: { $addToSet: WHO },
         attempts: { $sum: 1 },
         wins: countIf(is("win")),
         firstClears: countIf(firstWin),
@@ -66,20 +67,30 @@ export async function rollupDay(day) {
     { $match: { day } },
     {
       $group: {
+        _id: WHO,
+        isNew: { $max: "$isNew" },
+        signedIn: { $max: { $cond: [{ $ifNull: ["$userId", false] }, 1, 0] } },
+        activeMs: { $sum: "$activeMs" },
+        sessions: { $sum: { $size: { $ifNull: ["$sessions", []] } } },
+      },
+    },
+    {
+      $group: {
         _id: null,
         players: { $sum: 1 },
         newPlayers: countIf("$isNew"),
-        signedIn: countIf({ $ne: [{ $ifNull: ["$userId", null] }, null] }),
+        signedIn: { $sum: "$signedIn" },
         activeMs: { $sum: "$activeMs" },
-        sessions: { $sum: { $size: { $ifNull: ["$sessions", []] } } },
+        sessions: { $sum: "$sessions" },
       },
     },
   ]);
   const opens = await DailyActivity.aggregate([
     { $match: { day } },
-    { $project: { anonId: 1, opens: { $objectToArray: { $ifNull: ["$opens", {}] } } } },
+    { $project: { who: WHO, opens: { $objectToArray: { $ifNull: ["$opens", {}] } } } },
     { $unwind: "$opens" },
-    { $group: { _id: "$opens.k", opens: { $sum: "$opens.v" }, openers: { $sum: 1 } } },
+    { $group: { _id: { who: "$who", g: "$opens.k" }, n: { $sum: "$opens.v" } } },
+    { $group: { _id: "$_id.g", opens: { $sum: "$n" }, openers: { $sum: 1 } } },
   ]);
   const opensBy = Object.fromEntries(opens.map((o) => [o._id, o]));
 
@@ -150,6 +161,7 @@ export async function rollupMissing(days = 7) {
   const today = dayOf(Date.now());
   const done = [];
   try {
+    await linkAllBrowsers().catch((error) => console.error("Could not link browsers to accounts:", error));
     for (let i = days; i >= 1; i--) {
       const day = addDays(today, -i);
       const existing = await DailySiteStat.findById(day).lean();

@@ -73,10 +73,12 @@ async function sync(user: User) {
       headers: { "Content-Type": "application/json" },
       body: payload,
     });
+    const playedMeanwhile = JSON.stringify({ profile: forUpload(getProfile()) }) !== payload;
     applying = true;
     adoptAccountProfile(profile, user.id);
     applying = false;
-    lastSent = JSON.stringify({ profile: forUpload(getProfile()) });
+    // Play from while the request was on its way has not been sent yet: the waiting sync must not skip it.
+    lastSent = playedMeanwhile ? "" : JSON.stringify({ profile: forUpload(getProfile()) });
     set({ status: "signed-in", user, syncing: false, syncedAt: Date.now() });
   } catch (e) {
     applying = false;
@@ -203,7 +205,8 @@ export interface PlayerPage {
       name: string;
       email: string;
       picture: string;
-      anonIds: string[];
+      /** Opens the player in /developer. */
+      accountId: string;
       hidden: boolean;
       createdAt: string | null;
       lastLoginAt: string | null;

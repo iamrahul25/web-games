@@ -273,9 +273,12 @@ export function forUpload(p: Profile) {
   return rest;
 }
 
-/** Takes the account's profile (already merged with this browser's on the server) and puts its progress into the games. */
+/**
+ * Takes the account's profile (already merged with this browser's on the server) and puts its progress into the games.
+ * It is merged with this browser's again, to keep a level finished while the request was on its way.
+ */
 export function adoptAccountProfile(server: Omit<Profile, "owner">, owner: string) {
-  const p = mergeProfiles({ ...empty(), ...server, owner } as Profile, { ...empty(), since: 0 });
+  const p = mergeProfiles({ ...empty(), ...server, owner } as Profile, getProfile());
   p.owner = owner;
   evaluateBadges(p);
   for (const [slug, game] of Object.entries(p.games)) {

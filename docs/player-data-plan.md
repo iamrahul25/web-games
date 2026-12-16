@@ -38,6 +38,7 @@ Date: 2026-12-12
   signed-out players are counted and their history can be attached to their account later.
 - **sessionId**: new after 30 minutes without activity.
 - **userId**: set when signed in (from the session cookie; never sent by the client).
+- The dashboard counts an account once, with all its browsers (`backend/src/lib/link.js`).
 - On sign-in, the server links the anonId to the user (`user.anonIds[]`), so the attempts they played before
   signing in count toward their profile and leaderboard **once** (only from that device's progress merge, see 7).
 

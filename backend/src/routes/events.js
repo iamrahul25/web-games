@@ -4,6 +4,7 @@ import { dayOf } from "../lib/day.js";
 import { parseBatch } from "../lib/events.js";
 import { bucketFor } from "../lib/histogram.js";
 import { clientKey } from "../lib/client-key.js";
+import { accountOf } from "../lib/link.js";
 import { fromLocalPage } from "../lib/local.js";
 import { optionalUserId } from "../middleware/session.js";
 import { ACTIVITY_KEEP_DAYS, Attempt, DailyActivity, LevelHistogram } from "../models/telemetry.js";
@@ -34,8 +35,13 @@ eventsRouter.post(
   },
 );
 
-export async function storeBatch({ anonId, since, sessionId, events }, userId = null) {
+/** `signedInId` is the signed-in account. Signed-out play on a browser that belongs to an account is that account's too. */
+export async function storeBatch({ anonId, since, sessionId, events }, signedInId = null) {
   const writes = [];
+  const account = await accountOf(anonId, signedInId);
+  const userId = account?._id ?? null;
+  // A known player on another browser is not a new player.
+  const joined = account?.createdAt ? dayOf(account.createdAt.getTime()) : null;
 
   // One activity upsert per day the batch touches (almost always one).
   const byDay = new Map();
@@ -57,7 +63,7 @@ export async function storeBatch({ anonId, since, sessionId, events }, userId = 
       DailyActivity.updateOne(
         { day, anonId },
         {
-          $setOnInsert: { isNew: dayOf(since) === day, expireAt },
+          $setOnInsert: { isNew: dayOf(since) === day && !(joined && joined < day), expireAt },
           $max: { lastAt: new Date(entry.lastAt) },
           $inc: inc,
           $addToSet: { games: { $each: [...entry.games] }, sessions: sessionId },

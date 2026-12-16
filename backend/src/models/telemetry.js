@@ -33,7 +33,7 @@ attemptSchema.index({ at: 1 }, { expireAfterSeconds: 45 * DAY });
 attemptSchema.index({ day: 1, game: 1, level: 1 });
 attemptSchema.index({ userId: 1, at: -1 }, { partialFilterExpression: { userId: { $type: "objectId" } } });
 
-/** One visitor on one day: active time, sessions, games opened. Source of active players and retention. */
+/** One browser on one day (userId: the account it belongs to, see lib/link.js): active time, sessions, games opened. Source of active players and retention. */
 const dailyActivitySchema = new Schema(
   {
     day: { type: String, required: true },
@@ -53,6 +53,7 @@ dailyActivitySchema.index({ day: 1, anonId: 1 }, { unique: true });
 dailyActivitySchema.index({ expireAt: 1 }, { expireAfterSeconds: 0 });
 dailyActivitySchema.index({ lastAt: -1 });
 dailyActivitySchema.index({ anonId: 1, day: 1 });
+dailyActivitySchema.index({ userId: 1, day: 1 }, { partialFilterExpression: { userId: { $type: "objectId" } } });
 
 /** Counts of first-clear results per bucket, for "better than X% of players". Never expires. */
 const histogramSchema = new Schema(

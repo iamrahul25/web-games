@@ -38,13 +38,21 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | GET | `/api/admin/games/:slug?days=` | One game: daily trend, per-level funnel, times, moves, stars, fail reasons, scores |
 | GET | `/api/admin/games/:slug/levels/:level` | All-time time and moves distribution for one level |
 | GET | `/api/admin/players?days=&q=` | Top 200 players by play time; search by name, email or player id |
-| GET | `/api/admin/players/:anonId` | One player: days played, games, last 50 attempts |
+| GET | `/api/admin/players/:id` | One player, by account id or browser id: days played, games, last 50 attempts |
 | GET | `/api/admin/live` | Playing now, attempts per minute, latest attempts |
 | GET | `/api/admin/health` | Database size against 512 MB, rows per collection, roll-up status |
 
 All `/api/admin/*` routes need a signed-in user whose email is in `ADMIN_EMAILS`. The site shows them on `/developer`.
 
 Call these from the website with `fetch(url, { credentials: "include" })`.
+
+## One player per account
+
+Every browser has its own random id, so one person can be several browsers. When a browser signs in, the play it
+recorded as a guest is linked to the account (`src/lib/link.js`), its progress is merged into the account's profile
+keeping the best of both (`src/lib/profile.js`), and play on it while signed out later still counts for that account.
+The dashboard counts an account once, with all its browsers added up; a guest is a browser that never signed in.
+The nightly job links anything that was missed, and runs once when the server starts.
 
 ## Testing is never stored
 

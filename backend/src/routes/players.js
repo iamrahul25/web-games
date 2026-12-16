@@ -54,7 +54,7 @@ playersRouter.get("/:id", async (req, res) => {
 
   const now = Date.now();
   const [account, rank] = await Promise.all([
-    admin ? User.findById(doc.userId, { name: 1, email: 1, picture: 1, anonIds: 1, createdAt: 1, lastLoginAt: 1 }).lean() : null,
+    admin ? User.findById(doc.userId, { name: 1, email: 1, picture: 1, createdAt: 1, lastLoginAt: 1 }).lean() : null,
     ranks(doc, now),
   ]);
   res.json({
@@ -67,7 +67,7 @@ playersRouter.get("/:id", async (req, res) => {
           name: account?.name ?? "",
           email: account?.email ?? "",
           picture: account?.picture ?? "",
-          anonIds: account?.anonIds ?? [],
+          accountId: String(doc.userId),
           hidden: doc.hidden,
           createdAt: account?.createdAt ?? null,
           lastLoginAt: account?.lastLoginAt ?? null,
