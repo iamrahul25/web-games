@@ -32,7 +32,7 @@ export function parseBatch(body, now = Date.now()) {
       event.game = raw.game;
     }
     if (OUTCOME_OF[raw.type]) {
-      const level = ENDLESS.has(event.game) ? 0 : int(raw.level, 999);
+      const level = ENDLESS.has(event.game) ? 0 : int(raw.level, 1000);
       if (level === undefined || (level === 0 && !ENDLESS.has(event.game))) continue;
       Object.assign(event, {
         outcome: OUTCOME_OF[raw.type],

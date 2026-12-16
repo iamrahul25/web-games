@@ -50,6 +50,34 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "A capture costs your opponent every step that token has made, and it gives you another roll. So the best target is the token that is nearly home, not the one that has just started. Towards the end, bring your tokens into the home column at different distances from the middle. Then two or three different numbers help you, and you don't have to wait for a single one.",
     ],
   },
+  ninefold: {
+    heading: "How to get better at Sudoku, world by world",
+    paragraphs: [
+      "In Daybreak and Meadow, one habit takes you far. Take a number, say 4, and look at a box without one. The 4s in the rows and columns around it rule out most cells, and often a single cell is left. Go through all nine numbers like that, then start over, because every number you placed changes the picture. When a hint says that a number has only one place it can go, this is what it means.",
+      "From Lagoon on, that runs dry and notes become useful. Two patterns open many grids. If a number fits only in one line of a box, you can remove it from the rest of that line. And if two cells of a row, column or box hold the same two notes, no other cell there can have either number. Ember and Aurora add patterns across the whole grid, such as the X-wing, where one number is limited to the same two columns in two rows.",
+    ],
+  },
+  hangman: {
+    heading: "Which letters to guess first in Hangman",
+    paragraphs: [
+      "Every right letter gives you information, and every wrong one costs one of six tries. So begin with letters that are in many words: E, A, R, T, O, I, N and S. Two vowels in the right places often show the shape of the word, and the category does the rest. As soon as you can think of real words that fit, stop following the list and test those.",
+      "The Hard levels turn this around. Many of their words are short and built from rare letters, so the usual list runs out of tries. When E, A and O are all missing, or one of them stands alone in a four-letter word, think of J, K, V, W, X, Y and Z, and go through the words of the category in your head before you press anything.",
+    ],
+  },
+  "marble-mosaic": {
+    heading: "How to find the shortest way in Marble Mosaic",
+    paragraphs: [
+      "The marble cannot stop where you like, so stop thinking in tiles and start thinking in stopping points. From any spot there are at most four places the next roll can end. Follow them in your head and even a big board shrinks to a short list of stops. Solving a level means visiting them in an order that covers every lane between them.",
+      "For three stars, work backwards. Find the tiles that only one lane can paint, usually a dead end or a lane along the edge. That lane must be part of every solution, so ask how you get to it. When two such lanes lie far apart, try to save one of them for last, because then you never have to come back out.",
+    ],
+  },
+  skyfin: {
+    heading: "How to get past 25 points in Skyfin",
+    paragraphs: [
+      "Many runs end because of one tap too many. Each tap gives the same upward speed, however fast the fish was falling, so there is no need to panic when it drops quickly: one tap always catches it. Let it sink until it is just under the middle of the gap, tap once, and you pass through with room above and below.",
+      "From about a dozen points on, some spires move. Their gap swings slowly up and down, so do not aim at where it is now but at where it will be when you get there. If a low gap follows a high one, stop tapping as soon as your tail is clear of the first spire, because the way down takes time.",
+    ],
+  },
   "corner-pocket": {
     heading: "How to run more balls in Corner Pocket",
     paragraphs: [

@@ -382,6 +382,194 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free Ludo game"
     }
   },
+  ninefold: {
+    slug: "ninefold",
+    name: "Ninefold",
+    heading: "Ninefold: Sudoku in six worlds",
+    title: "Ninefold: Free Online Sudoku with 60 Levels",
+    description: "Play Sudoku free in your browser. Ninefold has 60 puzzles from beginner to master, with pencil notes, undo, a timer, stars and hints that explain the logic. No download, no sign-up.",
+    short: "Sudoku with 60 puzzles from beginner to master, pencil notes and hints that explain the logic.",
+    summary: "Sudoku with 60 puzzles from beginner to master, pencil notes and hints that explain the logic.",
+    genre: [
+      "Puzzle",
+      "Number puzzle",
+      "Logic"
+    ],
+    keywords: [
+      "sudoku",
+      "sudoku online",
+      "free sudoku",
+      "play sudoku",
+      "easy sudoku",
+      "hard sudoku",
+      "sudoku with hints",
+      "sudoku with notes",
+      "sudoku for beginners",
+      "ninefold",
+      "Oolo Games"
+    ],
+    src: "/ninefold/index.html",
+    howTo: [
+      "Fill the grid so that every row, every column and every 3x3 box has the numbers 1 to 9, once each.",
+      "Tap a cell, then tap a number. Tap the same number again to clear it.",
+      "Switch on Notes to pencil in the numbers a cell could be. Placing a number tidies the notes around it.",
+      "A wrong number turns red and counts as a mistake. Erase it or try another.",
+      "Hint fills in one cell and tells you why the number belongs there.",
+      "No mistakes and no hints earn three stars, one or two earn two, and more earn one.",
+      "Solve three levels in a world to open the next one."
+    ],
+    faq: [
+      {
+        q: "Is Ninefold free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Is Ninefold the same as Sudoku?",
+        a: "Yes. It follows the classic Sudoku rules on a 9x9 grid. The six worlds set the difficulty: Beginner, Easy, Medium, Hard, Expert and Master."
+      },
+      {
+        q: "Does every puzzle have one solution?",
+        a: "Yes. All 60 puzzles have exactly one solution, so you never have to choose between two right answers."
+      },
+      {
+        q: "How do the hints work?",
+        a: "A hint looks for the next simple step, fills it in and explains it, for example that a 7 fits only one cell in a box. If the puzzle needs an advanced pattern at that point, it says so and fills in a cell for you."
+      },
+      {
+        q: "Can I stop and carry on later?",
+        a: "Yes. The puzzle, your notes and the time are saved in your browser, and Continue brings you back to it."
+      }
+    ],
+    share: {
+      alt: "Ninefold, a Sudoku game with 60 puzzles in six worlds",
+      title: "Ninefold",
+      subtitle: "Sudoku, one calm world at a time",
+      badge: "60 levels"
+    }
+  },
+  hangman: {
+    slug: "hangman",
+    name: "Hangman",
+    heading: "Hangman: guess the word one letter at a time",
+    title: "Hangman Online: 1,000 Free Word Levels",
+    description: "Play Hangman free in your browser. 1,000 words in 35 categories, sorted into Easy, Medium and Hard, with hints, stars and an endless word generator. No download, no sign-up.",
+    short: "Guess the hidden word before the stick figure is finished. 1,000 words, or endless random ones.",
+    summary: "Guess the hidden word before the stick figure is finished. 1,000 words, or endless random ones.",
+    genre: [
+      "Word",
+      "Puzzle",
+      "Classic"
+    ],
+    keywords: [
+      "hangman",
+      "hangman online",
+      "play hangman",
+      "hangman game free",
+      "word guessing game",
+      "hangman word generator",
+      "hangman with hints",
+      "guess the word",
+      "Oolo Games"
+    ],
+    src: "/hangman/index.html",
+    howTo: [
+      "Press Play for your next level, or open Levels and choose Easy, Medium or Hard.",
+      "Look at the category and the number of letters, then tap a letter or type it on your keyboard.",
+      "A right letter shows up everywhere it is in the word. A wrong one adds a part to the drawing.",
+      "Six mistakes and the figure is finished. Solve the word before that.",
+      "Hint shows one letter of the word, but costs you one of the six tries.",
+      "Up to one lost try earns three stars, two or three earn two, and more earn one."
+    ],
+    faq: [
+      {
+        q: "Is this Hangman game free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many wrong guesses do I get?",
+        a: "Six. Every wrong letter draws one part of the figure: the head, the body, two arms and two legs. A hint uses up one try as well."
+      },
+      {
+        q: "What is the word generator?",
+        a: "It gives you one random word after another from the same 1,000 words, at the difficulty you pick or mixed. It counts how many you solve in a row."
+      },
+      {
+        q: "What happens when I don't solve a word?",
+        a: "You see the word and can try the level again. The next level opens either way, so one hard word never blocks you."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Your stars, missed levels and best streaks are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Hangman, a word guessing game with 1,000 levels",
+      title: "Hangman",
+      subtitle: "Guess the word before the drawing is done",
+      badge: "1,000 levels"
+    }
+  },
+  "marble-mosaic": {
+    slug: "marble-mosaic",
+    name: "Marble Mosaic",
+    heading: "Marble Mosaic: roll the marble and paint every tile",
+    title: "Marble Mosaic: Roll and Paint Maze Puzzle",
+    description: "Play Marble Mosaic free in your browser. Swipe to roll a glass marble until it hits a wall and paint every tile it crosses. 60 levels with stars, undo and hints. No download, no sign-up.",
+    short: "Roll a glass marble from wall to wall and paint every tile of the mosaic. 60 levels.",
+    summary: "Roll a glass marble from wall to wall and paint every tile of the mosaic. 60 levels.",
+    genre: [
+      "Puzzle",
+      "Maze",
+      "Casual"
+    ],
+    keywords: [
+      "marble mosaic",
+      "roll and paint game",
+      "paint the maze",
+      "marble puzzle game",
+      "ball maze painting game",
+      "sliding ball puzzle",
+      "swipe puzzle",
+      "free puzzle game",
+      "Oolo Games"
+    ],
+    src: "/marble-mosaic/index.html",
+    howTo: [
+      "Swipe, or press an arrow key, to roll the marble. It keeps going until it hits a wall.",
+      "Every tile it crosses gets painted.",
+      "Paint all the tiles to finish the level.",
+      "Match the goal, the fewest moves possible, for three stars.",
+      "Undo takes back a move, Restart clears the board and Hint shows the next roll."
+    ],
+    faq: [
+      {
+        q: "Is Marble Mosaic free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many levels are there?",
+        a: "There are 60, in six worlds of ten. The first takes a single move and the last takes 18."
+      },
+      {
+        q: "Can I get stuck?",
+        a: "On some boards, yes. If there is no way left to paint every tile, the game tells you and the Undo button starts to pulse."
+      },
+      {
+        q: "What if a level is too hard?",
+        a: "Skip it. The three levels after the last one you solved are open, so you can come back to it later."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Your stars are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Marble Mosaic, a roll-and-paint puzzle with 60 levels",
+      title: "Marble Mosaic",
+      subtitle: "Roll the marble. Paint every tile",
+      badge: "60 levels"
+    }
+  },
   "corner-pocket": {
     slug: "corner-pocket",
     name: "Corner Pocket",
@@ -444,6 +632,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       title: "Corner Pocket",
       subtitle: "8 Ball, 9 Ball and Cutthroat. 2 to 4 players.",
       badge: "Free pool game"
+    }
+  },
+  skyfin: {
+    slug: "skyfin",
+    name: "Skyfin",
+    heading: "Skyfin: tap to fly through the gaps",
+    title: "Skyfin: Free One-Tap Flying Game",
+    description: "Play Skyfin free in your browser. Tap to help a sky-fish swim up and slip through the gaps between floating spires. Win medals, unlock new fish and beat your best score. No download, no sign-up.",
+    short: "Tap to swim up and slip through the gaps between floating rock spires. One life, one button.",
+    summary: "Tap to swim up and slip through the gaps between floating rock spires. One life, one button.",
+    genre: [
+      "Arcade",
+      "Skill",
+      "Casual"
+    ],
+    keywords: [
+      "skyfin",
+      "one tap game",
+      "tap to fly game",
+      "flying fish game",
+      "one button game",
+      "games like flappy bird",
+      "endless arcade game",
+      "high score game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/skyfin/index.html",
+    howTo: [
+      "Tap, click or press Space to swim up. Between taps the fish sinks.",
+      "Steer through the gap between the upper and the lower spire. Every gap is one point.",
+      "Touch a spire or fall into the clouds and the run is over.",
+      "Reach 10, 25, 50 and 100 points for the Bronze, Silver, Gold and Crystal medals.",
+      "Each of those scores also unlocks a new fish on the title screen.",
+      "Press P or Escape to pause and M to switch the sound off."
+    ],
+    faq: [
+      {
+        q: "Is Skyfin free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Does Skyfin have levels?",
+        a: "No. It is one endless run that slowly gets harder. Your best score is what counts."
+      },
+      {
+        q: "How do I unlock the other fish?",
+        a: "With your best score. Coral opens at 10 points, Sunny at 25, Nebula at 50 and Prism at 100."
+      },
+      {
+        q: "Does it get harder?",
+        a: "Yes. The gaps shrink and come faster, and after the first dozen some spires move up and down."
+      },
+      {
+        q: "Is my best score saved?",
+        a: "Yes, in your browser on this device, together with the number of runs and the fish you chose."
+      }
+    ],
+    share: {
+      alt: "Skyfin, a one-tap flying game with a sky-fish",
+      title: "Skyfin",
+      subtitle: "Swim the sky. Slip between the spires",
+      badge: "One tap"
     }
   },
   "dots-and-boxes": {

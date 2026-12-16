@@ -273,7 +273,7 @@ function bridgeMessage(e: MessageEvent) {
   if (d.game !== pageGame()) return;
   // Games without levels (endless runs) are always level 0, whatever mode number the game reports.
   const endless = !GAMES.find((g) => g.slug === d.game)?.levels;
-  const level = endless ? 0 : Number.isInteger(d.level) && d.level >= 0 && d.level < 1000 ? (d.level as number) : null;
+  const level = endless ? 0 : Number.isInteger(d.level) && d.level >= 0 && d.level <= 1000 ? (d.level as number) : null;
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
   if (d.type === "act") noteActivity();
   else if (level === null) return;

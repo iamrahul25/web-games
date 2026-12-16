@@ -41,6 +41,17 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   device. Standalone page in `public/dots-and-boxes/`.
   - Rules and bots (no DOM): `public/dots-and-boxes/engine.js`. `npm run check:dots-and-boxes` tests the rules and the chain
     count, and lets the bot levels play each other.
+- **Ninefold** (`/game/ninefold`): Sudoku, 60 puzzles in six worlds. Standalone page in `public/ninefold/`.
+  - Solver and grading (no DOM): `public/ninefold/engine.js`. `npm run check:ninefold` checks that every puzzle in `levels.js`
+    has exactly one solution.
+- **Hangman** (`/game/hangman`): 1,000 word levels and an endless word generator. Standalone page in `public/hangman/`.
+  - Words, easiest first: `public/hangman/words.js`. `npm run check:hangman` checks the list.
+- **Marble Mosaic** (`/game/marble-mosaic`): roll a marble from wall to wall and paint every tile, 60 levels. Standalone page in
+  `public/marble-mosaic/`.
+  - Boards: `public/marble-mosaic/levels.js`. `npm run check:marble-mosaic` solves each one and checks its move goal.
+- **Skyfin** (`/game/skyfin`): a one-tap flying game, one endless run. Standalone page in `public/skyfin/`.
+  - Flight, gaps and the title screen's autopilot (no DOM): `public/skyfin/engine.js`. `npm run check:skyfin` lets the autopilot
+    fly to see that every gap can be reached.
 - **Corner Pocket** (`/game/corner-pocket`): pool for two to four players: 8 Ball, 9 Ball and Cutthroat, bots on Easy, Medium, Hard,
   Elite and Adaptive, friends on one device. Standalone page in `public/corner-pocket/`.
   - Ball physics, rules and bots (no DOM): `physics.js`, `rules.js` and `bot.js` (runs in a worker). `npm run check:corner-pocket`

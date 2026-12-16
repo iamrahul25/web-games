@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ninefold</title>
+<meta name="description" content="Ninefold, a Sudoku game with 60 levels in six worlds. Pencil notes, undo, hints that explain the logic, a timer and stars for every level.">
+<meta name="theme-color" content="#1b1640">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky"></div>
+
+<section id="home" class="screen">
+  <div class="homeIn">
+    <div class="top">
+      <div class="logo"><div class="mark" id="mark"></div><h1>Ninefold</h1></div>
+      <button class="ib" id="helpBtn" aria-label="How to play"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.6h.01"/></svg></button>
+      <button class="ib sndBtn" aria-label="Sound on or off"><svg class="i on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><svg class="i of" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+    </div>
+    <div class="hero">
+      <div>
+        <h2>Sixty puzzles, one calm mind.</h2>
+        <p>Climb from gentle Daybreak grids to Aurora's master puzzles. Every level has exactly one solution, and hints explain the logic instead of just giving answers.</p>
+        <div class="cta">
+          <button class="btn pri" id="playBtn"><svg class="i" viewBox="0 0 24 24"><path d="M7 5.5v13l11-6.5z" fill="currentColor"/></svg><span id="playTxt">Play level 1</span></button>
+          <button class="btn sec" id="howBtn">How to play</button>
+        </div>
+        <div class="stat"><div><b id="sStars">0</b>stars of 180</div><div><b id="sDone">0</b>levels solved</div><div><b id="sBest">–</b>fastest solve</div></div>
+      </div>
+      <div class="demo"><div class="mini" id="demo"></div></div>
+    </div>
+    <div class="sec"><h3>Worlds</h3><div class="worlds" id="worlds"></div></div>
+  </div>
+</section>
+
+<section id="game" class="screen hide">
+  <div class="gIn">
+    <div class="gh">
+      <button class="ib" id="backBtn" aria-label="Back to worlds"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="gt"><div class="w" id="gWorld">Daybreak · Beginner</div><div class="l" id="gLevel">Level 1</div></div>
+      <button class="ib sndBtn" aria-label="Sound on or off"><svg class="i on" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg><svg class="i of" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+      <button class="ib" id="pauseBtn" aria-label="Pause"><svg class="i" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    </div>
+    <div class="bw"><div id="board" role="grid" aria-label="Sudoku board"><div id="lines"></div></div></div>
+    <div class="ctrl">
+      <div class="info"><span>Mistakes<span class="pip" id="pips"><i></i><i></i><i></i></span></span><span class="stars" id="liveStars"></span><span>Time <b id="timer">0:00</b></span></div>
+      <div class="tools">
+        <button class="tb" id="undoBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+        <button class="tb" id="eraseBtn"><svg class="i" viewBox="0 0 24 24"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L11 21"/><path d="M7 21h14M5.5 12.5l6 6"/></svg>Erase</button>
+        <button class="tb" id="notesBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg><span>Notes <span class="tag" id="notesTag">OFF</span></span></button>
+        <button class="tb" id="hintBtn"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Hint<span class="bd" id="hintBd" hidden></span></button>
+      </div>
+      <div class="pad" id="pad"></div>
+    </div>
+  </div>
+</section>
+
+<div class="veil" id="lvVeil"><div class="sheet"><div class="shd"><div><h2 id="lvTitle">Daybreak</h2><div class="sub" id="lvSub"></div></div><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="lv" id="lvGrid"></div></div></div>
+
+<div class="veil" id="helpVeil"><div class="sheet help"><div class="shd"><div><h2>How to play</h2><div class="sub">Fill every row, column and 3×3 box with the numbers 1 to 9, once each.</div></div><button class="ib" data-close aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<ol>
+<li>Tap a cell, then tap a number. Tap the same number again to clear it.</li>
+<li>Turn on <b>Notes</b> to pencil in the numbers a cell could be. Placing a number tidies the notes around it.</li>
+<li>A wrong number turns red and counts as a mistake. <b>Hint</b> points to the next logical move and tells you why.</li>
+<li>Solve with no mistakes and no hints for 3 stars. One or two slips earn 2 stars, more earn 1.</li>
+<li>Solve 3 levels in a world to open the next one.</li>
+</ol>
+<div class="keys"><span><kbd>1</kbd>–<kbd>9</kbd></span><span>Place a number (hold <kbd>Shift</kbd> for a note)</span><span><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></span><span>Move around the board</span><span><kbd>N</kbd></span><span>Notes on or off</span><span><kbd>⌫</kbd></span><span>Erase</span><span><kbd>Z</kbd> <kbd>H</kbd> <kbd>P</kbd></span><span>Undo, hint, pause</span></div>
+<div class="row" style="margin-top:18px"><button class="btn pri" data-close>Got it</button></div>
+</div></div>
+
+<div class="veil" id="pauseVeil"><div class="sheet win"><h2>Paused</h2><div class="sub" id="pauseSub"></div><div class="row"><button class="btn sec" id="pQuit">Worlds</button><button class="btn sec" id="pRestart">Restart</button><button class="btn pri" id="pResume">Resume</button></div></div></div>
+
+<div class="veil" id="winVeil"><div class="sheet win">
+  <h2 id="winTitle">Solved!</h2><div class="sub" id="winSub"></div>
+  <div class="bigStars" id="bigStars"></div>
+  <div class="nb" id="winNote"></div>
+  <div class="wstats"><div><b id="wTime">0:00</b><span>time</span></div><div><b id="wBest">0:00</b><span>best</span></div><div><b id="wMis">0</b><span>errors · hints</span></div></div>
+  <div class="row"><button class="btn sec" id="wLevels">Levels</button><button class="btn sec" id="wReplay">Replay</button><button class="btn pri" id="wNext">Next level</button></div>
+</div></div>
+
+<div class="toast" id="toast"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg><span id="toastTxt"></span></div>
+<canvas id="fx"></canvas>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="levels.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Skyfin</title>
+<meta name="description" content="Skyfin, a one-tap flying game. Tap to help a little sky-fish swim up and slip through the gaps between floating rock spires, from day to starry night.">
+<meta name="theme-color" content="#3a8ee4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" aria-label="Skyfin game"></canvas>
+  <div id="score" class="fred" aria-live="polite">0</div>
+  <div id="toast" role="status"></div>
+  <div id="count"></div>
+  <div class="tb">
+    <button class="ib hide" id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></svg></button>
+    <button class="ib" id="muteBtn" aria-label="Mute sound"><svg viewBox="0 0 24 24" id="muteIcon"></svg></button>
+  </div>
+
+  <section id="title" class="screen" aria-label="Title">
+    <div class="tcol">
+      <div class="logo"><canvas id="logoFish" width="168" height="136"></canvas><h1>Skyfin</h1></div>
+      <p class="tag">Swim the sky. Slip between the spires.</p>
+      <div class="card tcard">
+        <button class="btn primary" id="playBtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>Play</button>
+        <div class="stats3"><div><b id="tBest">0</b><span>Best</span></div><div><b id="tRuns">0</b><span>Runs</span></div><div><b id="tMedals">0/4</b><span>Medals</span></div></div>
+        <div class="sect">Choose your fish</div>
+        <div class="skins" id="skins"></div>
+        <div class="sect m">Medals</div>
+        <div class="medals" id="medals"></div>
+      </div>
+      <p class="hint">Tap, click or press <kbd>Space</kbd> to swim up</p>
+    </div>
+  </section>
+
+  <section id="ready" class="screen" aria-label="Get ready">
+    <div class="rcol">
+      <h2>Get ready!</h2>
+      <p>Tap to swim up. Slip through the gaps.</p>
+      <div class="tap"><i></i><i></i>
+        <svg viewBox="0 0 46 52"><path d="M17 30V9a4 4 0 0 1 8 0v13l11 2.2a5 5 0 0 1 4 5.6L38.6 41a8 8 0 0 1-8 7H24a9 9 0 0 1-6.8-3.1L8.4 34.7a3.6 3.6 0 0 1 5.3-4.9z" fill="#fff" stroke="#1d2a5e" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+  </section>
+
+  <section id="over" class="screen" aria-label="Game over">
+    <div class="card">
+      <div class="ohead" id="overTitle">Bonk!</div>
+      <div class="ogrid">
+        <div class="mbox"><div class="mwrap" id="overMedal"></div><div id="medalName">No medal</div></div>
+        <div class="ostats">
+          <div class="lab">Score</div><div class="big" id="ovScore">0</div>
+          <div class="lab">Best <span class="nb" id="newBest">New!</span></div><div class="mid" id="ovBest">0</div>
+        </div>
+      </div>
+      <div class="next" id="nextWrap"><div class="nextlab"><span id="nextLab">10 more for Bronze</span><span id="nextNum"></span></div><div class="pbar"><i id="nextBar"></i></div></div>
+      <div class="unlock" id="unlock"><canvas id="unlockFish" width="92" height="72"></canvas><span id="unlockTxt"></span></div>
+      <div class="row">
+        <button class="btn ghost" id="homeBtn" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg></button>
+        <button class="btn primary" id="againBtn"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>Play again</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="paused" class="screen" aria-label="Paused">
+    <div class="card pcard">
+      <h3>Paused</h3>
+      <p id="pScore">Score 0</p>
+      <button class="btn primary" id="resumeBtn"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>Resume</button>
+      <div style="height:12px"></div>
+      <button class="btn ghost" id="quitBtn" style="width:100%;font-size:19px;height:50px">Home</button>
+    </div>
+  </section>
+</div>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

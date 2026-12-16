@@ -99,6 +99,84 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can two tokens block a square?", a: "No. Any number of tokens can pass or share a square. On a square without a star, landing on another colour sends all of its tokens there back to the yard." },
     ],
   },
+  ninefold: {
+    kind: "Sudoku puzzle game",
+    intro: [
+      "Ninefold is Sudoku with a journey around it. The rules are the classic ones: fill the 9x9 grid so that each row, column and 3x3 box has every number from 1 to 9. The 60 puzzles are spread over six worlds, each with its own colours, and each world asks for a little more than the last.",
+      "Daybreak gives you about 40 numbers to start from, Aurora about 25. The first two worlds can be solved by looking for the only place or the only number that fits. From Lagoon on it helps to write notes, and the last two worlds call for advanced Sudoku techniques such as the X-wing.",
+    ],
+    features: [
+      "60 puzzles in six worlds, from Beginner to Master, each with one solution",
+      "Pencil notes that tidy themselves when you place a number",
+      "Hints that explain the step in plain words",
+      "Wrong numbers are marked at once, and you can undo your moves",
+      "A timer, a best time and up to three stars per level",
+      "Keyboard control, with Shift for notes",
+      "Light and dark themes",
+    ],
+    tips: [
+      "Start with the number that appears most often. The pad shows how many of each are left.",
+      "Look for rows, columns and boxes with only one or two empty cells.",
+      "Choose a placed number to light up every other one like it, then look for boxes that still need it.",
+      "When two cells in a box have the same two notes and no others, those numbers are locked there. Remove them from the rest of the box.",
+      "Don't guess. There is always a logical next step, and a wrong number costs a star.",
+    ],
+    faq: [
+      { q: "What are the keyboard shortcuts?", a: "Use the arrow keys to move, 1 to 9 to place a number and Shift with a number for a note. N switches notes on or off, Z is undo, H is a hint and P is pause." },
+      { q: "Do I have to play the levels in order?", a: "Within a world, yes. The next world opens as soon as you have solved three levels in the one before." },
+    ],
+  },
+  hangman: {
+    kind: "word guessing game",
+    intro: [
+      "Hangman is the word game many people know from the back of a school notebook. One word is hidden behind blanks, you guess letters, and every wrong one adds a line to the drawing. Find the word before the figure is complete.",
+      "This version has 1,000 words in 35 categories, from animals, fruit and jobs to space, countries and feelings. They are sorted from easy to hard, and the first level of each difficulty is open from the start, so you can begin where you like. The figure looks more worried with every mistake, and jumps for joy when you save it.",
+    ],
+    features: [
+      "1,000 word levels: 334 Easy, 333 Medium and 333 Hard",
+      "35 categories, shown before your first guess",
+      "An endless word generator with a best streak for each difficulty",
+      "A hint that shows one letter for the price of a try",
+      "Up to three stars per level",
+      "Play by touch, by mouse or on your own keyboard",
+      "Light and dark themes",
+    ],
+    tips: [
+      "Start with the vowels, E and A first.",
+      "After the vowels, try R, T, N, S and L before rare letters such as J, Q, X or Z.",
+      "Use the category. In Countries, an ending such as IA or LAND is likely.",
+      "Ask for a hint early, while you can spare the try. With one try left the hint is switched off.",
+    ],
+    faq: [
+      { q: "What makes a word hard?", a: "Not its length. Short words with rare letters, such as JAZZ or FIX, are harder to guess than long ones full of common letters, so they come last." },
+      { q: "Can I play with a keyboard?", a: "Yes. Type letters to guess them, press ? for a hint and Escape to go back." },
+    ],
+  },
+  "marble-mosaic": {
+    kind: "roll-and-paint puzzle",
+    intro: [
+      "In Marble Mosaic you push a glass marble and it only stops at a wall. Every tile it rolls over takes on colour, and a level is done when no pale tile is left. The colours form a pattern that is different in every world.",
+      "The boards start small and grow into mazes with side rooms and crossings. You can wander until everything is painted, or look for the shortest way: every level shows the fewest moves it can be done in.",
+    ],
+    features: [
+      "60 levels in six worlds, each with its own colours and pattern",
+      "A move goal on every level that is the true minimum",
+      "Unlimited undo and hints",
+      "A warning when the board can no longer be finished",
+      "Swipe, arrow keys or WASD",
+      "Sounds that climb up the scale as the board fills",
+    ],
+    tips: [
+      "Look at the dead ends first. The marble has to go into each of them, so plan the way out too.",
+      "Before you roll, find the wall that will stop you. Your stopping points matter more than the path.",
+      "Rolling back over painted tiles is fine. It costs a move but sometimes sets up the next one.",
+      "If you miss the goal by a move or two, try starting in another direction.",
+    ],
+    faq: [
+      { q: "How are the stars counted?", a: "Reaching the goal earns three stars. A few moves more earns two, and finishing in any number of moves earns one." },
+      { q: "What are the keyboard shortcuts?", a: "Arrow keys or WASD roll the marble. Z is undo, R restarts and H shows a hint." },
+    ],
+  },
   "corner-pocket": {
     kind: "pool game for two to four players",
     intro: [
@@ -125,6 +203,32 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What counts as a foul?", a: "Potting the cue ball, hitting no ball, hitting the wrong ball first, or a shot after which no ball reaches a cushion or a pocket. The next player may then put the cue ball anywhere on the table." },
       { q: "What happens when the 8 ball goes in on the break?", a: "It comes back to its spot and the player carries on. Later in the game, potting the 8 too early loses." },
       { q: "How are the stars counted?", a: "When you play alone against bots, a win is worth one star. You get another for making no more than one foul, and a third for potting a ball with at least half of your shots." },
+    ],
+  },
+  skyfin: {
+    kind: "one-tap arcade game",
+    intro: [
+      "Skyfin is a flying game with a single control. A small round fish swims through the open sky, and each tap gives it one stroke upwards. Floating rock spires come towards you in pairs, and you have to pass through the gap between them.",
+      "A run starts gently, with wide gaps near the middle. Then the gaps get smaller and come faster, and some spires begin to drift up and down. Every 15 points the light changes, from day to dusk to a night with stars and northern lights, and on to the next morning.",
+    ],
+    features: [
+      "One button: tap, click, Space, W or the up arrow",
+      "Four medals at 10, 25, 50 and 100 points",
+      "Five fish, four of them unlocked by your best score",
+      "A sky that moves through day, dusk, night and dawn",
+      "Pause at any time, with a countdown before you fly on",
+      "Sound effects with a mute button",
+    ],
+    tips: [
+      "Tap in a steady rhythm instead of in bursts.",
+      "Aim a little below the middle of the gap, because the next tap takes you up.",
+      "Look at the next gap, not at the fish.",
+      "When the next gap is lower, just wait. Falling is quicker than it looks.",
+      "In front of a moving spire, watch which way it goes before you line up.",
+    ],
+    faq: [
+      { q: "Are the spires the same in every run?", a: "No. Each run is different, but a gap is never out of reach of the one before it." },
+      { q: "What happens when I switch tabs?", a: "The game pauses by itself. When you come back, press Resume and a short countdown starts." },
     ],
   },
   "dots-and-boxes": {

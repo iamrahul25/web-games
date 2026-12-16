@@ -47,6 +47,10 @@ import LastCardPreview from "@/components/LastCardPreview";
 import LudoPreview from "@/components/LudoPreview";
 import CraterDuelPreview from "@/components/CraterDuelPreview";
 import DotsAndBoxesPreview from "@/components/DotsAndBoxesPreview";
+import NinefoldPreview from "@/components/NinefoldPreview";
+import HangmanPreview from "@/components/HangmanPreview";
+import MarbleMosaicPreview from "@/components/MarbleMosaicPreview";
+import SkyfinPreview from "@/components/SkyfinPreview";
 import CornerPocketPreview from "@/components/CornerPocketPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
@@ -98,5 +102,9 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   ludo: LudoPreview,
   "crater-duel": CraterDuelPreview,
   "dots-and-boxes": DotsAndBoxesPreview,
+  ninefold: NinefoldPreview,
+  hangman: HangmanPreview,
+  "marble-mosaic": MarbleMosaicPreview,
+  skyfin: SkyfinPreview,
   "corner-pocket": CornerPocketPreview,
 };

@@ -537,6 +537,49 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "ninefold",
+    title: "Ninefold",
+    tagline: "Sudoku, one calm world at a time.",
+    description:
+      "A colourful Sudoku with 60 puzzles in six worlds, from gentle Daybreak to masterful Aurora. Fill every row, column and 3x3 box with the numbers 1 to 9. Pencil in notes, take back moves, and ask for hints that explain the next step instead of just giving the answer. Every puzzle has exactly one solution.",
+    tags: ["Puzzle", "Logic", "Brain"],
+    status: "live",
+    accent: "from-orange-300 via-rose-400 to-violet-600",
+    levels: 60,
+  },
+  {
+    slug: "hangman",
+    title: "Hangman",
+    tagline: "Guess the word before the drawing is done.",
+    description:
+      "The classic word guessing game with 1,000 words, sorted from Easy to Hard. Read the category, guess one letter at a time and solve the word before six mistakes finish the stick figure. Earn up to three stars per level, ask for a letter when you are stuck, or play endless random words in the word generator and build a streak.",
+    tags: ["Puzzle", "Words", "Casual"],
+    status: "live",
+    accent: "from-amber-200 via-orange-400 to-rose-500",
+    levels: 1000,
+  },
+  {
+    slug: "marble-mosaic",
+    title: "Marble Mosaic",
+    tagline: "Roll the marble. Paint every tile.",
+    description:
+      "A roll-and-paint puzzle. Swipe and the glass marble rolls until it hits a wall, colouring every tile on its way. Paint the whole board to finish the mosaic, in as few moves as you can. 60 levels in six colourful worlds, with undo, hints and a warning when there is no way left to finish.",
+    tags: ["Puzzle", "Brain", "Relaxing"],
+    status: "live",
+    accent: "from-orange-200 via-rose-400 to-teal-500",
+    levels: 60,
+  },
+  {
+    slug: "skyfin",
+    title: "Skyfin",
+    tagline: "Swim the sky. Slip between the spires.",
+    description:
+      "A one-tap flying game about a little fish that swims through the sky. Tap to swim up, let go to sink, and slip through the gaps between floating rock spires. The gaps get tighter, some spires start to move, and the sky turns from day to dusk to a night full of stars. Win four medals and unlock new fish.",
+    tags: ["Arcade", "Skill", "Casual"],
+    status: "live",
+    accent: "from-sky-300 via-cyan-500 to-indigo-700",
+  },
+  {
     slug: "corner-pocket",
     title: "Corner Pocket",
     tagline: "Line it up. Pull back. Sink it.",

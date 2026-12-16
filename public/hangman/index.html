@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hangman</title>
+<meta name="description" content="Hangman with 1,000 word levels in Easy, Medium and Hard, and an endless word generator. Guess the word one letter at a time before the figure is finished.">
+<meta name="theme-color" content="#f6f1e7">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="drift" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="ink" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<!-- HOME -->
+<section class="screen" id="home">
+  <div class="wrap">
+    <div class="logo">
+      <svg viewBox="0 0 160 134" aria-hidden="true" id="mini">
+        <g filter="url(#ink)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 128 C50 124 110 124 148 128" stroke="var(--ink)" stroke-width="5"/>
+          <path d="M40 128 L40 10 M32 12 L112 12 M40 38 L66 12" stroke="#a0703f" stroke-width="5"/>
+          <path d="M106 12 L106 28" stroke="#a0703f" stroke-width="4"/>
+          <g class="wave" stroke="var(--ink)" stroke-width="4.5">
+            <circle cx="106" cy="40" r="11"/>
+            <path d="M106 51 L106 88 M106 62 L92 76 M106 88 L95 110 M106 88 L117 110"/>
+            <path class="hand" d="M106 62 L120 48"/>
+            <path d="M101 43 Q106 47 111 43" stroke-width="2.6"/>
+          </g>
+          <circle cx="102" cy="38" r="1.6" fill="var(--ink)" stroke="none"/><circle cx="110" cy="38" r="1.6" fill="var(--ink)" stroke="none"/>
+        </g>
+      </svg>
+      <div class="tiles" aria-label="Hangman"><span style="--i:0">H</span><span style="--i:1">A</span><span style="--i:2">N</span><span style="--i:3">G</span><span class="blank" style="--i:4">M</span><span style="--i:5">A</span><span style="--i:6">N</span></div>
+      <div class="tag">1,000 words · Easy, Medium, Hard</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sSolved">0</b><span>solved</span></div>
+      <div class="stat"><b id="sStars">0</b><span>stars</span></div>
+      <div class="stat"><b id="sBest">0</b><span>best streak</span></div>
+    </div>
+    <div class="homeb">
+      <button class="btn pri tall" id="bContinue"><span>Play</span><span class="sub" id="contSub" style="color:rgba(255,255,255,.88)">Level 1 · Easy</span></button>
+      <button class="btn sec" id="bLevels"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>Levels</button>
+      <button class="btn sec" id="bGen"><svg class="i" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Word generator</button>
+    </div>
+    <div class="foot">
+      <button class="ib sndb" aria-label="Sound on or off"></button>
+    </div>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="screen" id="levels">
+  <div class="wrap">
+    <div class="bar">
+      <button class="ib" data-go="home" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <h2>Levels</h2>
+      <div style="width:44px"></div>
+    </div>
+    <div class="seg" id="seg">
+      <button data-t="easy">Easy<small>1–334</small></button>
+      <button data-t="medium">Medium<small>335–667</small></button>
+      <button data-t="hard">Hard<small>668–1000</small></button>
+    </div>
+    <div class="prog"><i id="progI"></i></div>
+    <div id="grid" role="list"></div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="wrap">
+    <div class="bar">
+      <button class="ib" id="bBack" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="lvl"><b id="gTitle">Level 1</b><span class="chip easy" id="gChip">Easy</span></div>
+      <button class="ib sndb" aria-label="Sound on or off"></button>
+    </div>
+    <div class="info">
+      <div class="cat" id="gCat"><em>🐾</em><span>Animals</span><small>· 5</small></div>
+      <div class="sp"></div>
+      <button class="hintb" id="bHint"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>Hint</button>
+    </div>
+    <div class="scene" id="scene">
+      <div class="tries" id="tries"></div>
+      <div class="wrong" id="wrongL"></div>
+      <div class="streak" id="streak"></div>
+      <svg id="art" viewBox="0 0 240 222" data-mood="happy" aria-hidden="true">
+        <g filter="url(#ink)">
+          <path class="g g1" pathLength="1" d="M16 206 C70 200 172 200 224 206"/>
+          <path class="g g6 grass" pathLength="1" d="M30 204 l3 -8 l3 8 M196 203 l3 -9 l3 9 M206 204 l2 -6 l2 6 M86 202 l2 -6 l2 6"/>
+          <path class="g g2 wood" pathLength="1" d="M62 205 L62 24"/>
+          <path class="g g3 wood" pathLength="1" d="M50 26 L158 26"/>
+          <path class="g g4 wood" pathLength="1" d="M62 64 L100 26"/>
+          <path class="g g5 wood" id="rope" pathLength="1" d="M150 26 L150 52" style="stroke-width:3.5"/>
+          <g id="fig">
+            <path class="p" id="p0" pathLength="1" d="M150 52 a16 16 0 1 0 0.01 0"/>
+            <path class="p" id="p1" pathLength="1" d="M150 84 L150 140"/>
+            <path class="p arm" id="p2" pathLength="1" d="M150 98 L127 124"/>
+            <path class="p arm" id="p3" pathLength="1" d="M150 98 L173 124"/>
+            <path class="p" id="p4" pathLength="1" d="M150 140 L131 176"/>
+            <path class="p" id="p5" pathLength="1" d="M150 140 L169 176"/>
+            <g id="cheer"><path d="M150 98 L130 74"/><path d="M150 98 L170 74"/></g>
+            <g id="face">
+              <g class="m m-happy"><circle cx="144" cy="66" r="2.1"/><circle cx="156" cy="66" r="2.1"/><path d="M143.5 73 Q150 78.5 156.5 73"/></g>
+              <g class="m m-meh"><circle cx="144" cy="66" r="2.1"/><circle cx="156" cy="66" r="2.1"/><path d="M144.5 75 L155.5 75"/></g>
+              <g class="m m-worry"><circle cx="144" cy="67" r="2.1"/><circle cx="156" cy="67" r="2.1"/><path d="M140.5 61 L146.5 63 M159.5 61 L153.5 63" style="stroke-width:2.4"/><path d="M143 77 Q146.5 74 150 77 Q153.5 80 157 77"/></g>
+              <g class="m m-sad"><path d="M140.5 66 Q144 69 147.5 66 M152.5 66 Q156 69 159.5 66"/><path d="M144 77.5 Q150 72.5 156 77.5"/></g>
+              <g class="m m-joy"><path d="M140.5 67 Q144 62.5 147.5 67 M152.5 67 Q156 62.5 159.5 67"/><path class="fill" d="M142.5 72 Q150 82 157.5 72 Z"/><circle class="blush" cx="139" cy="72" r="3"/><circle class="blush" cx="161" cy="72" r="3"/></g>
+            </g>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div id="word" aria-live="polite"></div>
+    <div id="kb"></div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<div class="veil" id="vRes" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+  <div class="sheet">
+    <div class="stars" id="rStars"></div>
+    <h3 id="rTitle">Solved!</h3>
+    <p id="rSub"></p>
+    <div class="rw" id="rWord"></div>
+    <div class="rcat" id="rCat"></div>
+    <div class="acts" id="rActs"></div>
+  </div>
+</div>
+
+<!-- GENERATOR -->
+<div class="veil" id="vGen" role="dialog" aria-modal="true" aria-labelledby="gnTitle">
+  <div class="sheet">
+    <h3 id="gnTitle">Word generator</h3>
+    <p>Endless random words from the 1,000. Pick a difficulty.</p>
+    <div class="gens">
+      <button class="gen" data-t="easy"><b>Easy</b><span id="ge-easy"></span></button>
+      <button class="gen" data-t="medium"><b>Medium</b><span id="ge-medium"></span></button>
+      <button class="gen" data-t="hard"><b>Hard</b><span id="ge-hard"></span></button>
+      <button class="gen" data-t="mixed"><b>Mixed</b><span id="ge-mixed"></span></button>
+    </div>
+    <div class="acts"><button class="btn sec" id="gnClose" style="height:48px;font-size:18px">Close</button></div>
+  </div>
+</div>
+
+<canvas id="cf"></canvas>
+<div id="toast" role="status"></div>
+<div class="sr" id="live" aria-live="assertive"></div>
+
+<script src="/shared/gshell.js"></script>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
