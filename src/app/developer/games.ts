@@ -53,6 +53,7 @@ export const GAMES: DevGame[] = [
   { slug: "chess", title: "Chess", key: "chess-v1" },
   { slug: "last-card", title: "Last Card", key: "last-card-v1" },
   { slug: "carrom", title: "Carrom", key: "carrom-v1" },
+  { slug: "business-tycoon", title: "Business Tycoon", key: "business-tycoon-v1" },
   { slug: "ludo", title: "Ludo", key: "ludo-v1" },
   { slug: "crater-duel", title: "Crater Duel", key: "crater-duel-v1" },
   { slug: "dots-and-boxes", title: "Dots and Boxes", key: "dots-and-boxes-v1" },

@@ -45,6 +45,7 @@ import JigsawPreview from "@/components/JigsawPreview";
 import ChessPreview from "@/components/ChessPreview";
 import LastCardPreview from "@/components/LastCardPreview";
 import CarromPreview from "@/components/CarromPreview";
+import BusinessTycoonPreview from "@/components/BusinessTycoonPreview";
 import LudoPreview from "@/components/LudoPreview";
 import CraterDuelPreview from "@/components/CraterDuelPreview";
 import DotsAndBoxesPreview from "@/components/DotsAndBoxesPreview";
@@ -101,6 +102,7 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   chess: ChessPreview,
   "last-card": LastCardPreview,
   carrom: CarromPreview,
+  "business-tycoon": BusinessTycoonPreview,
   ludo: LudoPreview,
   "crater-duel": CraterDuelPreview,
   "dots-and-boxes": DotsAndBoxesPreview,

@@ -382,6 +382,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free Carrom game"
     }
   },
+  "business-tycoon": {
+    slug: "business-tycoon",
+    name: "Business Tycoon",
+    heading: "Business Tycoon: the Indian business board game",
+    title: "Business Game Online: Play Business Tycoon India, Free",
+    description: "Play the Indian business board game free in your browser, for 2 to 4 players. Buy cities from Patna to Mumbai, collect rent, trade and build hotels against bots on Easy, Medium, Hard, Elite or Adaptive, or with friends on one device. No download, no sign-up.",
+    short: "Buy Indian cities, collect rent, build hotels. 2 to 4 players, bots or friends.",
+    summary: "Buy Indian cities, collect rent, build hotels. 2 to 4 players, bots or friends.",
+    genre: [
+      "Board",
+      "Strategy"
+    ],
+    keywords: [
+      "business game",
+      "business game online",
+      "business tycoon",
+      "indian business game",
+      "business board game",
+      "business game india",
+      "play business game with friends",
+      "business game vs computer",
+      "property trading board game",
+      "vyapar game",
+      "Oolo Games"
+    ],
+    src: "/business-tycoon/index.html",
+    howTo: [
+      "Choose how many people and bots play, the bots' level and how long the game lasts, then press Play.",
+      "Roll the dice. You get ₹1,500 each time you pass Start, and a double lets you roll again.",
+      "Buy the city you land on, or leave it and everyone bids for it. Others who land on your cities pay you rent.",
+      "Own every city of a region to double its rent, then press Cities to build up to three houses and a hotel.",
+      "Press Trade on your turn to swap cities and money with another player.",
+      "If you can't pay, sell buildings or take loans on your cities. The last player left wins, or the richest one when the rounds are over."
+    ],
+    faq: [
+      {
+        q: "Is Business Tycoon free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up. The rupees in it are only play money."
+      },
+      {
+        q: "Can I play it with friends?",
+        a: "Yes, with up to four people on one device. The board shows whose turn it is, and bots can take the empty seats."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "The Adaptive bots follow how you play. They remember how strong you are from game to game, and play better or worse as you pull ahead or fall behind, so the game stays open. The dice are the same for everyone on every level."
+      },
+      {
+        q: "How long does a game take?",
+        a: "A quick game is 15 rounds, about 5 to 10 minutes. A normal one is 30 rounds, about 10 to 20 minutes. A full game goes on until one player is left. Rents go up from round 20, so it does come to an end."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every move, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Business Tycoon: buy Indian cities and build hotels",
+      title: "Business Tycoon",
+      subtitle: "Buy cities, build hotels, own the map. 2 to 4 players.",
+      badge: "Free Indian business game"
+    }
+  },
   ludo: {
     slug: "ludo",
     name: "Ludo",

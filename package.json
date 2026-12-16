@@ -37,6 +37,7 @@
     "check:chess": "node scripts/check-chess.mjs",
     "check:last-card": "node scripts/check-last-card.mjs",
     "check:carrom": "node scripts/check-carrom.mjs",
+    "check:business-tycoon": "node scripts/check-business-tycoon.mjs",
     "check:ludo": "node scripts/check-ludo.mjs",
     "check:crater-duel": "node scripts/check-crater-duel.mjs",
     "check:dots-and-boxes": "node scripts/check-dots-and-boxes.mjs",

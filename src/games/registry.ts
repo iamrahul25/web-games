@@ -515,6 +515,17 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "business-tycoon",
+    title: "Business Tycoon",
+    tagline: "Buy cities. Build hotels. Own the map.",
+    description:
+      "The Indian business board game for two to four players. Roll the dice round 20 cities from Patna to Mumbai, buy what you land on or bid for it, and collect rent in rupees. Complete a region to build houses and hotels, trade with the others, and take your chances with Kismat and Khazana cards. Play with friends on one device or with bots on Easy, Medium, Hard, Elite or Adaptive, which follows how you play. Choose a quick game, a normal one, or play until one is left.",
+    tags: ["Board", "Strategy", "Multiplayer"],
+    status: "live",
+    accent: "from-amber-300 via-pink-600 to-rose-950",
+    levels: 5,
+  },
+  {
     slug: "ludo",
     title: "Ludo",
     tagline: "Roll a six. Run for home.",

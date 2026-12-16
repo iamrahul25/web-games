@@ -50,6 +50,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Then plan for the queen. Nobody can finish while the queen is on the board, and it has to be covered at once with one of your own coins. So go for the queen when you already have an easy coin waiting at a pocket, and don't leave it until you have only one coin left. When nothing is on, push one of your coins to the mouth of a pocket or leave your rival's coins behind the base line, where they can only be reached off the frame.",
     ],
   },
+  "business-tycoon": {
+    heading: "How to win more games of Business Tycoon",
+    paragraphs: [
+      "Early on, buy nearly everything you land on. A single city earns little, but every city you own is one that nobody else can use to complete a region, and it is worth something in a trade later. The regions on the left side of the board are a good place to build, because players come past them on their way out of jail. The third house is where rent jumps, so three houses on a cheap region usually earn more than one house on a dear one.",
+      "Regions are rarely completed by dice alone, so trade. Look for a swap that completes a region for you and a weaker one for the other player, and add money if you have to. Then keep some cash back: look at who owns the squares ahead of you, and hold enough for the worst rent you could meet. If you run short, take loans on single cities first. Selling houses gives back only half of what they cost.",
+    ],
+  },
   ludo: {
     heading: "How to win more games of Ludo",
     paragraphs: [

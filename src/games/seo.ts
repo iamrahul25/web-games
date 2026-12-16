@@ -99,6 +99,37 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What happens when the striker falls into a pocket?", a: "You lose the turn, the coins you pocketed with that stroke come back, and one more of yours goes back on the board. In a game for points it costs ten points." },
     ],
   },
+  "business-tycoon": {
+    kind: "Indian property board game for two to four players",
+    intro: [
+      "Business Tycoon is a board game about buying and building in India. You roll two dice round a board of 36 squares, with 20 cities in seven regions, from Patna, Lucknow and Varanasi to Delhi and Mumbai. Buy the cities you land on, collect rent from everyone who stops there, and put up houses and hotels once a whole region is yours.",
+      "You can play alone against one, two or three computer players, with up to four people on one phone, tablet or laptop, or mix the two. Every city has its own landmark, from the Hawa Mahal in Jaipur to the Howrah Bridge in Kolkata, and you move round as a rickshaw, an elephant, a taxi or a diya. Railways, roadways, airways and shipping are for sale too.",
+    ],
+    features: [
+      "Two to four players: people, bots or both at one board",
+      "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how you play",
+      "20 Indian cities in seven regions, four transport lines and two utilities",
+      "Auctions for every city that a player leaves, and trades with any mix of cities and money",
+      "Bots that make offers of their own and name their price when yours is too low",
+      "Kismat and Khazana cards, a police raid, income tax, a club house and a rest house",
+      "Quick games of 15 rounds, normal ones of 30, or full games until one player is left",
+      "Up to three stars on each bot level: win, build a hotel, and be worth twice as much as the next player",
+      "Light and dark mode, and a game that is saved after every move",
+    ],
+    tips: [
+      "Buy early, even single cities. They stop others from completing a region and help you trade.",
+      "Press a square on the board to see its rents, its owner and what a house costs.",
+      "Get to three houses before you save for a hotel. That is where rent grows most.",
+      "In the late game, jail can be the safest square on the board. Roll for a double and stay off other people's hotels.",
+      "Don't let a city go to auction when a rival needs it for a region, unless you can outbid them.",
+    ],
+    faq: [
+      { q: "What happens when I don't buy a city?", a: "It goes to auction. Everyone can bid, you too, and the highest bidder gets it." },
+      { q: "How do loans work?", a: "You get half the price of a city from the bank, and the city earns no rent until you pay back 55% of its price. You can only take a loan when the region has no houses." },
+      { q: "How do I get out of jail?", a: "Pay ₹500, use a bail card, or roll a double. After the third try without a double you pay the fine and move on." },
+      { q: "Who wins when the rounds run out?", a: "The player who is worth most: cash, cities and buildings together. Buildings count for what they cost, and a city on loan counts for half its price." },
+    ],
+  },
   ludo: {
     kind: "board game for one to four players",
     intro: [
