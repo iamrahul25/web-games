@@ -632,7 +632,7 @@ body::after {
   max-height: 30%;
 }
 /*
- * Picture level menus, opted in with <div id="levelGrid" class="grid pics"> (Loop Line, Double Take, Cable Fix): each
+ * Picture level menus, opted in with <div id="levelGrid" class="grid pics"> (Loop Line, Double Take): each
  * button holds a board preview, so it keeps the preview's own shape instead of the square number tile. A game sets
  * the narrowest column with --lv-min.
  */

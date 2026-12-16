@@ -365,13 +365,6 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "It suits children and adults playing together: one can name the critter, the other can find where it goes. Early crates take three pieces, later ones twelve, and from level 16 some critters have to be turned before they fit.",
     ],
   },
-  "snip-island": {
-    heading: "Logic you can solve with a swipe",
-    paragraphs: [
-      "Snip Island is a new take on the old river-crossing riddle about who can be left alone with whom. Instead of ferrying animals across, you divide the ground they stand on, and you only get a few cuts to do it.",
-      "Before cutting, list the dangerous pairs. One line that separates two or three of them at once is the key to most levels. If you run out of cuts, look again for a diagonal you dismissed.",
-    ],
-  },
   "picto-sums": {
     heading: "Why picture maths puzzles catch people out",
     paragraphs: [
@@ -391,13 +384,6 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
     paragraphs: [
       "Do not stare at the whole picture. Pick one object, check it in both, and move to its neighbour, going clockwise around the scene. It feels slow and it is quicker than darting about.",
       "Spot-the-difference is an easy game to share. Young children can manage the three-difference scenes, while the ten-difference ones will keep an adult looking. There is no rush, and the magnifier hint helps with the last stubborn one.",
-    ],
-  },
-  "cable-fix": {
-    heading: "Routing wires without crossing",
-    paragraphs: [
-      "The trick in Cable Fix is that the shortest wire is not always the right one. A direct line can wall off two pins that still need to meet. Before drawing, find the pair that has the fewest possible routes and give it space first.",
-      "When you are stuck, try sending the most awkward colour around the back of a cable end. It looks wasteful, but it frees the middle for everything else. Junctions and metal plates on later levels narrow the choices further.",
     ],
   },
   "sizzle-sort": {

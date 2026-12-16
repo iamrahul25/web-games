@@ -365,17 +365,6 @@ export const GAMES: GameEntry[] = [
     levels: 45,
   },
   {
-    slug: "snip-island",
-    title: "Snip Island",
-    tagline: "Cut the island, save the lambs.",
-    description:
-      "A swipe-to-cut logic puzzle: snip the island into pieces so no wolf or fox is left with the animals it eats. 45 levels with rocks, foxes, chicks and animals that wander.",
-    tags: ["Puzzle", "Logic", "Cute"],
-    status: "live",
-    accent: "from-cyan-200 via-sky-400 to-lime-400",
-    levels: 45,
-  },
-  {
     slug: "picto-sums",
     title: "Picto Sums",
     tagline: "What is each picture worth?",
@@ -406,17 +395,6 @@ export const GAMES: GameEntry[] = [
     tags: ["Puzzle", "Relaxing", "Cute"],
     status: "live",
     accent: "from-orange-200 via-pink-300 to-sky-300",
-    levels: 40,
-  },
-  {
-    slug: "cable-fix",
-    title: "Cable Fix",
-    tagline: "Rejoin the wires. Never cross.",
-    description:
-      "A wire-connecting puzzle: join each pin of a cut cable to the pin of the same colour without crossing wires. Some wires must go the long way round. 40 levels.",
-    tags: ["Puzzle", "Logic", "Satisfying"],
-    status: "live",
-    accent: "from-slate-700 via-sky-500 to-amber-300",
     levels: 40,
   },
   {

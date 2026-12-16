@@ -905,31 +905,6 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
-  "snip-island": {
-    kind: "swipe-to-cut logic puzzle",
-    intro: [
-      "Snip Island is a logic puzzle you solve with a swipe. Wolves and foxes share a little island with lambs, bunnies and chicks. Swipe across the sea to cut the island into pieces, so no hungry predator is left on the same piece as something it eats.",
-      "Wolves eat lambs and bunnies, and foxes eat chicks and bunnies. You can't cut through an animal or a rock, and you only have a few cuts, so each line has to separate as many animals as possible. Later levels add animals that wander.",
-    ],
-    features: [
-      "45 levels, from one cut to four",
-      "Wolves, foxes, lambs, bunnies and chicks with different food rules",
-      "Rocks to cut around and animals that wander",
-      "Every level checked to be solvable",
-      "Three stars for the fewest cuts with no hint",
-    ],
-    tips: [
-      "Find each predator's prey first. Animals that are safe together can stay on the same piece.",
-      "Look for one long cut that separates several pairs at once.",
-      "Bunnies are eaten by both wolves and foxes, so they usually need a piece of their own.",
-      "Cuts can be angled. A diagonal line often slips between animals a straight one would hit.",
-    ],
-    faq: [
-      { q: "Which animals eat which in Snip Island?", a: "Wolves eat lambs and bunnies. Foxes eat chicks and bunnies. All other pairs are safe together." },
-      { q: "How do I cut the island?", a: "Swipe across the island, starting and ending in the water. The line turns red if it would pass through an animal or a rock." },
-    ],
-  },
-
   "picto-sums": {
     kind: "picture maths brain teaser",
     intro: [
@@ -1272,31 +1247,6 @@ export const GAME_SEO: Record<string, GameSeo> = {
     faq: [
       { q: "Is Double Take good for kids?", a: "Yes. The bright, friendly scenes and simple tap controls suit all ages, and the early pictures have only three differences." },
       { q: "What kinds of differences are there?", a: "Missing or extra objects, changed colours, small details and things flipped to face the other way." },
-    ],
-  },
-
-  "cable-fix": {
-    kind: "wire-connecting puzzle",
-    intro: [
-      "Cable Fix is a wire-connecting puzzle. A cable has been cut in two, and each pin on one end needs to be joined to the pin of the same colour. Draw wires to rejoin them, without crossing other wires, touching the wrong pin or passing through the cable.",
-      "The catch is space. Pins sit in tight rows, so some wires have to go the long way around the outside of a cable end. Later levels bring up to four cables and eight colours, four-way junctions, metal plates and clipped wires that can't be moved.",
-    ],
-    features: [
-      "40 levels with up to 8 colours and 4 cables",
-      "Junctions, metal plates and fixed clipped wires",
-      "Every level checked to be solvable",
-      "Hint draws one wire of the solution",
-      "Three stars for no hints and 2 redraws or fewer",
-    ],
-    tips: [
-      "Connect the pins closest to each other first. Short wires rarely block anything.",
-      "Pins in the middle of a row usually need to go around the outside. Leave room for them.",
-      "Route long wires wide. Hugging the cable leaves no space for the wires that come later.",
-      "Count the colours on each side. If a colour is trapped between others, decide its route before theirs.",
-    ],
-    faq: [
-      { q: "What kind of puzzle is Cable Fix?", a: "It is a wire-connecting line puzzle, like connect-the-colours puzzles, where you join matching pins without crossing wires." },
-      { q: "Can wires cross in Cable Fix?", a: "No. Wires can't cross each other, touch a pin of another colour or pass through a cable, bolt or plate." },
     ],
   },
 

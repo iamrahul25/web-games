@@ -59,4 +59,4 @@ Tweaking individual pages won't gain much more. The site is short on:
 
 ## Ongoing
 
-Keep requesting Google indexing (daily quota ~5–6) for the pages not yet indexed: loop-line, still-bug, fair-slice, snip-island, stardrop, cable-fix. Expect most new traffic to come from the hub pages and the daily puzzle.
+Keep requesting Google indexing (daily quota ~5–6) for the pages not yet indexed: loop-line, still-bug, fair-slice, stardrop. Expect most new traffic to come from the hub pages and the daily puzzle.

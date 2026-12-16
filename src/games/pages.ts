@@ -1368,60 +1368,6 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free physics puzzle"
     }
   },
-  "cable-fix": {
-    slug: "cable-fix",
-    name: "Cable Fix",
-    heading: "Cable Fix: connect the broken cable",
-    title: "Cable Fix: Connect the Wires Puzzle Game",
-    description: "A wire-connecting puzzle: a cable has been cut in two, so draw wires to join every pin to the pin of the same colour. Wires can't cross each other, can't touch the wrong pin and can't pass through the cable, so some have to go the long way round. 40 levels with up to 8 colours, four-way junctions, metal plates and clipped wires. Free in your browser.",
-    short: "Join the matching pins of a cut cable without crossing wires. 40 levels.",
-    summary: "Join the matching pins of a cut cable without crossing wires. 40 levels.",
-    genre: [
-      "Puzzle",
-      "Logic"
-    ],
-    keywords: [
-      "connect the wires",
-      "cable puzzle",
-      "connect same colors",
-      "draw line puzzle",
-      "logic puzzle",
-      "free browser game",
-      "Oolo Games"
-    ],
-    src: "/cable-fix/index.html",
-    howTo: [
-      "Drag from a pin to the other pin of the same colour to draw a wire.",
-      "Wires can't cross other wires, touch a pin of another colour or pass through a cable, bolt or plate.",
-      "Some wires have to go round the outside of a cable end, so plan the order.",
-      "Drag back along a wire to undo it, or tap a wire to remove it. Wires with metal clips are fixed.",
-      "Connect every colour without hints and with 2 redraws or fewer for 3 stars."
-    ],
-    faq: [
-      {
-        q: "Is Cable Fix free?",
-        a: "Yes. Cable Fix is free to play in your browser on oolo.live, with no download and no sign-up."
-      },
-      {
-        q: "How many levels does Cable Fix have?",
-        a: "40 levels. They start with two cables and 4 colours and build up to four cables, 8 colours, metal plates and clipped wires."
-      },
-      {
-        q: "Is every level solvable?",
-        a: "Yes. Every level was checked by a solver, and the hint button draws one wire of that solution for you."
-      },
-      {
-        q: "Does Cable Fix save my progress?",
-        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
-      }
-    ],
-    share: {
-      alt: "Cable Fix: connect the broken cable",
-      title: "Cable Fix",
-      subtitle: "Join the matching wires of a cut cable. Never cross!",
-      badge: "Free puzzle game"
-    }
-  },
   "coil-clash": {
     slug: "coil-clash",
     name: "Coil Clash",
@@ -2677,60 +2623,6 @@ export const GAME_PAGES: Record<string, GamePage> = {
       title: "Snapfit",
       subtitle: "Slide the blocks. Line up the pieces. Snap every picture together. 30 levels.",
       badge: "Free picture puzzle"
-    }
-  },
-  "snip-island": {
-    slug: "snip-island",
-    name: "Snip Island",
-    heading: "Snip Island: cut the island, save the animals",
-    title: "Snip Island: Cut the Island Puzzle",
-    description: "A swipe-to-cut logic puzzle. Wolves and foxes share a little island with lambs, bunnies and chicks. Swipe across the sea to snip the island into pieces, so that no hungry predator is left on the same piece as its prey. Wolves eat lambs and bunnies, foxes eat chicks and bunnies. Cut around rocks, never through an animal, and watch out for animals that wander. 45 levels, from one cut to four. Free in your browser.",
-    short: "Swipe across the sea to cut the island and keep the wolves away from the lambs. 45 levels.",
-    summary: "Swipe across the sea to cut the island and keep the wolves away from the lambs. 45 levels.",
-    genre: [
-      "Puzzle",
-      "Logic"
-    ],
-    keywords: [
-      "cut the island game",
-      "save the animals puzzle",
-      "swipe to cut puzzle",
-      "wolf and sheep puzzle",
-      "logic puzzle",
-      "free browser game",
-      "Oolo Games"
-    ],
-    src: "/snip-island/index.html",
-    howTo: [
-      "Swipe across the island, starting and ending in the water, to cut it into pieces.",
-      "Every wolf and fox must end up on a different piece from the animals it eats.",
-      "Wolves eat lambs and bunnies. Foxes eat chicks and bunnies. They leave everyone else alone.",
-      "You can't cut through an animal or a rock. The cut line turns red if it isn't allowed.",
-      "You only have a few cuts. Solve it in the fewest cuts without a hint for 3 stars."
-    ],
-    faq: [
-      {
-        q: "Is Snip Island free?",
-        a: "Yes. Snip Island is free to play in your browser on oolo.live, with no download and no sign-up."
-      },
-      {
-        q: "How many levels does Snip Island have?",
-        a: "45 levels. They add rocks, foxes and chicks, friendly neighbours and wandering animals, and go up to four cuts."
-      },
-      {
-        q: "Is every level solvable?",
-        a: "Yes. Every island is built from a known set of cuts, and Hint shows the next one as a golden line."
-      },
-      {
-        q: "Does Snip Island save my progress?",
-        a: "Yes. Your stars and unlocked levels are saved in your browser on this device."
-      }
-    ],
-    share: {
-      alt: "Snip Island: cut the island, save the animals",
-      title: "Snip Island",
-      subtitle: "Cut the island to keep the wolves from the lambs. 45 levels.",
-      badge: "Free puzzle game"
     }
   },
   "sprout-splash": {

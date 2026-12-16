@@ -14,11 +14,9 @@ import LoopLinePreview from "@/components/LoopLinePreview";
 import StillBugPreview from "@/components/StillBugPreview";
 import FairSlicePreview from "@/components/FairSlicePreview";
 import CritterCratePreview from "@/components/CritterCratePreview";
-import SnipIslandPreview from "@/components/SnipIslandPreview";
 import PictoSumsPreview from "@/components/PictoSumsPreview";
 import BrickBreachPreview from "@/components/BrickBreachPreview";
 import DoubleTakePreview from "@/components/DoubleTakePreview";
-import CableFixPreview from "@/components/CableFixPreview";
 import SizzleSortPreview from "@/components/SizzleSortPreview";
 import BuzzOffPreview from "@/components/BuzzOffPreview";
 import WaterSortPreview from "@/components/WaterSortPreview";
@@ -75,11 +73,9 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "still-bug": StillBugPreview,
   "fair-slice": FairSlicePreview,
   "critter-crate": CritterCratePreview,
-  "snip-island": SnipIslandPreview,
   "picto-sums": PictoSumsPreview,
   "brick-breach": BrickBreachPreview,
   "double-take": DoubleTakePreview,
-  "cable-fix": CableFixPreview,
   "sizzle-sort": SizzleSortPreview,
   "buzz-off": BuzzOffPreview,
   "water-sort": WaterSortPreview,
