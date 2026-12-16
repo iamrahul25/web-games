@@ -537,6 +537,17 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "moon-market",
+    title: "Moon Market",
+    tagline: "Open stalls. Collect fees. Mind the raccoon.",
+    description:
+      "A fast card game about property at a night bazaar, for you and one to three bots. Open stalls from Moss Tea to Wishing Crystals and be the first with three full lanes. Collect fees, fill your till, sneak and swap single stalls or move a rival's whole lane away overnight, and chase off what they play against you with a loud Shoo! The moon grows every round, and when it is full, the fee of every lane goes up. Bots play on Easy, Medium, Hard, Elite or Adaptive, which follows how you play.",
+    tags: ["Cards", "Strategy"],
+    status: "live",
+    accent: "from-amber-200 via-violet-500 to-indigo-950",
+    levels: 5,
+  },
+  {
     slug: "ludo",
     title: "Ludo",
     tagline: "Roll a six. Run for home.",

@@ -49,6 +49,12 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   - Rules, board, messages and bots (no DOM): `public/deedhaven/engine.js`. Elite bots play the next rounds out before they decide.
     `npm run check:deedhaven` tests the rules and lets the bot levels play each other (pass a number to set the games per match, `0` to
     skip the matches). A colour theme is one line at the top of `style.css` and a name in `LOOKS` in `game.js`.
+- **Moon Market** (`/game/moon-market`): a property card game at a night bazaar, one player against one to three bots on Easy, Medium, Hard,
+  Elite and Adaptive. Collect full lanes of stalls, charge fees, steal, swap and block; the moon raises the fees every fourth round.
+  Standalone page in `public/moon-market/`.
+  - Deck, rules and bots (no DOM): `public/moon-market/engine.js`. Elite bots play the next turns out before they decide, with the cards they
+    can't see dealt at random. `npm run check:moon-market` tests the rules and lets the bot levels play each other (pass a number to set the
+    games per match, `0` to skip the matches). All cards are drawn in `art.js`.
 - **Crater Duel** (`/game/crater-duel`): a tank artillery duel with 20 weapons, wind and diggable ground. Bots on four levels plus an
   Adaptive one, two players on one device, and a practice target. Standalone page in `public/crater-duel/`.
   - Rules, physics, weapons and bots (no DOM): `public/crater-duel/engine.js`. `npm run check:crater-duel` tests them and lets the

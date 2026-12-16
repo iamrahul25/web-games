@@ -161,6 +161,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Who wins when the rounds run out?", a: "The player who is worth most: money, plots and floors together. Floors count for what they cost, and a pawned plot counts for half its price." },
     ],
   },
+  "moon-market": {
+    kind: "property card game for one player against one to three bots",
+    intro: [
+      "Moon Market is a card game about a bazaar that opens only at night. Eight lanes of stalls wait for an owner, from the two steps of Kettle Steps to the four pots of Noodle Bend, and the first player with three full lanes wins. A turn takes seconds: draw two cards, play up to three, pass on. A game takes about ten minutes.",
+      "There is no board and no dice, only a deck of 102 cards and three rivals with sticky paws. Every card can do more than one thing. A Rush Hour can bring in fees from everybody or go into your till as money, a Shared Stall can stand in two lanes, and a Moonlight Flit takes a whole lane that somebody thought was safe.",
+    ],
+    features: [
+      "One to three bots, and two lengths: first to two or first to three full lanes",
+      "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how you play",
+      "102 cards with their own drawings: 23 stalls, shared stalls, wagons, coins and 13 kinds of action",
+      "A moon that grows round by round: when it is full, everybody draws more and lane fees go up",
+      "Night Guards who send thieves home, and a Shoo! that can be answered with another Shoo!",
+      "Drag a card onto a lane or into the till, or tap it to see all that it can do",
+      "Up to three stars on each bot level, and a game that is saved after every card",
+    ],
+    tips: [
+      "Keep small coins in the till. Nobody gives change, so paying two with a five costs you three.",
+      "Lanes of two fill fastest, but everybody wants them. Noodle Bend takes four stalls and pays seven.",
+      "Press a rival to see everything on their side before you choose whom to charge.",
+      "Use shared stalls where they help now. Moving them later is free on your turn.",
+      "When the moon is half full, think ahead: a Rush Hour one round later brings two moons more from everyone.",
+    ],
+    faq: [
+      { q: "What happens if I can't pay a fee?", a: "You pay with what is on your side of the table: coins and cards in the till, then stalls, lights and guards if you have to. You never pay from your hand. If you have nothing on the table, you pay nothing." },
+      { q: "Are full lanes safe?", a: "From Sneak and Odd Swap, yes. Only a Moonlight Flit takes a full lane, and you can stop it with a Shoo! or a Night Guard. You can also lose stalls when you have to pay and your till is too small." },
+      { q: "What does the moon do?", a: "It grows one step each round: new, crescent, half, full. Under the full moon everybody draws one card more and the fee of every lane is two moons higher. Then it starts again." },
+      { q: "How do stars work?", a: "You get one star for winning, one if you took 15 moons or more in fees, and one if every rival is still at least two full lanes short. Each bot level keeps its best result." },
+    ],
+  },
   ludo: {
     kind: "board game for one to four players",
     intro: [

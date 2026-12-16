@@ -64,6 +64,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Keep at least one wind token in hand. It takes you past a tall house, onto a plot you need, or out of the fog, and a double or a stop at the Breakwater brings a new one. When you reach Lantern Square, hang the lanterns where your own floors are, or take them away from a rival's best street. And in an auction, write down what the plot is worth to you, not a little less than its price: you have only one bid.",
     ],
   },
+  "moon-market": {
+    heading: "How to win more games of Moon Market",
+    paragraphs: [
+      "Put money in the till early. You pay fees from your till first, so a few coins there keep your stalls where they are. Small coins are worth keeping, because nobody gives change: if you owe two and have only a five, the five is gone. A spare action card makes good money too when you can't use it.",
+      "Full lanes are safe from Sneak and Odd Swap, so finish a lane rather than start three. Once you have two full lanes, everybody will turn on you: hold a Shoo! in your hand, put a Night Guard in your best lane, and try to keep the last stall you need in your hand until you can open it and win in the same turn. And watch the moon. A Rush Hour under the full moon brings two moons more from every rival.",
+    ],
+  },
   ludo: {
     heading: "How to win more games of Ludo",
     paragraphs: [

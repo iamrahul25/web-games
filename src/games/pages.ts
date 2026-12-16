@@ -507,6 +507,68 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free property trading game"
     }
   },
+  "moon-market": {
+    slug: "moon-market",
+    name: "Moon Market",
+    heading: "Moon Market: the night bazaar property card game",
+    title: "Moon Market: Property Card Game vs Bots Online, Free",
+    description: "Play Moon Market, a free property card game, in your browser. Collect sets of stalls, charge fees, steal, swap and block against 1 to 3 bots on Easy, Medium, Hard, Elite or Adaptive. No download, no sign-up.",
+    short: "Collect full lanes of stalls, charge fees, steal and block. You against 1 to 3 bots.",
+    summary: "Collect full lanes of stalls, charge fees, steal and block. You against 1 to 3 bots.",
+    genre: [
+      "Card",
+      "Strategy"
+    ],
+    keywords: [
+      "moon market",
+      "property card game",
+      "property card game online",
+      "set collection card game",
+      "card game vs computer",
+      "rent and steal card game",
+      "fast card game online",
+      "strategy card game",
+      "free card game no download",
+      "Oolo Games"
+    ],
+    src: "/moon-market/index.html",
+    howTo: [
+      "Choose how many rivals you want, their level and the length of the game, then deal the cards.",
+      "On your turn you draw two cards, or five if your hand is empty, and play up to three.",
+      "Open stalls in their lanes, and put coins or spare action cards into your till. Tap a card to see what it can do, or drag it where it belongs.",
+      "Play Rush Hour and other cards to collect fees. Rivals pay from their till, or with stalls if the till is too small.",
+      "Take stalls with Sneak and Odd Swap, or a whole lane with Moonlight Flit. Keep a Shoo! to chase off what is played against you.",
+      "The first player with three full lanes wins, or with two in a quick game."
+    ],
+    faq: [
+      {
+        q: "Is Moon Market free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up. The moons in it are only play money."
+      },
+      {
+        q: "How many players can play?",
+        a: "You play against one, two or three bots. Because everybody's cards are secret, it is a game for one person on one device."
+      },
+      {
+        q: "What is the difference between the bot levels?",
+        a: "Easy bots play their cards as they come. Medium bots plan a little, and Hard bots weigh every card and pay cleverly. Elite bots play the next turns out in their heads before they choose. No bot looks at your hand, and the deck is the same for everyone."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "The Adaptive bots follow how you play. They remember how strong you are from game to game, and play better or worse as you pull ahead or fall behind, so the game stays open."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every card, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Moon Market: open stalls and collect full lanes at a night bazaar",
+      title: "Moon Market",
+      subtitle: "Open stalls, collect fees, chase off the raccoon.",
+      badge: "Free property card game"
+    }
+  },
   ludo: {
     slug: "ludo",
     name: "Ludo",
