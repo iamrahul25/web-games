@@ -226,7 +226,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
       "Tap Puzzles to choose a picture and the number of pieces. More pieces make it harder and earn more stars.",
       "Drag a piece from the tray into the picture. It clicks and stays when it is in the right place.",
       "Pieces that belong together also join outside the picture. Drag one and the rest come along.",
-      "Edges shows only the border pieces, Picture shows the whole photo, and Guide hides or shows the faded picture under the board. Hide it for a harder puzzle.",
+      "Edges shows only the border pieces, Picture shows the whole photo, and Guide shows or hides a faded picture under the board. It starts hidden; turn it on for an easier puzzle.",
       "Hint lights up a piece and the place where it belongs. Hints are free.",
       "Zoom with two fingers or the mouse wheel, and drag an empty spot to move around.",
       "On a keyboard, choose a piece with the left and right arrow keys, pick it up with Enter, move it with the arrow keys and press Enter to place it."

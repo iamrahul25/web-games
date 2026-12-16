@@ -19,9 +19,10 @@
 
   // ---------- saved progress ----------
   // stars: best stars per picture (1-based). done: best time per "picture-pieces". open: unfinished puzzles.
-  let save = { stars: {}, last: 1, size: 24, sound: true, guide: true, done: {}, open: {} };
+  let save = { stars: {}, last: 1, size: 24, sound: true, faded: false, done: {}, open: {} };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* start fresh */ }
   for (const k of ['stars', 'done', 'open']) if (!save[k] || typeof save[k] !== 'object') save[k] = {};
+  delete save.guide; // the old setting was saved as on for everyone, so `faded` starts again from off
   save.unlocked = PICS.length; // every picture is open from the start
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage is full or off */ } };
 
@@ -888,13 +889,13 @@
     dirty();
   }
   function setGuide(on) {
-    save.guide = on;
+    save.faded = on;
     press('bGuide', on);
     $('guideLabel').textContent = on ? 'Guide on' : 'Guide off';
     guide.classList.toggle('on', on);
   }
   button('bPicture', () => { if (game && !won) setPeek(!peekTo); });
-  button('bGuide', () => { setGuide(!save.guide); store(); word(save.guide ? 'Faded picture on' : 'Faded picture hidden'); });
+  button('bGuide', () => { setGuide(!save.faded); store(); word(save.faded ? 'Faded picture on' : 'Faded picture hidden'); });
   button('bEdges', () => { if (game && !won) setEdges(!edges); });
   button('bSound', () => { save.sound = !save.sound; S.set(save.sound); press('bSound', save.sound); store(); });
   button('bHint', () => {
@@ -988,7 +989,7 @@
 
   S.set(save.sound);
   press('bSound', save.sound);
-  setGuide(save.guide !== false);
+  setGuide(save.faded === true);
   GS.onResize(layout);
   load(save.last, save.size, true);
 })();
