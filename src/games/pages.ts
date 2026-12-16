@@ -695,6 +695,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free 2D shooter"
     }
   },
+  "hill-hopper": {
+    slug: "hill-hopper",
+    name: "Hill Hopper",
+    heading: "Hill Hopper: the hill climb driving game",
+    title: "Hill Hopper: Free Hill Climb Driving Game",
+    description: "Play Hill Hopper free in your browser: a hill climb driving game with springy car physics, four scenes, four vehicles, upgrades and suspension tuning. Works on phones. No download, no sign-up.",
+    short: "Balance gas and brake over steep hills, flip for coins and reach the next fuel can.",
+    summary: "Balance gas and brake over steep hills, flip for coins and reach the next fuel can.",
+    genre: [
+      "Racing",
+      "Driving",
+      "Arcade"
+    ],
+    keywords: [
+      "hill hopper",
+      "hill climb game",
+      "hill climb driving game",
+      "games like hill climb racing",
+      "physics driving game",
+      "monster truck hill game",
+      "uphill bike game",
+      "car upgrade game",
+      "free browser racing game",
+      "Oolo Games"
+    ],
+    src: "/hill-hopper/index.html",
+    howTo: [
+      "Press the right pedal, the right arrow or D for gas. Press the left pedal, the left arrow or A to brake and reverse.",
+      "Keep the car balanced. If the driver's head touches the ground, the run is over.",
+      "In the air, gas lifts the nose and the brake drops it. Land on both wheels.",
+      "Pick up fuel cans before the tank is empty.",
+      "Collect coins, and earn more with flips, wheelies, long jumps and every 250 metres.",
+      "Spend coins in the garage on upgrades and vehicles, and open new scenes from the title screen."
+    ],
+    faq: [
+      {
+        q: "Is Hill Hopper free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. There is a pedal under each thumb, and it works with the phone upright or sideways."
+      },
+      {
+        q: "How do I unlock the other scenes and vehicles?",
+        a: "With the coins you earn while driving. Scenes cost from 3,000 to 15,000 coins and vehicles from 4,000 to 20,000."
+      },
+      {
+        q: "Does it have levels?",
+        a: "No. Every run is endless and gets harder as you go. Your furthest distance in each scene is what counts."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Coins, vehicles, upgrades and best distances are kept in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Hill Hopper, a hill climb driving game with a dog in a jeep",
+      title: "Hill Hopper",
+      subtitle: "Two pedals. One tank. How far can you go?",
+      badge: "Free driving game"
+    }
+  },
   ninefold: {
     slug: "ninefold",
     name: "Ninefold",

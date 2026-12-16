@@ -592,6 +592,16 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "hill-hopper",
+    title: "Hill Hopper",
+    tagline: "Two pedals. One tank. How far can you go?",
+    description:
+      "A hill climb driving game with real bounce. Balance gas and brake over dunes, ice and moon craters, tilt in the air to land on your wheels, and reach the next fuel can before the tank runs dry. Earn coins for flips, wheelies and distance. Unlock four scenes and four vehicles, upgrade engine, suspension, tyres and tank, and set the springs the way you like them.",
+    tags: ["Racing", "Physics", "Arcade", "Skill"],
+    status: "live",
+    accent: "from-sky-300 via-lime-400 to-orange-600",
+  },
+  {
     slug: "ninefold",
     title: "Ninefold",
     tagline: "Sudoku, one calm world at a time.",

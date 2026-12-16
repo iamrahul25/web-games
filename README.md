@@ -69,6 +69,15 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
     `npm run check:kettle-corps` checks the arena and lets the bot levels play each other.
   - Sprites and tiles are character grids in `art.js`. On a phone held upright the whole stage is turned a quarter (`resize` in `game.js`),
     so the game is always landscape; pointer positions go through `loc()`.
+- **Hill Hopper** (`/game/hill-hopper`): a hill climb driving game, endless runs scored by distance, with four scenes, four vehicles and a
+  garage. Standalone page in `public/hill-hopper/`.
+  - Track, car physics, scoring and prices (no DOM): `engine.js`. A scene is a row in `SCENES` plus its look in `LOOKS` (`scene.js` for
+    Clover Valley and the shared brushes, `worlds.js` for the others). A vehicle is a row in `VEHICLES` plus its painters in `ART`
+    (`car.js` for the jeep and the driver, `rides.js` for the others). `tune` applies upgrades and the suspension set-up.
+  - `menu.js` is the garage and the scene list, `game.js` the loop, camera, HUD and save. `npm run check:hill-hopper` tests the physics
+    of every scene with every vehicle.
+  - `/hill-hopper/index.html?debug` adds `window.__hill`, whose `run(seconds)` lets an autopilot drive.
+  - `?rich` plays on a separate save with a full purse, to try everything.
 - **Ninefold** (`/game/ninefold`): Sudoku, 60 puzzles in six worlds. Standalone page in `public/ninefold/`.
   - Solver and grading (no DOM): `public/ninefold/engine.js`. `npm run check:ninefold` checks that every puzzle in `levels.js`
     has exactly one solution.

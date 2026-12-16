@@ -248,6 +248,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What are ranks?", a: "Every match earns steam, more for stronger rivals and for winning. Steam raises your rank from Teaspoon to Grand Samovar. Ranks are only for show and give no advantage." },
     ],
   },
+  "hill-hopper": {
+    kind: "physics-based hill climb driving game",
+    intro: [
+      "Hill Hopper is a side-view driving game about balance. Biscuit, a dog in a leather cap, sits at the wheel, and you have two pedals: gas and brake. The car leans, squats and bounces on its springs, so every hill asks how much speed is enough and how much will tip you over. A run ends when the tank is empty or Biscuit's head touches the ground.",
+      "You start with a jeep in Clover Valley. Coins from the road, from stunts and from every 250 metres open three more scenes and three more vehicles, and pay for upgrades. Each place drives differently: sand is a little loose in Copper Canyon, the wheels spin on the ice of Frostbite Pass, and on the moon a jump can last three seconds.",
+    ],
+    features: [
+      "Four scenes: Clover Valley, Copper Canyon, Frostbite Pass and the low-gravity Quiet Crater",
+      "Four vehicles that handle differently: a jeep, a dirt bike, a monster truck and a racer",
+      "Engine, suspension, tyre and fuel tank upgrades, eight levels each",
+      "Free suspension set-up: ride height and spring stiffness, shown live on the parked car",
+      "Coins for flips, wheelies, long jumps and distance, and gems for new paint",
+      "A photo of how each run ended",
+      "Two pedals on phones, arrow keys or A and D on a computer",
+    ],
+    tips: [
+      "Let go of the gas when the nose rises, before the car tips.",
+      "In the air, gas lifts the nose and the brake drops it.",
+      "Stuck on a steep hill? Roll back and take a run-up.",
+      "On ice, press the gas in short bursts so the wheels can grip.",
+      "Softer springs soak up landings, stiffer ones keep you steady at speed.",
+    ],
+    faq: [
+      { q: "How do I earn coins faster?", a: "Drive further, because coins are worth more the further you get and in the later scenes. A backflip or front flip pays 250, and long jumps, wheelies and every 250 metres pay a bonus too." },
+      { q: "Are the hills the same in every run?", a: "Yes. Each scene has its own fixed road, so you can learn where the steep parts and the fuel cans are." },
+      { q: "What do the suspension settings change?", a: "Ride height lifts or lowers the body over its wheels, and stiffness changes how far the springs give. Both are free and you can change them between runs." },
+      { q: "Which vehicle is best?", a: "There is no single answer. The truck climbs almost anything but turns slowly in the air, the bike flips easily, and the racer is the fastest but low over the crests." },
+    ],
+  },
   ninefold: {
     kind: "Sudoku puzzle game",
     intro: [

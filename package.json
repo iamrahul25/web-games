@@ -41,6 +41,7 @@
     "check:deedhaven": "node scripts/check-deedhaven.mjs",
     "check:moon-market": "node scripts/check-moon-market.mjs",
     "check:kettle-corps": "node scripts/check-kettle-corps.mjs",
+    "check:hill-hopper": "node scripts/check-hill-hopper.mjs",
     "check:ludo": "node scripts/check-ludo.mjs",
     "check:crater-duel": "node scripts/check-crater-duel.mjs",
     "check:dots-and-boxes": "node scripts/check-dots-and-boxes.mjs",

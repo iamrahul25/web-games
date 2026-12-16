@@ -85,6 +85,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Fight at the distance your weapon likes. A Pepper Mill is deadly at arm's length and useless across the yard, and a Long Needle is the other way round, so carry one for near and one for far and swap before you turn the corner. When somebody fires a rocket at you, don't run in a straight line. Dash sideways, or face it and swing the skillet: a shot you bat back counts as yours.",
     ],
   },
+  "hill-hopper": {
+    heading: "How to drive further in Hill Hopper",
+    paragraphs: [
+      "Holding the gas all the way ends most runs early. Pulling hard lifts the front wheels, and on a steep slope that is enough to tip you over backwards. Let go for a moment when the nose starts to climb away from the hill, then press again once the front wheels are down. If you lose speed halfway up, don't fight it: roll back with the brake and take a longer run-up.",
+      "In the air the pedals steer. Gas lifts the nose and the brake drops it, so use short taps to match the slope you are about to land on. Both wheels touching down together keeps your speed, while landing on the nose throws it away. With your first coins, buy engine and fuel tank levels for the jeep you have. A vehicle that reaches two more fuel cans each run soon pays for the next scene.",
+    ],
+  },
   ninefold: {
     heading: "How to get better at Sudoku, world by world",
     paragraphs: [

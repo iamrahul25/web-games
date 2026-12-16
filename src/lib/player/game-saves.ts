@@ -64,6 +64,8 @@ export function readEndlessBest(slug: string): number {
   if (slug === "sunpane") return n(saved.best);
   if (slug === "last-card") return n(saved.best);
   if (slug === "skyfin") return n(saved.best);
+  // the furthest in any scene; the first version had one scene and kept a number
+  if (slug === "hill-hopper") return saved.best && typeof saved.best === "object" ? Math.max(0, ...Object.values(saved.best).map(n)) : n(saved.best);
   return 0;
 }
 

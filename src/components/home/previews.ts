@@ -51,6 +51,7 @@ import MoonMarketPreview from "@/components/MoonMarketPreview";
 import LudoPreview from "@/components/LudoPreview";
 import CraterDuelPreview from "@/components/CraterDuelPreview";
 import KettleCorpsPreview from "@/components/KettleCorpsPreview";
+import HillHopperPreview from "@/components/HillHopperPreview";
 import DotsAndBoxesPreview from "@/components/DotsAndBoxesPreview";
 import NinefoldPreview from "@/components/NinefoldPreview";
 import HangmanPreview from "@/components/HangmanPreview";
@@ -111,6 +112,7 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   ludo: LudoPreview,
   "crater-duel": CraterDuelPreview,
   "kettle-corps": KettleCorpsPreview,
+  "hill-hopper": HillHopperPreview,
   "dots-and-boxes": DotsAndBoxesPreview,
   ninefold: NinefoldPreview,
   hangman: HangmanPreview,
