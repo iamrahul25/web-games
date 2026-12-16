@@ -176,8 +176,18 @@ body { overflow: hidden; }
 .picker button:nth-child(4) { border-bottom-right-radius: 100%; transform-origin: 0 0; animation-delay: 0.08s; }
 .picker button:hover, .picker button:focus-visible { scale: 1.06; filter: brightness(1.12); outline: none; z-index: 1; }
 .picker button:focus-visible { box-shadow: inset 0 0 0 4px #fff, 0 8px 24px rgba(8, 4, 24, 0.5); }
-.picker svg { width: 46%; height: 46%; overflow: visible; }
+.picker button > svg { width: 46%; height: 46%; overflow: visible; }
 .picker small { position: absolute; inset: 0; display: grid; place-items: center; font: 700 22px/1 var(--g-display); color: var(--k); }
+/* choosing a player: the faces stand where they sit */
+.picker.who p { top: var(--cy); translate: 0 -50%; padding: 0 22%; font-size: 22px; line-height: 1.25; text-wrap: balance; }
+.picker.who p small { position: static; display: block; margin-top: 6px; color: #fff; opacity: 0.8; font: 500 14px/1.3 var(--g-font); }
+.picker.who div { position: static; display: block; translate: none; }
+.picker.who button { position: absolute; width: var(--av); height: var(--av); margin: calc(var(--av) / -2) 0 0 calc(var(--av) / -2); border-radius: 50%; transform-origin: 50% 50%; background: none; box-shadow: 0 0 0 4px #fff, 0 0 26px 6px rgba(255, 255, 255, 0.5); }
+.picker.who button::after { content: ""; position: absolute; inset: -10px -10px -26px; }
+.picker.who button:hover, .picker.who button:focus-visible { scale: 1.14; box-shadow: 0 0 0 5px #ffcf3a, 0 0 30px 10px rgba(255, 176, 30, 0.75); }
+.picker.who button > svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; }
+.picker.who .cnt { position: absolute; left: calc(var(--av) * 0.76); top: calc(var(--av) * -0.06); }
+.picker.who .nm { position: absolute; left: 50%; top: calc(var(--av) + 9px); color: #fff; }
 @keyframes petal { from { transform: scale(0) rotate(-50deg); opacity: 0; } }
 
 /* ---------- popups ---------- */
@@ -223,6 +233,7 @@ body { overflow: hidden; }
 
 @media (max-height: 620px) {
   .setup .fan, .champ { display: none; }
+  .opt { min-height: 46px; margin-top: 8px; }
   .table li { min-height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {

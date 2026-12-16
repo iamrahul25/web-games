@@ -32,15 +32,18 @@
     return list;
   }
 
-  /** A new round, dealt and with a number card turned up. */
-  function fresh({ players = 5, stack = true, first = -1 } = {}, rnd = Math.random) {
+  /**
+   * A new round, dealt and with a number card turned up. swap: whoever plays a 7 swaps hands with a player they
+   * choose. rotate: a 0 passes every hand on to the next player, the way play is going.
+   */
+  function fresh({ players = 5, stack = true, swap = false, rotate = false, first = -1 } = {}, rnd = Math.random) {
     const deck = shuffle(CARDS.map((_, i) => i), rnd);
     const hands = Array.from({ length: players }, () => deck.splice(-HAND));
     let k = deck.length - 1;
     while (CARDS[deck[k]].v.length > 1) k--; // the first card is always a number
     const up = deck.splice(k, 1)[0];
     return {
-      hands, deck, pile: [up], colour: CARDS[up].c, dir: 1, stack,
+      hands, deck, pile: [up], colour: CARDS[up].c, dir: 1, stack, swap, rotate,
       turn: first >= 0 ? first : Math.floor(rnd() * players),
       owed: 0, // cards waiting for whoever can't add to the stack
       drawn: -1, // the card just drawn by the player whose turn it is
@@ -84,24 +87,43 @@
     return { seat, cards, shuffled };
   }
 
+  // ---------- hands that change places ----------
+  // The last card in a hand wins, whatever its number, so it never trades hands.
+  const swaps = (g, id) => !!g.swap && CARDS[id].v === '7' && g.hands[g.turn].length > 1;
+  const rotates = (g, id) => !!g.rotate && CARDS[id].v === '0' && g.hands[g.turn].length > 1;
+  /** Hands go from one seat to another: [{ from, to }]. What everyone knows about a hand goes with it. */
+  function trade(g, moves) {
+    const hands = g.hands.slice(), lacks = g.lacks.slice();
+    for (const { from, to } of moves) {
+      g.hands[to] = hands[from];
+      g.lacks[to] = lacks[from];
+      // everyone saw a single card change hands, so there is nothing to call
+      g.called[to] = hands[from].length === 1;
+    }
+    return moves;
+  }
+
   function pass(g) {
     g.drawn = -1;
     g.turn = next(g);
   }
 
   /**
-   * Plays a card for the player whose turn it is. `colour` is the colour chosen for a wild card.
-   * Returns what happened: { seat, id, colour, skipped, turned, take, owed, won }, or null if it isn't allowed.
+   * Plays a card for the player whose turn it is. `colour` is the colour chosen for a wild card,
+   * `other` the seat chosen to swap hands with. Returns what happened: { seat, id, colour, skipped, turned, take, owed,
+   * won, moves }, or null if it isn't allowed. `moves` lists the hands that changed places, see trade().
    */
-  function play(g, id, colour, rnd = Math.random) {
+  function play(g, id, colour, rnd = Math.random, other = -1) {
     const seat = g.turn, hand = g.hands[seat], card = CARDS[id];
     if (g.over >= 0 || !hand.includes(id) || !fits(g, id)) return null;
     if (card.c === WILD && !(colour >= 0 && colour < 4)) return null;
+    const swap = swaps(g, id), rotate = rotates(g, id);
+    if (swap && (other === seat || !g.hands[other])) return null;
     hand.splice(hand.indexOf(id), 1);
     g.pile.push(id);
     g.colour = card.c === WILD ? colour : card.c;
     g.drawn = -1;
-    const e = { seat, id, colour: g.colour, skipped: -1, turned: false, take: null, owed: 0, won: !hand.length };
+    const e = { seat, id, colour: g.colour, skipped: -1, turned: false, take: null, owed: 0, won: !hand.length, moves: null };
     if (e.won) g.over = seat;
 
     if (card.v === 'turn') { g.dir = -g.dir; e.turned = true; }
@@ -116,6 +138,8 @@
       }
     }
     if (card.v === 'skip') e.skipped = victim;
+    if (swap) e.moves = trade(g, [{ from: seat, to: other }, { from: other, to: seat }]);
+    if (rotate) e.moves = trade(g, g.hands.map((_, s) => ({ from: s, to: next(g, s) })));
     g.turn = next(g, seat, e.skipped >= 0 ? 2 : 1);
     return e;
   }
@@ -171,13 +195,27 @@
     }
     return best;
   }
+  /** Who a bot swaps hands with: whoever holds the fewest cards. An easy bot often just picks someone. */
+  function pickSeat(g, seat, level, rnd) {
+    const others = g.hands.map((_, s) => s).filter((s) => s !== seat);
+    if (level === 'easy' && rnd() < 0.5) return others[Math.floor(rnd() * others.length)];
+    const score = (s) => g.hands[s].length + rnd() * 0.5;
+    return others.map((s) => [score(s), s]).sort((a, b) => a[0] - b[0])[0][1];
+  }
+  /** How many cards fewer a bot would hold after the hands change places; below 0 it would hold more. */
+  function gain(g, seat, id) {
+    const left = g.hands[seat].length - 1;
+    if (swaps(g, id)) return left - Math.min(...g.hands.filter((_, s) => s !== seat).map((h) => h.length));
+    if (rotates(g, id)) return left - g.hands[next(g, seat, -1)].length;
+    return 0;
+  }
   function worth(g, seat, id, level, rnd) {
     const card = CARDS[id], hand = g.hands[seat];
     if (level === 'easy') return rnd();
     const nxt = next(g), close = g.hands[nxt].length <= 2, rush = Math.min(...g.hands.map((h, i) => (i === seat ? 99 : h.length))) <= 2;
     const same = hand.filter((x) => x !== id && CARDS[x].c === card.c).length;
     const alike = hand.filter((x) => x !== id && CARDS[x].v === card.v && CARDS[x].c < 4).length;
-    let v = rnd() * 0.4;
+    let v = rnd() * 0.4 + gain(g, seat, id) * 1.5;
     if (card.c === WILD) {
       // a wild card always fits, so it is worth keeping for the end
       v -= card.v === 'plus4' ? 3 : 4;
@@ -202,7 +240,7 @@
     }
     return v;
   }
-  /** What a bot does on its turn: { act: 'play', id, colour }, { act: 'draw' } or { act: 'keep' }. */
+  /** What a bot does on its turn: { act: 'play', id, colour }, { act: 'draw' } or { act: 'keep' }. `other` is who to swap with. */
   function think(g, level, rnd = Math.random) {
     const seat = g.turn, can = options(g);
     if (!can.length) return { act: g.drawn >= 0 ? 'keep' : 'draw' };
@@ -211,11 +249,13 @@
       const v = worth(g, seat, x, level, rnd);
       if (v > high) { high = v; id = x; }
     }
+    // rather one more card than giving a hand away that is nearly empty
+    if (level !== 'easy' && gain(g, seat, id) <= -3 && g.deck.length) return { act: g.drawn >= 0 ? 'keep' : 'draw' };
     const colour = CARDS[id].c === WILD ? pickColour(g, seat, level, rnd) : CARDS[id].c;
-    return { act: 'play', id, colour };
+    return { act: 'play', id, colour, other: swaps(g, id) ? pickSeat(g, seat, level, rnd) : -1 };
   }
 
-  const api = { COLOURS, WILD, HAND, CARDS, LEVELS, TIMES, FORGETS, NOTICES, fresh, top, next, fits, options, play, draw, keep, call, exposed, caught, points, think };
+  const api = { COLOURS, WILD, HAND, CARDS, LEVELS, TIMES, FORGETS, NOTICES, fresh, top, next, fits, options, swaps, rotates, play, draw, keep, call, exposed, caught, points, think };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LastCardEngine = api;
 })(this);

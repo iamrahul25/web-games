@@ -52,6 +52,7 @@ export const GAME_SEO: Record<string, GameSeo> = {
       "Easy, Normal and Hard bots, which see only what a player at the table would see",
       "Skip, Reverse, +2, Wild and Wild +4 cards in a full deck of 108",
       "Stacking for +2 and +4 cards, which you can switch off",
+      "Two optional hand swap rules: a 7 swaps your hand with a player you choose, and a 0 passes every hand round the table",
       "A last card call, with a penalty for anyone caught forgetting it, bots included",
       "A Fast button that halves the waiting",
       "Touch, mouse and keyboard controls",
@@ -67,6 +68,7 @@ export const GAME_SEO: Record<string, GameSeo> = {
     faq: [
       { q: "Is Last Card the same as UNO?", a: "It belongs to the same family of games as UNO and Crazy Eights and plays much the same way. Last Card has its own cards and look, and it is not made by or connected with the makers of UNO." },
       { q: "How does stacking work?", a: "When someone plays a +2, you may answer with your own +2 or a +4, and the next player faces the total. On a +4 only another +4 works. Whoever cannot add to it takes all the cards and misses their turn. You can switch stacking off when you start a new game." },
+      { q: "Can I play with the 7-0 rule?", a: "Yes. Both halves are switches in the New game window, and both start switched off. With 7 swaps hands on, whoever plays a 7 must swap all their cards with a player they choose. With 0 rotates hands on, a 0 passes every hand to the next player in the direction of play. If a 7 or a 0 is your last card, you simply win." },
       { q: "What happens when the deck runs out?", a: "The pile is shuffled and becomes the new deck. Only its top card stays." },
     ],
   },

@@ -11,7 +11,7 @@
   const plural = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
   // ---------- saved progress ----------
-  let save = { players: 5, level: 'normal', stack: true, fast: false, sound: true, wins: 0, best: 0, played: 0, round: null };
+  let save = { players: 5, level: 'normal', stack: true, swap: false, rotate: false, fast: false, sound: true, wins: 0, best: 0, played: 0, round: null };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* start fresh */ }
   if (save.players !== 4) save.players = 5;
   if (!E.LEVELS.includes(save.level)) save.level = 'normal';
@@ -46,16 +46,20 @@
   const at = (x, y, r = 0, s = 1) => `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(3)})`;
   for (let i = 0; i < 3; i++) deckEl.insertBefore(card(-1), $('deckLabel'));
 
-  /** A card flies over the table. from and to: { x, y, r, s }. up: turns face up on the way, down: stays face down. */
-  function fly({ id, from, to, ms = 420, up = false, down = false, lift = 0.16 }) {
+  /** A card flies over the table. from and to: { x, y, r, s }. up: turns face up on the way, down: stays face down.
+   *  round: 1 or -1 flies around the middle of the table, clockwise or back. */
+  function fly({ id, from, to, ms = 420, up = false, down = false, lift = 0.16, round = 0 }) {
     const el = card(id), inner = el.firstElementChild;
     flyEl.append(el);
     const high = Math.hypot(to.x - from.x, to.y - from.y) * lift, N = 14;
     const path = [];
+    const polar = (p) => [Math.atan2(p.y - L.cy, p.x - L.cx), Math.hypot(p.x - L.cx, p.y - L.cy)];
+    const [a0, r0] = polar(from), [a1, r1] = polar(to), way = round * ((((a1 - a0) * round) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2));
     for (let i = 0; i <= N; i++) {
       const t = i / N, e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const hop = Math.sin(Math.PI * e), mix = (a, b) => a + (b - a) * e;
-      path.push({ transform: at(mix(from.x, to.x), mix(from.y, to.y) - hop * high, mix(from.r || 0, to.r || 0), mix(from.s || 1, to.s || 1) * (1 + hop * 0.16)) });
+      const far = mix(r0, r1), x = round ? L.cx + Math.cos(a0 + way * e) * far : mix(from.x, to.x), y = round ? L.cy + Math.sin(a0 + way * e) * far : mix(from.y, to.y) - hop * high;
+      path.push({ transform: at(x, y, mix(from.r || 0, to.r || 0), mix(from.s || 1, to.s || 1) * (1 + hop * 0.16)) });
     }
     const time = still ? 120 : ms * (save.fast ? 0.7 : 1);
     if (down) inner.style.transform = 'rotateY(180deg)';
@@ -121,6 +125,7 @@
     $('acts').style.transform = `translateY(${(L.handTop - (low ? 36 : 46)).toFixed(1)}px)`;
     [...seatsEl.children].forEach((el, i) => { el.style.transform = at(L.seats[i + 1].x, L.seats[i + 1].y); });
     if (g) aim();
+    seatPicks();
     layHand();
   }
 
@@ -385,7 +390,56 @@
     await Promise.all([0, 1, 2, 3, 4].map(async (i) => { await wait(i * 50); await fly({ id: E.top(g), from: L.pile, to: { ...L.deck, r: -2 }, down: true, ms: 260, lift: 0.3 }); }));
   }
 
-  async function playCard(id, colour, grabbed) {
+  /** Whole hands change places: the packs fly face down, and the one that reaches you opens up in your hand. */
+  async function trade(seat, moves) {
+    const turn = moves.length > 2 ? g.dir : 0, old = [];
+    const name = (s) => (s ? nameOf(s) : 'you');
+    const seatOf = (s, r = 0) => (s ? { ...L.seats[s], r, s: 0.42 } : { x: L.W / 2, y: L.handTop + L.ch * 0.6, r, s: 0.8 });
+    const text = turn ? 'Every hand moves on to the next player.' : `${nameOf(seat)} ${seat ? 'swaps' : 'swap'} hands with ${name(moves[0].to)}.`;
+    GS.head({ title: turn ? 'Hands rotate!' : 'Hands swap!', tip: text });
+    say(text);
+    S.play('swap');
+    if (turn && !still) $('ring').animate({ rotate: ['0deg', `${turn * 360}deg`], scale: [1, 1.35, 1], opacity: [1, 2, 1] }, { duration: 1100 * pace(), easing: 'ease-in-out' });
+    for (const { from } of moves) {
+      old[from] = from ? counts[from] : shown.length;
+      if (from) setCount(from, 0);
+    }
+    const mine = moves.find((m) => m.to === 0);
+    if (mine) {
+      grab = null;
+      selected = -1;
+      shown = [];
+      cards.clear();
+      handEl.innerHTML = '';
+      g.hands[0].forEach((id) => addCard(id, true));
+      regrid();
+    }
+    const round = turn || 0, ms = turn ? 900 : 700;
+    await Promise.all(moves.map(async ({ from, to }) => {
+      if (!to) {
+        const list = shown.slice(), gap = Math.min(60, 420 / list.length) * pace();
+        await Promise.all(list.map(async (id, i) => {
+          await wait(i * gap);
+          await fly({ id, from: seatOf(from, (i % 5) * 5 - 10), to: { ...slot(shown.indexOf(id)), s: L.cw / L.pw }, up: true, ms, round });
+          cards.get(id)?.classList.remove('wait');
+        }));
+        return;
+      }
+      const n = Math.min(old[from], 6);
+      await Promise.all(Array.from({ length: n }, async (_, i) => {
+        const tilt = (i - (n - 1) / 2) * 9;
+        await wait(i * 45 * pace());
+        await fly({ id: -1, from: seatOf(from, tilt), to: seatOf(to, tilt), ms, round });
+      }));
+      setCount(to, g.hands[to].length);
+      if (!turn) mood(to, g.hands[to].length < old[to] ? 'glad' : 'hurt', 2000);
+    }));
+    S.play('slap');
+    for (const { to } of moves) if (g.hands[to].length === 1) bubble(to, 'Last card!', true);
+    await wait(450 * pace());
+  }
+
+  async function playCard(id, colour, grabbed, other) {
     const seat = g.turn, k = E.CARDS[id];
     let from;
     if (seat) {
@@ -396,7 +450,7 @@
       from = grabbed || { x: p.x, y: p.y - L.ch * 0.24, r: p.r, s: L.cw / L.pw };
       dropCard(id);
     }
-    const e = E.play(g, id, colour);
+    const e = E.play(g, id, colour, Math.random, other);
     keep();
     hush();
     S.play('flick');
@@ -435,7 +489,8 @@
         await give(e.take.seat, e.take.cards);
       } else await wait(360 * pace());
     }
-    if (E.exposed(g, seat)) await lastCard(seat);
+    if (e.moves) await trade(seat, e.moves);
+    else if (E.exposed(g, seat)) await lastCard(seat);
     else if (!seat && !e.won && g.hands[0].length === 1) { bubble(0, 'Last card!', true); S.play('call'); }
   }
   function skipped(s) {
@@ -560,7 +615,7 @@
     $('bCall').hidden = !(g.hands[0].length === 2 && can.length && !g.called[0]);
     GS.head({ tip: held ? 'It fits! Play it or keep it.' : g.owed ? `Add a draw card, or take ${g.owed}.` : can.length ? `Match ${matching()}.` : `You have no ${matching()}. Draw a card.` });
     const a = await hold((done) => { asked = done; });
-    if (a.act === 'play') return playCard(a.id, a.colour, a.from);
+    if (a.act === 'play') return playCard(a.id, a.colour, a.from, a.other);
     if (a.act === 'draw') return drawCards();
     hush();
     E.keep(g);
@@ -570,12 +625,12 @@
     await wait((held ? 350 : 620 + Math.random() * 620) * pace());
     await calm();
     const m = E.think(g, g.level);
-    if (m.act === 'play') return playCard(m.id, m.colour);
+    if (m.act === 'play') return playCard(m.id, m.colour, undefined, m.other);
     if (m.act === 'draw') return drawCards();
     E.keep(g);
   }
 
-  /** You want to play this card. Returns false when it can't be played, or you changed your mind about the colour. */
+  /** You want to play this card. Returns false when it can't be played, or you changed your mind about the colour or the player. */
   async function choose(id, from) {
     if (!asked) return false;
     if (!can.includes(id)) {
@@ -593,16 +648,40 @@
       colour = shown.length === 1 ? g.colour : await pickColour();
       if (colour < 0 || !asked) return false;
     }
-    answer({ act: 'play', id, colour, from });
+    let other = -1;
+    if (E.swaps(g, id)) {
+      other = await pickSeat();
+      if (other < 1 || !asked) return false;
+    }
+    answer({ act: 'play', id, colour, from, other });
     return true;
   }
 
-  // ---------- choosing a colour ----------
+  // ---------- choosing a colour or a player ----------
   const picker = $('picker');
   let picked = null;
   function pickColour() {
     const n = [0, 1, 2, 3].map((c) => g.hands[0].filter((x) => E.CARDS[x].c === c).length);
     picker.innerHTML = `<p>Pick a colour</p><div>${[0, 1, 2, 3].map((c) => `<button type="button" data-c="${c}" style="--c:${A.PAINT[c][1]};--k:${A.PAINT[c][3]}" aria-label="${A.NAMES[c]}, you have ${n[c]}"><svg viewBox="-10 -10 20 20"><path d="${A.SUITS[c]}" fill="#fff"/></svg><small>${n[c] || ''}</small></button>`).join('')}</div>`;
+    picker.setAttribute('aria-label', 'Choose a colour');
+    return pickOne(false);
+  }
+  /** Who to swap hands with: a seat, or -1 if you changed your mind. */
+  function pickSeat() {
+    picker.innerHTML = `<p>Swap hands with?<small>You give ${plural(shown.length - 1, 'card')}</small></p><div>${BOTS.slice(0, players() - 1).map(([name, who], i) => {
+      const n = g.hands[i + 1].length;
+      return `<button type="button" data-c="${i + 1}" aria-label="${name}, ${plural(n, 'card')}">${A.avatar(who)}<b class="cnt">${n}</b><span class="nm">${name}</span></button>`;
+    }).join('')}</div>`;
+    picker.setAttribute('aria-label', 'Choose who to swap hands with');
+    return pickOne(true);
+  }
+  function seatPicks() {
+    if (!picker.classList.contains('who')) return;
+    [...picker.querySelectorAll('button')].forEach((b, i) => { if (L.seats[i + 1]) { b.style.left = L.seats[i + 1].x + 'px'; b.style.top = L.seats[i + 1].y + 'px'; } });
+  }
+  function pickOne(who) {
+    picker.classList.toggle('who', who);
+    seatPicks();
     picker.hidden = false;
     S.play('lift');
     return hold((done) => { picked = (c) => { picker.hidden = true; picked = null; done(c); }; });
@@ -675,11 +754,12 @@
     const k = e.key.toLowerCase();
     if (!picker.hidden) {
       if (k === 'escape') picked(-1);
-      else if (k >= '1' && k <= '4') picked(+k - 1);
+      else if (k >= '1' && k <= '4') { const b = picker.querySelectorAll('button')[k - 1]; if (b) picked(+b.dataset.c); }
       else if (k.startsWith('arrow')) {
         e.preventDefault();
         const all = [...picker.querySelectorAll('button')], i = all.indexOf(document.activeElement);
-        all[i < 0 ? 0 : k === 'arrowleft' || k === 'arrowright' ? i ^ 1 : i ^ 2].focus();
+        if (picker.classList.contains('who')) all[(Math.max(i, k === 'arrowleft' || k === 'arrowup' ? 0 : -1) + (k === 'arrowleft' || k === 'arrowup' ? -1 : 1) + all.length) % all.length].focus();
+        else all[i < 0 ? 0 : k === 'arrowleft' || k === 'arrowright' ? i ^ 1 : i ^ 2].focus();
       }
       return;
     }
@@ -734,7 +814,7 @@
     await finish();
   }
   async function start() {
-    g = Object.assign(E.fresh({ players: save.players, stack: save.stack }), { level: save.level });
+    g = Object.assign(E.fresh({ players: save.players, stack: save.stack, swap: save.swap, rotate: save.rotate }), { level: save.level });
     keep();
     reset();
     tint(g.colour, true);
@@ -833,7 +913,7 @@
   const only = (id) => { for (const s of sheets) if (s !== id) $(s).hidden = true; };
   const table = {};
   function setup() {
-    Object.assign(table, { players: save.players, level: save.level, stack: save.stack });
+    Object.assign(table, { players: save.players, level: save.level, stack: save.stack, swap: save.swap, rotate: save.rotate });
     drawSetup();
     $('newTitle').textContent = save.played || going() ? 'New game' : 'Last Card';
     $('newNote').textContent = going() ? 'This starts over. The round you are in is lost.' : 'Match the colour or the number. First to empty their hand wins.';
@@ -848,14 +928,15 @@
     only('newSheet');
     show('newSheet', true);
   }
+  const SWITCHES = [['oStack', 'stack'], ['oSwap', 'swap'], ['oRotate', 'rotate']];
   function drawSetup() {
     for (const b of document.querySelectorAll('.seg button')) b.setAttribute('aria-pressed', String(table[b.parentNode.dataset.opt]) === b.dataset.v);
-    $('oStack').setAttribute('aria-checked', table.stack);
+    for (const [id, k] of SWITCHES) $(id).setAttribute('aria-checked', !!table[k]);
   }
   for (const b of document.querySelectorAll('.seg button')) {
     b.onclick = () => { const k = b.parentNode.dataset.opt; table[k] = k === 'players' ? +b.dataset.v : b.dataset.v; drawSetup(); S.play('lift'); };
   }
-  $('oStack').onclick = () => { table.stack = !table.stack; drawSetup(); S.play('lift'); };
+  for (const [id, k] of SWITCHES) $(id).onclick = () => { table[k] = !table[k]; drawSetup(); S.play('lift'); };
   const deal = () => { only(''); document.activeElement?.blur(); start(); };
   $('bDeal').onclick = () => { Object.assign(save, table); deal(); };
   $('bBack').onclick = () => show('newSheet', false);
@@ -876,6 +957,8 @@
     [pick(1, 'plus2'), '<b>Draw two.</b> The next player takes two and misses a turn. With stacking on, they can add their own and pass it on.'],
     [pick(E.WILD, 'wild'), '<b>Wild.</b> Fits on anything. You choose the colour.'],
     [pick(E.WILD, 'plus4'), '<b>Wild +4.</b> Choose the colour, and the next player takes four.'],
+    [pick(1, '7'), '<b>7 swaps hands.</b> If you switch this on for a new game, whoever plays a 7 must swap all their cards with a player they choose.'],
+    [pick(2, '0'), '<b>0 rotates hands.</b> If you switch this on, a 0 passes every hand on to the next player, the way the arrows are turning. Going out on a 7 or a 0 simply wins.'],
     [-1, '<b>Last card!</b> Call it when you play down to one card. If someone notices that you forgot, you take two. Bots forget too, so catch them.'],
   ];
   for (const [c, html] of RULES) {

@@ -113,8 +113,9 @@ export const GAME_PAGES: Record<string, GamePage> = {
       "Nothing fits? Tap the deck to draw a card. If that one fits, you can play it straight away.",
       "Skip makes the next player miss a turn, Reverse turns play around, and +2 and Wild +4 make the next player draw. A Wild lets you choose the colour.",
       "With stacking on, answer a draw card with one of your own and the next player has to deal with the total.",
+      "Want more chaos? Switch on two extra rules when you start a new game. With 7 swaps hands, whoever plays a 7 swaps all their cards with a player they choose. With 0 rotates hands, a 0 passes every hand on to the next player in the direction of play.",
       "Tap Last card! when you play down to one card. Forget it and a bot may catch you for two cards. When a bot forgets, tap Catch!",
-      "On a keyboard, choose a card with the left and right arrow keys and press Enter. D draws, K keeps the drawn card, 1 to 4 pick a colour, L calls your last card and C catches a bot."
+      "On a keyboard, choose a card with the left and right arrow keys and press Enter. D draws, K keeps the drawn card, 1 to 4 pick a colour or a player to swap with, L calls your last card and C catches a bot."
     ],
     faq: [
       {

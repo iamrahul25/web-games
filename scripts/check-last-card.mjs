@@ -99,6 +99,38 @@ const others = [[y1, spare[0]], [find(YELLOW, "2"), spare[1]], [find(YELLOW, "3"
   assert.equal(h.hands[0].length, 3);
   assert.equal(E.call(h, 0), false, "too many cards to call");
 }
+// a 7 swaps hands with the player you choose, when that rule is on
+{
+  const deal = (more) => table([[r7, b5, g1], ...others], r5, more);
+  const plain = deal({});
+  assert.equal(E.play(plain, r7).moves, null, "off unless chosen");
+  const g = deal({ swap: true });
+  g.lacks[2] = [1, 0, 0, 0];
+  for (const bad of [undefined, 0, 4, -1]) assert.equal(E.play(g, r7, RED, Math.random, bad), null, "a 7 needs someone else to swap with");
+  assert.equal(g.hands[0].length, 3, "a refused card stays in the hand");
+  assert.equal(E.play(g, r7, RED, Math.random, 2).moves.length, 2);
+  assert.deepEqual([g.hands[0], g.hands[2], g.hands[1], g.hands[3]], [others[1], [b5, g1], others[0], others[2]]);
+  assert.deepEqual([g.turn, g.lacks[0], g.lacks[2]], [1, [1, 0, 0, 0], [0, 0, 0, 0]]);
+}
+// a 0 passes every hand on, the way play is going
+for (const dir of [1, -1]) {
+  const r0 = find(RED, "0"), g = table([[r0, b5, g1], ...others], r5, { rotate: true, dir });
+  const was = [[b5, g1], ...others];
+  assert.equal(E.play(g, r0).moves.length, 4);
+  was.forEach((h, s) => assert.deepEqual(g.hands[(s + dir + 4) % 4], h));
+  assert.equal(g.turn, dir > 0 ? 1 : 3);
+}
+// a single card that changes hands needs no call, and going out on a 7 or a 0 simply wins
+{
+  const g = table([[r7, b5], ...others], r5, { swap: true });
+  E.play(g, r7, RED, Math.random, 1);
+  assert.deepEqual([g.hands[1], E.exposed(g, 1), E.exposed(g, 0)], [[b5], false, false]);
+  for (const id of [r7, find(RED, "0")]) {
+    const h = table([[id], ...others], r5, { swap: true, rotate: true });
+    const e = E.play(h, id);
+    assert.deepEqual([e.won, e.moves, h.over, h.hands[0].length], [true, null, 0, 0]);
+  }
+}
 // winning with a draw card still costs the next player
 {
   const g = table([[find(RED, "plus2")], ...others], r5);
@@ -126,7 +158,7 @@ function round(levels, opts, rnd) {
   let turns = 0;
   while (g.over < 0) {
     const seat = g.turn, m = E.think(g, levels[seat], rnd);
-    if (m.act === "play") assert.ok(E.play(g, m.id, m.colour, rnd), "bots only play what is allowed");
+    if (m.act === "play") assert.ok(E.play(g, m.id, m.colour, rnd, m.other), "bots only play what is allowed");
     else assert.ok(m.act === "draw" ? E.draw(g, rnd) : E.keep(g));
     if (E.exposed(g, seat)) {
       if (rnd() > E.FORGETS[levels[seat]]) E.call(g, seat);
@@ -139,27 +171,31 @@ function round(levels, opts, rnd) {
 }
 const mid = (l) => l.sort((a, b) => a - b)[l.length >> 1];
 for (const players of [4, 5]) {
-  for (const stack of [true, false]) {
+  for (const [stack, swap, rotate] of [[true, false, false], [false, false, false], [true, true, false], [true, false, true], [true, true, true]]) {
     const rnd = seeded(players * 10 + stack), turns = [], pts = [], wins = Array(players).fill(0);
     for (let i = 0; i < 2000; i++) {
-      const r = round(Array(players).fill("normal"), { stack }, rnd);
+      const r = round(Array(players).fill("normal"), { stack, swap, rotate }, rnd);
       turns.push(r.turns);
       pts.push(E.points(r.g, "easy"));
       wins[r.g.over]++;
     }
     assert.ok(Math.max(...wins) / Math.min(...wins) < 1.35, "no seat has an edge");
-    console.log(`${players} players, stacking ${stack ? "on " : "off"}: median ${mid(turns)} turns (longest ${Math.max(...turns)}), ${mid(pts)} points`);
+    console.log(`${players} players, stacking ${stack ? "on " : "off"}${swap ? ", 7 swaps" : ""}${rotate ? ", 0 rotates" : ""}: median ${mid(turns)} turns (longest ${Math.max(...turns)}), ${mid(pts)} points`);
   }
 }
-const share = (a, b) => {
+const share = (a, b, opts = {}) => {
   const rnd = seeded(77);
   let won = 0;
   for (let i = 0; i < 6000; i++) {
     const at = i % 4;
-    if (round([0, 1, 2, 3].map((s) => (s === at ? a : b)), {}, rnd).g.over === at) won++;
+    if (round([0, 1, 2, 3].map((s) => (s === at ? a : b)), opts, rnd).g.over === at) won++;
   }
   return won / 60;
 };
 const [ne, hn, he] = [share("normal", "easy"), share("hard", "normal"), share("hard", "easy")];
 console.log(`One against three at a table of four (25% is even): normal among easy ${ne.toFixed(1)}%, hard among normal ${hn.toFixed(1)}%, hard among easy ${he.toFixed(1)}%`);
 assert.ok(ne > 27 && hn > 25.5 && he > ne, "harder bots win more");
+const both = { swap: true, rotate: true };
+const [sn, sh] = [share("normal", "easy", both), share("hard", "easy", both)];
+console.log(`The same with swaps and rotation on: normal among easy ${sn.toFixed(1)}%, hard among easy ${sh.toFixed(1)}%`);
+assert.ok(sn > 27 && sh > 27, "harder bots use the swaps better");
