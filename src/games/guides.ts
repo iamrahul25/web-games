@@ -50,6 +50,20 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "A capture costs your opponent every step that token has made, and it gives you another roll. So the best target is the token that is nearly home, not the one that has just started. Towards the end, bring your tokens into the home column at different distances from the middle. Then two or three different numbers help you, and you don't have to wait for a single one.",
     ],
   },
+  "dots-and-boxes": {
+    heading: "How to win more games of Dots and Boxes",
+    paragraphs: [
+      "Early on, the only rule is not to draw the third side of a box. Each such line gives the next player a free box and another turn. The board slowly fills with boxes that have two sides, and the lines in between join into chains. When every safe line is used up, the player who has to move must open a chain and give it away.",
+      "That makes the order of the safe lines the real game. Try to leave your opponent without a safe line, and think about how many long chains the board will have. When a long chain is opened for you, take all of it unless more chains are left. Then take all but the last two boxes and draw the line that hands those two back. You lose two boxes, but your opponent has to open the next chain.",
+    ],
+  },
+  "crater-duel": {
+    heading: "How to win more rounds of Crater Duel",
+    paragraphs: [
+      "Treat the first shot as a measurement, not an attack. Choose a middle angle, fire, and look at the cross where it landed. Then change only one thing, the power, and use Last to bring the angle back. Two or three shots like that put you on target, and each one costs you the least, because the Pebble never runs out. Check the wind arrow before each shot, and give a shell more or less power when the wind is strong.",
+      "Then use the ground. A trench or a Burrower under a tank makes it fall, and a hill of dirt buries it, so its next shots blow up inside the heap. Keep the strong weapons for the moments they matter: a Colossus when a tank is low, a Seeker over a hill, a Roller down a slope towards a tank in a valley. When your health is low, a force field or repair kit is worth a whole turn.",
+    ],
+  },
   broadside: {
     heading: "Choosing your opponent in Broadside",
     paragraphs: [

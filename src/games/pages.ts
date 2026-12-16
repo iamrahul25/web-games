@@ -382,6 +382,132 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free Ludo game"
     }
   },
+  "dots-and-boxes": {
+    slug: "dots-and-boxes",
+    name: "Dots and Boxes",
+    heading: "Dots and Boxes: play against the computer or with friends",
+    title: "Dots and Boxes Online: Play vs Computer or Friends, Free",
+    description: "Play Dots and Boxes free in your browser, for 2 to 4 players. Draw lines, close boxes and claim the most squares against computer players on Easy, Medium, Hard, Elite or Adaptive, or pass one device round with friends. No download, no sign-up.",
+    short: "Draw lines, close boxes and claim the most squares. 2 to 4 players, bots or friends.",
+    summary: "Draw lines, close boxes and claim the most squares. 2 to 4 players, bots or friends.",
+    genre: [
+      "Board",
+      "Strategy",
+      "Classic"
+    ],
+    keywords: [
+      "dots and boxes",
+      "dots and boxes online",
+      "play dots and boxes",
+      "dots and boxes vs computer",
+      "dots and boxes with friends",
+      "dots and boxes 2 player",
+      "dots and boxes 4 player",
+      "pen and paper game",
+      "free dots and boxes game",
+      "Oolo Games"
+    ],
+    src: "/dots-and-boxes/index.html",
+    howTo: [
+      "Choose how many people and bots play, the bots' level and the size of the board, then press Play.",
+      "Take turns drawing one line between two dots that are next to each other. Tap or click a line, or use the arrow keys and Enter.",
+      "Draw the fourth side of a box and it is yours, marked with your colour and symbol. Then you draw again.",
+      "One line can close two boxes at once.",
+      "Avoid drawing the third side of a box: the next player closes it and goes again.",
+      "When all boxes are taken, the player with the most wins."
+    ],
+    faq: [
+      {
+        q: "Is this Dots and Boxes game free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play Dots and Boxes with friends?",
+        a: "Yes, with up to four people on one device. Set how many people play and pass the phone or tablet round. Bots can take the empty seats."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "The Adaptive bots follow how you play. They start at Medium, get stronger after you win and gentler after you lose, and they ease off or push harder during a game when one side is far ahead."
+      },
+      {
+        q: "How strong is the Elite bot?",
+        a: "Elite counts the chains and loops that will decide the end of the game and solves the last moves exactly, so it is hard to beat. Easy, Medium and Hard are weaker steps on the way."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every line, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Dots and Boxes: draw lines and claim the most squares",
+      title: "Dots and Boxes",
+      subtitle: "Draw lines, close boxes, claim squares. 2 to 4 players.",
+      badge: "Free Dots and Boxes game"
+    }
+  },
+  "crater-duel": {
+    slug: "crater-duel",
+    name: "Crater Duel",
+    heading: "Crater Duel: a free tank artillery game with 20 weapons",
+    title: "Crater Duel: Free Tank Artillery Game vs Bots or Friends",
+    description: "Play Crater Duel free in your browser. Set angle and power, drive your tank, pick from 20 weapons and blast a rival. Bots on Easy, Medium, Hard, Elite and Adaptive levels, two players on one device, wind and diggable land. No download, no sign-up.",
+    short: "A tank artillery duel with 20 weapons. Bots from Easy to Elite, an Adaptive bot, or a friend.",
+    summary: "A tank artillery duel with 20 weapons. Bots from Easy to Elite, an Adaptive bot, or a friend.",
+    genre: [
+      "Action",
+      "Strategy",
+      "Multiplayer"
+    ],
+    keywords: [
+      "crater duel",
+      "tank game",
+      "artillery game",
+      "tank artillery game online",
+      "tank battle vs computer",
+      "two player tank game",
+      "free tank game",
+      "angle and power game",
+      "Oolo Games"
+    ],
+    src: "/crater-duel/index.html",
+    howTo: [
+      "Choose your opponent: a bot on Easy, Medium, Hard, Elite or Adaptive, a friend on the same device, or a practice target.",
+      "Set the angle and power. Drag from your tank on the field, use the sliders, or press the arrow keys.",
+      "Pick a weapon. There are 20, from the Pebble that never runs out to the Colossus that you can fire once.",
+      "Drive left or right before you shoot. You get 100 fuel a turn and steep hills use more of it.",
+      "Press Fire. Check the wind arrow first: it pushes light shells sideways.",
+      "Craters drop whoever stands near them and dirt can bury a tank. Jump Jets fly yours out.",
+      "Bring the other tank to zero health. Win the rounds the match needs, in one round, best of 3 or best of 5."
+    ],
+    faq: [
+      {
+        q: "Is Crater Duel free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "What do the bot levels do differently?",
+        a: "Easy aims loosely and ignores the wind. Medium aims well and half allows for the wind. Hard reads the wind, picks good weapons and drives to better spots. Elite weighs every weapon from every spot and rarely misses by much. Adaptive starts in the middle and gets sharper when you win and gentler when you lose."
+      },
+      {
+        q: "Can I play with a friend?",
+        a: "Yes. Choose Two players and pass the device after each shot. There is also a Practice mode with a target that never shoots and every weapon without limit."
+      },
+      {
+        q: "Do the bots cheat?",
+        a: "No. They use the same physics, the same wind and the same ammunition as you. The harder ones just choose their angle, power, weapon and position better."
+      },
+      {
+        q: "Can I play on a phone?",
+        a: "Yes. Drag from your tank to aim, or use the sliders and buttons. The layout fits upright and sideways phones, tablets and computers."
+      }
+    ],
+    share: {
+      alt: "Crater Duel: a tank artillery game with 20 weapons",
+      title: "Crater Duel",
+      subtitle: "Aim, power up and bury your rival. 20 weapons.",
+      badge: "Free tank game"
+    }
+  },
   "brick-breach": {
     slug: "brick-breach",
     name: "Brick Breach",

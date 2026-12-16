@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crater Duel</title>
+<meta name="description" content="A tank artillery duel. Set your angle and power, move, pick from 20 weapons and blast your rival. Play bots from Easy to Elite, an Adaptive bot that learns you, or a friend on one device.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Geist:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="app" id="app">
+  <header class="top">
+    <section class="card p0" id="card0" aria-label="Player one"></section>
+    <div class="mid">
+      <div class="wind" id="wind" role="img" aria-label="No wind">
+        <svg viewBox="-26 -12 52 24" aria-hidden="true"><g id="windArrow"><path d="M-20 0H14M6-8l9 8-9 8" /></g></svg>
+        <b id="windText">Calm</b>
+      </div>
+      <div class="tools">
+        <button type="button" id="bNew" aria-label="New game" title="New game"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+        <button type="button" id="bRules" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M9.2 9.2a2.9 2.9 0 1 1 4 2.7c-.8.4-1.2 1-1.2 1.9v.4M12 17.4v.1"/><circle cx="12" cy="12" r="9"/></svg></button>
+        <button type="button" id="bSound" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.6L12 6v12l-4.4-3.5H4z"/><path class="on" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.8a7.4 7.4 0 0 1 0 10.4"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+        <button type="button" id="bFast" aria-label="Fast shots" aria-pressed="false" title="Fast shots"><svg viewBox="0 0 24 24"><path d="M4 6l7 6-7 6zM13 6l7 6-7 6z"/></svg></button>
+      </div>
+    </div>
+    <section class="card p1" id="card1" aria-label="Player two"></section>
+  </header>
+
+  <section class="field" id="field">
+    <canvas id="cv" aria-label="Battlefield. Drag from your tank to aim, or use the controls below."></canvas>
+    <p class="status" id="status"></p>
+    <div class="banner" id="banner" aria-hidden="true"></div>
+  </section>
+
+  <section class="panel" id="panel" aria-label="Controls">
+    <div class="grp move">
+      <span class="lab">Move</span>
+      <div class="row">
+        <button type="button" class="step" id="bLeft" aria-label="Drive left"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="fuel" id="fuel" role="img" aria-label="Fuel"><i></i></div>
+        <button type="button" class="step" id="bRight" aria-label="Drive right"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="grp angle">
+      <span class="lab">Angle <output id="oAngle">55</output>°</span>
+      <div class="row">
+        <button type="button" class="step" id="aUp" aria-label="Angle up"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <input type="range" id="rAngle" min="0" max="180" step="1" value="55" aria-label="Angle in degrees">
+        <button type="button" class="step" id="aDown" aria-label="Angle down"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+    </div>
+    <div class="grp power">
+      <span class="lab">Power <output id="oPower">55</output></span>
+      <div class="row">
+        <button type="button" class="step" id="pDown" aria-label="Power down"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <input type="range" id="rPower" min="5" max="100" step="1" value="55" aria-label="Power">
+        <button type="button" class="step" id="pUp" aria-label="Power up"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+      </div>
+    </div>
+    <div class="grp weapon">
+      <span class="lab">Weapon</span>
+      <div class="row">
+        <button type="button" class="step" id="wPrev" aria-label="Previous weapon"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="pick" id="wPick" aria-haspopup="dialog"><span class="ic" id="wIcon"></span><span class="nm" id="wName">Pebble</span><span class="am" id="wAmmo">∞</span></button>
+        <button type="button" class="step" id="wNext" aria-label="Next weapon"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+    </div>
+    <div class="grp go">
+      <button type="button" class="recall" id="bRecall" title="Repeat your last angle and power (R)"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v5h5"/></svg><span>Last</span></button>
+      <button type="button" class="fire" id="bFire">Fire</button>
+    </div>
+  </section>
+</main>
+<p class="sr" id="say" role="status" aria-live="polite"></p>
+
+<dialog class="sheet" id="newSheet" aria-labelledby="newTitle">
+  <div class="box">
+    <div class="logo" aria-hidden="true"><svg viewBox="0 0 120 60"><path d="M0 52q22-22 40-10t38-18q22-14 42 6V60H0z" fill="#4b8f4a"/><path d="M0 52q22-22 40-10t38-18q22-14 42 6" fill="none" stroke="#7fe07a" stroke-width="3"/><g transform="translate(26 36)"><rect x="-12" y="-6" width="24" height="7" rx="3.5" fill="#1d2232"/><path d="M-10-5l3-7h14l3 7z" fill="#27c49a"/><circle cy="-9" r="5" fill="#0e7e63"/><path d="M0-9l18-9" stroke="#9aa3bd" stroke-width="3.4" stroke-linecap="round"/></g><g transform="translate(94 30) scale(-1 1)"><rect x="-12" y="-6" width="24" height="7" rx="3.5" fill="#1d2232"/><path d="M-10-5l3-7h14l3 7z" fill="#ff7f45"/><circle cy="-9" r="5" fill="#b9461a"/><path d="M0-9l18-9" stroke="#9aa3bd" stroke-width="3.4" stroke-linecap="round"/></g><path d="M30 10Q60-18 90 6" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/></svg></div>
+    <h2 id="newTitle">Crater Duel</h2>
+    <p class="note" id="newNote">Aim, power up and fire. Dig craters, bury your rival and win the match.</p>
+    <div class="opts">
+      <div class="opt"><span id="oOpp">Opponent</span><div class="seg" data-opt="mode" role="group" aria-labelledby="oOpp"></div></div>
+      <div class="opt" id="levelRow"><span id="oLevel">Bot level</span><div class="seg lv" data-opt="level" role="group" aria-labelledby="oLevel"></div></div>
+      <div class="opt"><span id="oMatch">Match</span><div class="seg" data-opt="rounds" role="group" aria-labelledby="oMatch"></div></div>
+      <div class="opt"><span id="oWind">Wind</span><div class="seg" data-opt="wind" role="group" aria-labelledby="oWind"></div></div>
+      <div class="opt"><span id="oLand">Land</span><div class="seg wrap" data-opt="land" role="group" aria-labelledby="oLand"></div></div>
+    </div>
+    <p class="small" id="newHint"></p>
+    <div class="row">
+      <button class="plain" id="bBack" type="button">Keep playing</button>
+      <button class="go" id="bPlay" type="button">Play</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="rulesSheet" aria-labelledby="rulesTitle">
+  <div class="box">
+    <h2 id="rulesTitle">How to play</h2>
+    <ul class="rules" id="rules"></ul>
+    <div class="row"><button class="go" id="bGot" type="button">Got it</button></div>
+  </div>
+</dialog>
+
+<dialog class="sheet wide" id="armSheet" aria-labelledby="armTitle">
+  <div class="box">
+    <h2 id="armTitle">Weapons</h2>
+    <div class="arms" id="arms"></div>
+    <div class="row"><button class="plain" id="bArmClose" type="button">Close</button></div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="overSheet" aria-labelledby="overTitle">
+  <div class="box over" id="overBox"></div>
+</dialog>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

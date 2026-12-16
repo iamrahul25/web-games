@@ -515,6 +515,28 @@ export const GAMES: GameEntry[] = [
     levels: 3,
   },
   {
+    slug: "dots-and-boxes",
+    title: "Dots and Boxes",
+    tagline: "Draw lines, close boxes and claim the most squares.",
+    description:
+      "The pencil-and-paper classic for two to four players. Take turns drawing one line between dots, close the fourth side of a box to claim it and go again, and finish with the most squares. Play against computer players on Easy, Medium, Hard, Elite or Adaptive, which follows how well you play, or pass one device round with friends. Boards from 3x3 to 7x7, and unfinished games are saved.",
+    tags: ["Board", "Strategy", "Classic"],
+    status: "live",
+    accent: "from-pink-300 via-rose-500 to-fuchsia-700",
+    levels: 5,
+  },
+  {
+    slug: "crater-duel",
+    title: "Crater Duel",
+    tagline: "Aim. Power up. Bury your rival.",
+    description:
+      "A tank artillery duel. Set your angle and power, drive to a better spot and pick from 20 weapons: bouncing shells, rollers, burrowers, air strikes, seekers, dirt to bury your rival and jump jets to escape. Play bots from Easy to Elite, an Adaptive bot that learns how you play, a friend on one device, or practise on a target. Wind, five landscapes and craters that really change the ground.",
+    tags: ["Action", "Strategy", "Multiplayer"],
+    status: "live",
+    accent: "from-sky-300 via-emerald-400 to-amber-600",
+    levels: 5,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

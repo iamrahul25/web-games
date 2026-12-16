@@ -33,6 +33,14 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 - **Ludo** (`/game/ludo`): two to four players, bots on three levels and friends on one device. Standalone page in `public/ludo/`.
   - Rules, die and bots (no DOM): `public/ludo/engine.js`. `npm run check:ludo` tests the rules and the die, and lets the bot
     levels play each other.
+- **Crater Duel** (`/game/crater-duel`): a tank artillery duel with 20 weapons, wind and diggable ground. Bots on four levels plus an
+  Adaptive one, two players on one device, and a practice target. Standalone page in `public/crater-duel/`.
+  - Rules, physics, weapons and bots (no DOM): `public/crater-duel/engine.js`. `npm run check:crater-duel` tests them and lets the
+    bot levels play each other (pass a number to set the rounds per match, `0` to skip the matches).
+- **Dots and Boxes** (`/game/dots-and-boxes`): two to four players, bots on Easy, Medium, Hard, Elite and Adaptive, friends on one
+  device. Standalone page in `public/dots-and-boxes/`.
+  - Rules and bots (no DOM): `public/dots-and-boxes/engine.js`. `npm run check:dots-and-boxes` tests the rules and the chain
+    count, and lets the bot levels play each other.
 
 ## Adding a game
 

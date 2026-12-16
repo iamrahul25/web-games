@@ -99,6 +99,62 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can two tokens block a square?", a: "No. Any number of tokens can pass or share a square. On a square without a star, landing on another colour sends all of its tokens there back to the yard." },
     ],
   },
+  "dots-and-boxes": {
+    kind: "pencil-and-paper game for two to four players",
+    intro: [
+      "Dots and Boxes is the game of a grid of dots and a pencil. Players take turns drawing one line between two dots that are next to each other. Whoever draws the fourth side of a box takes it, and takes another turn. When every box is taken, the player with the most boxes wins.",
+      "Here you can play alone against one, two or three computer players, or with up to four people who pass one phone, tablet or laptop round, or mix the two. The boxes you win show your colour and a symbol, a heart, a clover, a sun or a diamond, so you can tell the players apart without the colours.",
+    ],
+    features: [
+      "Two to four players: people, bots or both at one board",
+      "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how well you play",
+      "Boards from 3 by 3 to 7 by 7 boxes",
+      "Stars for winning against the bots, up to three on each level",
+      "Touch, mouse and keyboard controls, light and dark mode",
+      "The game is saved after every line, so you can leave and carry on later",
+    ],
+    tips: [
+      "Don't draw the third side of a box early. The next player closes it and gets another turn.",
+      "Count the boxes that are still safe to start. When none are left, someone has to open a chain.",
+      "A long chain is worth more than a short one. Give away the short ones first.",
+      "When a long chain is opened for you, you can take all but the last two boxes and hand those back. You lose two boxes but keep control of what is left.",
+      "Look for a line that closes two boxes at once.",
+    ],
+    faq: [
+      { q: "Who goes first?", a: "The first player is picked at random, and the start moves on to the next player in every new game." },
+      { q: "What is a chain?", a: "A row of boxes that each have two sides drawn. When somebody draws a line in a chain, the next player can close every box in it, one after another." },
+      { q: "What happens when the boxes are tied?", a: "The game ends in a tie. Against bots you then get two stars instead of three." },
+    ],
+  },
+  "crater-duel": {
+    kind: "tank artillery game for one or two players",
+    intro: [
+      "Crater Duel is a one-on-one tank battle fought with lobbed shells. Each turn you drive a little, set the angle of your barrel and the power of the shot, pick one of 20 weapons and fire. Wind pushes the shell, hills block it, and every blast takes a bite out of the ground, so the field is different after every shot.",
+      "You can play against a bot on Easy, Medium, Hard or Elite, against an Adaptive bot that learns how well you play, or with a friend on one device. A practice mode gives you a target that never shoots and every weapon without limit, so you can learn what each one does.",
+    ],
+    features: [
+      "20 weapons: shells, twin and triple shots, bomblets, bouncing and rolling bombs, burrowers, flames, a sniper shell, air strikes, a seeker and a leech",
+      "Dirt to bury a rival, a trench digger to drop them, Jump Jets to escape and repair kits and force fields to stay alive",
+      "Angle and power by dragging on the field, sliders, buttons or the keyboard, and a Last button that brings back your previous shot",
+      "Move before you shoot, with a fuel limit that hills use up faster",
+      "Five landscapes and five land shapes, and wind that changes every turn: off, light or strong",
+      "Easy, Medium, Hard, Elite and Adaptive bots, up to three stars for each",
+      "Two players on one device, a practice target and matches of one round, best of 3 or best of 5",
+      "Sounds and effects made in code, dark mode, and controls for touch, mouse and keyboard",
+    ],
+    tips: [
+      "Fire a first shot just to see where it lands. The cross on the ground marks the spot, and Last brings back the angle and power.",
+      "Check the wind before every shot. A sniper shell feels it much less than a heavy Boomer.",
+      "Dig under a tank with a trench or a Burrower and it drops, which hurts. Pile dirt on it and it is buried and has to dig its way out.",
+      "Keep the Colossus for a kill. It is your only one.",
+      "Drive out of the way before a big shot lands. Fuel you don't use is worth nothing.",
+    ],
+    faq: [
+      { q: "How is the damage worked out?", a: "A blast does full damage at its centre and less the further a tank is from it, down to nothing at the edge. Your own blasts can hurt you too." },
+      { q: "What happens when my tank is buried?", a: "Your barrel is inside the dirt, so shots that start in it blow up on the spot. Fire a shot to dig out, use Jump Jets to fly away, or aim high enough to clear the heap." },
+      { q: "What is the Adaptive bot?", a: "It keeps a skill level for you. Win a round and it gets sharper, lose one and it eases off, and during a round it relaxes when it is far ahead. The level is saved in your browser." },
+    ],
+  },
   sunpane: {
     kind: "endless block puzzle",
     intro: [
