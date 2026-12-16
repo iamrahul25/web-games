@@ -43,6 +43,12 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   - Rules, board, cards and bots (no DOM): `public/business-tycoon/engine.js`. Elite bots play the next rounds out before they decide.
     `npm run check:business-tycoon` tests the rules and lets the bot levels play each other (pass a number to set the games per match,
     `0` to skip the matches).
+- **Deedhaven** (`/game/deedhaven`): a property trading game in a harbour town of 28 squares for two to four players, with wind tokens, sealed
+  bids and houses that grow floor by floor. Bots on Easy, Medium, Hard, Elite and Adaptive, friends on one device, five colour themes.
+  Standalone page in `public/deedhaven/`.
+  - Rules, board, messages and bots (no DOM): `public/deedhaven/engine.js`. Elite bots play the next rounds out before they decide.
+    `npm run check:deedhaven` tests the rules and lets the bot levels play each other (pass a number to set the games per match, `0` to
+    skip the matches). A colour theme is one line at the top of `style.css` and a name in `LOOKS` in `game.js`.
 - **Crater Duel** (`/game/crater-duel`): a tank artillery duel with 20 weapons, wind and diggable ground. Bots on four levels plus an
   Adaptive one, two players on one device, and a practice target. Standalone page in `public/crater-duel/`.
   - Rules, physics, weapons and bots (no DOM): `public/crater-duel/engine.js`. `npm run check:crater-duel` tests them and lets the

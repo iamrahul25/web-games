@@ -445,6 +445,68 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free Indian business game"
     }
   },
+  deedhaven: {
+    slug: "deedhaven",
+    name: "Deedhaven",
+    heading: "Deedhaven: the harbour property trading game",
+    title: "Deedhaven: Property Trading Board Game Online, Free",
+    description: "Play Deedhaven, a free property trading board game for 2 to 4 players, in your browser. Buy plots, build up floor by floor, bid in secret and trade against bots on Easy, Medium, Hard, Elite or Adaptive, or with friends on one device. No download, no sign-up.",
+    short: "Buy harbour plots, build up, collect rent. 2 to 4 players, bots or friends.",
+    summary: "Buy harbour plots, build up, collect rent. 2 to 4 players, bots or friends.",
+    genre: [
+      "Board",
+      "Strategy"
+    ],
+    keywords: [
+      "deedhaven",
+      "property trading game",
+      "property board game online",
+      "property trading board game",
+      "buy and rent board game",
+      "real estate board game",
+      "board game vs computer",
+      "board game with friends on one device",
+      "auction board game",
+      "Oolo Games"
+    ],
+    src: "/deedhaven/index.html",
+    howTo: [
+      "Choose how many people and bots play, the bots' level, the length of the game and your colours, then press Play.",
+      "Roll the dice and sail on. With a wind token you can go one square more or less than you rolled.",
+      "Buy the plot you land on, or send it to auction, where everyone seals one secret bid. Others who land on your plots pay you rent.",
+      "Own two plots of a district to build two floors on each, and all three to build four. Press Plots to build.",
+      "Press Trade on your turn to swap plots and clams with another player.",
+      "If you can't pay, pawn plots or sell floors. The last player left wins, or the richest one when the rounds are over."
+    ],
+    faq: [
+      {
+        q: "Is Deedhaven free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up. The clams in it are only play money."
+      },
+      {
+        q: "Can I play it with friends?",
+        a: "Yes, with up to four people on one device. The board shows whose turn it is, and bots can take the empty seats. In an auction the game asks you to hand the device on, so the bids stay secret."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "The Adaptive bots follow how you play. They remember how strong you are from game to game, and play better or worse as you pull ahead or fall behind, so the game stays open. The dice are the same for everyone on every level."
+      },
+      {
+        q: "Can I change the colours?",
+        a: "Yes. There are five themes: Lagoon, Ember, Meadow, Midnight and Sherbet. Pick one before the game or press Colours at any time. Each one has a light and a dark version."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every move, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Deedhaven: buy plots and build up in a harbour town",
+      title: "Deedhaven",
+      subtitle: "Buy plots, build up, catch the wind. 2 to 4 players.",
+      badge: "Free property trading game"
+    }
+  },
   ludo: {
     slug: "ludo",
     name: "Ludo",

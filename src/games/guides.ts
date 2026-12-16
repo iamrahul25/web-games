@@ -57,6 +57,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Regions are rarely completed by dice alone, so trade. Look for a swap that completes a region for you and a weaker one for the other player, and add money if you have to. Then keep some cash back: look at who owns the squares ahead of you, and hold enough for the worst rent you could meet. If you run short, take loans on single cities first. Selling houses gives back only half of what they cost.",
     ],
   },
+  deedhaven: {
+    heading: "How to win more games of Deedhaven",
+    paragraphs: [
+      "Two plots of a district are already enough to build two floors on each, so go for pairs early. The second floor is where rent starts to hurt, and a pair with two floors on each plot earns well long before anybody has a whole district. Hold on to a single plot in a district that a rival is collecting: without it they can never build higher than two floors.",
+      "Keep at least one wind token in hand. It takes you past a tall house, onto a plot you need, or out of the fog, and a double or a stop at the Breakwater brings a new one. When you reach Lantern Square, hang the lanterns where your own floors are, or take them away from a rival's best street. And in an auction, write down what the plot is worth to you, not a little less than its price: you have only one bid.",
+    ],
+  },
   ludo: {
     heading: "How to win more games of Ludo",
     paragraphs: [

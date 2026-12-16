@@ -526,6 +526,17 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "deedhaven",
+    title: "Deedhaven",
+    tagline: "Buy plots. Build up. Catch the wind.",
+    description:
+      "A property trading game in a little harbour town, for two to four players. Sail round 28 squares, buy plots from Eel Alley to Admiral's Folly, and build houses floor by floor to raise the rent. Spend wind tokens to choose where you land, seal a secret bid in auctions, hang the lanterns over your best district and trade with the others. Play with friends on one device or with bots on Easy, Medium, Hard, Elite or Adaptive, which follows how you play. Choose from five colour themes.",
+    tags: ["Board", "Strategy", "Multiplayer"],
+    status: "live",
+    accent: "from-amber-200 via-teal-500 to-cyan-950",
+    levels: 5,
+  },
+  {
     slug: "ludo",
     title: "Ludo",
     tagline: "Roll a six. Run for home.",

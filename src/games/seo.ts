@@ -130,6 +130,37 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Who wins when the rounds run out?", a: "The player who is worth most: cash, cities and buildings together. Buildings count for what they cost, and a city on loan counts for half its price." },
     ],
   },
+  deedhaven: {
+    kind: "property trading board game for two to four players",
+    intro: [
+      "Deedhaven is a board game about a small harbour town and the people who would like to own it. You sail round 28 little islands joined by a pier, with 18 plots in six districts, from Old Nets to Pearl Shore, and three ferries. Buy plots, build houses on them floor by floor, and collect rent from everyone who stops there.",
+      "Luck has less of a say than you might expect. Wind tokens let you go one square further or less far than you rolled, every plot that a player leaves goes to an auction with one secret bid each, and whoever reaches Lantern Square decides which district earns half as much again. You play as an otter, a crab, a puffin or a frog, each in its own boat.",
+    ],
+    features: [
+      "Two to four players: people, bots or both at one board",
+      "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how you play",
+      "18 plots in six districts, three ferries, and houses that grow up to four floors on the board",
+      "Wind tokens to choose between three squares after a roll",
+      "Auctions with sealed bids, and trades with any mix of plots and money",
+      "Lanterns that raise the rents of one district, a fog bank, and 18 messages in bottles",
+      "Quick games of 12 rounds, normal ones of 24, or full games until one player is left",
+      "Five colour themes, each in light and dark: Lagoon, Ember, Meadow, Midnight and Sherbet",
+      "Up to three stars on each bot level, and a game that is saved after every move",
+    ],
+    tips: [
+      "Collect pairs. Two plots of a district let you build two floors on each, without waiting for the third.",
+      "Look at all three squares before you spend a wind token. The best use is often to miss a tall house.",
+      "Press a square on the board to see its rents, its owner and what a floor costs.",
+      "Keep one plot of a district that a rival wants. It holds them at two floors, and it is worth a lot in a trade.",
+      "Rents rise from round 15 on, so keep more money back later in a game than at the start.",
+    ],
+    faq: [
+      { q: "How do auctions work?", a: "Everyone writes down one bid, and nobody sees the others. The highest bid wins the plot and pays what it says. If two bids are equal, the player who comes first after the one who left the plot gets it." },
+      { q: "What are wind tokens for?", a: "After a roll, a token takes you one square more or one square less. It also gets you out of the fog. You start with two, can hold three, and get new ones for doubles and at the Breakwater." },
+      { q: "How do I get out of the fog?", a: "Roll 8 or more, spend a wind token, or pay a pilot 60 clams. After two tries without luck the fog lifts by itself." },
+      { q: "Who wins when the rounds run out?", a: "The player who is worth most: money, plots and floors together. Floors count for what they cost, and a pawned plot counts for half its price." },
+    ],
+  },
   ludo: {
     kind: "board game for one to four players",
     intro: [

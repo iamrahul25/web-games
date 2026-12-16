@@ -22,6 +22,7 @@ const EXTRA: Record<string, string> = {
   "crater-duel": "tank tanks artillery cannon shoot shooter war battle bots angle power wind weapons bomb crater two player multiplayer friends",
   carrom: "carom karrom carrum caroom board striker coins queen flick finger pool pocket disc india two three four player bots friends family party multiplayer classic",
   "business-tycoon": "business game vyapar vyapari monopoly india indian city cities property properties land rent rupee rupees money hotel house trade auction dice mumbai delhi two three four player bots friends family party multiplayer classic",
+  deedhaven: "harbour harbor haven property properties trading deeds land rent plots houses build floors auction bid trade dice landlord real estate town boats otter crab puffin frog two three four player bots friends family party multiplayer",
   ludo: "parchisi parcheesi pachisi dice die token pawn race king computer bots friends two three four player party multiplayer kids",
   "dots-and-boxes": "dots boxes squares pencil paper line grid territory two three four player bots friends party multiplayer kids classic chain",
   ninefold: "sudoku number numbers 9x9 grid logic digits soduku sudoko suduku math classic notes pencil",
