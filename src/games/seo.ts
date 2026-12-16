@@ -99,6 +99,34 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can two tokens block a square?", a: "No. Any number of tokens can pass or share a square. On a square without a star, landing on another colour sends all of its tokens there back to the yard." },
     ],
   },
+  "corner-pocket": {
+    kind: "pool game for two to four players",
+    intro: [
+      "Corner Pocket is a pool table in your browser. The balls slide, roll, spin and knock into each other as they do on a real table, and every click, thud and drop is in the right place. Line up the shot, pull the cue back, let go, and the ball you potted rolls into the tray beside the table.",
+      "There are three games. 8 Ball is solids against stripes, for two players or two teams of two. 9 Ball is quicker: hit the lowest ball first and pot the 9, with two, three or four players. Cutthroat is for three, and everybody protects their own five balls. Any seat can be a person or a computer player.",
+    ],
+    features: [
+      "8 Ball, 9 Ball and Cutthroat, for two, three or four players",
+      "Ball physics with follow, draw and side spin, cushions that react to spin, and balls that throw each other",
+      "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how well you play",
+      "An aim line you can set to long, short or off, and a wheel for fine aim",
+      "Five cloth colours, and a slow-motion close-up when the last ball drops",
+      "Plays sideways on phones, with touch, mouse and keyboard controls",
+      "The game is saved after every turn, so you can leave and carry on later",
+    ],
+    tips: [
+      "Aim the thin ring, not the cue ball. It shows where the cue ball will be when it hits.",
+      "Pull back less. Most shots need under half of the power.",
+      "Hit low to bring the cue ball back when it would follow a ball into the pocket.",
+      "With the ball in hand, put the cue ball close to your target and almost straight behind it.",
+      "When you can't pot anything, hit one of your balls softly to a cushion and leave the cue ball behind another ball.",
+    ],
+    faq: [
+      { q: "What counts as a foul?", a: "Potting the cue ball, hitting no ball, hitting the wrong ball first, or a shot after which no ball reaches a cushion or a pocket. The next player may then put the cue ball anywhere on the table." },
+      { q: "What happens when the 8 ball goes in on the break?", a: "It comes back to its spot and the player carries on. Later in the game, potting the 8 too early loses." },
+      { q: "How are the stars counted?", a: "When you play alone against bots, a win is worth one star. You get another for making no more than one foul, and a third for potting a ball with at least half of your shots." },
+    ],
+  },
   "dots-and-boxes": {
     kind: "pencil-and-paper game for two to four players",
     intro: [

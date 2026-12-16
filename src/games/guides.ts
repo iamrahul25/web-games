@@ -50,6 +50,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "A capture costs your opponent every step that token has made, and it gives you another roll. So the best target is the token that is nearly home, not the one that has just started. Towards the end, bring your tokens into the home column at different distances from the middle. Then two or three different numbers help you, and you don't have to wait for a single one.",
     ],
   },
+  "corner-pocket": {
+    heading: "How to run more balls in Corner Pocket",
+    paragraphs: [
+      "Potting one ball is only half of a good shot. The other half is where the cue ball stops. Hit the cue ball in the middle and it stops or drifts a little to the side. Hit it high and it runs on after the hit, low and it comes back. Before you shoot, choose the ball you want next, and use just enough power to leave the cue ball on an easy angle for it.",
+      "Use less power than you think you need. A slow ball that touches the edge of a pocket often still drops, while a fast one rattles and stays out. Save the full pull for the break. In 8 Ball, look for the balls that are stuck on a cushion or behind others and deal with them early, while you still have simple shots to come back to. Clearing only the easy balls leaves you with the hard ones and opens the table for the other side.",
+    ],
+  },
   "dots-and-boxes": {
     heading: "How to win more games of Dots and Boxes",
     paragraphs: [

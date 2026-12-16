@@ -382,6 +382,70 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free Ludo game"
     }
   },
+  "corner-pocket": {
+    slug: "corner-pocket",
+    name: "Corner Pocket",
+    heading: "Corner Pocket: 8 Ball and 9 Ball pool against bots or friends",
+    title: "Corner Pocket: Free 8 Ball Pool Game Online vs Bots or Friends",
+    description: "Play pool free in your browser. 8 Ball, 9 Ball and Cutthroat for 2 to 4 players with real ball physics and spin, bots from Easy to Elite, an Adaptive level, or friends on one device. No download, no sign-up.",
+    short: "8 Ball, 9 Ball and Cutthroat with real ball physics. 2 to 4 players, bots or friends.",
+    summary: "8 Ball, 9 Ball and Cutthroat with real ball physics. 2 to 4 players, bots or friends.",
+    genre: [
+      "Sports",
+      "Skill",
+      "Multiplayer"
+    ],
+    keywords: [
+      "pool game",
+      "pool game online",
+      "8 ball pool",
+      "9 ball pool",
+      "billiards online",
+      "pool vs computer",
+      "2 player pool game",
+      "4 player pool game",
+      "cutthroat pool",
+      "free pool game",
+      "Oolo Games"
+    ],
+    src: "/corner-pocket/index.html",
+    howTo: [
+      "Choose two, three or four players, the game, how many of them are people and how strong the bots are, then press Play.",
+      "Aim by moving the mouse over the table, or by dragging on it with a finger. The thin ring shows where the cue ball will hit.",
+      "Pull the cue on the left down and let go to shoot. The further you pull, the harder the shot. Push it back up to cancel.",
+      "Tap the white ball on the right to choose where the cue hits it: high to run on, low to come back, left or right for side spin.",
+      "In 8 Ball, pot all your solids or stripes and then the 8. In 9 Ball, hit the lowest ball first and pot the 9. In Cutthroat, pot the others' balls and keep yours.",
+      "After a foul, the next player may put the cue ball anywhere on the table."
+    ],
+    faq: [
+      {
+        q: "Is Corner Pocket free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play pool with friends?",
+        a: "Yes, with up to four people on one device. Set how many people play and take turns at the table. Bots can take the empty seats."
+      },
+      {
+        q: "How good are the bots?",
+        a: "Easy bots miss most of their shots. Medium bots make the simple ones. Hard bots plan one shot ahead, and Elite bots use spin, banks and combinations and can clear the table. The Adaptive level gets sharper when you win and gentler when you lose."
+      },
+      {
+        q: "Do the bots cheat?",
+        a: "No. They play with the same physics and the same cue as you. The stronger ones try more shots in their head and have a steadier hand."
+      },
+      {
+        q: "How do I play on a phone?",
+        a: "Hold the phone sideways. When the screen stays upright, the table turns itself, so it always fills the screen."
+      }
+    ],
+    share: {
+      alt: "Corner Pocket: 8 Ball and 9 Ball pool against bots or friends",
+      title: "Corner Pocket",
+      subtitle: "8 Ball, 9 Ball and Cutthroat. 2 to 4 players.",
+      badge: "Free pool game"
+    }
+  },
   "dots-and-boxes": {
     slug: "dots-and-boxes",
     name: "Dots and Boxes",

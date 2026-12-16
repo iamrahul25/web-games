@@ -47,6 +47,7 @@ import LastCardPreview from "@/components/LastCardPreview";
 import LudoPreview from "@/components/LudoPreview";
 import CraterDuelPreview from "@/components/CraterDuelPreview";
 import DotsAndBoxesPreview from "@/components/DotsAndBoxesPreview";
+import CornerPocketPreview from "@/components/CornerPocketPreview";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
   "dig-drop": DigDropPreview,
@@ -97,4 +98,5 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   ludo: LudoPreview,
   "crater-duel": CraterDuelPreview,
   "dots-and-boxes": DotsAndBoxesPreview,
+  "corner-pocket": CornerPocketPreview,
 };

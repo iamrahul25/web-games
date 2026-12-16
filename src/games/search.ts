@@ -22,6 +22,7 @@ const EXTRA: Record<string, string> = {
   "crater-duel": "tank tanks artillery cannon shoot shooter war battle bots angle power wind weapons bomb crater two player multiplayer friends",
   ludo: "parchisi parcheesi pachisi dice die token pawn race king computer bots friends two three four player party multiplayer kids",
   "dots-and-boxes": "dots boxes squares pencil paper line grid territory two three four player bots friends party multiplayer kids classic chain",
+  "corner-pocket": "pool billiard billiards 8ball 9ball eight nine ball snooker cue stick table balls cutthroat stripes solids bots friends two three four player multiplayer sport",
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",
   "coil-clash": "worm io",

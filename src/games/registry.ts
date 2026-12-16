@@ -537,6 +537,17 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "corner-pocket",
+    title: "Corner Pocket",
+    tagline: "Line it up. Pull back. Sink it.",
+    description:
+      "Pool with real ball physics for two to four players. Play 8 Ball, alone or two against two, 9 Ball, or Cutthroat for three. Pull the cue back, put spin on the cue ball and watch the balls roll, knock and drop into the tray. Take on bots from Easy to Elite, an Adaptive bot that follows how you play, or friends on one device.",
+    tags: ["Sports", "Skill", "Multiplayer"],
+    status: "live",
+    accent: "from-emerald-300 via-green-600 to-amber-800",
+    levels: 5,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

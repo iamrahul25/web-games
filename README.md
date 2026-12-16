@@ -41,6 +41,12 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   device. Standalone page in `public/dots-and-boxes/`.
   - Rules and bots (no DOM): `public/dots-and-boxes/engine.js`. `npm run check:dots-and-boxes` tests the rules and the chain
     count, and lets the bot levels play each other.
+- **Corner Pocket** (`/game/corner-pocket`): pool for two to four players: 8 Ball, 9 Ball and Cutthroat, bots on Easy, Medium, Hard,
+  Elite and Adaptive, friends on one device. Standalone page in `public/corner-pocket/`.
+  - Ball physics, rules and bots (no DOM): `physics.js`, `rules.js` and `bot.js` (runs in a worker). `npm run check:corner-pocket`
+    tests them and lets the bot levels play each other (pass a number to set the games per match, `0` to skip the matches).
+  - The balls are drawn with WebGL in `balls.js`; the table, cue and faces are painted in `art.js`.
+  - `/corner-pocket/index.html?debug` adds `window.__pool`, whose `run(seconds)` plays the game on in a background tab.
 
 ## Adding a game
 

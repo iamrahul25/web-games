@@ -55,4 +55,5 @@ export const GAMES: DevGame[] = [
   { slug: "ludo", title: "Ludo", key: "ludo-v1" },
   { slug: "crater-duel", title: "Crater Duel", key: "crater-duel-v1" },
   { slug: "dots-and-boxes", title: "Dots and Boxes", key: "dots-and-boxes-v1" },
+  { slug: "corner-pocket", title: "Corner Pocket", key: "corner-pocket-v1" },
 ];
