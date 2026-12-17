@@ -122,7 +122,9 @@ export default function TrailGame({ level, total, bestMs, bestStars, muted, onTo
     if (solved) return;
     const cur = pathRef.current;
     if (phase === "up") {
-      if (strokeStart.current && strokeStart.current !== pathRef.current) setHistory((h) => [...h, strokeStart.current!].slice(-200));
+      // Read the ref now: React may run the updater after it is cleared below.
+      const start = strokeStart.current;
+      if (start && start !== cur) setHistory((h) => [...h, start].slice(-200));
       strokeStart.current = null;
       lastReject.current = -1;
       return;
@@ -150,17 +152,23 @@ export default function TrailGame({ level, total, bestMs, bestStars, muted, onTo
       }
       if (!isNeighbour(cur[cur.length - 1], cell, level.w)) return;
     }
-    if (cur.length === 0) return;
+    // Undo, restart or a hint ended this stroke while the pointer was still held.
+    if (!strokeStart.current || cur.length === 0) return;
     const { path: next, events } = dragTo(level, adj, numAt, cur, cell);
     applyEvents(events, next.length);
     commit(next);
   };
 
   const undo = () => {
-    if (solved || history.length === 0) return;
+    if (solved) return;
+    // Mid-stroke, undo drops the stroke being drawn, which is not in the history yet.
+    const start = strokeStart.current;
+    const drawing = start !== null && start !== pathRef.current;
+    if (!drawing && history.length === 0) return;
+    strokeStart.current = null;
     sfx.click();
-    const prev = history[history.length - 1];
-    setHistory((h) => h.slice(0, -1));
+    const prev = drawing ? start : history[history.length - 1];
+    if (!drawing) setHistory((h) => h.slice(0, -1));
     setHintFrom(null);
     setPath(prev);
     pathRef.current = prev;
@@ -168,6 +176,7 @@ export default function TrailGame({ level, total, bestMs, bestStars, muted, onTo
 
   const reset = () => {
     if (solved || path.length === 0) return;
+    strokeStart.current = null;
     sfx.click();
     setHistory((h) => [...h, path]);
     setHintFrom(null);
@@ -187,6 +196,7 @@ export default function TrailGame({ level, total, bestMs, bestStars, muted, onTo
     if (j >= N - 1) j = N - 2; // never auto-finish the puzzle
     if (j < k) return;
     const next = sol.slice(0, j + 1);
+    strokeStart.current = null;
     hintUsed("trail", level.id);
     setUsedHint(true);
     setHistory((h) => [...h, path]);
