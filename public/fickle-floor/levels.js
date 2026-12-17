@@ -815,16 +815,16 @@
 
   add({
     name: 'Inferno',
+    // open above the last two platforms: a full jump there needs more room than a ceiling leaves
     map: [
-      F,
+      '#.............##########',
+      E, E,
       '#.....D................#',
-      '#....####..............#',
-      '#..........ddd.........#',
+      '#....####..ddd.........#',
       E,
       '#...............###....#',
       E,
       '#..........bbb.........#',
-      E,
       '#.....###..............#',
       '#.P....................#',
       '#####..................#',
@@ -832,12 +832,12 @@
       '#####aaaaaaaaaaaaaaaaaa#',
     ],
     groups: { 1: { hidden: false, ride: 'a' } },
-    objs: [{ saw: 's1', path: [[16.3, 4.35], [18.7, 4.35]], ping: true, speed: 2.5, r: 0.6 }],
+    objs: [{ saw: 's1', path: [[16.3, 5.35], [18.7, 5.35]], ping: true, speed: 2.5, r: 0.6 }],
     traps: [
-      { on: { t: 1 }, do: [{ move: 'a', by: [0, -11], t: 10, ease: 'lin' }, { say: 'Hot hot hot!' }] },
+      { on: { t: 1 }, do: [{ move: 'a', by: [0, -9], t: 10, ease: 'lin' }, { say: 'Hot hot hot!' }] },
       { on: { stand: 'b' }, do: [{ fall: 'b', after: 0.35 }] },
       { on: { stand: 'd' }, do: [{ fall: 'd', after: 0.35 }] },
-      { on: { x: [0, 9], y: [0, 2.5] }, do: [{ move: 'door', by: [-3, 0], t: 0.25 }, { say: 'Jump for it!' }] },
+      { on: { x: [0, 9], y: [0, 4.5] }, do: [{ move: 'door', by: [-3, 0], t: 0.25 }, { say: 'Jump for it!' }] },
     ],
   });
 
