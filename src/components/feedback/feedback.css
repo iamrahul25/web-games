@@ -1,0 +1,63 @@
+/* The /feedback page. Builds on player.css (pl-card, pl-btn, pl-tabs…) and the home page's colour tokens (--h-*). */
+
+.fb-kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--h-field-line);
+  background: var(--h-field);
+  color: var(--h-sub);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.fb-kind svg { color: var(--fb-c); }
+.fb-kind:hover { color: var(--h-text); border-color: color-mix(in srgb, var(--fb-c) 50%, var(--h-field-line)); }
+.fb-kind:has(input:checked) {
+  color: var(--h-text);
+  border-color: var(--fb-c);
+  background: color-mix(in srgb, var(--fb-c) 12%, var(--h-field));
+}
+.fb-kind:has(input:focus-visible) { outline: 2px solid var(--fb-c); outline-offset: 2px; }
+
+.fb-field {
+  border-radius: 12px;
+  border: 1.5px solid var(--h-field-line);
+  background: var(--h-field);
+  color: var(--h-text);
+  font-size: 15px;
+}
+.fb-field::placeholder { color: var(--h-muted); }
+.fb-field:focus { outline: none; border-color: #1072ed; box-shadow: 0 0 0 3px rgba(16, 114, 237, 0.18); }
+
+.fb-send { min-width: 128px; cursor: pointer; }
+.fb-send:disabled { opacity: 0.45; cursor: not-allowed; transform: none; background: #1072ed; }
+.fb-foot { border-top: 1px solid var(--h-line); padding-top: 16px; }
+.fb-error { background: color-mix(in srgb, #e5484d 12%, transparent); color: #d93036; }
+
+.fb-sent-icon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 999px; background: #12a150; color: #fff; animation: fb-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+@keyframes fb-pop { from { transform: scale(0.4); opacity: 0; } }
+
+.fb-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--fb-c);
+  background: color-mix(in srgb, var(--fb-c) 12%, transparent);
+}
+.fb-badge svg { width: 14px; height: 14px; }
+.fb-game { font-weight: 700; color: var(--h-sub); }
+.fb-game:hover { color: var(--h-link-hover); text-decoration: underline; }
+.fb-status { height: 24px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--h-chip); color: var(--h-sub); }
+.fb-status.is-public { background: color-mix(in srgb, #12a150 14%, transparent); color: #12a150; }
+
+.fb-reply { background: var(--h-chip); border-left: 3px solid #fdd535; }

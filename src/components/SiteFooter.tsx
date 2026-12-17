@@ -13,6 +13,9 @@ export default function SiteFooter() {
         <Link href="/games" className="hover:underline">
           All games
         </Link>
+        <Link href="/feedback" className="hover:underline">
+          Feedback
+        </Link>
         <Link href="/privacy" className="hover:underline">
           Privacy
         </Link>

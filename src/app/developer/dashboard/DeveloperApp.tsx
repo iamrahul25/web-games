@@ -10,6 +10,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import HomeHeader from "@/components/home/HomeHeader";
 import { ApiError, api } from "./api";
 import "./dashboard.css";
+import { FeedbackAdminView } from "./views/Feedback";
 import { GameDetailView } from "./views/GameDetail";
 import { GamesView } from "./views/Games";
 import { HealthView } from "./views/Health";
@@ -21,7 +22,7 @@ import { ToolsView } from "./views/Tools";
 import { day as fmtDay, longDay } from "./format";
 import { gameTitle } from "./meta";
 
-type Tab = "overview" | "games" | "players" | "live" | "health" | "tools" | "site";
+type Tab = "overview" | "games" | "players" | "live" | "health" | "feedback" | "tools" | "site";
 export interface Route {
   tab: Tab;
   id?: string;
@@ -38,7 +39,7 @@ type Auth =
   | { state: "admin"; user: { email: string; name: string; picture: string } }
   | { state: "offline"; message: string };
 
-const TABS: Tab[] = ["overview", "games", "players", "live", "health", "tools", "site"];
+const TABS: Tab[] = ["overview", "games", "players", "live", "health", "feedback", "tools", "site"];
 const RANGES = [
   [1, "Today"],
   [7, "7 days"],
@@ -62,6 +63,7 @@ const Icon = {
   ),
   live: <path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6.3 6.3l1.4 1.4a6 6 0 0 0 0 8.6l-1.4 1.4a8 8 0 0 1 0-11.4zm11.4 0a8 8 0 0 1 0 11.4l-1.4-1.4a6 6 0 0 0 0-8.6l1.4-1.4zM3.5 3.5l1.4 1.4a10 10 0 0 0 0 14.2l-1.4 1.4a12 12 0 0 1 0-17zm17 0a12 12 0 0 1 0 17l-1.4-1.4a10 10 0 0 0 0-14.2l1.4-1.4z" />,
   health: <path d="M12 2C6.5 2 2 4 2 6.5v11C2 20 6.5 22 12 22s10-2 10-4.5v-11C22 4 17.5 2 12 2zm0 2c4.4 0 8 1.4 8 2.5S16.4 9 12 9 4 7.6 4 6.5 7.6 4 12 4zm8 13.5c0 1.1-3.6 2.5-8 2.5s-8-1.4-8-2.5v-2.3c1.8 1.1 4.7 1.8 8 1.8s6.2-.7 8-1.8v2.3zm0-5c0 1.1-3.6 2.5-8 2.5s-8-1.4-8-2.5V9.2C5.8 10.3 8.7 11 12 11s6.2-.7 8-1.8v2.3z" />,
+  feedback: <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-4.4 3.5A1 1 0 0 1 3 20.7V5a2 2 0 0 1 1-2zm3 5v2h10V8H7zm0 4v2h7v-2H7z" />,
   site: <path d="M9 2h6v6H9zM11 8h2v3h-2zM5 11h14v2H5zM5 13h2v3H5zM17 13h2v3h-2zM3 16h6v6H3zM15 16h6v6h-6z" />,
   tools: <path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z" />,
 };
@@ -72,6 +74,7 @@ const LABEL: Record<Tab, string> = {
   players: "Players",
   live: "Live",
   health: "Data health",
+  feedback: "Feedback",
   tools: "Testing tools",
   site: "Site map",
 };
@@ -157,6 +160,7 @@ export default function DeveloperApp({ navFont }: { navFont: string }) {
   else if (route.tab === "players") view = route.id ? <PlayerDetailView {...props} id={route.id} /> : <PlayersView {...props} />;
   else if (route.tab === "live") view = <LiveView {...props} />;
   else if (route.tab === "health") view = <HealthView {...props} />;
+  else if (route.tab === "feedback") view = <FeedbackAdminView {...props} />;
   else if (route.tab === "site") view = <SiteMapView />;
   else view = <ToolsView />;
 
@@ -176,6 +180,8 @@ export default function DeveloperApp({ navFont }: { navFont: string }) {
             {ANALYTICS.map((t) => (
               <NavItem key={t} tab={t} active={route.tab === t} />
             ))}
+            <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">Community</p>
+            <NavItem tab="feedback" active={route.tab === "feedback"} />
             <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">This browser</p>
             <NavItem tab="tools" active={route.tab === "tools"} />
             <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">Info</p>
@@ -238,7 +244,7 @@ export default function DeveloperApp({ navFont }: { navFont: string }) {
                 </div>
               )}
               <div className="flex shrink-0 items-center gap-2">
-                {analytics && (
+                {(analytics || route.tab === "feedback") && (
                   <button
                     type="button"
                     onClick={() => setStamp((s) => s + 1)}

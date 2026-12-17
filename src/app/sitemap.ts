@@ -35,6 +35,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "daily" as const,
       priority: 0.5,
     },
+    {
+      url: `${SITE.url}/feedback`,
+      lastModified: new Date("2026-12-17"),
+      changeFrequency: "weekly" as const,
+      priority: 0.4,
+    },
     ...["privacy", "terms"].map((page) => ({
       url: `${SITE.url}/${page}`,
       lastModified: new Date("2026-12-12"),

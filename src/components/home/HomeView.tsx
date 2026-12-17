@@ -328,6 +328,9 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
           <Link href="/games" className="hover:underline">
             All games
           </Link>
+          <Link href="/feedback" className="hover:underline">
+            Feedback
+          </Link>
           <Link href="/privacy" className="hover:underline">
             Privacy
           </Link>
