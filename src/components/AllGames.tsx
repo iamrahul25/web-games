@@ -31,12 +31,12 @@ export default function AllGames({ groups }: { groups: GameGroup[] }) {
           <section key={group.heading} className={i ? "mt-10" : "mt-4"}>
             <h2 className="text-[26px] font-bold">{group.heading}</h2>
             <p className="home-sub mt-1 mb-4">{group.text}</p>
-            <GameTiles games={group.games} />
+            <GameTiles games={group.games} eager={i ? 0 : 4} />
           </section>
         ))
       ) : (
         <section aria-label="All games" className="mt-4">
-          <GameTiles games={sorted} />
+          <GameTiles games={sorted} eager={4} />
         </section>
       )}
     </>

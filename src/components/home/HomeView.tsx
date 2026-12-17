@@ -5,7 +5,7 @@ import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "re
 import GameRating from "@/components/GameRating";
 import SortSelect from "@/components/SortSelect";
 import HeroHeadline from "@/components/home/HeroHeadline";
-import { PREVIEWS } from "@/components/home/previews";
+import CardPreview from "@/components/home/CardPreview";
 import HomeHeader, { RECENT_KEY } from "@/components/home/HomeHeader";
 import { useGamesSpot } from "@/components/home/useGamesSpot";
 import { InstallBanner } from "@/components/pwa/InstallAppButton";
@@ -29,32 +29,29 @@ const CATEGORIES: { label: string; icon: string; tags: string[] }[] = [
   { label: "Relaxing", icon: "/home/cat-relaxing.svg", tags: ["Relaxing", "Satisfying", "Casual"] },
 ];
 
-/** Hero art: four HD tiles laid out like the design's single hero picture. */
+/**
+ * Hero art: four HD tiles laid out like the design's single hero picture. width is the tile's share of the art box, in %.
+ * Each tile also comes 240 and 360 pixels wide (public/home/<name>-240.webp), so phones fetch a size that fits.
+ */
 const HERO_TILES = [
-  { src: "/home/tile-red-kart.webp", w: 480, h: 479, left: "3%", top: "28%", width: "28%", delay: "0s", depth: 22 },
-  { src: "/home/tile-blue-plus.webp", w: 480, h: 439, left: "33%", top: "3%", width: "25%", delay: "-1.2s", depth: 12 },
-  { src: "/home/tile-green-character.webp", w: 480, h: 492, left: "70%", top: "5%", width: "23%", delay: "-2.4s", depth: 16 },
-  { src: "/home/tile-yellow-kid.webp", w: 480, h: 440, left: "46%", top: "44%", width: "26%", delay: "-3.6s", depth: 28 },
+  { name: "tile-red-kart", w: 480, h: 479, left: "3%", top: "28%", width: 28, delay: "0s", depth: 22 },
+  { name: "tile-blue-plus", w: 480, h: 439, left: "33%", top: "3%", width: 25, delay: "-1.2s", depth: 12 },
+  { name: "tile-green-character", w: 480, h: 492, left: "70%", top: "5%", width: 23, delay: "-2.4s", depth: 16 },
+  { name: "tile-yellow-kid", w: 480, h: 440, left: "46%", top: "44%", width: 26, delay: "-3.6s", depth: 28 },
 ];
+
+/** The art box is up to 420px wide on phones (full width less padding) and about half the screen from md up. */
+const tileSizes = (pct: number) => `(min-width: 768px) ${Math.round(pct * 0.47)}vw, min(${pct}vw, ${Math.round(pct * 4.2)}px)`;
 
 const noopSubscribe = () => () => {};
 
 /** A game's card art. Every box that holds it has the scene's own 13:10 shape, so it fills the box edge to edge. */
-function CardArt({ slug }: { slug: string }) {
-  return (
-    <span className="absolute inset-0 block transition duration-500 group-hover:scale-[1.06]">
-      <Preview slug={slug} />
-    </span>
-  );
+function CardArt({ slug, eager }: { slug: string; eager?: boolean }) {
+  return <CardPreview slug={slug} eager={eager} className="absolute inset-0 block transition duration-500 group-hover:scale-[1.06]" />;
 }
 
 /** "Trending games": hand-picked, shown in this order on one line. */
 const TRENDING = ["coil-clash", "lumen-board", "critter-crate", "dig-drop", "pipe-bloom"];
-
-function Preview({ slug }: { slug: string }) {
-  const P = PREVIEWS[slug];
-  return P ? <P /> : null;
-}
 
 /** Hero parallax: the tiles drift a little toward the pointer (mouse only). */
 function moveParallax(e: React.PointerEvent<HTMLElement>) {
@@ -152,13 +149,16 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
             {HERO_TILES.map((t, i) => (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                key={t.src}
-                src={t.src}
+                key={t.name}
+                src={`/home/${t.name}.webp`}
+                srcSet={`/home/${t.name}-240.webp 240w, /home/${t.name}-360.webp 360w, /home/${t.name}.webp 480w`}
+                sizes={tileSizes(t.width)}
+                fetchPriority={i === 0 ? "high" : undefined}
                 alt=""
                 width={t.w}
                 height={t.h}
                 className="home-tile absolute h-auto"
-                style={{ left: t.left, top: t.top, width: t.width, "--i": i, "--fd": t.delay, "--depth": t.depth } as React.CSSProperties}
+                style={{ left: t.left, top: t.top, width: `${t.width}%`, "--i": i, "--fd": t.delay, "--depth": t.depth } as React.CSSProperties}
               />
             ))}
           </div>
@@ -199,7 +199,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
                 aria-label={g.title}
                 className="home-reveal home-shine group relative block aspect-[13/10] flex-[0_0_42%] snap-start overflow-hidden rounded-xl sm:flex-auto"
               >
-                <CardArt slug={g.slug} />
+                <CardArt slug={g.slug} eager />
                 <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-md bg-black/60 px-2 py-0.5 text-xs font-semibold text-white backdrop-blur transition duration-300 group-hover:-translate-y-0.5 group-hover:bg-black/75 lg:bottom-2 lg:left-2 lg:px-2.5 lg:py-1 lg:text-sm">
                   {g.title}
                 </span>

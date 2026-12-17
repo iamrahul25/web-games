@@ -2,7 +2,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import GameIcon from "@/components/GameIcon";
 import GameTiles from "@/components/GameTiles";
-import { PREVIEWS } from "@/components/home/previews";
+import CardPreview from "@/components/home/CardPreview";
 import { GAME_GUIDES } from "@/games/guides";
 import { gamePath, playPath, popularGames, relatedGames } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
@@ -38,7 +38,6 @@ export default function GameGuide({ slug }: { slug: string }) {
   const searches = relatedGames(slug, 16)
     .filter((g) => !listed.has(g.slug))
     .slice(0, 8);
-  const Preview = PREVIEWS[slug];
   const play = playPath(slug);
 
   const sections = [
@@ -64,7 +63,7 @@ export default function GameGuide({ slug }: { slug: string }) {
 
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-8">
           <Link href={play} aria-label={`Play ${page.name} free online`} className="home-card home-shine group relative block aspect-[13/10] overflow-hidden rounded-2xl border">
-            {Preview && <Preview />}
+            <CardPreview slug={slug} eager />
             <span className="absolute inset-0 grid place-items-center bg-black/20 transition group-hover:bg-black/35">
               <span className="inline-flex items-center gap-2 rounded-full bg-[#FDD535] px-8 py-4 text-xl font-bold text-[#0B0B0F] shadow-2xl transition group-hover:scale-105">
                 <PlayIcon size={22} />
