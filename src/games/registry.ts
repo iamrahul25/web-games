@@ -434,7 +434,7 @@ export const GAMES: GameEntry[] = [
     title: "2048",
     tagline: "Slide. Merge. Reach the sun.",
     description:
-      "The classic number merging puzzle. Slide every tile at once, join matching numbers and double your way from 2 to 2048 and beyond. Tiles warm from pale mist to a golden 2048, each merge sends a ripple across the board, and every number plays its own soft mallet note. Three undos per game, and your board is saved when you leave.",
+      "The classic number merging puzzle. Slide every tile at once, join matching numbers and double your way from 2 to 2048 and beyond. Each new highest tile lifts the scene from the sea floor past islands and clouds to the sun at 2048, each merge sends a ripple across the board, and every number plays its own soft mallet note. Three undos per game, and your board is saved when you leave.",
     tags: ["Puzzle", "Numbers", "Relaxing"],
     status: "live",
     accent: "from-amber-300 via-rose-500 to-indigo-600",

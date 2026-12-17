@@ -1,0 +1,175 @@
+/*
+ * The default look of 2048, the climb: a full-screen scene (climb.js), glossy tiles with a small picture each, and its own
+ * page layout. It is on while <html data-look="climb"> and builds on style.css; the other look is "classic". The colours
+ * are the same by day and by night.
+ */
+:root[data-look="climb"] .app.gs { display: none; }
+:root[data-look="climb"][data-look] {
+  color-scheme: light;
+  --ink: #12304f; --soft: #55708c; --line: #d5e2ec; --well: #0d3a5c; --cell: #17507a; --sun: #ffc52e;
+  --rim: max(6px, calc(var(--s) * 0.018));
+  --num: "Lilita One", "Arial Black", system-ui, sans-serif;
+  /* the shell's own colours, for its popups */
+  --g-bg: #fff; --g-surface: #eef4f8; --g-surface-2: #e3ecf3; --g-line: #d5e2ec; --g-text: var(--ink); --g-muted: var(--soft);
+  --g-scrim: rgba(4, 24, 46, 0.6); --g-font: "Nunito", "Segoe UI", system-ui, sans-serif; --g-display: var(--num);
+  --g-accent: #ffc52e !important; --g-accent-fg: #12304f !important; --g-accent-soft: #fff0c4 !important;
+}
+:root[data-look="climb"], :root[data-look="climb"] body { background: #1187a0 !important; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- layout: upright first, then side by side (climb.js chooses) ---------- */
+.climb {
+  position: fixed; inset: 0; display: grid; justify-content: center; align-content: center; justify-items: center; gap: 16px;
+  grid-template-columns: calc(var(--s) + var(--rim) * 2);
+  grid-template-areas: "top" "board" "stops" "keys" "tip";
+  font: 700 16px/1.4 var(--g-font); color: var(--ink); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.climb * { box-sizing: border-box; min-width: 0; }
+.climb .side { display: contents; }
+.climb .masthead { grid-area: top; width: 100%; display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px; }
+.climb .stage { grid-area: board; margin-bottom: var(--rim); }
+.climb .stops { grid-area: stops; }
+.climb .keys { grid-area: keys; }
+.climb .tip { grid-area: tip; display: none; margin: 0; padding: 10px 16px; border-radius: 14px; background: rgba(6, 30, 54, 0.78); color: #fff; font-size: 15px; text-align: center; }
+.climb.tall .tip { display: block; }
+.climb.short { gap: 10px; }
+
+.climb .logo { margin: 0; padding: 0 4px; font: 400 46px/1 var(--num); letter-spacing: 0.02em; color: #fff; -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; filter: drop-shadow(0 4px 0 var(--ink)); }
+.climb .card { border-radius: 18px; background: #fff; box-shadow: inset 0 -4px 0 var(--line), 0 6px 0 rgba(6, 30, 54, 0.28); }
+.climb .scores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 14px 11px; }
+.climb .score { position: relative; }
+.climb .scores span, .climb .next span { display: block; font-size: 14px; line-height: 1.2; color: var(--soft); }
+.climb .scores b { display: block; width: fit-content; font: 400 28px/1.05 var(--num); font-variant-numeric: tabular-nums; }
+.climb .scores .bump { animation: gs-bump 0.3s; }
+.climb .next { display: none; }
+.climb .next b { display: block; font: 400 24px/1.15 var(--num); }
+.climb .next .pic { --c: 68px; position: relative; flex: none; width: var(--c); height: var(--c); }
+.climb .gain { left: 34px; top: -4px; font: 400 24px/1 var(--num); color: #fff; -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; }
+
+.climb.wide { grid-template-columns: auto calc(var(--s) + var(--rim) * 2) var(--panel); grid-template-areas: "stops board side"; gap: calc(var(--s) * 0.05); align-items: center; }
+.climb.wide .stage { margin-bottom: 0; }
+.climb.wide .side { grid-area: side; display: grid; gap: 16px; width: 100%; }
+.climb.wide .side > * { grid-area: auto; }
+.climb.wide .masthead { grid-template-columns: 1fr; gap: 16px; }
+.climb.wide .logo { font-size: 84px; line-height: 0.95; -webkit-text-stroke-width: 12px; }
+.climb.wide .scores { grid-template-columns: 1.3fr 1fr; padding: 14px 20px 20px; }
+.climb.wide .scores b { font-size: calc(var(--panel) * 0.122); }
+.climb.wide .scores div + div b { font-size: calc(var(--panel) * 0.085); line-height: 1.5; }
+.climb.wide .scores span, .climb.wide .next span { font-size: 15px; }
+.climb.wide .next { display: flex; align-items: center; gap: 16px; padding: 14px 20px 18px; }
+.climb.wide .tip { display: block; text-align: left; }
+/* a phone on its side */
+.climb.low .side { gap: 10px; }
+.climb.low .masthead { gap: 10px; }
+.climb.low .next, .climb.low .tip { display: none; }
+.climb.low .logo { font-size: 44px; -webkit-text-stroke-width: 8px; }
+.climb.low .scores { grid-template-columns: 1fr 1fr; padding: 8px 14px 12px; }
+.climb.low .scores b, .climb.low .scores div + div b { font-size: 24px; line-height: 1.05; }
+
+/* ---------- board and tiles ---------- */
+.climb .stage { padding: var(--rim); cursor: grab; touch-action: none; -webkit-touch-callout: none; }
+.climb .stage:active { cursor: grabbing; }
+.climb .board {
+  border-radius: calc(var(--g) * 2); background: var(--well);
+  box-shadow: inset 0 calc(var(--g) * 0.6) 0 rgba(2, 18, 36, 0.35), 0 0 0 var(--rim) #fff, 0 calc(var(--rim) * 0.9) 0 var(--rim) #bcd0df, 0 calc(var(--rim) * 2) 0 var(--rim) rgba(6, 30, 54, 0.3);
+}
+.climb .cells i { border-radius: 17%; background: var(--cell); box-shadow: inset 0 calc(var(--c) * 0.04) 0 rgba(2, 18, 36, 0.22); }
+/* base colour, then the picture, a glossy edge and the number on top */
+:root[data-look="climb"] .face { border-radius: 17%; overflow: hidden; box-shadow: none; font: 400 calc(var(--c) * var(--f) * 1.08) / 1 var(--num); letter-spacing: 0; }
+:root[data-look="climb"] .face svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+:root[data-look="climb"] .face b { position: relative; z-index: 1; margin-top: -13%; text-shadow: 0 calc(var(--c) * 0.025) 0 var(--sh); }
+:root[data-look="climb"] .face::after {
+  content: ""; display: block; position: absolute; inset: 0; border-radius: inherit; animation: none;
+  background: linear-gradient(rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.06) 34%, transparent 35%);
+  box-shadow: inset 0 calc(var(--c) * -0.065) 0 var(--lip), inset 0 calc(var(--c) * 0.025) 0 rgba(255, 255, 255, 0.6);
+}
+.climb .board.over .face { filter: saturate(0.25) brightness(0.8); opacity: 1; }
+
+:root[data-look="climb"] [data-e="1"] { --bg: #fffaf0; --fg: #3a4f66; --sh: #fff; --lip: rgba(150, 110, 40, 0.3); }
+:root[data-look="climb"] [data-e="2"] { --bg: #ffd9cf; --fg: #8a2f4a; --sh: #fff0eb; --lip: rgba(170, 50, 70, 0.25); }
+:root[data-look="climb"] [data-e="3"] { --bg: #ffa760; --fg: #5e1f04; --sh: #ffc795; --lip: rgba(140, 40, 0, 0.32); }
+:root[data-look="climb"] [data-e="4"] { --bg: #0f9d98; --fg: #fff; --sh: #07716f; --lip: rgba(0, 50, 60, 0.36); }
+:root[data-look="climb"] [data-e="5"] { --bg: #2185d8; --fg: #fff; --sh: #125a9c; --lip: rgba(2, 30, 80, 0.36); }
+:root[data-look="climb"] [data-e="6"] { --bg: #3a9a3f; --fg: #fff; --sh: #226b2b; --lip: rgba(2, 50, 20, 0.36); }
+:root[data-look="climb"] [data-e="7"] { --bg: #7a5be0; --fg: #fff; --sh: #4f34ab; --lip: rgba(30, 5, 90, 0.36); }
+:root[data-look="climb"] [data-e="8"] { --bg: #e5413a; --fg: #fff; --sh: #a61f22; --lip: rgba(90, 0, 15, 0.36); }
+:root[data-look="climb"] [data-e="9"] { --bg: #e04694; --fg: #fff; --sh: #a3215f; --lip: rgba(90, 0, 50, 0.36); }
+:root[data-look="climb"] [data-e="10"] { --bg: #3a2c8c; --fg: #ffeeb0; --sh: #1c1257; --lip: rgba(8, 2, 45, 0.5); }
+:root[data-look="climb"] [data-e="11"] { --bg: #ffc52e; --fg: #6b2c00; --sh: #ffe694; --lip: rgba(180, 70, 0, 0.45); }
+:root[data-look="climb"] [data-e="12"] { --bg: #0d4450; --fg: #8ff5e0; --sh: #04242c; --lip: rgba(0, 10, 15, 0.5); }
+:root[data-look="climb"] [data-e="13"] { --bg: #571546; --fg: #ffb5da; --sh: #2b0622; --lip: rgba(20, 0, 15, 0.5); }
+:root[data-look="climb"] [data-e="14"] { --bg: #14306e; --fg: #a9d0ff; --sh: #081a42; --lip: rgba(0, 5, 30, 0.5); }
+:root[data-look="climb"] :is([data-e="15"], [data-e="16"], [data-e="17"]) { --bg: #20222c; --fg: #fff; --sh: #000; --lip: rgba(0, 0, 0, 0.5); }
+
+/* ---------- the stops of the climb, lit once reached ---------- */
+.climb .stops { display: flex; width: 100%; gap: 4px; padding: 7px 7px 10px; }
+.climb .stops span { position: relative; flex: 1 1 0; height: 34px; border-radius: 9px; overflow: hidden; display: grid; place-items: center; background: #e3ecf3; color: var(--soft); font: 400 14px/1 var(--num); transition: flex-grow 0.4s; }
+.climb .stops svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.climb .stops b { display: none; position: relative; font: inherit; }
+.climb .stops .got { background: var(--bg); color: var(--fg); box-shadow: inset 0 -3px 0 var(--lip); }
+.climb .stops .got svg { opacity: 1; }
+.climb .stops .now svg { opacity: 0; }
+.climb .stops :is(.now, span:last-child) { flex-grow: 2.2; }
+.climb .stops :is(.now, span:last-child) b { display: block; }
+.climb .stops .now { outline: 3px solid var(--ink); z-index: 1; font-size: 18px; }
+.climb.wide .stops { flex-direction: column-reverse; width: 72px; height: calc(var(--s) + var(--rim) * 2); gap: 5px; padding: 7px 7px 11px; }
+.climb.wide .stops span { width: 100%; height: auto; border-radius: 11px; font-size: 16px; }
+.climb.wide .stops svg { display: none; }
+.climb.wide .stops b { display: block; }
+.climb.wide .stops :is(.now, span:last-child) { flex-grow: 1.5; }
+.climb.wide .stops .now { font-size: 20px; }
+.climb.low .stops { width: 50px; gap: 3px; padding: 4px 4px 7px; }
+.climb.low .stops span { border-radius: 6px; font-size: 13px; }
+.climb.low .stops .now { font-size: 16px; }
+
+/* ---------- buttons ---------- */
+.climb .keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.climb .key {
+  --edge: var(--line);
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; padding: 6px 2px 10px; border: 0; border-radius: 16px;
+  background: #fff; color: var(--ink); font: 800 15px/1.2 var(--g-font); white-space: nowrap; cursor: pointer;
+  box-shadow: inset 0 -5px 0 var(--edge), 0 4px 0 rgba(6, 30, 54, 0.28); transition: transform 0.08s, box-shadow 0.08s;
+}
+.climb .key.gold { --edge: #e69500; background: var(--sun); }
+.climb .key:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 -3px 0 var(--edge), 0 1px 0 rgba(6, 30, 54, 0.28); }
+.climb .key:focus-visible { outline: 3px solid var(--sun); outline-offset: 3px; }
+.climb .key.gold:focus-visible { outline-color: #fff; }
+.climb .key:disabled { background: #e6edf3; color: #64798e; cursor: default; }
+.climb .key svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.climb .key[aria-pressed="false"] svg path + path { opacity: 0; }
+/* three dots: the undos that are left */
+.climb .pips { position: absolute; top: 8px; right: 9px; display: grid; gap: 2px; }
+.climb .pips i { width: 6px; height: 6px; border-radius: 50%; background: #c3d2de; }
+.climb .pips .on { background: #e5413a; }
+.climb.short .key { min-height: 56px; }
+.climb.wide .keys { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.climb.wide .gold { grid-column: 1 / -1; flex-direction: row; gap: 8px; font-size: 19px; }
+.climb.low .keys { gap: 8px; }
+.climb.low .key { min-height: 52px; font-size: 14px; }
+.climb.low .gold { min-height: 46px; font-size: 16px; }
+@media (max-width: 479px) {
+  .climb .logo { font-size: 40px; }
+  .climb .scores { gap: 8px; padding: 8px 12px 11px; }
+  .climb .scores b { font-size: 24px; }
+  .climb .keys { gap: 8px; }
+  .climb .key { font-size: 14px; }
+}
+
+/* ---------- popups ---------- */
+:root[data-look="climb"] .sheet .card { width: min(400px, 100%) !important; padding: 26px 24px 28px !important; border-radius: 28px !important; box-shadow: inset 0 -6px 0 var(--line), 0 10px 0 rgba(4, 24, 46, 0.35) !important; }
+:root[data-look="climb"] .sheet h2 { font: 400 32px/1.1 var(--num) !important; }
+:root[data-look="climb"] .sheet .note { font: 700 16px/1.4 var(--g-font) !important; }
+:root[data-look="climb"] .sheet .card .total { font: 400 54px/1 var(--num) !important; }
+:root[data-look="climb"] .medal { --c: 112px; }
+:root[data-look="climb"] .sheet .row { gap: 10px !important; }
+:root[data-look="climb"] .sheet .row button { height: 54px !important; padding: 0 10px 4px !important; border-radius: 16px !important; font: 800 16px/1 var(--g-font) !important; box-shadow: inset 0 -5px 0 var(--line) !important; }
+:root[data-look="climb"] .sheet .row button.primary { box-shadow: inset 0 -5px 0 #e69500 !important; }
+:root[data-look="climb"] .sheet .row button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+:root[data-look="climb"] .looks button { font-weight: 800; }
+@media (orientation: landscape) and (max-height: 520px) {
+  :root[data-look="climb"] .medal { display: none; }
+  :root[data-look="climb"] .sheet .card { padding: 18px 24px 22px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .climb .stops span, .climb .key { transition: none; }
+}

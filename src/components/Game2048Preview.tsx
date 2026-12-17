@@ -1,6 +1,7 @@
 /**
  * Card scene for 2048: the last moves of a winning game. Each swipe slides the whole board, matching tiles join and
- * double, and the final pair makes the golden 2048. The tiles below are moved by the game's own rules.
+ * double, and the final pair makes the golden 2048. The tiles below are moved by the game's own rules, in the colours of
+ * its default look, the climb.
  */
 const U = 47;
 const X0 = 36;
@@ -13,15 +14,15 @@ const f = (n: number) => n.toFixed(4);
 
 // Value → [body, text], as in the game.
 const COLORS: Record<number, [string, string]> = {
-  2: ["#fdfcfa", "#41475c"],
-  4: ["#dcf3e9", "#215547"],
-  8: ["#a5e2d1", "#0d4a3f"],
-  16: ["#58c7c2", "#04363a"],
-  128: ["#5a4ecf", "#ffffff"],
-  256: ["#8b44c8", "#ffffff"],
-  512: ["#c93d8c", "#ffffff"],
-  1024: ["#ea5743", "#ffffff"],
-  2048: ["#ffb629", "#4d2600"],
+  2: ["#fffaf0", "#3a4f66"],
+  4: ["#ffd9cf", "#8a2f4a"],
+  8: ["#ffa760", "#5e1f04"],
+  16: ["#0f9d98", "#ffffff"],
+  128: ["#7a5be0", "#ffffff"],
+  256: ["#e5413a", "#ffffff"],
+  512: ["#e04694", "#ffffff"],
+  1024: ["#3a2c8c", "#ffeeb0"],
+  2048: ["#ffc52e", "#6b2c00"],
 };
 
 type Cell = [column: number, row: number];
@@ -109,6 +110,7 @@ function Tile({ value }: { value: number }) {
       <rect x={-h} y={-h} width={S} height={S} rx={8} fill={body} />
       <rect x={-h} y={-h} width={S} height={S} rx={8} fill="#14163a" opacity={0.13} />
       <rect x={-h} y={-h} width={S} height={S - 2.5} rx={8} fill={body} />
+      <path d={`M${-h + 1} ${-h + 14}V${-h + 8}a7 7 0 0 1 7 -7h${S - 16}a7 7 0 0 1 7 7v6z`} fill="#ffffff" opacity={0.18} />
       <text y={1} textAnchor="middle" dominantBaseline="central" fontSize={size} fontWeight={700} fill={ink} fontFamily="Fredoka, system-ui, sans-serif">
         {value}
       </text>
@@ -121,14 +123,23 @@ export default function Game2048Preview() {
     <svg viewBox="0 0 260 200" className="h-full w-full" aria-hidden>
       <defs>
         <linearGradient id="g2048-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe9bd" />
-          <stop offset="1" stopColor="#ffb08a" />
+          <stop offset="0" stopColor="#6fa9ea" />
+          <stop offset="0.5" stopColor="#8fd9f0" />
+          <stop offset="0.78" stopColor="#fff0c2" />
         </linearGradient>
       </defs>
       <rect width="260" height="200" fill="url(#g2048-sky)" />
-      <rect x={X0 - 2.5} y={Y0 - 2.5} width={U * 4 + 5} height={U * 4 + 5} rx="13" fill="#d6dae6" />
+      {/* The island stop of the climb: snowy peaks, a beach and the sea. */}
+      <path d="M-40 168L20 48L80 168Z M176 168L244 30L312 168Z" fill="#7b8fd6" />
+      <path d="M20 48L34 76L26 73L20 82L13 73L6 76Z M244 30L260 62L251 59L244 69L236 59L228 62Z" fill="#ffffff" />
+      <path d="M-30 168C-10 128 30 128 56 168Z M206 168C226 132 262 132 290 168Z" fill="#4caf50" />
+      <path d="M0 160H260V200H0Z" fill="#d6fbf2" />
+      <path d="M0 162.5H260V200H0Z" fill="#3fbcbc" />
+      <rect x={X0 - 4} y={Y0 - 1} width={U * 4 + 8} height={U * 4 + 5} rx="15" fill="#06203a" opacity="0.28" />
+      <rect x={X0 - 4} y={Y0 - 4} width={U * 4 + 8} height={U * 4 + 5.5} rx="15" fill="#ffffff" />
+      <rect x={X0 - 1} y={Y0 - 1.5} width={U * 4 + 2} height={U * 4 + 1.5} rx="12" fill="#0d3a5c" />
       {Array.from({ length: 16 }, (_, i) => (
-        <rect key={i} x={X0 + (i % 4) * U + 2.5} y={Y0 + Math.floor(i / 4) * U + 2.5} width={S} height={S} rx={8} fill="#c7cddc" />
+        <rect key={i} x={X0 + (i % 4) * U + 2.5} y={Y0 + Math.floor(i / 4) * U + 2.5} width={S} height={S} rx={8} fill="#17507a" />
       ))}
 
       {PIECES.map((p) => {
@@ -187,7 +198,7 @@ export default function Game2048Preview() {
           const x = (Math.cos(a) * reach).toFixed(1), y = (Math.sin(a) * reach).toFixed(1);
           const times = `0;${f(WON)};${f(WON + 0.1)};1`;
           return (
-            <circle key={i} r="3.4" fill={["#ffb629", "#ea5743", "#c93d8c", "#58c7c2"][i % 4]} opacity="0">
+            <circle key={i} r="3.4" fill={["#ffc52e", "#e5413a", "#e04694", "#0f9d98"][i % 4]} opacity="0">
               <animate attributeName="cx" values={`0;0;${x};${x}`} keyTimes={times} dur={DUR} repeatCount="indefinite" />
               <animate attributeName="cy" values={`0;0;${y};${y}`} keyTimes={times} dur={DUR} repeatCount="indefinite" />
               <animate attributeName="opacity" values="0;0;1;0;0" keyTimes={`0;${f(WON)};${f(WON + 0.01)};${f(WON + 0.13)};1`} dur={DUR} repeatCount="indefinite" />

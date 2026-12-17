@@ -1,6 +1,9 @@
 (function () {
-  const E = window.Engine2048, S = window.Sound2048, Fx = window.Fx2048, GS = window.GS;
+  const E = window.Engine2048, S = window.Sound2048, Fx = window.Fx2048, Climb = window.Climb2048, GS = window.GS;
   const $ = (id) => document.getElementById(id);
+  const all = (q) => [...document.querySelectorAll(q)];
+  /** Each look has its own score, best and so on: writes to all of them. */
+  const write = (key, text) => { for (const el of all(`[data-v="${key}"]`)) el.textContent = text; };
   const KEY = '2048-v1';
   const SLIDE = 120; // ms, the same as --slide in style.css
   const UNDOS = 3;
@@ -9,8 +12,10 @@
   const fmt = (n) => n.toLocaleString('en-US');
 
   // ---------- saved progress: best score, highest tile and the running game ----------
-  const prog = { best: 0, top: 0, sound: true, run: null };
+  const prog = { best: 0, top: 0, sound: true, look: 'climb', run: null };
   try { Object.assign(prog, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked */ }
+  if (prog.look !== 'classic') prog.look = 'climb';
+  const climbing = () => prog.look === 'climb';
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* ignore */ } };
 
   let ids = 0;
@@ -57,34 +62,38 @@
   }
 
   let size = 0, gap = 0, cell = 0;
+  const stage = () => board.parentElement;
   function fit() {
     const { w, h } = GS.stage();
-    const s = Math.floor(Math.min(w, h, 620));
+    const s = climbing() ? Climb.fit() : Math.floor(Math.min(w, h, 620));
     if (s > 40) {
       size = s;
       gap = Math.max(6, Math.round(s * 0.024));
       cell = (s - gap * 5) / 4;
       board.classList.add('still');
-      board.style.setProperty('--s', s + 'px');
-      board.style.setProperty('--g', gap + 'px');
-      board.style.setProperty('--c', cell + 'px');
+      const root = document.documentElement.style;
+      root.setProperty('--s', s + 'px');
+      root.setProperty('--g', gap + 'px');
+      root.setProperty('--c', cell + 'px');
       void board.offsetWidth;
       board.classList.remove('still');
     }
     Fx.fit();
   }
-  /** Middle of a cell, on the stage. */
+  /** Middle of a cell, on the page. The board sits in the middle of its stage. */
   function centre(at) {
-    const { w, h } = GS.stage();
+    const r = stage().getBoundingClientRect();
     const along = (k) => gap + cell / 2 + k * (cell + gap);
-    return [(w - size) / 2 + along(at % 4), (h - size) / 2 + along(Math.floor(at / 4))];
+    return [r.left + (r.width - size) / 2 + along(at % 4), r.top + (r.height - size) / 2 + along(Math.floor(at / 4))];
   }
 
   const DIGITS = [0, 0.5, 0.46, 0.38, 0.31, 0.26, 0.215]; // text size by number of digits, as a part of the tile
+  /** The picture that the climb puts on tile 2^e; 4096 and up share one. */
+  const picture = (e, box) => `<svg viewBox="${box}" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#p${Math.min(12, e)}" width="100" height="100"/></svg>`;
   function face(v) {
     const f = document.createElement('div');
     f.className = 'face';
-    f.textContent = v;
+    f.innerHTML = `${picture(exp(v), '0 0 100 100')}<b>${v}</b>`;
     f.style.setProperty('--f', DIGITS[String(v).length]);
     return f;
   }
@@ -115,30 +124,37 @@
   }
 
   function drawUndo() {
-    $('undoN').textContent = run.undos;
-    $('bUndo').disabled = !run.undos || !run.past.length;
-    $('bUndo').setAttribute('aria-label', `Undo, ${run.undos} left`);
+    write('undos', run.undos);
+    all('.pips i').forEach((dot, i) => dot.classList.toggle('on', i < run.undos));
+    for (const b of all('[data-do="undo"]')) {
+      b.disabled = !run.undos || !run.past.length;
+      b.setAttribute('aria-label', `Undo, ${run.undos} left`);
+    }
   }
 
-  /** The strip under the board: the eleven tiles up to 2048, or up to the highest one past it. */
-  function drawLadder() {
+  /** The strip beside the board: the eleven tiles up to 2048, or up to the highest one past it. The scene climbs with it. */
+  function drawLadder(jump) {
     const now = exp(E.highest(run.cells));
     const top = Math.max(11, now);
-    const box = $('ladder');
-    if (Number(box.lastElementChild?.dataset.e) !== top) {
-      box.textContent = '';
-      for (let e = top - 10; e <= top; e++) {
-        const s = document.createElement('span');
-        s.dataset.e = e;
-        s.textContent = e < 14 ? 2 ** e : 2 ** (e - 10) + 'K';
-        box.append(s);
+    for (const box of all('[data-ladder]')) {
+      if (Number(box.lastElementChild?.dataset.e) !== top) {
+        box.textContent = '';
+        for (let e = top - 10; e <= top; e++) {
+          const s = document.createElement('span');
+          s.dataset.e = e;
+          s.innerHTML = `${picture(e, '0 50 100 50')}<b>${e < 14 ? 2 ** e : 2 ** (e - 10) + 'K'}</b>`;
+          box.append(s);
+        }
       }
+      for (const s of box.children) {
+        s.classList.toggle('got', Number(s.dataset.e) <= now);
+        s.classList.toggle('now', Number(s.dataset.e) === now);
+      }
+      box.setAttribute('aria-label', `Highest tile: ${2 ** now}`);
     }
-    for (const s of box.children) {
-      s.classList.toggle('got', Number(s.dataset.e) <= now);
-      s.classList.toggle('now', Number(s.dataset.e) === now);
-    }
-    box.setAttribute('aria-label', `Highest tile: ${2 ** now}`);
+    if (Number($('nextPic').dataset.e) !== now + 1) medal($('nextPic'), 2 ** (now + 1));
+    $('nextName').textContent = Climb.PLACES[now + 1] || 'Beyond the sun';
+    Climb.to(now, jump);
     GS.head({ game: '2048', eyebrow: `Best tile ${Math.max(prog.top || 0, 2 ** now)}`, title: `Reach ${run.won ? 2 ** Math.max(12, now + 1) : GOAL}` });
   }
 
@@ -149,8 +165,8 @@
     const from = shown, to = run.score, t0 = performance.now();
     const put = (n) => {
       shown = n;
-      $('score').textContent = fmt(n);
-      $('best').textContent = fmt(prog.best || 0);
+      write('score', fmt(n));
+      write('best', fmt(prog.best || 0));
     };
     if (jump || Fx.calm || to < from) return put(to);
     const tick = (now) => {
@@ -166,7 +182,7 @@
     el.className = 'gain';
     el.setAttribute('aria-hidden', 'true');
     el.textContent = '+' + fmt(n);
-    $('score').parentElement.append(el);
+    document.querySelector(`${climbing() ? '.climb' : '.gs'} .score`).append(el);
     const a = el.animate([{ opacity: 0, translate: '-50% 6px' }, { opacity: 1, translate: '-50% -12px', offset: 0.25 }, { opacity: 0, translate: '-50% -34px' }], { duration: 850, easing: 'ease-out' });
     a.onfinish = () => el.remove();
   }
@@ -255,7 +271,7 @@
         S.merge(r.merges.map((m) => ({ e: exp(m.v), x: m.at % 4 })));
         floatGain(r.gained);
         if (after > before && after >= 7 && !goal) S.rise(after);
-        if (record) GS.bump('best');
+        if (record) all('[data-v="best"]').forEach(GS.bump);
       }
       drawScore();
       drawLadder();
@@ -342,7 +358,7 @@
   }
 
   // ---------- popups ----------
-  const sheets = ['newSheet', 'winSheet', 'overSheet'].map($);
+  const sheets = ['newSheet', 'lookSheet', 'winSheet', 'overSheet'].map($);
   const popupOpen = () => sheets.some((s) => !s.hidden);
   let focusBack = null;
   function closePopups() {
@@ -364,6 +380,7 @@
   function openWin() {
     locked = false;
     medal($('winMedal'), GOAL);
+    $('winTitle').textContent = climbing() ? 'You reached the sun' : 'You made 2048';
     $('winNote').textContent = `Score ${fmt(run.score)}. The tiles don't stop here: next up is 4096.`;
     // the winning move can also be the last one
     $('bOn').textContent = run.over ? 'See result' : 'Keep going';
@@ -378,40 +395,71 @@
     openPopup($('overSheet'), $('bAgain'));
   }
 
-  $('bNew').onclick = () => {
+  const onDo = (what, fn) => { for (const b of all(`[data-do="${what}"]`)) b.onclick = fn; };
+  onDo('new', () => {
     if (locked) return;
     land();
     if (locked) return;
     if (run.score < 100) newGame();
     else openPopup($('newSheet'), $('bKeep'));
-  };
+  });
   $('bKeep').onclick = closePopups;
-  $('newSheet').onclick = (e) => { if (e.target === $('newSheet')) closePopups(); };
+  for (const id of ['newSheet', 'lookSheet']) $(id).onclick = (e) => { if (e.target === $(id)) closePopups(); };
   for (const id of ['bFresh', 'bWinNew', 'bAgain']) $(id).onclick = () => newGame();
   $('bOn').onclick = () => { closePopups(); if (run.over) finish(); };
   $('bBack').onclick = undo;
-  $('bUndo').onclick = undo;
+  onDo('undo', undo);
+
+  // ---------- the two looks ----------
+  // The climb (climb.js, climb.css) and the classic one (style.css) have their own page around the same board and run.
+  const CLIMB_FX = {
+    tint: ['#ffffff', '#f6e2b0', '#ffb9ab', '#ffa760', '#25c4bd', '#4aa3f0', '#5fc463', '#9b84f0', '#ff6a5e', '#ff6fb5', '#8f7df0', '#ffc52e', '#8ff5e0', '#ffb5da', '#a9d0ff', '#ffffff'],
+    sunrise: ['#0f9d98', '#2185d8', '#7a5be0', '#e04694', '#e5413a', '#ffc52e', '#ffe694'],
+    wet: Climb.wet,
+  };
+  function drawLook() {
+    document.documentElement.dataset.look = prog.look;
+    document.querySelector(`[data-stage="${prog.look}"]`).append(board);
+    for (const b of all('[data-set]')) b.setAttribute('aria-pressed', String(b.dataset.set === prog.look));
+    Fx.look(climbing() ? CLIMB_FX : undefined);
+    Climb.show(climbing());
+    fit();
+  }
+  for (const b of all('[data-set]')) b.onclick = () => {
+    if (b.dataset.set === prog.look) return;
+    Fx.clear();
+    prog.look = b.dataset.set;
+    store();
+    drawLook();
+    focusBack = document.querySelector(`${climbing() ? '.climb' : '.gs'} [data-do="look"]`);
+  };
+  onDo('look', () => {
+    if (locked) return;
+    land();
+    if (!locked) openPopup($('lookSheet'), $('bDone'));
+  });
+  $('bDone').onclick = closePopups;
 
   // ---------- sound button ----------
   function drawSound() {
-    $('bSound').setAttribute('aria-pressed', String(S.on));
-    $('soundLabel').textContent = S.on ? 'Sound' : 'Muted';
+    for (const b of all('[data-do="sound"]')) b.setAttribute('aria-pressed', String(S.on));
+    write('sound', S.on ? 'Sound' : 'Muted');
   }
   S.on = prog.sound !== false;
   drawSound();
-  $('bSound').onclick = () => {
+  onDo('sound', () => {
     S.on = prog.sound = !S.on;
     store();
     drawSound();
     if (S.on) { S.wake(); S.fresh(); }
-  };
+  });
   document.addEventListener('visibilitychange', () => S.sleep(document.hidden));
 
   // ---------- input ----------
   const KEYS = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down' };
   let lastKey = 0;
   addEventListener('keydown', (e) => {
-    if (e.code === 'Escape' && !$('newSheet').hidden) return closePopups();
+    if (e.code === 'Escape' && !($('newSheet').hidden && $('lookSheet').hidden)) return closePopups();
     if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey) && !popupOpen()) {
       e.preventDefault();
       return undo();
@@ -428,32 +476,34 @@
   });
 
   // A swipe counts as soon as its direction is clear, without waiting for the finger to lift: one move per swipe.
-  const stage = $('stage');
   let swipe = null;
-  stage.addEventListener('pointerdown', (e) => {
-    if (!e.isPrimary || e.button) return;
-    swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    try { stage.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is already gone */ }
-  });
-  stage.addEventListener('pointermove', (e) => {
-    if (!swipe || e.pointerId !== swipe.id) return;
-    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
-    const long = Math.max(Math.abs(dx), Math.abs(dy)), short = Math.min(Math.abs(dx), Math.abs(dy));
-    if (long < 22 || long < short * 1.25) return;
-    swipe = null;
-    step(long === Math.abs(dx) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
-  });
-  // on a touch screen sound may only start once the finger lifts
-  stage.addEventListener('pointerup', () => { swipe = null; S.wake(); });
-  stage.addEventListener('pointercancel', () => { swipe = null; });
+  for (const el of all('[data-stage]')) {
+    el.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button) return;
+      swipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is already gone */ }
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!swipe || e.pointerId !== swipe.id) return;
+      const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      const long = Math.max(Math.abs(dx), Math.abs(dy)), short = Math.min(Math.abs(dx), Math.abs(dy));
+      if (long < 22 || long < short * 1.25) return;
+      swipe = null;
+      step(long === Math.abs(dx) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up');
+    });
+    // on a touch screen sound may only start once the finger lifts
+    el.addEventListener('pointerup', () => { swipe = null; S.wake(); });
+    el.addEventListener('pointercancel', () => { swipe = null; });
+  }
 
   // ---------- start ----------
-  fit();
-  GS.onResize(fit);
+  drawLook();
+  GS.onResize(() => climbing() || fit());
+  addEventListener('resize', () => climbing() && fit());
   if (restore()) {
     drawAll();
     drawScore(true);
-    drawLadder();
+    drawLadder(true);
     drawUndo();
     GS.level(1);
     if (run.over) {

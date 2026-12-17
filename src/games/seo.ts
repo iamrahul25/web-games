@@ -18,16 +18,17 @@ export const GAME_SEO: Record<string, GameSeo> = {
     kind: "number puzzle",
     intro: [
       "2048 is a sliding number puzzle on a 4 by 4 board. One swipe moves every tile at once, and two tiles with the same number join into one worth double. The goal is to build a single 2048 tile out of the 2s and 4s that keep arriving before the board fills up.",
-      "This version is made to be calm. Tiles change from pale mist to deep blue, violet and coral as they grow, until 2048 glows gold. Every merge sends a ripple through the tiles around it, and each number has its own note on a five-note scale, so a run of merges sounds like a small tune.",
+      "This version is a climb. You start on the sea floor, and each new highest tile lifts the scene one stop higher: past the reef to the surface, over an island and mountain tops, through the clouds and by the moon, until 2048 takes you to the sun. Prefer it plain? The Look button switches to a calm classic board. Every merge sends a ripple through the tiles around it, and each number has its own note on a five-note scale, so a run of merges sounds like a small tune.",
     ],
     features: [
       "Swipe, drag, arrow key and WASD controls that never make you wait for an animation",
+      "Two looks to switch between at any time: the climb, with a picture on every tile, or the classic board",
       "Merges that ripple across the board, stronger for bigger tiles",
       "Soft mallet notes that climb with the numbers, with a mute button",
       "Three undos per game",
       "Keep playing after 2048, with new dark tiles from 4096 up",
       "The board is saved, so you can leave and carry on later",
-      "Light and dark themes",
+      "Light and dark themes in the classic look",
     ],
     tips: [
       "Pick one corner for your biggest tile and keep it there for the whole game.",

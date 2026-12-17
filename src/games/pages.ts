@@ -71,7 +71,11 @@ export const GAME_PAGES: Record<string, GamePage> = {
       },
       {
         q: "Can I turn the sound off?",
-        a: "Yes. The Sound button under the board mutes everything, and the game remembers your choice."
+        a: "Yes. The Sound button mutes everything, and the game remembers your choice."
+      },
+      {
+        q: "Can I change how 2048 looks?",
+        a: "Yes. The Look button switches between the climb, where the scene rises from the sea floor to the sun, and the classic board. You can switch in the middle of a game without losing anything."
       }
     ],
     share: {
