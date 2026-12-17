@@ -8,11 +8,12 @@
 <meta name="theme-color" content="#3d9fdc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<!-- the font sheet does not hold up the first paint, so the loading screen shows at once; game.js waits for the letters -->
+<link id="fonts" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="stage" data-mode="title">
+<div id="stage" data-mode="title" class="loading">
   <canvas id="cv" aria-label="Hill Hopper game"></canvas>
   <div id="vignette"></div>
 
@@ -36,6 +37,7 @@
   <div class="tools">
     <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13"/></svg></button>
     <button id="muteBtn" aria-label="Mute sound"><svg viewBox="0 0 24 24" id="muteIcon"></svg></button>
+    <button id="gfxBtn" aria-label="Graphics"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg></button>
   </div>
 
   <div id="wallet"><span><canvas class="coinPic" width="60" height="60"></canvas><b id="walletCoins">0</b></span><span><canvas class="gemPic" width="60" height="60"></canvas><b id="walletGems">0</b></span></div>
@@ -98,6 +100,22 @@
   <section id="paused" class="screen" aria-label="Paused">
     <div class="sheet small"><h2>Paused</h2><button class="go" id="resumeBtn"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg>Resume</button><div class="row"><button class="plain" id="restartBtn">Restart</button><button class="plain" id="quitBtn">Home</button></div></div>
   </section>
+
+  <section id="gfx" class="screen" aria-label="Graphics">
+    <div class="sheet small"><h2>Graphics</h2>
+      <div class="seg" id="gfxPick" role="radiogroup" aria-label="Graphics quality"><button role="radio" data-q="low">Low</button><button role="radio" data-q="medium">Medium</button><button role="radio" data-q="high">High</button></div>
+      <p class="note" id="gfxNote"></p>
+      <button class="go" id="gfxDone">Done</button>
+    </div>
+  </section>
+
+  <div id="loading" role="status" aria-live="polite">
+    <div class="load">
+      <p class="logo" aria-hidden="true"><span>Hill</span><span>Hopper</span></p>
+      <div class="bar" id="loadBar"><i></i><b></b></div>
+      <p id="loadTxt">Warming up the engine</p>
+    </div>
+  </div>
 </div>
 
 <script src="/shared/gshell.js"></script>

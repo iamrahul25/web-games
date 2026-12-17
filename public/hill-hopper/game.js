@@ -10,6 +10,18 @@
   const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
   try { Snd.mute(localStorage.getItem('oolo.sound.muted') === '1'); } catch { /* private mode */ }
 
+  // ------------------------------------------------------------------ graphics
+  // dpr: the most canvas pixels per screen point. parts: the most dust and sparks at once; puffs: how much dust. The rest goes to
+  // Scene.quality: how sharp the far hills are, and which small things are drawn at all.
+  const GFX = {
+    low: { dpr: 1, parts: 70, puffs: .45, layer: .75, blades: 0, small: false, bands: false, clouds: 2, birds: false, weather: .4, glint: false },
+    medium: { dpr: 1.5, parts: 150, puffs: .75, layer: 1, blades: .5, clouds: 3, weather: .7 },
+    high: { dpr: 2, parts: 260, puffs: 1 },
+  };
+  /** Until the player picks, phones start on medium, and slow ones on low. */
+  const guess = () => { const n = navigator, slow = (n.hardwareConcurrency || 8) <= 4 || (n.deviceMemory || 8) <= 3; return matchMedia('(pointer:coarse)').matches ? (slow ? 'low' : 'medium') : slow ? 'medium' : 'high'; };
+  let gfxName = GFX[save.gfx] ? save.gfx : guess(), gfx = GFX[gfxName]; Scene.quality(gfx);
+
   const stage = $('stage'), cv = $('cv'), g = cv.getContext('2d', { alpha: false });
   let W = 0, HH = 0, D = 1, S = 60, tall = false, w, d, titleY = .6, mode = 'title', panel = '', shown = save.ride, paused = false, clock = 0, last = 0, endT = 0, shot = false, lowT = 0;
   let parts = [], flying = [], shake = 0, shownCoins = 0, bestAtStart = 0, beaten = false;
@@ -18,12 +30,31 @@
   const vehicle = (id) => Hill.tune(id, save.up[id], save.set[id]), coat = (id) => Car.ART[id].paints[save.paint[id] || 0], VOICE = { jeep: 1, bike: 1.45, truck: .68, racer: 1.2 };
 
   // ------------------------------------------------------------------ size
-  function resize() {
-    W = stage.clientWidth; HH = stage.clientHeight; if (!W || !HH) return;
-    D = min(2, window.devicePixelRatio || 1); cv.width = round(W * D); cv.height = round(HH * D);
-    tall = HH > W; S = min(W / (tall ? 12.4 : 18.5), HH / 9.4);
-    Scene.setup(save.scene, W, HH, S, D); Car.setup(vehicle(shown)); makeDash(); clear();
+  let painted = '';
+  /** Size the canvas to the stage. True when the pictures need painting again. */
+  function measure() {
+    W = stage.clientWidth; HH = stage.clientHeight; if (!W || !HH) return false;
+    D = min(gfx.dpr, window.devicePixelRatio || 1); tall = HH > W; S = min(W / (tall ? 12.4 : 18.5), HH / 9.4);
+    const key = [W, HH, D, save.scene, gfxName].join(); if (key === painted) return false;
+    painted = key; cv.width = round(W * D); cv.height = round(HH * D); return true;
   }
+  /** Paint the scene for this size: only if the size changed, unless forced (the fonts came late). */
+  function resize(force) { if ((!measure() && !force) || !W) return; Scene.setup(save.scene, W, HH, S, D); fit(); }
+  /** What goes with a new paint: the wheels and the dashboard at this size, and the title kept clear of the car. */
+  function fit() { Car.setup(vehicle(shown)); makeDash(); clear(); }
+
+  // ------------------------------------------------------------------ loading
+  // The stage starts with the loading screen up (index.html). The pictures are painted behind it a piece at a time, so its
+  // bar moves, and it lifts once a frame of the scene is on screen.
+  let busy = true;
+  const later = (ms) => new Promise((r) => setTimeout(r, ms)), nextFrame = () => new Promise((r) => requestAnimationFrame(r));
+  function progress(p, text) { $('loadBar').style.setProperty('--p', clamp(p, 0, 1).toFixed(3)); if (text) txt('loadTxt', text); }
+  async function rebuild(text) {
+    if (!stage.classList.contains('loading')) { stage.classList.add('loading'); await later(200); }
+    busy = true; progress(.12, text); measure();
+    await Scene.prepare(save.scene, W, HH, S, D, (p) => progress(.12 + p * .7)); fit();
+  }
+  async function lift() { progress(1); busy = false; await nextFrame(); await nextFrame(); stage.classList.remove('loading'); }
 
   // ------------------------------------------------------------------ the dashboard
   const dash = $('dash'), dg = dash.getContext('2d'); let face, R = 50, dials = [0, 0];
@@ -52,16 +83,16 @@
   }
 
   // ------------------------------------------------------------------ dust, sparks and flying coins
-  const add = (p) => { if (parts.length < 260) parts.push(Object.assign({ t: 0, vx: 0, vy: 0, a: 0, va: 0, g: 0 }, p)); };
+  const add = (p) => { if (parts.length < gfx.parts) parts.push(Object.assign({ t: 0, vx: 0, vy: 0, a: 0, va: 0, g: 0 }, p)); };
   let puffAcc = 0, smokeAcc = 0; const fall = () => w.scene.gravity * 1.1;
   function emit(dt) {
     const c = w.car;
     for (const q of w.wheels) {
-      if (!q.ground) continue; const v = hypot(q.vx, q.vy), dig = max(0, abs(q.slip) - 1.4), x = q.x - q.nx * .4, y = q.y - q.ny * .4; puffAcc += dt * (min(46, dig * 7) + (v > 6 ? v * .55 : 0));
+      if (!q.ground) continue; const v = hypot(q.vx, q.vy), dig = max(0, abs(q.slip) - 1.4), x = q.x - q.nx * .4, y = q.y - q.ny * .4; puffAcc += dt * (min(46, dig * 7) + (v > 6 ? v * .55 : 0)) * gfx.puffs;
       const back = dig ? Math.sign(q.w) : -Math.sign(q.vx);
       while (puffAcc > 1) { puffAcc--; add({ k: 'dust', x: x + (random() - .5) * .2, y, vx: back * (1 + min(5, dig) * random()) + q.vx * .25, vy: .4 + random() * 1.1, r: .13 + random() * .16, grow: .85, life: .45 + random() * .4, alpha: dig ? .6 : .3 }); if (dig > 1 && random() < .5) add({ k: 'clod', x, y, vx: back * (2 + random() * 5) + q.vx * .3, vy: 1.5 + random() * 3.6, g: fall(), r: .03 + random() * .05, life: .7, c: Scene.look.clods[random() < .4 ? 0 : 1], va: 9 }); }
     }
-    if (w.fuel > 0 && !w.over) { smokeAcc += dt * (4 + w.gas * 16); while (smokeAcc > 1) { smokeAcc--; const p = w.veh.hull[0], [x, y] = w.point(p[0] - .12, p[1] + .02); add({ k: w.gas && random() < .35 ? 'soot' : 'smoke', x, y, vx: c.vx * .45 - 1.2 * cos(c.a), vy: c.vy * .3 + .35 - 1.2 * sin(c.a), r: .07 + random() * .05, grow: .6, life: .5 + random() * .4, alpha: .38 }); } }
+    if (w.fuel > 0 && !w.over) { smokeAcc += dt * (4 + w.gas * 16) * gfx.puffs; while (smokeAcc > 1) { smokeAcc--; const p = w.veh.hull[0], [x, y] = w.point(p[0] - .12, p[1] + .02); add({ k: w.gas && random() < .35 ? 'soot' : 'smoke', x, y, vx: c.vx * .45 - 1.2 * cos(c.a), vy: c.vy * .3 + .35 - 1.2 * sin(c.a), r: .07 + random() * .05, grow: .6, life: .5 + random() * .4, alpha: .38 }); } }
     if (w.over === 'crash' && random() < dt * 14) { const [x, y] = w.point(1, .4); add({ k: 'smoke', x, y, vx: .3, vy: 1 + random(), r: .15, grow: .6, life: 1.2, alpha: .45 }); }
   }
   function burst(x, y, v) { const n = min(16, 3 + v * 1.6); for (let i = 0; i < n; i++) { const s = random() < .5 ? -1 : 1; add({ k: 'dust', x: x + s * .2, y, vx: s * (1 + random() * v * .45) + w.car.vx * .4, vy: random() * v * .16, r: .16 + random() * .16, grow: 1, life: .4 + random() * .4, alpha: .6 }); if (i % 3 === 0) add({ k: 'clod', x, y, vx: s * random() * 4 + w.car.vx * .5, vy: 1 + random() * v * .4, g: fall(), r: .04 + random() * .04, life: .7, c: Scene.look.clods[0], va: 8 }); } }
@@ -137,7 +168,7 @@
     const [a, b] = w.wheels; Snd.drive(w.rpm, w.gas, w.speed, a.ground || b.ground, max(abs(a.ground ? a.slip : 0), abs(b.ground ? b.slip : 0)), mode === 'play');
     if (mode === 'play' && w.over) { if (!shot && endT > (w.over === 'crash' ? .22 : .05)) snapshot(); if (endT > (w.over === 'crash' ? 1.7 : .7)) finish(); }
   }
-  function tick(now) { requestAnimationFrame(tick); const dt = min(.05, (now - last) / 1000 || 0); last = now; if (!paused && W) frame(dt); }
+  function tick(now) { requestAnimationFrame(tick); const dt = min(.05, (now - last) / 1000 || 0); last = now; if (!paused && W && !busy) frame(dt); }
 
   // ------------------------------------------------------------------ the photo and the end of a run
   function snapshot() {
@@ -166,8 +197,8 @@
   function park(id) { if (id !== shown) { shown = id; Car.setup(vehicle(id)); } Snd.voice(VOICE[id]); w = new Hill.World({ scene: save.scene, vehicle: vehicle(id) }); d = Car.newDriver(); for (const b of [w.car, ...w.wheels]) b.y += .7; w.snap(); parts = []; place(); }
   /** Show a new set-up or upgrade on the parked car at once, with a push on the roof. */
   function refit() { w.refit(vehicle(shown)); w.car.vy -= w.scene.gravity < 9 ? 1.2 : 2; }
-  /** Change scenes; its pictures are painted now. */
-  function travel(id) { save.scene = id; keep(); resize(); title(); }
+  /** Change scenes; its pictures are painted behind the loading screen. */
+  async function travel(id) { save.scene = id; keep(); await rebuild(`Driving to ${Hill.SCENES[id].name}`); title(); await lift(); }
   function start() {
     if (panel === 'garage' && !save.rides.includes(shown)) { Snd.play('no'); return; }
     if (mode === 'title') { const px = cam.px; reset('play'); cam.px = px; } else reset('play');
@@ -182,7 +213,8 @@
   stage.addEventListener('pointerdown', (e) => { Snd.init(); if (mode !== 'play' || paused || e.target.closest('button') || e.button > 0) return; e.preventDefault(); touches.set(e.pointerId, e.clientX - stage.getBoundingClientRect().left > W / 2 ? 'gas' : 'brake'); });
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => touches.delete(e.pointerId));
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey) return; Snd.init();
+    if (e.ctrlKey || e.metaKey || e.altKey || busy) return; Snd.init();
+    if ($('gfx').classList.contains('show')) { if (e.code === 'Escape' || (e.code === 'KeyG' && !e.repeat)) gfxSheet(false); return; }
     const go = e.code === 'Enter' || e.code === 'Space', onButton = e.target.closest?.('button');
     if (e.target.matches?.('input')) return;
     if (PEDAL[e.code]) { e.preventDefault(); if (mode === 'title' && !panel && !e.repeat) start(); if (mode === 'play' && !paused) keys.add(e.code); }
@@ -192,6 +224,7 @@
     else if (e.code === 'Escape' && panel) title();
     else if (e.code === 'Escape' || e.code === 'KeyP') pause(!paused);
     else if (e.code === 'KeyM') mute();
+    else if (e.code === 'KeyG') gfxSheet(true, true);
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', () => { release(); pause(true); });
@@ -199,7 +232,20 @@
   document.addEventListener('contextmenu', (e) => e.preventDefault());
   function mute() { Snd.init(); Snd.mute(!Snd.muted); try { localStorage.setItem('oolo.sound.muted', Snd.muted ? '1' : '0'); } catch { /* private mode */ } icon(); }
   function icon() { $('muteIcon').innerHTML = '<path d="M4 9.500h3.500L12 5.500v13l-4.500-4H4z" fill="currentColor"/>' + (Snd.muted ? '<path d="M16 9.500l5 5M21 9.500l-5 5"/>' : '<path d="M15.500 9a4 4 0 0 1 0 6M18.300 6.500a7.500 7.500 0 0 1 0 11"/>'); $('muteBtn').setAttribute('aria-label', Snd.muted ? 'Turn sound on' : 'Mute sound'); }
-  for (const [id, f] of [['playBtn', start], ['againBtn', start], ['homeBtn', title], ['quitBtn', title], ['restartBtn', start], ['resumeBtn', () => pause(false)], ['pauseBtn', () => pause(true)], ['muteBtn', mute], ['sceneBtn', () => Menu.scenes()], ['garageBtn', () => Menu.garage()], ['overGarageBtn', () => Menu.garage()], ['shopHome', title], ['shopDrive', start], ['scenesHome', title]]) $(id).addEventListener('click', () => { Snd.init(); Snd.play('click'); f(); });
+  for (const [id, f] of [['playBtn', start], ['againBtn', start], ['homeBtn', title], ['quitBtn', title], ['restartBtn', start], ['resumeBtn', () => pause(false)], ['pauseBtn', () => pause(true)], ['muteBtn', mute], ['sceneBtn', () => Menu.scenes()], ['garageBtn', () => Menu.garage()], ['overGarageBtn', () => Menu.garage()], ['shopHome', title], ['shopDrive', start], ['scenesHome', title], ['gfxBtn', () => gfxSheet(true)], ['gfxDone', () => gfxSheet(false)]]) $(id).addEventListener('click', () => { Snd.init(); Snd.play('click'); f(); });
+
+  // ------------------------------------------------------------------ the graphics setting
+  const GFX_NOTE = { low: 'Lightest on the phone: softer pictures, no grass blades, less dust. Pick this if the game stutters.', medium: 'A balance of looks and smoothness, for most phones.', high: 'Every detail, at full sharpness. Best on a computer.' };
+  function gfxSheet(on, byKey) {
+    if (on) { pause(true); for (const b of document.querySelectorAll('#gfxPick button')) b.setAttribute('aria-checked', String(b.dataset.q === gfxName)); txt('gfxNote', GFX_NOTE[gfxName]); }
+    $('gfx').classList.toggle('show', on); if (on && byKey) $('gfxDone').focus({ preventScroll: true });
+  }
+  async function setGfx(name) {
+    if (!GFX[name] || name === gfxName || busy) return; gfxName = name; gfx = GFX[name]; save.gfx = name; keep(); Scene.quality(gfx); gfxSheet(true);
+    if (parts.length > gfx.parts) parts.length = gfx.parts;
+    await rebuild('Repainting'); follow(0, true); redraw(); await lift();
+  }
+  for (const b of document.querySelectorAll('#gfxPick button')) b.addEventListener('click', () => { Snd.init(); Snd.play('click'); setGfx(b.dataset.q); });
 
   // ------------------------------------------------------------------ go
   function icons() {
@@ -207,10 +253,23 @@
     for (const c of document.querySelectorAll('.gemPic')) { const q = c.getContext('2d'); q.setTransform(72, 0, 0, -72, 30, 30); Scene.paintGem(q); }
     const q = $('canPic').getContext('2d'); q.setTransform(78, 0, 0, -78, 42, 52); Scene.paintCan(q);
   }
-  let wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { resize(); follow(0, true); redraw(); }, 120); });
+  const fit2 = () => { if (busy) return; resize(); follow(0, true); redraw(); };
+  let wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit2, 120); });
   Menu.init({ save, keep, open, park, refit, travel, title, vehicle, coat, get shown() { return shown; } });
-  resize(); icons(); icon(); title(); requestAnimationFrame((t) => { last = t; tick(t); });
-  document.fonts?.load('40px "Lilita One"').then(() => { resize(); icons(); Menu.refresh(); clear(); });
+  const FONTS = ['40px "Lilita One"', '900 20px Nunito'], fontsIn = () => !document.fonts || FONTS.every((f) => document.fonts.check(f));
+  async function boot() {
+    // the font sheet loads without holding up the first paint (index.html); the coins and the dials want its letters
+    progress(.04, 'Warming up the engine'); await nextFrame();
+    const css = $('fonts'), sheet = css?.sheet ? null : new Promise((r) => { css?.addEventListener('load', r); css?.addEventListener('error', r); });
+    const loaded = (async () => { await sheet; await Promise.all(FONTS.map((f) => document.fonts?.load(f))); })().catch(() => {});
+    await Promise.race([loaded, later(2500)]);
+    const early = fontsIn();
+    await rebuild('Painting the hills'); progress(.88, 'Parking the car'); await nextFrame();
+    icons(); icon(); title(); requestAnimationFrame((t) => { last = t; tick(t); }); await lift(); fit2();
+    // fonts that came after the loading screen: the coins and the dials are painted again with them
+    if (!early) loaded.then(() => { if (!fontsIn() || busy) return; resize(true); icons(); Menu.refresh(); redraw(); });
+  }
+  boot();
 
   // ?debug: drive from the console, also in a background tab. __hill.run(20) lets the autopilot drive for 20 seconds.
   if (/[?&]debug/.test(location.search)) window.__hill = {

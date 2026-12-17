@@ -6,7 +6,9 @@
   const { sin, cos, PI, min, max, abs, floor, hypot, sqrt } = Math, TAU = PI * 2;
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
   const hash = (n, k = 0) => { let t = Math.imul(n | 0, 374761393) + Math.imul(k + 11, 668265263) | 0; t = Math.imul(t ^ t >>> 13, 1274126177); return ((t ^ t >>> 16) >>> 0) / 4294967296; };
-  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.ceil(w)); c.height = max(1, Math.ceil(h)); return c; };
+  // Pictures painted once are painted on the CPU. On a phone's GPU the thousands of small shapes under clip paths in the hills
+  // took seconds to rasterise, and the page froze while it waited. Drawing the finished bitmaps each frame stays on the GPU.
+  const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.ceil(w)); c.height = max(1, Math.ceil(h)); c.getContext('2d', { willReadFrequently: true }); return c; };
   const { DS, X0 } = Hill;
 
   // layers: [how fast it passes, painter] from far to near. start: the building at the start. turf: how deep and ragged the top coat hangs.
@@ -23,6 +25,10 @@
   };
 
   let L, S = 60, D = 1, W = 0, HH = 0, sky, layers = [], clouds = [], props = {}, soil, mills = [], dust = {}, coins = {}, flakes = [];
+  // How much is drawn, from the graphics setting (game.js). layer: the most pixels per point for the far hills; blades: how much grass;
+  // small: flowers and pebbles; bands: the darker earth below the turf; clouds, birds, weather: how many; glint: the shine on coins.
+  const FULL = { layer: 1.5, blades: 1, small: true, bands: true, clouds: 4, birds: true, weather: 1, glint: true };
+  let Q = FULL;
 
   // ------------------------------------------------------------------ brushes
   /** A picture w x h metres, kept as a bitmap. Its origin is the middle of the bottom edge, y up. */
@@ -122,7 +128,7 @@
   const wave = (x, TW, seed, list) => list.reduce((s, [n, a], i) => s + a * sin(x / TW * TAU * n + hash(seed, i) * TAU), 0);
   /** Layers are drawn in units of 1% of the screen height, 340 wide and 100 tall. */
   const TW = 340;
-  function layer(u, par, draw) { const q = min(D, 1.5), c = canvas(TW * u * q, 100 * u * q), g = c.getContext('2d'); g.scale(q * u, q * u); g.lineCap = g.lineJoin = 'round'; draw(g); return { c, w: TW * u, h: 100 * u, par }; }
+  function layer(u, par, draw) { const q = min(D, Q.layer), c = canvas(TW * u * q, 100 * u * q), g = c.getContext('2d'); g.scale(q * u, q * u); g.lineCap = g.lineJoin = 'round'; draw(g); return { c, w: TW * u, h: 100 * u, par }; }
   const ridge = (g, f, fill) => { g.beginPath(); g.moveTo(0, 101); for (let x = 0; x <= TW + 1; x++) g.lineTo(x, f(x)); g.lineTo(TW + 1, 101); g.closePath(); g.fillStyle = fill; g.fill(); };
   function haze(g, y0, y1, a) { const q = g.createLinearGradient(0, y0, 0, y1); q.addColorStop(0, `rgba(${L.haze},0)`); q.addColorStop(1, `rgba(${L.haze},${a})`); g.fillStyle = q; g.globalCompositeOperation = 'source-atop'; g.fillRect(0, 0, TW, 101); g.globalCompositeOperation = 'source-over'; }
 
@@ -176,19 +182,18 @@
       poly(g, [[x - 1.3, y - 9.9], [x, y - 12.2], [x + 1.3, y - 9.9]], '#b9503c'); mills.push([x, y - 10.3]);
     }
   }
-  function makeBackdrop() {
+  function makeSky() {
     const u = HH / 100, c0 = canvas(W * D, HH * D), g = c0.getContext('2d'); sky = c0; g.scale(D, D);
     const s = g.createLinearGradient(0, 0, 0, HH * .8); L.sky.forEach((c, i) => s.addColorStop([0, .38, .72, 1][i], c)); g.fillStyle = s; g.fillRect(0, 0, W, HH);
     if (L.heavens) L.heavens(g, W, HH, u);
     const x = W * L.sun[0], y = HH * L.sun[1], r = HH * .75, q = g.createRadialGradient(x, y, 0, x, y, r);
     for (const [at, a] of L.halo || [[0, 1], [.065, .98], [.08, .55], [.3, .2], [1, 0]]) q.addColorStop(at, `rgba(${L.glow},${a})`); g.fillStyle = q; g.fillRect(0, 0, W, HH);
-    clouds = !L.clouds ? [] : [0, 1, 2, 3].map((k) => {
+    clouds = !L.clouds ? [] : [0, 1, 2, 3].slice(0, Q.clouds).map((k) => {
       const w = (34 + k * 8) * min(u, W / 85), h = w * .42, c = canvas(w * D, h * D), b = c.getContext('2d'), n = 6 + k; b.scale(D * w / 100, D * w / 100); b.beginPath(); b.rect(0, 0, 100, 35); b.clip();
       const blobs = Array.from({ length: n }, (_, i) => { const t = i / (n - 1), r2 = 6 + 11 * sin(PI * (.12 + t * .76)) * (.65 + .5 * hash(k, i)); return [14 + t * 72, 34 - r2 * .55, r2]; });
       for (const [dx, dy, m, f] of [[0, 0, 1, L.clouds[0]], [1.2, -1.6, .93, L.clouds[1]], [2.6, -3.4, .78, L.clouds[2]]]) for (const [bx, by, br] of blobs) dot(b, bx + dx, by + dy, br * m, f);
       return { c, w, h, x: (k + .5 * hash(k, 50)) / 4, y: .04 + .17 * hash(k, 51), v: 2 + 3 * hash(k, 52) };
     });
-    mills = []; layers = L.layers().map(([par, f]) => layer(u, par, f));
   }
 
   /** One tile of earth covers 8 x 8 metres. */
@@ -227,14 +232,32 @@
     dust = { dust: puff(L.dust), smoke: puff('235,235,238'), soot: puff('80,76,84'), glow: puff('255,240,170') };
   }
 
-  /** Paint every picture for this screen size. `scale` is pixels per metre. */
-  function setup(look, w, h, scale, dpr) { L = LOOKS[look]; W = w; HH = h; S = scale; D = dpr; props = L.props(); makeBackdrop(); makeSoil(); makePickups(); flakes = L.weather ? Array.from({ length: L.weather === 'snow' ? 90 : 16 }, (_, i) => [hash(i, 70), hash(i, 71), hash(i, 72)]) : []; }
-  /** A small picture of a scene, for the scene picker. The pictures of the running scene are put aside meanwhile. */
+  /** Paint every picture for this screen size, one piece at a time: it yields how far along it is. `scale` is pixels per metre. */
+  function* build(look, w, h, scale, dpr) {
+    L = LOOKS[look]; W = w; HH = h; S = scale; D = dpr; props = L.props(); yield .3;
+    makeSky(); yield .4;
+    mills = []; layers = []; const u = HH / 100, list = L.layers();
+    for (const [par, f] of list) { layers.push(layer(u, par, f)); yield .4 + .45 * layers.length / list.length; }
+    makeSoil(); makePickups(); flakes = L.weather ? Array.from({ length: Math.round((L.weather === 'snow' ? 90 : 16) * Q.weather) }, (_, i) => [hash(i, 70), hash(i, 71), hash(i, 72)]) : []; yield 1;
+  }
+  function setup(...a) { for (const _ of build(...a)); }
+  /** The same, giving the page a frame between pieces so a loading bar can move. Nothing may draw the scene meanwhile. */
+  async function prepare(look, w, h, scale, dpr, step) { for (const p of build(look, w, h, scale, dpr)) { step?.(p); await breathe(); } }
+  // after the next paint, or soon anyway in a tab that is not painting
+  const breathe = () => new Promise((r) => { const late = setTimeout(r, 120); requestAnimationFrame(() => setTimeout(() => { clearTimeout(late); r(); }, 0)); });
+  /** Set how much is drawn: see FULL. */
+  function quality(q) { Q = Object.assign({}, FULL, q); }
+  /** A small picture of a scene, for the scene picker, kept once painted. The pictures of the running scene are put aside meanwhile. */
+  const cards = new Map();
   function postcard(c, name, at = 150) {
-    const kept = [L, S, D, W, HH, sky, layers, clouds, props, soil, mills, dust, coins, flakes], w = c.width, h = c.height, g = c.getContext('2d'); setup(name, w, h, h / 8.6, 1);
-    const track = new Hill.Track(Hill.SCENES[name]); track.ensure(at + 60); const cam = { x: at, y: track.h(at) + .8, z: 1, sx: w * .5, sy: h * .68 };
-    backdrop(g, cam, 2); world(g, cam); view(track, cam); scenery(g, 2); ground(g); blades(g, 2, { x: -99, vx: 0 }); weather(g, cam, 2);
-    [L, S, D, W, HH, sky, layers, clouds, props, soil, mills, dust, coins, flakes] = kept;
+    const w = c.width, h = c.height, key = [name, w, h, at].join(), g = c.getContext('2d'); let pic = cards.get(key);
+    if (!pic) {
+      const kept = [L, S, D, W, HH, sky, layers, clouds, props, soil, mills, dust, coins, flakes, Q]; pic = canvas(w, h); const q = pic.getContext('2d'); Q = FULL; setup(name, w, h, h / 8.6, 1);
+      const track = new Hill.Track(Hill.SCENES[name]); track.ensure(at + 60); const cam = { x: at, y: track.h(at) + .8, z: 1, sx: w * .5, sy: h * .68 };
+      backdrop(q, cam, 2); world(q, cam); view(track, cam); scenery(q, 2); ground(q); blades(q, 2, { x: -99, vx: 0 }); weather(q, cam, 2);
+      [L, S, D, W, HH, sky, layers, clouds, props, soil, mills, dust, coins, flakes, Q] = kept; cards.set(key, pic);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(pic, 0, 0);
   }
 
   // ------------------------------------------------------------------ one frame
@@ -253,7 +276,7 @@
         dot(g, 0, 0, .5, '#8a6b53'); g.restore();
       }
     });
-    if (L.birds) { g.strokeStyle = 'rgba(60,80,100,.55)'; g.lineWidth = 1.6; g.lineCap = 'round';
+    if (L.birds && Q.birds) { g.strokeStyle = 'rgba(60,80,100,.55)'; g.lineWidth = 1.6; g.lineCap = 'round';
     for (let i = 0; i < 5; i++) {
       const x = wrap(t * 16 + i * 26 + (i % 2) * 12 - cam.x * S * .03, W + 300) - 150, y = HH * .2 + i * 9 + sin(t + i) * 5 + up * u * .15, f = sin(t * 7 + i * 1.3) * 3.4;
       g.beginPath(); g.moveTo(x - 7, y - f); g.quadraticCurveTo(x - 3, y - 2 - f * .3, x, y); g.quadraticCurveTo(x + 3, y - 2 - f * .3, x + 7, y - f); g.stroke();
@@ -293,7 +316,7 @@
     const a = floor(left() / 2.2) - 2, b = floor(right() / 2.2) + 2, big = [], small = [];
     for (let i = a; i <= b; i++) L.plants(i, big, small, T);
     if (left() < 4) put(g, props[L.start[0]][0], L.start[1], -.1);
-    for (const [n, x, r, k] of [...big, ...small]) {
+    for (const [n, x, r, k] of Q.small ? [...big, ...small] : big) {
       const p = props[n], lean = LEAN.has(n);
       put(g, p[floor(r * p.length)], x, T.h(x) - (n === 'flower' ? .02 : .12), { k, flip: n !== 'fence' && r * 7 % 1 < .5, a: lean ? T.slope(x, n === 'fence' ? 1 : .5) : L.still ? 0 : sin(t * 1.3 + x) * (SWAY[n] || .008) });
     }
@@ -328,7 +351,7 @@
     if (!pat || pat.of !== soil) { pat = { of: soil, p: g.createPattern(soil, 'repeat') }; pat.p.setTransform(new DOMMatrix([8 / 512, 0, 0, -8 / 512, 0, 0])); }
     below(g, 0); g.fillStyle = pat.p; g.fill();
     // darker bands follow the hills down
-    for (const [d, a] of [[1.5, .15], [2.9, .17], [4.7, .2], [7, .22]]) { below(g, d); g.fillStyle = `rgba(${L.deep},${a})`; g.fill(); }
+    if (Q.bands) for (const [d, a] of [[1.5, .15], [2.9, .17], [4.7, .2], [7, .22]]) { below(g, d); g.fillStyle = `rgba(${L.deep},${a})`; g.fill(); }
     surface(g, .42); g.strokeStyle = `rgba(${L.deep},.42)`; g.lineWidth = .3; g.stroke();
     // the turf hangs over the soil in uneven tongues
     const G = L.grass, [td, tv] = L.turf;
@@ -342,11 +365,11 @@
   }
   /** Blades in front of the wheels, so the car sits in the grass and not on a line. They bend as it drives through. */
   function blades(g, t, car) {
-    if (!L.blades) return; const n = 5;
+    if (!L.blades || !Q.blades) return; const n = 5, keep = .75 * L.blades * Q.blades;
     for (const pass of [0, 1]) {
       g.fillStyle = L.grass[pass ? 0 : 1]; g.beginPath();
       for (let i = i0 * n; i < i1 * n; i++) {
-        if ((i & 1) !== pass || hash(i, 8) > .75 * L.blades) continue;
+        if ((i & 1) !== pass || hash(i, 8) > keep) continue;
         const x = X0 + i * DS / n + hash(i, 5) * .08, y = T.h(x) - .05, push = clamp(1 - abs(x - car.x) / 2.4, 0, 1) * clamp(abs(car.vx) / 10, 0, 1), h = (.1 + .15 * hash(i, 6)) * (1 - push * .3), b = (hash(i, 7) - .5) * .16 + sin(t * 2 + x * .9) * .025 - push * .12 * Math.sign(car.vx);
         g.moveTo(x - .028, y); g.quadraticCurveTo(x, y + h * .6, x + b, y + h); g.quadraticCurveTo(x + .03, y + h * .5, x + .032, y);
       }
@@ -362,7 +385,7 @@
       if (o.k === 'fuel') { g.globalAlpha = .55 + .25 * sin(t * 4); g.drawImage(dust.glow, o.x - 1.1, y - 1.1, 2.2, 2.2); g.globalAlpha = 1; put(g, coins.fuel, o.x, y - .5, { a: sin(t * 2.4) * .07, k: 1.05 }); continue; }
       g.save(); g.translate(o.x, y); g.scale(.86 + .14 * abs(cos(t * 2.1 - o.x * .55)), 1); put(g, o.k === 'gem' ? coins.gem : coins[o.v], 0, -.46); g.restore();
       // a glint runs along the row
-      const q = (t * .9 - o.x * .12) % 3; if (q > 0 && q < .28) { const z = sin(q / .28 * PI) * .2; g.save(); g.translate(o.x + .14, y + .18); g.rotate(q * 3); poly(g, Array.from({ length: 8 }, (_, i) => { const r = i % 2 ? z * .22 : z; return [cos(i / 8 * TAU) * r, sin(i / 8 * TAU) * r]; }), '#fff'); g.restore(); }
+      const q = (t * .9 - o.x * .12) % 3; if (Q.glint && q > 0 && q < .28) { const z = sin(q / .28 * PI) * .2; g.save(); g.translate(o.x + .14, y + .18); g.rotate(q * 3); poly(g, Array.from({ length: 8 }, (_, i) => { const r = i % 2 ? z * .22 : z; return [cos(i / 8 * TAU) * r, sin(i / 8 * TAU) * r]; }), '#fff'); g.restore(); }
     }
   }
 
@@ -372,5 +395,5 @@
     for (let i = n; i >= 0; i--) g.lineTo(at(i), T.h(at(i)) - .24 * sqrt(max(0, 1 - (i / n * 2 - 1) ** 2))); g.fill();
   }
 
-  window.Scene = { setup, postcard, backdrop, world, view, scenery, signs, ground, blades, weather, pickups, shadow, paintCoin, paintGem, paintCan, sprite, put, dot, poly, hash, canvas, wave, ridge, haze, TW, LOOKS, get look() { return L; }, get puffs() { return dust; } };
+  window.Scene = { setup, prepare, quality, postcard, backdrop, world, view, scenery, signs, ground, blades, weather, pickups, shadow, paintCoin, paintGem, paintCan, sprite, put, dot, poly, hash, canvas, wave, ridge, haze, TW, LOOKS, get look() { return L; }, get puffs() { return dust; } };
 })();

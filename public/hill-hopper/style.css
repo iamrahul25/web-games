@@ -80,7 +80,7 @@ h1 span:first-child{transform:rotate(-5deg) translateY(.03em);margin-right:.16em
 kbd{display:inline-block;min-width:26px;padding:1px 6px 2px;margin:0 2px;border-radius:7px;background:var(--cream);border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);color:var(--ink);font:700 16px/1.2 "Segoe UI",system-ui,sans-serif;-webkit-text-stroke:0;paint-order:normal}
 .taps{display:none}@media (hover:none){.keys{display:none}.taps{display:block}}
 
-#over,#paused,#scenes{display:grid;place-items:center;background:rgba(40,24,26,.48);padding:var(--t) var(--r) var(--b) var(--l);overflow:auto;touch-action:pan-y}
+#over,#paused,#scenes,#gfx{display:grid;place-items:center;background:rgba(40,24,26,.48);padding:var(--t) var(--r) var(--b) var(--l);overflow:auto;touch-action:pan-y}
 .report{display:flex;align-items:center;justify-content:center;width:min(820px,100%)}
 .photo{width:min(400px,46%);padding:12px 12px 8px;background:#fffdf6;box-shadow:0 14px 30px rgba(30,15,15,.4);transform:rotate(-5deg);margin-right:-20px;z-index:1}
 .photo canvas{width:100%;height:auto}.photo figcaption{padding:8px 2px 2px;font:400 19px/1.1 "Lilita One",sans-serif;color:#6a4a3c;text-align:center}
@@ -161,3 +161,31 @@ input:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radiu
 /* the smallest phones: the pips already show the level */
 @media (max-height:440px) and (max-width:760px),(max-width:350px){.part b small{display:none}.part b{white-space:nowrap}}
 @media (prefers-reduced-motion:reduce){.pop,.photo,.sheet,h1 span{animation-duration:.01s!important}.pop{animation:none}}
+
+/* the graphics setting */
+#gfx{z-index:7}
+.seg{display:flex;padding:4px;gap:4px;border:3px solid var(--ink);border-radius:15px;background:#fffaf0;box-shadow:0 4px 0 var(--ink)}
+.seg button{flex:1;min-height:46px;border-radius:10px;font:400 19px/1 "Lilita One",sans-serif}
+.seg button[aria-checked=true]{background:var(--sun);box-shadow:inset 0 -4px 0 var(--sun2);color:var(--ink)}
+.note{min-height:3.9em;font-size:14px;line-height:1.3;color:#7a5a45;text-wrap:balance}
+
+/* the loading screen, up until a frame of the scene is painted */
+#loading{position:absolute;inset:0;z-index:20;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#3d9fdc,#7cc9ec 38%,#c9ecec 72%,#fff0cd);opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+#stage.loading #loading{opacity:1;visibility:visible;transition:opacity .2s}
+#loading::before,#loading::after{content:"";position:absolute;border-radius:50% 50% 0 0}
+#loading::before{left:-30%;right:15%;bottom:-10vh;height:32vh;background:#74b54f}
+#loading::after{left:25%;right:-35%;bottom:-16vh;height:30vh;background:#4f9547}
+.load{position:relative;z-index:1;display:grid;justify-items:center;gap:22px;width:min(360px,78vw);margin-top:-6vh}
+.logo{font:400 clamp(56px,min(15vw,19vh),132px)/.8 "Lilita One",sans-serif;text-align:center;color:var(--cream);filter:drop-shadow(0 .045em 0 var(--ink))}
+.logo span{display:inline-block;-webkit-text-stroke:.15em var(--ink);paint-order:stroke fill}
+.logo span:first-child{transform:rotate(-5deg);margin-right:.16em}.logo span:last-child{transform:rotate(3deg);color:var(--sun)}
+.bar{--p:0;position:relative;width:100%;height:24px;margin-top:6px;border:4px solid var(--ink);border-radius:14px;background:var(--cream);box-shadow:0 5px 0 var(--ink)}
+.bar i{position:absolute;inset:3px;border-radius:8px;background:linear-gradient(var(--sun),var(--sun2));transform-origin:left;transform:scaleX(var(--p));transition:transform .35s}
+/* a wheel rolls along with the bar */
+.bar b{position:absolute;top:50%;left:calc(var(--p) * 100%);width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;border:7px solid #231f26;background:radial-gradient(#fff0c8 0 18%,#6d4a2a 19% 25%,transparent 26%),repeating-conic-gradient(#f6d089 0 24deg,#c9953e 0 72deg);animation:roll .7s linear infinite;transition:left .35s}
+@keyframes roll{to{transform:rotate(1turn)}}
+#loadTxt{color:#fff;font-size:16px;font-weight:900;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-align:center}
+@media (max-aspect-ratio:1/1){.logo span{display:table;margin:0 auto!important}.logo span:last-child{margin-top:.04em!important}}
+@media (prefers-reduced-motion:reduce){.bar b{animation:none}}
+/* the graphics button sits on the title and the pause screen, out of the way of the garage and the scene list */
+#stage:not(:has(#title.show)):not(:has(#paused.show)) #gfxBtn{display:none}
