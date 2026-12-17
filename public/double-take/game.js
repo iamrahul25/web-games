@@ -2,7 +2,7 @@
 {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const { OBJ, BG, THEMES } = window.DT_ART;
+  const { SCENES, ZONES, paint } = window.DT_SCENES;
   const KEY = 'double-take-v1';
   const TOTAL = 40;
 
@@ -43,115 +43,53 @@
 
   // ---------- level generation ----------
   function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+  // 14 scenes: easy ones first, then busier medium ones, then the two hard ones; each comes back with more differences
   const ORDER = [
-    'park', 'kitchen', 'candy', 'beach', 'space', 'farm', 'picnic', 'sea', 'bedroom', 'street', 'desk', 'station',
-    'park', 'kitchen', 'candy', 'beach', 'space', 'farm', 'picnic', 'sea', 'bedroom', 'street', 'desk', 'station',
-    'picnic', 'sea', 'bedroom', 'street', 'desk', 'station', 'candy', 'space', 'park', 'kitchen', 'beach', 'farm',
-    'park', 'kitchen', 'beach', 'farm',
+    'park', 'kitchen', 'candy', 'beach', 'space', 'farm', 'picnic', 'sea',
+    'bedroom', 'street', 'desk', 'station', 'toyshop',
+    'market', 'park', 'kitchen', 'candy', 'beach',
+    'space', 'farm', 'picnic', 'sea', 'bedroom', 'street',
+    'desk', 'station', 'toyshop', 'market', 'park', 'kitchen',
+    'candy', 'sea', 'desk', 'farm', 'picnic',
+    'bedroom', 'street', 'station', 'toyshop', 'market',
   ];
   const diffCount = (L) => (L <= 4 ? 3 : L <= 8 ? 4 : L <= 13 ? 5 : L <= 18 ? 6 : L <= 24 ? 7 : L <= 30 ? 8 : L <= 35 ? 9 : 10);
-  const BIG = new Set(['tree', 'barn', 'umbrella', 'rocket', 'lampPost', 'bench', 'fence']);
+  const MIXED = 9;   // from this level on, a change can be on either picture
 
+  const levels = {};
+  // A level is the same every time it is played: its scene, which changes it uses and which picture each lands on.
   function makeLevel(L) {
-    const theme = THEMES[ORDER[L - 1]], n = diffCount(L);
+    if (levels[L]) return levels[L];
+    const sc = SCENES[ORDER[L - 1]], n = diffCount(L);
+    const all = sc.changes.map(([id, set]) => { const [x, y, rx, ry] = ZONES[sc.id][id]; return { id, set, x, y, rx, ry }; });
+    const before = L > 1 ? ORDER.lastIndexOf(sc.id, L - 2) + 1 : 0;   // the last level with this scene, or 0
+    const seen = new Set(before ? makeLevel(before).diffs.map((d) => d.id) : []);
     for (let attempt = 0; attempt < 400; attempt++) {
-      const r = rng(L * 7919 + attempt * 31337 + 7);
-      const pick = (a) => a[Math.floor(r() * a.length)];
-      const flip = !theme.noFlip && r() < 0.5;
-      const objs = theme.slots.map(([x, y, s, pool], i) => {
-        const type = pick(pool), d = OBJ[type];
-        const f = {};
-        for (const [k, v] of Object.entries(d.flags)) f[k] = r() < 0.8 ? v : !v;
-        const sc = Math.min(1.25, s * 1.55) * (0.93 + r() * 0.14);
-        return { i, type, x: flip ? 400 - x : x, y, s: sc, c: pick(d.cs), c2: d.c2s ? pick(d.c2s) : null, f, fx: d.asym ? (r() < 0.5) !== flip : false, top: true, bot: true };
-      });
-      // pick differences
-      const kinds = (o) => {
-        const d = OBJ[o.type], k = ['hide', 'add', 'color', 'color'];
-        if (L > 5) for (const f of Object.keys(d.flags)) k.push('flag:' + f, 'flag:' + f);
-        if (L > 9 && d.asym) k.push('flip');
-        if (L > 14 && d.c2s) k.push('color2');
-        if (L > 18) k.push('flag:' + (Object.keys(d.flags)[0] || 'x'));
-        return k.filter((x) => x !== 'flag:x');
-      };
-      let cand = objs.map((o) => ({ o, w: r() + (L > 16 ? (BIG.has(o.type) ? 0.6 : 0) + o.s * (L / 40) : 0) }));
-      cand.sort((a, b) => a.w - b.w);
-      const diffs = [];
-      for (const { o } of cand) {
-        if (diffs.length >= n) break;
-        const rad = Math.max(15, 50 * o.s * 0.82);
-        if (diffs.some((d) => Math.hypot(d.x - o.x, d.y - o.y) < (d.r + rad) * 0.78)) continue;
-        let ks = kinds(o);
-        if (L > 20) ks = ks.filter((k) => k !== 'hide' && k !== 'add' || r() < 0.5);
-        const kind = pick(ks);
-        const m = { kind };
-        const d = OBJ[o.type];
-        if (kind === 'color' || kind === 'color2') {
-          const pal = kind === 'color' ? d.cs : d.c2s, cur = pal.indexOf(kind === 'color' ? o.c : o.c2);
-          if (pal.length < 2) continue;
-          let j;
-          if (L > 22 && pal.length > 2) j = (cur + (r() < 0.5 ? 1 : pal.length - 1)) % pal.length; // a close shade
-          else { const far = pal.map((_, q) => q).filter((q) => Math.abs(q - cur) >= Math.min(2, pal.length - 1)); j = pick(far.length ? far : pal.map((_, q) => q).filter((q) => q !== cur)); }
-          m.val = pal[j];
-        } else if (kind.startsWith('flag:')) m.flag = kind.slice(5);
-        if (kind === 'add') o.top = false;
-        if (kind === 'hide') o.bot = false;
-        o.mut = m;
-        diffs.push({ x: o.x, y: o.y, r: rad, o, found: false });
-      }
-      if (diffs.length < n) continue;
-      return { L, theme: ORDER[L - 1], flip, objs, diffs, seed: L * 7919 + attempt * 31337 };
+      const seed = L * 7919 + attempt * 31337 + 7, r = rng(seed), out = [];
+      const clash = (c) => out.some((d) => d.id === c.id || (Math.abs(d.x - c.x) < d.rx + c.rx && Math.abs(d.y - c.y) < d.ry + c.ry));
+      // a scene's first level starts with its hand-picked changes
+      if (!before) for (const id of sc.first) { const c = all.find((q) => q.id === id); if (out.length < n && c && !clash(c)) out.push(c); }
+      const pool = all.slice();
+      for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+      // changes the last visit used go to the back, so a scene feels new when it comes round again
+      pool.sort((a, b) => seen.has(a.id) - seen.has(b.id));
+      for (const c of pool) if (out.length < n && !clash(c)) out.push(c);
+      if (out.length < n) continue;
+      const diffs = out.map((c) => ({ ...c, side: L >= MIXED && r() < 0.5 ? 0 : 1, found: false }));
+      return (levels[L] = { L, sc, diffs, seed });
     }
     throw new Error('level ' + L);
   }
-
-  let uid = 0;
-  // ---------- shading helpers ----------
-  const hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-  const toHex = (a) => '#' + a.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-  const mixC = (c, t, k) => { const a = hx(c), b = hx(t); return toHex(a.map((v, i) => v + (b[i] - v) * k)); };
-  const FLY = new Set(['cloud', 'sun', 'bird', 'balloon', 'kite', 'star', 'planet', 'moon', 'ufo', 'rocket', 'fish', 'lamp', 'clock', 'frame']);
-  const FLAT = new Set(['candy', 'picnic', 'desk']);
-  function shade(svg, u, grads) {
-    return svg.replace(/fill="(#[0-9a-fA-F]{6})"/g, (m, c) => {
-      const k = c.slice(1).toLowerCase();
-      if (k === '3b2f2f') return m;
-      if (!grads.has(k)) grads.set(k, `<linearGradient id="g${u}-${k}" x1="0" y1="0" x2=".55" y2="1"><stop offset="0" stop-color="${mixC(c, '#ffffff', 0.32)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mixC(c, '#1a1030', 0.24)}"/></linearGradient>`);
-      return `fill="url(#g${u}-${k})"`;
-    });
-  }
-
-  function sceneSVG(lv, bottom) {
-    const u = ++uid;
-    const r = rng(lv.seed + 99);
-    const th = THEMES[lv.theme];
-    const flat = FLAT.has(lv.theme), noGround = lv.theme === 'space' || lv.theme === 'sea';
-    const grads = new Map();
-    let s = `<g${lv.flip ? ' transform="translate(400 0) scale(-1 1)"' : ''}>${BG[th.bg](r, u)}</g>`;
-    let objs = '';
-    for (const o of lv.objs) {
-      if (bottom ? !o.bot : !o.top) continue;
-      const p = { c: o.c, c2: o.c2, f: { ...o.f } };
-      let fx = o.fx;
-      if (bottom && o.mut) {
-        const m = o.mut;
-        if (m.kind === 'color') p.c = m.val;
-        if (m.kind === 'color2') p.c2 = m.val;
-        if (m.flag) p.f[m.flag] = !p.f[m.flag];
-        if (m.kind === 'flip') fx = !fx;
-      }
-      if (!flat && !noGround && !FLY.has(o.type)) objs += `<ellipse cx="${o.x.toFixed(1)}" cy="${(o.y + 45 * o.s).toFixed(1)}" rx="${(36 * o.s).toFixed(1)}" ry="${(7.5 * o.s).toFixed(1)}" fill="url(#gs${u})"/>`;
-      objs += `<g transform="translate(${o.x.toFixed(1)} ${o.y.toFixed(1)}) scale(${(fx ? -o.s : o.s).toFixed(3)} ${o.s.toFixed(3)})">${shade(OBJ[o.type].draw(p), u, grads)}</g>`;
-    }
-    const defs = `<defs>${[...grads.values()].join('')}<radialGradient id="gs${u}"><stop offset="0" stop-color="#1a1030" stop-opacity=".32"/><stop offset=".6" stop-color="#1a1030" stop-opacity=".16"/><stop offset="1" stop-color="#1a1030" stop-opacity="0"/></radialGradient><filter id="ds${u}" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="2.5" dy="4" stdDeviation="2.5" flood-color="#1a1030" flood-opacity=".28"/></filter><filter id="gn${u}x" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="${lv.seed % 97}"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .28  0 0 0 0 .22  0 0 0 .55 0"/></filter><radialGradient id="vg${u}" cx=".5" cy=".45" r=".75"><stop offset=".55" stop-color="#1a1030" stop-opacity="0"/><stop offset="1" stop-color="#1a1030" stop-opacity=".28"/></radialGradient><linearGradient id="lt${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".22"/><stop offset=".5" stop-color="#fff6d8" stop-opacity="0"/></linearGradient></defs>`;
-    s += flat ? `<g filter="url(#ds${u})">${objs}</g>` : objs;
-    s += `<g pointer-events="none"><rect width="400" height="300" fill="url(#lt${u})"/><rect width="400" height="300" filter="url(#gn${u}x)" opacity=".16"/><rect width="400" height="300" fill="url(#vg${u})"/></g>`;
-    return defs + s;
-  }
+  // the two pictures: each holds the changes that landed on it
+  const sides = (lv) => { const o = [{}, {}]; for (const d of lv.diffs) Object.assign(o[d.side], d.set); return o; };
+  const n1 = (v) => Math.round(v * 10) / 10;
+  // a slightly wobbly loop, as if drawn with a marker
+  function loop(d, k = 1) { let s = ''; for (let i = 0; i <= 40; i++) { const t = i / 40, a = -2 + t * 6.75, q = k * (1.02 + Math.sin(a * 2 + d.x) * 0.035 + t * 0.05); s += (i ? 'L' : 'M') + n1(d.x + Math.cos(a) * q * d.rx) + ' ' + n1(d.y + Math.sin(a) * q * d.ry); } return s; }
+  const ringSVG = (d) => `<path class="ring2" pathLength="100" d="${loop(d)}"/><path class="ring" pathLength="100" d="${loop(d)}"/>`;
 
   // ---------- state ----------
   let lv = null, levelId = 1, mistakes = 0, hints = 3, foundN = 0, t0 = 0, done = false, timer = 0;
-  const pics = [$('picA'), $('picB')];
+  const pics = [$('picA'), $('picB')], twins = [$('twinA'), $('twinB')];
 
   function layout() {
     const box = $('pics').getBoundingClientRect(), gap = 10;
@@ -169,10 +107,10 @@
     levelId = id; lv = makeLevel(id);
     GS.level(id);
     mistakes = 0; hints = 3; foundN = 0; done = false; t0 = performance.now();
-    pics[0].innerHTML = sceneSVG(lv, false) + '<g class="marks"></g>';
-    pics[1].innerHTML = sceneSVG(lv, true) + '<g class="marks"></g>';
+    const two = sides(lv);
+    pics.forEach((p, i) => { p.innerHTML = paint(lv.sc, two[i]) + '<g class="marks"></g>'; });
     for (const w of ['wrapA', 'wrapB']) { const el = $(w); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
-    GS.head({ eyebrow: `Level ${id} of ${TOTAL} · ${lv.diffs.length} differences`, title: `Level ${id}`, tag: GS.diff(id - 1, TOTAL) });
+    GS.head({ eyebrow: `Level ${id} of ${TOTAL} · ${lv.diffs.length} differences`, title: lv.sc.title, tag: GS.diff(id - 1, TOTAL) });
     $('endSheet').hidden = true;
     prog.last = id; save();
     layout(); hud(); showTip();
@@ -187,9 +125,9 @@
 
   const TIPS = {
     1: ['Spot 3 differences', 'The two pictures look the same, but 3 things have changed. Tap them on either picture!'],
-    6: ['Little details', 'From now on a tiny detail can change too: a missing leaf, a stripe, a handle.'],
-    10: ['Mirror, mirror', 'Watch out: some things are flipped the other way round.'],
-    23: ['Shades', 'Colours can change to a very similar shade now. Look closely!'],
+    5: ['Four differences', 'Look for things that are missing, things that are new and colours that have changed.'],
+    9: ['Either picture', 'From now on a change can be in either picture: something extra on the left counts too.'],
+    13: ['A hard one', 'The Toy Shop is packed with tiny details. Try going shelf by shelf.'],
     36: ['Ten differences', 'The final pictures hide 10 differences each. Take your time.'],
   };
   let tipTimer = 0;
@@ -210,29 +148,32 @@
     A(); $('tip').hidden = true;
     if (done) return;
     const p = svgPoint(svg, e);
-    const tol = 10 + 8 * Math.max(0, 1 - svg.getBoundingClientRect().width / 400);
-    let best = null, bd = 1e9;
-    for (const d of lv.diffs) { if (d.found) continue; const dist = Math.hypot(p.x - d.x, p.y - d.y); if (dist <= d.r + tol && dist < bd) { best = d; bd = dist; } }
+    // a little extra room around each change, more on small screens
+    const tol = Math.max(8, 8.4 * 800 / svg.getBoundingClientRect().width);
+    const hit = (d) => Math.hypot((p.x - d.x) / (d.rx + tol), (p.y - d.y) / (d.ry + tol)) <= 1;
+    const best = lv.diffs.filter((d) => !d.found && hit(d)).sort((a, b) => Math.hypot(p.x - a.x, p.y - a.y) - Math.hypot(p.x - b.x, p.y - b.y))[0];
     if (best) return found(best);
     // already found? ignore quietly
-    if (lv.diffs.some((d) => d.found && Math.hypot(p.x - d.x, p.y - d.y) <= d.r + tol)) return;
+    if (lv.diffs.some((d) => d.found && hit(d))) return;
     miss(svg, p);
   }
-  for (const s of pics) s.addEventListener('pointerdown', (e) => onTap(s, e));
+  pics.forEach((s, i) => {
+    s.addEventListener('pointerdown', (e) => onTap(s, e));
+    // on a mouse, a ring on the other picture shows the same spot
+    const other = twins[1 - i];
+    s.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const b = s.getBoundingClientRect(); other.style.transform = `translate(${e.clientX - b.left}px, ${e.clientY - b.top}px)`; other.classList.add('on'); });
+    s.addEventListener('pointerleave', () => other.classList.remove('on'));
+  });
 
   function found(d) {
     d.found = true; foundN++;
     for (const s of pics) {
-      const g = s.querySelector('.marks');
-      const c2 = document.createElementNS(NS, 'circle'); c2.setAttribute('class', 'ring2'); c2.setAttribute('cx', d.x); c2.setAttribute('cy', d.y); c2.setAttribute('r', d.r);
-      const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'ring'); c.setAttribute('cx', d.x); c.setAttribute('cy', d.y); c.setAttribute('r', d.r);
-      c.setAttribute('transform', `rotate(-90 ${d.x} ${d.y})`);
-      g.append(c2, c);
-      const b = s.getBoundingClientRect(), k = b.width / 400;
-      sparkle(b.left + d.x * k, b.top + d.y * k, d.r * k);
+      s.querySelector('.marks').insertAdjacentHTML('beforeend', ringSVG(d));
+      const b = s.getBoundingClientRect(), k = b.width / 800;
+      sparkle(b.left + d.x * k, b.top + d.y * k, Math.min(d.rx, d.ry) * k);
     }
     sfx.found(foundN - 1);
-    if (navigator.vibrate) navigator.vibrate(15);
+    if (navigator.vibrate && navigator.userActivation?.hasBeenActive) navigator.vibrate(15);
     hud();
     const left = lv.diffs.length - foundN;
     if (!left) return win();
@@ -242,7 +183,7 @@
     mistakes++; sfx.miss();
     const g = svg.querySelector('.marks');
     const x = document.createElementNS(NS, 'path');
-    x.setAttribute('d', `M${p.x - 9} ${p.y - 9}L${p.x + 9} ${p.y + 9}M${p.x + 9} ${p.y - 9}L${p.x - 9} ${p.y + 9}`);
+    x.setAttribute('d', `M${p.x - 16} ${p.y - 16}L${p.x + 16} ${p.y + 16}M${p.x + 16} ${p.y - 16}L${p.x - 16} ${p.y + 16}`);
     x.setAttribute('class', 'miss'); x.style.transformOrigin = `${p.x}px ${p.y}px`;
     g.appendChild(x); setTimeout(() => x.remove(), 950);
     const w = svg.parentElement; w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake');
@@ -253,9 +194,12 @@
     if (done || !hints) return;
     const d = lv.diffs.find((q) => !q.found); if (!d) return;
     hints--; sfx.hint(); hud();
+    // dim the pictures everywhere but around the change
+    const rx = d.rx + 30, ry = d.ry + 30, hole = `M0 0H800V600H0ZM${d.x - rx} ${d.y}a${rx} ${ry} 0 1 0 ${2 * rx} 0a${rx} ${ry} 0 1 0 ${-2 * rx} 0Z`;
     for (const s of pics) {
-      const c = document.createElementNS(NS, 'circle'); c.setAttribute('class', 'hintRing'); c.setAttribute('cx', d.x); c.setAttribute('cy', d.y); c.setAttribute('r', d.r + 6);
-      s.querySelector('.marks').appendChild(c); setTimeout(() => c.remove(), 3100);
+      const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'spot');
+      g.innerHTML = `<path d="${hole}" fill="#1a1030" fill-opacity=".62" fill-rule="evenodd"/><ellipse class="hintRing" cx="${d.x}" cy="${d.y}" rx="${rx}" ry="${ry}"/>`;
+      s.querySelector('.marks').appendChild(g); setTimeout(() => g.remove(), 2900);
     }
     prog.hintUsed = true;
     GS.hint(); lv.usedHints = (lv.usedHints || 0) + 1;
@@ -309,11 +253,10 @@
 
   // ---------- end + levels ----------
   const STAR = (on) => `<svg viewBox="0 0 24 24"><path d="M12 2.6l2.85 5.9 6.5.85-4.75 4.5 1.2 6.45L12 17.2l-5.8 3.1 1.2-6.45-4.75-4.5 6.5-.85z" fill="${on ? '#ffc93c' : '#e8dfcc'}" stroke="${on ? '#e09400' : '#d4c7ab'}" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
-  const WINS = ['Sharp eyes!', 'Eagle eyes!', 'Nothing gets past you!', 'Spot on!', 'Well spotted!', 'Detective mode!'];
   const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   function showEnd(stars, secs, used) {
     $('endKicker').textContent = `Level ${levelId} complete`;
-    $('endTitle').textContent = levelId === TOTAL ? 'You found them all!' : WINS[levelId % WINS.length];
+    $('endTitle').textContent = levelId === TOTAL ? 'You found them all!' : lv.sc.win;
     $('endStars').innerHTML = [0, 1, 2].map((k) => STAR(k < stars).replace('<svg ', `<svg style="animation-delay:${0.15 + k * 0.18}s" `)).join('');
     $('endStats').innerHTML = `<span><b>${fmt(secs)}</b>time</span><span><b>${mistakes}</b>misses</span><span><b>${used}</b>hints</span>`;
     $('endNote').textContent = stars === 3 ? `All ${lv.diffs.length} differences found.` : 'For 3 stars: no hints and at most 2 misses.';
@@ -337,9 +280,10 @@
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'cell' + (id === levelId ? ' cur' : '');
       b.disabled = id > prog.unlocked && !unlockAll();
-      if (!b.disabled && !thumbs[id]) thumbs[id] = sceneSVG(makeLevel(id), false);
-      b.innerHTML = `${b.disabled ? '<div class="lock">🔒</div>' : `<svg viewBox="0 0 400 300">${thumbs[id]}</svg>`}<b>${id}</b><small>${diffCount(id)} differences</small><span class="s">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
-      b.setAttribute('aria-label', `Level ${id}, ${diffCount(id)} differences${b.disabled ? ', locked' : `, ${st} stars`}`);
+      const sc = SCENES[ORDER[id - 1]];
+      if (!b.disabled && !thumbs[sc.id]) thumbs[sc.id] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">${paint(sc, {})}</svg>`);
+      b.innerHTML = `${b.disabled ? '<div class="lock">🔒</div>' : `<img alt="" src="${thumbs[sc.id]}">`}<b>${id}</b><small>${diffCount(id)} differences</small><span class="s">${'★'.repeat(st)}${'☆'.repeat(3 - st)}</span>`;
+      b.setAttribute('aria-label', `Level ${id}, ${sc.title}, ${diffCount(id)} differences${b.disabled ? ', locked' : `, ${st} stars`}`);
       b.onclick = () => { sfx.tap(); $('levelSheet').hidden = true; hideStart(); load(id); };
       g.appendChild(b);
     }
@@ -348,7 +292,7 @@
     const cur = g.querySelector('.cur'); if (cur) cur.scrollIntoView({ block: 'center' });
   }
 
-  window.__dt = { level: () => levelId, diffs: () => lv.diffs.map((d) => ({ x: d.x, y: d.y, r: d.r, kind: d.o.mut.kind, type: d.o.type, found: d.found })), done: () => done, make: (i) => { const l = makeLevel(i); return l.diffs.length; } };
+  window.__dt = { level: () => levelId, scene: () => lv.sc.id, diffs: () => lv.diffs.map((d) => ({ id: d.id, x: d.x, y: d.y, rx: d.rx, ry: d.ry, side: d.side, found: d.found })), done: () => done, make: (i) => makeLevel(i).diffs.length };
   // ---------- start screen ----------
   const startId = () => Math.max(1, Math.min(TOTAL, Math.min(prog.last || 1, prog.unlocked)));
   let demoTimer = 0;
@@ -368,18 +312,19 @@
     $('playLabel').textContent = Object.keys(prog.stars).length ? `Continue level ${id}` : 'Play';
     // A live demo built from the real level art: the magnifier visits each difference and it gets circled.
     const demo = makeLevel(1);
-    $('demoA').innerHTML = sceneSVG(demo, false);
-    $('demoB').innerHTML = sceneSVG(demo, true) + '<g class="marks"></g>';
+    const two = sides(demo);
+    $('demoA').innerHTML = paint(demo.sc, two[0]);
+    $('demoB').innerHTML = paint(demo.sc, two[1]) + '<g class="marks"></g>';
     const glass = document.querySelector('.dpic .glass'), marks = $('demoB').querySelector('.marks');
     let k = 0;
     const step = () => {
       if (k === demo.diffs.length) { k++; return; } // hold with every difference circled
       if (k > demo.diffs.length) { marks.innerHTML = ''; k = 0; glass.style.left = '50%'; glass.style.top = '50%'; return; }
       const d = demo.diffs[k++];
-      glass.style.left = `${(d.x / 400) * 100}%`; glass.style.top = `${(d.y / 300) * 100}%`;
+      glass.style.left = `${(d.x / 800) * 100}%`; glass.style.top = `${(d.y / 600) * 100}%`;
       setTimeout(() => {
         glass.classList.remove('hit'); void glass.offsetWidth; glass.classList.add('hit');
-        marks.insertAdjacentHTML('beforeend', `<circle class="ring" cx="${d.x}" cy="${d.y}" r="${Math.max(24, d.r)}"/>`);
+        marks.insertAdjacentHTML('beforeend', ringSVG(d));
       }, 900);
     };
     glass.style.left = '50%'; glass.style.top = '50%';

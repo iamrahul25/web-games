@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Double Take</title>
-<meta name="description" content="Double Take is a relaxing spot-the-difference game with 40 hand-drawn scenes. Find 3 differences in the first pictures and up to 10 in the last: missing things, new colours, tiny details and sneaky flips.">
+<meta name="description" content="Double Take is a relaxing spot-the-difference game with 40 levels across 14 storybook scenes, from a sunny park to a night market. Find 3 differences in the first pictures and up to 10 in the last.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
@@ -24,8 +24,8 @@
   </header>
 
   <section class="pics gs-stage" id="pics">
-    <div class="pic" id="wrapA"><svg id="picA" viewBox="0 0 400 300" aria-label="Original picture"></svg></div>
-    <div class="pic" id="wrapB"><svg id="picB" viewBox="0 0 400 300" aria-label="Changed picture: tap the differences"></svg></div>
+    <div class="pic" id="wrapA"><svg id="picA" viewBox="0 0 800 600" aria-label="First picture"></svg><i class="twin" id="twinA"></i></div>
+    <div class="pic" id="wrapB"><svg id="picB" viewBox="0 0 800 600" aria-label="Second picture"></svg><i class="twin" id="twinB"></i></div>
     <div class="tip" id="tip" hidden><b id="tipTitle"></b><span id="tipText"></span></div>
     <div class="toast" id="toast" hidden></div>
   </section>
@@ -51,8 +51,8 @@
     <p class="tag">Two pictures. A few sneaky changes. Can you spot them all?</p>
 
     <div class="demo" aria-hidden="true">
-      <div class="dpic"><svg id="demoA" viewBox="0 0 400 300"></svg></div>
-      <div class="dpic"><svg id="demoB" viewBox="0 0 400 300"></svg><span class="glass"></span></div>
+      <div class="dpic"><svg id="demoA" viewBox="0 0 800 600"></svg></div>
+      <div class="dpic"><svg id="demoB" viewBox="0 0 800 600"></svg><span class="glass"></span></div>
     </div>
 
     <ol class="steps">

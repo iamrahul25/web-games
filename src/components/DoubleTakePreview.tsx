@@ -1,34 +1,35 @@
-/** Card scene for Double Take: two little park pictures, one with a circled difference. */
-const K = "#3b2f2f";
+/**
+ * Card scene for Double Take: two strips of the Spring Park scene, the bottom one with two changes.
+ * A pointer taps each change and a marker loop is drawn round it, as in the game.
+ * The pictures come from the game's own art: `node design/double-take/build.mjs card` renders them.
+ */
+const A = "/double-take/card-a.webp";
+const B = "/double-take/card-b.webp";
+// each strip is the scene from y=110 to y=405, 800 wide, drawn 244 × 90 on the card
+const W = 244;
+const H = 90;
 
-function Scene({ y, sunFace, apple, cloud = true }: { y: number; sunFace: boolean; apple: boolean; cloud?: boolean }) {
+const DUR = "6s";
+const f = (n: number) => n.toFixed(3);
+// The two changes in the bottom strip, in the order the pointer finds them: [x, y, rx, ry, tap time].
+const SPOTS: [number, number, number, number, number][] = [
+  [92.5, 171, 17, 18, 0.2],
+  [223, 120, 20, 12, 0.48],
+];
+
+function Strip({ y, src, id }: { y: number; src: string; id: string }) {
   return (
-    <g transform={`translate(30 ${y})`}>
-      <rect width="200" height="82" rx="10" fill="#bfe6ff" />
-      <path d="M0 52c40-16 80-16 110-4s60-14 90-4v38H0z" fill="#8fd16b" />
-      <circle cx="166" cy="22" r="11" fill="#ffd43b" stroke={K} strokeWidth="1.6" />
-      {sunFace && <path d="M161 21h.1M171 21h.1M162 26q4 3 8 0" stroke={K} strokeWidth="1.8" strokeLinecap="round" fill="none" />}
-      <path d="M44 14c-8 0-14 6-14 14 0 6 4 10 8 12h18c6-2 10-6 10-12 0-8-6-14-14-14z" fill="#69db7c" stroke={K} strokeWidth="1.6" />
-      <path d="M44 40v18" stroke="#9c6b3f" strokeWidth="5" />
-      {apple && <circle cx="38" cy="26" r="3.2" fill="#ff5c5c" stroke={K} strokeWidth="1" />}
-      <circle cx="50" cy="22" r="3.2" fill="#ff5c5c" stroke={K} strokeWidth="1" />
-      {cloud && <path d="M96 22c-6 0-8-7-2-8 0-6 8-8 12-4 3-6 13-6 14 1 6-1 9 6 4 11z" fill="#fff" stroke={K} strokeWidth="1.4" />}
-      <path d="M120 60h30M124 52h22" stroke="#a0612f" strokeWidth="4" strokeLinecap="round" />
-      <path d="M124 60v10M146 60v10" stroke={K} strokeWidth="2" />
-      <rect width="200" height="82" rx="10" fill="none" stroke="#fff" strokeWidth="4" />
+    <g>
+      <clipPath id={id}>
+        <rect x="8" y={y} width={W} height={H} rx="10" />
+      </clipPath>
+      <rect x="8" y={y + 3} width={W} height={H} rx="10" fill="#3b2f4a" opacity=".16" />
+      <image href={src} x="8" y={y} width={W} height={H} preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id})`} />
+      <rect x="8" y={y} width={W} height={H} rx="10" fill="none" stroke="#fff" strokeWidth="4" />
     </g>
   );
 }
 
-const DUR = "6s";
-const f = (n: number) => n.toFixed(3);
-// The two differences in the bottom picture, in the order the pointer finds them: [x, y, tap time].
-const SPOTS: [number, number, number][] = [
-  [196, 126, 0.2],
-  [138, 118, 0.48],
-];
-
-/** Card scene for Double Take: two park pictures; a pointer taps each difference and it gets circled. */
 export default function DoubleTakePreview() {
   return (
     <svg viewBox="0 0 260 200" className="h-full w-full" aria-hidden>
@@ -36,18 +37,21 @@ export default function DoubleTakePreview() {
         <linearGradient id="dt-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffe7d6" /><stop offset=".5" stopColor="#f6dcff" /><stop offset="1" stopColor="#d9ecff" /></linearGradient>
       </defs>
       <rect width="260" height="200" fill="url(#dt-bg)" />
-      <Scene y={12} sunFace apple />
-      <Scene y={104} sunFace={false} apple cloud={false} />
-      {SPOTS.map(([x, y, t]) => (
+      <Strip y={8} src={A} id="dt-a" />
+      <Strip y={102} src={B} id="dt-b" />
+      {SPOTS.map(([x, y, rx, ry, t]) => (
         <g key={x}>
-          <circle cx={x} cy={y} r="8" fill="#2fbf71" opacity="0">
-            <animate attributeName="r" values="8;8;26;26" keyTimes={`0;${f(t)};${f(t + 0.07)};1`} dur={DUR} repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0;0;.45;0;0" keyTimes={`0;${f(t)};${f(t + 0.01)};${f(t + 0.07)};1`} dur={DUR} repeatCount="indefinite" />
-          </circle>
-          <circle cx={x} cy={y} r="17" fill="rgba(47,191,113,.15)" stroke="#2fbf71" strokeWidth="3.5" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} opacity="0">
-            <animate attributeName="stroke-dashoffset" values="1;1;0;0" keyTimes={`0;${f(t + 0.02)};${f(t + 0.1)};1`} dur={DUR} repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes={`0;${f(t + 0.02)};${f(t + 0.03)};0.9;0.96;1`} dur={DUR} repeatCount="indefinite" />
-          </circle>
+          {/* a soft flash where the pointer taps */}
+          <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#fff" opacity="0">
+            <animate attributeName="opacity" values="0;0;.55;0;0" keyTimes={`0;${f(t)};${f(t + 0.01)};${f(t + 0.07)};1`} dur={DUR} repeatCount="indefinite" />
+          </ellipse>
+          {/* the marker loop: white underneath, red on top, drawn round the change */}
+          {[["#fff", 5.5], ["#e2504a", 3]].map(([c, w]) => (
+            <ellipse key={c} cx={x} cy={y} rx={rx} ry={ry} fill="none" stroke={String(c)} strokeWidth={w} strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} opacity="0" transform={`rotate(-12 ${x} ${y})`}>
+              <animate attributeName="stroke-dashoffset" values="1;1;0;0" keyTimes={`0;${f(t + 0.02)};${f(t + 0.1)};1`} dur={DUR} repeatCount="indefinite" />
+              <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes={`0;${f(t + 0.02)};${f(t + 0.03)};0.9;0.96;1`} dur={DUR} repeatCount="indefinite" />
+            </ellipse>
+          ))}
         </g>
       ))}
       {/* Pointer: its tip sits at the group's origin. */}
@@ -56,7 +60,7 @@ export default function DoubleTakePreview() {
           attributeName="transform"
           type="translate"
           values={`250 210;${SPOTS[0][0]} ${SPOTS[0][1]};${SPOTS[0][0]} ${SPOTS[0][1]};${SPOTS[1][0]} ${SPOTS[1][1]};${SPOTS[1][0]} ${SPOTS[1][1]};250 210;250 210`}
-          keyTimes={`0;${f(SPOTS[0][2])};${f(SPOTS[0][2] + 0.1)};${f(SPOTS[1][2])};${f(SPOTS[1][2] + 0.1)};0.75;1`}
+          keyTimes={`0;${f(SPOTS[0][4])};${f(SPOTS[0][4] + 0.1)};${f(SPOTS[1][4])};${f(SPOTS[1][4] + 0.1)};0.75;1`}
           calcMode="spline"
           keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1;0 0 1 1;.4 0 .2 1;0 0 1 1"
           dur={DUR}

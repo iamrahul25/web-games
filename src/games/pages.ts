@@ -1590,9 +1590,9 @@ export const GAME_PAGES: Record<string, GamePage> = {
     name: "Double Take",
     heading: "Double Take: spot the difference",
     title: "Double Take: Spot the Difference Game",
-    description: "A relaxing spot-the-difference game with 40 hand-drawn scenes: a sunny park, a cosy kitchen, a candy table, the beach, outer space, a farm, a picnic, under the sea, a bedroom, a town street, a desk and a train station. Find 3 differences in the first pictures and up to 10 in the last: missing things, new colours, tiny details and sneaky flips. Free in your browser.",
-    short: "Find the differences between two cute pictures. 40 scenes, from 3 differences to 10.",
-    summary: "Find the differences between two cute pictures. 40 scenes, from 3 differences to 10.",
+    description: "A relaxing spot-the-difference game with 40 levels across 14 storybook scenes: a sunny park, a cosy kitchen, candy land, the beach, a moon base, a farm, a picnic, under the sea, a bedroom, a main street, a night desk, a train station, a toy shop and a night market. Find 3 differences in the first pictures and up to 10 in the last: missing things, new colours and tiny details. Free in your browser.",
+    short: "Find the differences between two cute pictures. 40 levels, from 3 differences to 10.",
+    summary: "Find the differences between two cute pictures. 40 levels, from 3 differences to 10.",
     genre: [
       "Puzzle",
       "Spot the difference"
@@ -1608,9 +1608,9 @@ export const GAME_PAGES: Record<string, GamePage> = {
     ],
     src: "/double-take/index.html",
     howTo: [
-      "Compare the two pictures. Some things in the bottom picture have changed.",
+      "Compare the two pictures. A few things are different between them.",
       "Tap a difference on either picture to circle it in both.",
-      "Differences can be missing or extra things, new colours, small details or something flipped the other way.",
+      "Differences can be missing or extra things, new colours or small details. From level 9 they can be in either picture.",
       "Stuck? The magnifier circles one difference for a few seconds. You get 3 per level.",
       "Find them all without hints and with 2 misses or fewer for 3 stars."
     ],
@@ -1621,7 +1621,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
       },
       {
         q: "How many levels does Double Take have?",
-        a: "40 levels across 12 scenes. The first have 3 differences and the last have 10, with smaller and subtler changes as you go."
+        a: "40 levels across 14 scenes. The first have 3 differences and the last have 10, in busier pictures with smaller changes as you go."
       },
       {
         q: "Is there a time limit?",
@@ -1635,7 +1635,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     share: {
       alt: "Double Take: spot the difference",
       title: "Double Take",
-      subtitle: "Spot the differences in 40 cute scenes. From 3 to 10.",
+      subtitle: "Spot the differences in 40 cute levels. From 3 to 10.",
       badge: "Free puzzle game"
     }
   },

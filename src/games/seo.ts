@@ -1229,25 +1229,25 @@ export const GAME_SEO: Record<string, GameSeo> = {
   "double-take": {
     kind: "spot-the-difference game",
     intro: [
-      "Double Take is a relaxing spot-the-difference game with 40 hand-drawn scenes: a sunny park, a cosy kitchen, a candy table, the beach, outer space, a farm, a picnic, under the sea, a bedroom, a town street, a desk and a train station.",
-      "Compare the two pictures and tap each change you find. The first scenes have three differences and the last have up to ten, including missing things, new colours, tiny details and sneaky flips.",
+      "Double Take is a relaxing spot-the-difference game with 40 levels across 14 storybook scenes: a sunny park, a cosy kitchen, candy land, the beach, a moon base, a farm, a picnic, under the sea, a bedroom, a main street, a night desk, a train station, a toy shop and a night market.",
+      "Compare the two pictures and tap each change you find. The first levels have three differences and the last have up to ten, including missing things, new colours and tiny details.",
     ],
     features: [
-      "40 hand-drawn scenes in 12 settings",
+      "40 levels across 14 storybook scenes",
       "From 3 differences up to 10 per picture",
-      "Missing objects, new colours, small details and mirrored flips",
+      "Missing objects, new colours and small details, in either picture",
       "A magnifier hint that circles one difference",
       "Tap either picture to mark a difference in both",
     ],
     tips: [
       "Split the picture into quarters and compare one quarter at a time.",
       "Check colours separately from shapes. Colour changes are easy to miss when you look for missing objects.",
-      "Look for flips: objects that face the other way, like a cup handle or a bird.",
+      "Check both pictures: from level 9 a change can be in either one, like something extra on the left.",
       "Look at the edges and the background. Differences often hide away from the main subject.",
     ],
     faq: [
       { q: "Is Double Take good for kids?", a: "Yes. The bright, friendly scenes and simple tap controls suit all ages, and the early pictures have only three differences." },
-      { q: "What kinds of differences are there?", a: "Missing or extra objects, changed colours, small details and things flipped to face the other way." },
+      { q: "What kinds of differences are there?", a: "Missing or extra objects, changed colours and small details, such as a hat, a flag or the time on a clock." },
     ],
   },
 

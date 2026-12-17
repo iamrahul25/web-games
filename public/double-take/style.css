@@ -43,14 +43,21 @@ h1 { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
 .pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.65) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
 .pic.shine::after { animation: shine 1.1s ease-out; }
 @keyframes shine { to { transform: translateX(120%); } }
-.ring { fill: none; stroke: var(--good); stroke-width: 4; vector-effect: non-scaling-stroke; stroke-dasharray: 400; stroke-dashoffset: 400; animation: draw .55s ease-out forwards; filter: drop-shadow(0 0 3px #fff); }
-.ring2 { fill: rgba(47,191,113,.12); stroke: #fff; stroke-width: 7; vector-effect: non-scaling-stroke; opacity: 0; animation: fadeIn .3s .1s forwards; }
+/* found: a marker loop drawn round the change, white underneath so it shows on any colour */
+.ring, .ring2 { fill: none; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: draw .45s ease-out forwards; pointer-events: none; }
+.ring2 { stroke: #fff; stroke-width: 11; }
+.ring { stroke: #e2504a; stroke-width: 6; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
-@keyframes fadeIn { to { opacity: .9; } }
+.pic .marks { pointer-events: none; }
+/* on a mouse, the same spot is shown on the other picture */
+.twin { position: absolute; left: 0; top: 0; width: 34px; height: 34px; margin: -17px; border: 2.5px solid #fff; border-radius: 50%; box-shadow: 0 0 0 1.5px rgba(30,30,50,.45), inset 0 0 0 1.5px rgba(30,30,50,.3); opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 1; }
+.twin.on { opacity: 1; }
 .miss { stroke: #ff5c6c; stroke-width: 4; vector-effect: non-scaling-stroke; stroke-linecap: round; animation: missOut .9s forwards; }
 @keyframes missOut { 0% { opacity: 0; transform: scale(.4); } 15% { opacity: 1; transform: scale(1.1); } 30% { transform: scale(1); } 100% { opacity: 0; } }
-.hintRing { fill: rgba(255,224,102,.18); stroke: #ffc400; stroke-width: 4; vector-effect: non-scaling-stroke; stroke-dasharray: 10 8; animation: hintPulse 1s ease-in-out 3, fadeOut .4s 2.6s forwards; transform-box: fill-box; transform-origin: center; }
-@keyframes hintPulse { 50% { transform: scale(1.18); } }
+/* hint: everything dims except the spot */
+.spot { animation: spot 2.8s both; pointer-events: none; }
+@keyframes spot { 0%, 100% { opacity: 0; } 14%, 82% { opacity: 1; } }
+.hintRing { fill: none; stroke: #ffe08a; stroke-width: 5; stroke-dasharray: 14 10; }
 @keyframes fadeOut { to { opacity: 0; } }
 .tip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(88%, 360px); background: rgba(255,250,243,.97); border-radius: 20px; padding: 14px 18px; box-shadow: 0 16px 40px rgba(59,47,74,.3); text-align: center; animation: tipIn .5s cubic-bezier(.3,1.5,.5,1); pointer-events: none; z-index: 3; }
 @keyframes tipIn { from { transform: translate(-50%, -40%) scale(.9); opacity: 0; } }
@@ -86,7 +93,7 @@ h1 { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
 #levelGrid { --lv-min: 84px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
 .cell { font: inherit; border: 0; background: #fff; border-radius: 14px; padding: 0 0 6px; cursor: pointer; color: var(--ink); box-shadow: 0 3px 0 rgba(59,47,74,.1); overflow: hidden; text-align: center; }
-.cell svg { display: block; width: 100%; aspect-ratio: 4/3; }
+.cell img { display: block; width: 100%; aspect-ratio: 4/3; }
 .cell .lock { display: grid; place-items: center; aspect-ratio: 4/3; background: #efe8f5; color: #b5a8c6; font-size: 22px; }
 .cell b { font-family: 'Baloo 2', system-ui, sans-serif; font-size: 16px; font-weight: 800; }
 .cell small { display: block; font-size: 10px; font-weight: 800; color: var(--muted); margin-top: -3px; }
@@ -135,7 +142,7 @@ h1 { margin: 0; font-family: 'Baloo 2', system-ui, sans-serif; font-weight: 800;
 .start .secondary { margin-top: 10px; height: 46px; font-size: 17px; }
 @media (max-height: 700px) { .steps { display: none; } .demo { margin-top: 12px; } }
 @media (prefers-reduced-motion: reduce) { .start *, .start { animation: none !important; transition: none !important; } }
-.demo .ring { stroke-width: 5; fill: rgba(47,191,113,.2); stroke: #22b866; }
+
 
 /* dark mode: the page turns dark, so the soft light blobs dim and the found strip follows */
 .bokeh i { background: radial-gradient(circle, light-dark(rgba(255,255,255,.7), rgba(255,255,255,.05)), rgba(255,255,255,0) 70%); }

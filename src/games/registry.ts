@@ -391,7 +391,7 @@ export const GAMES: GameEntry[] = [
     title: "Double Take",
     tagline: "Spot every difference.",
     description:
-      "A relaxing spot-the-difference game with 40 hand-drawn scenes, from 3 differences to 10: missing things, new colours, tiny details and sneaky flips.",
+      "A relaxing spot-the-difference game with 40 levels across 14 storybook scenes, from 3 differences to 10: missing things, new colours and tiny details.",
     tags: ["Puzzle", "Relaxing", "Cute"],
     status: "live",
     accent: "from-orange-200 via-pink-300 to-sky-300",

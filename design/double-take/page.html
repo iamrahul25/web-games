@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Double Take: new scenes (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<!-- Built by design/double-take/build.mjs from the files beside it. Edit those, not this page. -->
+<style>
+/*STYLE*/
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="head">
+    <div><h1 id="title"></h1><b class="level" id="level"></b><p id="sub"></p></div>
+    <button class="round" id="bScenes" aria-label="All scenes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Scenes</span></button>
+    <button class="round" id="bNew" aria-label="New differences"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.6-3.4M4 4v4h4M4 13a8 8 0 0 0 14.6 3.4M20 20v-4h-4"/></svg><span>New differences</span></button>
+    <button class="round icon" id="bSound" aria-label="Sound" aria-pressed="true"></button>
+  </header>
+  <section class="pics" id="pics">
+    <div class="pic" id="A"><div><svg class="art" viewBox="0 0 800 600"></svg><svg class="marks" viewBox="0 0 800 600"></svg><i class="twin"></i></div></div>
+    <div class="pic" id="B"><div><svg class="art" viewBox="0 0 800 600"></svg><svg class="marks" viewBox="0 0 800 600"></svg><i class="twin"></i></div></div>
+  </section>
+  <section class="ticket">
+    <div class="time" id="time" role="timer">0:00</div>
+    <div class="found"><div class="stamps" id="stamps" aria-hidden="true"></div><span id="count" aria-live="polite"></span></div>
+    <button class="hint" id="bHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><em>Hint</em><b id="nHint">3</b></button>
+  </section>
+</main>
+<div class="end" id="end" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="endT">
+    <div class="stars" id="stars"></div>
+    <h2 id="endT"></h2>
+    <p id="endP"></p>
+    <button class="go" id="bGo">Next scene</button>
+    <button class="again" id="bAgain">New differences here</button>
+  </div>
+</div>
+<div class="end" id="picker" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickT">
+    <div class="sheetHead"><h2 id="pickT">Scenes</h2><button class="round icon dark" id="bClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+<canvas id="fx"></canvas>
+<script>
+/*SCRIPT*/
+</script>
+</body>
+</html>
