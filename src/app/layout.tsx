@@ -6,6 +6,7 @@ import { PWA_INIT } from "@/lib/pwa";
 import PwaShell from "@/components/pwa/PwaShell";
 import Telemetry from "@/components/telemetry/Telemetry";
 import PlayerLayer from "@/components/player/PlayerLayer";
+import PerfGate from "@/components/perf/PerfGate";
 import { Suspense } from "react";
 import "./globals.css";
 
@@ -83,6 +84,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Telemetry />
         </Suspense>
         <PlayerLayer />
+        <Suspense fallback={null}>
+          <PerfGate />
+        </Suspense>
       </body>
       {SITE.gaId && <GoogleAnalytics gaId={SITE.gaId} />}
     </html>
