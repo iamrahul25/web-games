@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import GameRating from "@/components/GameRating";
 import SortSelect from "@/components/SortSelect";
 import HeroHeadline from "@/components/home/HeroHeadline";
 import { PREVIEWS } from "@/components/home/previews";
 import HomeHeader, { RECENT_KEY } from "@/components/home/HomeHeader";
+import { useGamesSpot } from "@/components/home/useGamesSpot";
 import { InstallBanner } from "@/components/pwa/InstallAppButton";
 import { readResume } from "@/lib/resume";
 import { playPath } from "@/games/links";
@@ -72,8 +73,15 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
   const trending = useMemo(() => TRENDING.map((slug) => live.find((g) => g.slug === slug)).filter((g): g is GameEntry => !!g), [live]);
   const [category, setCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<GameSort>("default");
-  const { games: ratings } = useRatings();
+  const { games: ratings, status: ratingsStatus } = useRatings();
   const gamesRef = useRef<HTMLElement>(null);
+
+  // Back from a game through "Games" (/#games): the list as it was, at the game that was opened.
+  const restoreList = useCallback((c: string | null, s: GameSort) => {
+    setCategory(c);
+    setSort(s);
+  }, []);
+  const rememberSpot = useGamesSpot({ category, sort, onRestore: restoreList, ratingsLoading: ratingsStatus === "loading" });
 
   const recentSlug = useSyncExternalStore(
     noopSubscribe,
@@ -105,7 +113,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
   };
 
   return (
-    <div className={`home ${fontClass} min-h-dvh`}>
+    <div onClickCapture={rememberSpot} className={`home ${fontClass} min-h-dvh`}>
       <HomeHeader />
       {/* Phones have no room in the header, so the install offer is a dismissible banner instead. */}
       <InstallBanner className="sm:hidden" />
@@ -201,7 +209,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
         </section>
 
         {recent && (
-          <section aria-label="Continue playing" className="home-reveal px-4 pt-3 pb-5 sm:px-8 lg:px-[60px]">
+          <section id="continue" aria-label="Continue playing" className="home-reveal px-4 pt-3 pb-5 sm:px-8 lg:px-[60px]">
             <Link
               href={playPath(recent.slug)}
               className="home-card home-continue group flex items-center gap-3 rounded-2xl border p-3 min-[400px]:gap-4 min-[400px]:pr-4 sm:gap-5 sm:p-3.5 sm:pr-5"

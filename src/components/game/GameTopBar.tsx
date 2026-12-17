@@ -14,7 +14,7 @@ const HOWTO_BTN = "gbar-btn flex h-10 w-8 cursor-pointer items-center justify-ce
 
 /**
  * The bar above every game, the same on each one but for the game's icon, name and rules. PlayPage draws it: the Oolo
- * logo (home) and a "Games › <game>" trail back to the game list and the game's guide page, then this game's
+ * logo (home) and a "Games › <game>" trail back to the home page's game list and the game's guide page, then this game's
  * leaderboard, how-to, install, settings and full screen as same-size buttons.
  */
 export default function GameTopBar({ slug, name, howTo }: { slug: string; name: string; /** The rules, shown in a popup by the "How to play" button. */ howTo: string[] }) {
@@ -30,7 +30,7 @@ export default function GameTopBar({ slug, name, howTo }: { slug: string; name: 
       {/* Both labels share one baseline (items-baseline, leading-none); the chevron is centred between them. */}
       <nav aria-label="Breadcrumb" className="flex min-w-0 flex-1 items-baseline gap-1.5 leading-none">
         {/* On phones the logo already leads home, so the trail is dropped to give the game's name the room. */}
-        <Link href="/games" className="gbar-btn hidden shrink-0 rounded-md px-1 py-1 text-[14px] leading-none font-medium sm:inline">
+        <Link href="/#games" className="gbar-btn hidden shrink-0 rounded-md px-1 py-1 text-[14px] leading-none font-medium sm:inline">
           Games
         </Link>
         <svg aria-hidden width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="hidden shrink-0 self-center opacity-35 sm:block">
