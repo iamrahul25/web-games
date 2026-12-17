@@ -336,6 +336,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "How strong are the bots?", a: "The Easy bot knows fewer words and plays modest moves. The Elite bot knows every word and picks the best play each turn." },
     ],
   },
+  guesswork: {
+    kind: "five-letter word guessing game",
+    intro: [
+      "Guesswork hides one five-letter word and gives you six guesses to find it. Each guess has to be a real word. When you press Enter its tiles turn over: green for a letter in the right spot, gold for a letter that is in the word but somewhere else, and grey for a letter the word does not have. The on-screen keyboard keeps those colours, so every guess narrows the search.",
+      "There are two ways to play. The daily word is the same for every player and changes at midnight, with a streak that counts the days in a row you solve it. Free play gives you a new word every round, as many as you like. The answers are 810 everyday English words, and more than 12,000 words are accepted as guesses.",
+    ],
+    features: [
+      "A daily word, the same for everyone, with a day streak and a countdown to the next one",
+      "Endless free play with a fresh word every round",
+      "Hard mode, where every hint you find must be used",
+      "Statistics for each mode: games played, win rate, streaks and a chart of guesses per win",
+      "A result grid to share that shows your guesses without giving away the word",
+      "High-contrast orange and blue colours",
+      "Play by touch, by mouse or on your own keyboard, and hide the on-screen keyboard if you like",
+      "Light and dark themes",
+    ],
+    tips: [
+      "Open with a word that has three vowels or common letters, such as R, S, T, L and N.",
+      "Your second guess can use five new letters, even if it cannot be the answer.",
+      "Remember that letters can repeat. If few letters are left, try a double.",
+      "Gold tells you where a letter is not. Move it to a spot it has not tried yet.",
+    ],
+    faq: [
+      { q: "How many words can be the answer?", a: "810 common English words. More than 12,000 words are accepted as guesses, so you can use rarer words to test letters." },
+      { q: "Can I share my result?", a: "Yes. Share copies a grid of coloured squares, one row per guess, which shows how you got there without the letters." },
+    ],
+  },
   hangman: {
     kind: "word guessing game",
     intro: [

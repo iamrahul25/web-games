@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (58): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (61): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 58 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 61 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -260,6 +260,10 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 - **Hangman** (`/game/hangman`): 1,000 word levels and an endless word generator. Standalone page in `public/hangman/`.
   - Words, each with a category, a one-word hint and a meaning: `public/hangman/words.js`. Easy has 3-4 letters, Medium 5-6,
     Hard 7 or more. `npm run check:hangman` checks the list.
+- **Guesswork** (`/game/guesswork`): find a five-letter word in six guesses, with a daily word (the same for everyone) and endless
+  free play. Hard mode, high-contrast colours and an on-screen keyboard that can be hidden. Standalone page in `public/guesswork/`.
+  - Marking, hard mode and the order of the daily words (no DOM): `public/guesswork/engine.js`. The 810 answers and 12,577
+    accepted guesses are in `words.js`, taken from Wordgrove's word list. `npm run check:guesswork` checks both.
 - **Wordgrove** (`/game/wordgrove`): a crossword tile game on a 15 by 15 board, 100 levels (score targets, long words and duels)
   and quick matches against four bots. Standalone page in `public/wordgrove/`.
   - Board, scoring, move finder and bots (no DOM): `public/wordgrove/engine.js`. The 100 levels and three packed word lists

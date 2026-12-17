@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Guesswork</title>
+<meta name="description" content="Find the hidden five-letter word in six guesses. Each guess colours its letters: in the right spot, in the word somewhere else, or not in it at all. A daily word and endless free play.">
+<meta name="theme-color" content="#f3efe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HOME -->
+<section class="screen" id="home">
+  <div class="wrap homeWrap">
+    <div class="logo" aria-label="Guesswork">
+      <div class="lrow"><i class="c" style="--i:0">G</i><i class="p" style="--i:1">U</i><i class="a" style="--i:2">E</i><i class="c" style="--i:3">S</i><i class="a" style="--i:4">S</i></div>
+      <div class="lrow"><i class="a" style="--i:5">W</i><i class="c" style="--i:6">O</i><i class="p" style="--i:7">R</i><i class="c" style="--i:8">K</i></div>
+    </div>
+    <p class="tag">Crack the five-letter word in six tries</p>
+    <div class="stats" id="homeStats"></div>
+    <div class="menu">
+      <button class="btn pri tall" id="bDaily"><span>Daily word</span><span class="sub" id="dailySub">Today’s puzzle</span></button>
+      <button class="btn sec tall" id="bFree"><span>Free play</span><span class="sub" id="freeSub">A new word every round</span></button>
+    </div>
+    <div class="links">
+      <button class="chip" id="bHowH"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2h.01"/></svg>How to play</button>
+      <button class="chip" id="bStatsH"><svg class="i" viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Stats</button>
+      <button class="chip" id="bSetH"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+    </div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="wrap">
+    <div class="bar">
+      <button class="ib" id="gBack" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="title"><b id="gTitle">Free play</b><span id="gSub"></span></div>
+      <button class="ib" id="gHow" aria-label="How to play"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8M12 17.2h.01"/></svg></button>
+      <button class="ib" id="gKb" aria-label="On-screen keyboard"></button>
+      <button class="ib sndb" aria-label="Sound on or off"></button>
+    </div>
+    <div class="boardArea" id="boardArea">
+      <div class="board" id="board" role="grid" aria-label="Guesses"></div>
+    </div>
+    <div class="kb" id="kb" aria-label="Keyboard"></div>
+    <div class="kbHint" id="kbHint">
+      <span>Type your guess, <kbd>Enter</kbd> to check, <kbd>Backspace</kbd> to delete</span>
+      <button class="chip" id="kbShow">Show keyboard</button>
+    </div>
+  </div>
+</section>
+
+<!-- SHEETS -->
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="sr" id="live" aria-live="assertive"></div>
+<canvas id="cf" aria-hidden="true"></canvas>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="words.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -106,6 +106,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Learn the two-letter words. They let you lay a word parallel to another and score every pair you make. Keep a rack that mixes vowels and consonants, play duplicate letters early and hold an S or a wild tile for a play that uses all seven tiles. In a duel, avoid opening a triple word square that the bot can reach next turn.",
     ],
   },
+  guesswork: {
+    heading: "How to find the word in fewer guesses",
+    paragraphs: [
+      "Treat your first two guesses as questions, not attempts. A first word with three vowels or with R, S, T, L and N tells you a lot about the shape of the answer, and a second word made of five different letters covers most of the rest of the common ones. Even when you could already guess a real candidate, five fresh letters often save you a guess later.",
+      "Then use every colour. Green letters are fixed, gold letters belong somewhere you have not put them yet, and grey letters are gone. Before typing, list the words that fit all three. When several fit and they differ in only one letter, such as LIGHT, MIGHT, NIGHT and SIGHT, spend one guess on a word that tests several of those letters at once instead of trying them one by one. Hard mode does not allow that, which is why it is hard.",
+    ],
+  },
   hangman: {
     heading: "Which letters to guess first in Hangman",
     paragraphs: [

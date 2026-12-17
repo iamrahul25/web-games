@@ -635,6 +635,16 @@ export const GAMES: GameEntry[] = [
     levels: 100,
   },
   {
+    slug: "guesswork",
+    title: "Guesswork",
+    tagline: "Five letters. Six tries. Crack the word.",
+    description:
+      "Find the hidden five-letter word in six guesses. Every guess colours its tiles: green for a letter in the right spot, gold for one that belongs somewhere else and grey for one that is not in the word. Play the daily word, the same for everyone, and keep a day streak, or play endless free rounds. Hard mode, high-contrast colours, a result grid to share, and an on-screen keyboard you can hide when you type on your own.",
+    tags: ["Puzzle", "Words", "Brain"],
+    status: "live",
+    accent: "from-emerald-300 via-teal-500 to-amber-400",
+  },
+  {
     slug: "marble-mosaic",
     title: "Marble Mosaic",
     tagline: "Roll the marble. Paint every tile.",

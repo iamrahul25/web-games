@@ -898,6 +898,72 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free word game"
     }
   },
+  guesswork: {
+    slug: "guesswork",
+    name: "Guesswork",
+    heading: "Guesswork: guess the five-letter word in six tries",
+    title: "Guesswork: Daily Five-Letter Word Guessing Game, Free",
+    description: "Guess the hidden five-letter word in six tries. Coloured tiles show which letters are in the right spot, in the wrong spot or not in the word. A new daily word, endless free play and hard mode. Free, no sign-up.",
+    short: "Find the hidden five-letter word in six guesses. A new daily word, or endless free play.",
+    summary: "Find the hidden five-letter word in six guesses. A new daily word, or endless free play.",
+    genre: [
+      "Word",
+      "Puzzle",
+      "Brain"
+    ],
+    keywords: [
+      "five letter word game",
+      "5 letter word game",
+      "word guessing game",
+      "daily word game",
+      "daily word puzzle",
+      "guess the word",
+      "unlimited word game",
+      "free word game online",
+      "Oolo Games"
+    ],
+    src: "/guesswork/index.html",
+    howTo: [
+      "Press Daily word for today's puzzle, or Free play for a new word every round.",
+      "Type any five-letter word, with the on-screen keys or your own keyboard, and press Enter.",
+      "A green tile means the letter is in the word, in that spot.",
+      "A gold tile means the letter is in the word, but in another spot.",
+      "A grey tile means the letter is not in the word. The keyboard keeps the colours, so you can see which letters are left.",
+      "Find the word within six guesses to win and keep your streak going."
+    ],
+    faq: [
+      {
+        q: "Is Guesswork free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "When does the daily word change?",
+        a: "At midnight in your own time zone. Everyone gets the same daily word on the same day. Free play has no limit: press Next word for another one."
+      },
+      {
+        q: "What is hard mode?",
+        a: "In hard mode a green letter has to stay in its spot and a gold letter has to be used in every later guess. Turn it on in Settings. It starts with your next new round."
+      },
+      {
+        q: "Can I hide the on-screen keyboard?",
+        a: "Yes. Press the keyboard button at the top of the game, or switch it off in Settings, and type on your own keyboard. Press the button or Show keyboard to bring it back."
+      },
+      {
+        q: "What happens when a letter appears twice?",
+        a: "Each tile is coloured on its own. If you use a letter twice and the word has it once, only one of your tiles turns green or gold and the other turns grey."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Your statistics, streaks and the round you are playing are saved in your browser on this device."
+      }
+    ],
+    share: {
+      alt: "Guesswork, a five-letter word guessing game",
+      title: "Guesswork",
+      subtitle: "Five letters. Six tries. Crack the word.",
+      badge: "New word daily"
+    }
+  },
   hangman: {
     slug: "hangman",
     name: "Hangman",

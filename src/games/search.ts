@@ -32,6 +32,7 @@ const EXTRA: Record<string, string> = {
   "dots-and-boxes": "dots boxes squares pencil paper line grid territory two three four player bots friends party multiplayer kids classic chain",
   ninefold: "sudoku number numbers 9x9 grid logic digits soduku sudoko suduku math classic notes pencil",
   wordgrove: "word words crossword tiles tile letters letter rack board spelling vocabulary anagram bingo bonus double triple score bot bots computer match levels english",
+  guesswork: "wordle word words guess guessing five 5 letter letters daily puzzle vocabulary spelling green gold yellow grey tiles hard mode streak unlimited english",
   hangman: "hang man guess letter spelling vocabulary alphabet stick figure word generator kids english",
   "marble-mosaic": "maze paint painting colour roll rolling ball slide sliding swipe roller splat ice fill",
   skyfin: "flappy bird flap fly flying fish tap one button endless jump high score sky wings",

@@ -53,6 +53,7 @@
     "check:dots-and-boxes": "node scripts/check-dots-and-boxes.mjs",
     "check:ninefold": "node scripts/check-ninefold.mjs",
     "check:hangman": "node scripts/check-hangman.mjs",
+    "check:guesswork": "node scripts/check-guesswork.mjs",
     "check:marble-mosaic": "node scripts/check-marble-mosaic.mjs",
     "check:skyfin": "node scripts/check-skyfin.mjs",
     "check:corner-pocket": "node scripts/check-corner-pocket.mjs"
