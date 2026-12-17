@@ -1,46 +1,72 @@
 <!DOCTYPE html>
-<html lang="en" style="--g-accent:light-dark(#b3470c,#ffb35c);--g-accent-fg:light-dark(#ffffff,#2c1400);--g-accent-soft:light-dark(#fde8d3,#40290f)">
+<html lang="en" data-look="blocks" style="--g-accent:light-dark(#b3470c,#ffb35c);--g-accent-fg:light-dark(#ffffff,#2c1400);--g-accent-soft:light-dark(#fde8d3,#40290f)">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sunpane</title>
-<meta name="description" content="Sunpane, an endless stained glass block puzzle. Set the pieces, fill rows and columns, and let the light burst through.">
+<meta name="description" content="Sunpane, an endless block puzzle. Set the pieces, fill rows and columns, and let the light burst through.">
+<script>
+  // the chosen look, before anything is drawn
+  try { if (JSON.parse(localStorage.getItem('sunpane-v1')).look === 'glass') document.documentElement.dataset.look = 'glass'; } catch (e) { /* nothing saved yet */ }
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="/shared/gshell.css">
+<link rel="stylesheet" href="blocks.css">
 </head>
 <body>
+<!-- the default look: glossy blocks -->
+<div class="skies" aria-hidden="true"><canvas class="on"></canvas><canvas></canvas></div>
+<main class="cab" id="cab">
+  <button class="key icon new" data-do="new" type="button" aria-label="New game"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+  <div class="stat score"><span>Score</span><b data-v="score">0</b></div>
+  <canvas class="logo" id="logo" role="img" aria-label="Sunpane"></canvas>
+  <div class="stat best"><span>Best</span><b data-v="best">0</b></div>
+  <div class="stat run" data-streak><span>Streak</span><div><i><u></u><u></u><u></u></i><b data-v="mult">×1</b></div></div>
+  <button class="key icon set" data-do="settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  <div class="light panel" data-light role="img">
+    <b data-v="next"></b><small><span data-v="left"></span><span class="go"> to go</span><span class="to"> to <span data-v="next"></span></span></small>
+    <div class="way"><i></i><canvas id="sun" width="160" height="160"></canvas></div>
+    <span class="here" data-v="here"></span>
+  </div>
+  <div class="board" id="board" tabindex="0" role="application" aria-label="Sunpane board, 8 by 8. Press 1, 2 or 3 to pick up a piece, the arrow keys to move it and Enter to set it."><div class="stuck" hidden><span>Nothing fits. Tap Reglaze for three new pieces.</span></div></div>
+  <div class="pieces" id="pieces" aria-hidden="true"><div class="panel"></div><div class="panel"></div><div class="panel"></div></div>
+  <button class="key glaze" data-do="glaze" type="button">Reglaze<sup data-v="charges">1</sup></button>
+</main>
+
+<!-- the stained glass look, in the shared game shell -->
 <main class="app gs">
   <header class="gs-head">
     <div class="gs-eye" id="gsEye"><b>Sunpane</b><i></i><span>Day 1</span></div>
     <div class="gs-info"><h1 class="gs-title" id="gsTitle">First light</h1></div>
     <div class="gs-stats">
-      <div class="gs-chip score"><span>Score</span><b id="score">0</b></div>
-      <div class="gs-chip"><span>Best</span><b id="best">0</b></div>
+      <div class="gs-chip score"><span>Score</span><b data-v="score">0</b></div>
+      <div class="gs-chip"><span>Best</span><b data-v="best">0</b></div>
     </div>
     <p class="gs-tip" id="gsTip">Drag the glass into the window. Fill a row or column to let the light in.</p>
   </header>
 
   <section class="gs-stage" id="stage" tabindex="0" role="application" aria-label="Sunpane window, 8 by 8. Press 1, 2 or 3 to pick up a piece, the arrow keys to move it and Enter to set it.">
     <div class="halo" id="halo" aria-hidden="true"></div>
-    <div class="day" id="day">
+    <div class="day" id="day" data-light>
       <div class="track" id="track" role="img" aria-label="Light towards the next sky"><i></i><u></u></div>
-      <div class="streak" id="streak" aria-hidden="true"><b id="mult">×1</b><i></i><i></i><i></i></div>
+      <div class="streak" data-streak aria-hidden="true"><b data-v="mult">×1</b><u></u><u></u><u></u></div>
     </div>
     <div class="tray" id="tray" aria-hidden="true"></div>
-    <div class="words" id="words" aria-hidden="true"></div>
-    <div class="stuck" id="stuck" hidden><span>Nothing fits. Tap Reglaze for three new pieces.</span></div>
+    <div class="stuck" hidden><span>Nothing fits. Tap Reglaze for three new pieces.</span></div>
   </section>
 
   <nav class="gs-ctrl">
-    <button class="btn" id="bNew" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>New game</button>
-    <button class="btn" id="bGlaze" type="button"><svg viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5"/></svg>Reglaze<sup id="charges">1</sup></button>
+    <button class="btn" data-do="new" type="button"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>New</button>
+    <button class="btn glaze" data-do="glaze" type="button"><svg viewBox="0 0 24 24"><path d="M11 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 16v5M16.5 18.5h5"/></svg>Reglaze<sup data-v="charges">1</sup></button>
     <button class="btn" id="bMusic" type="button" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>Music</button>
     <button class="btn" id="bSound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span id="soundLabel">Sound</span></button>
+    <button class="btn" data-do="settings" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Settings</button>
   </nav>
 </main>
 <canvas id="view" aria-hidden="true"></canvas>
+<div class="words" id="words" aria-hidden="true"></div>
 <p class="sr" id="say" role="status" aria-live="polite"></p>
 
 <div class="sheet" id="newSheet" role="dialog" aria-modal="true" aria-labelledby="newTitle" hidden>
@@ -51,6 +77,20 @@
       <button id="bKeep" type="button">Keep playing</button>
       <button class="primary" id="bFresh" type="button">New game</button>
     </div>
+  </div>
+</div>
+
+<div class="sheet" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
+  <div class="card">
+    <h2 id="setTitle">Settings</h2>
+    <div class="looks" role="group" aria-label="Look">
+      <button type="button" data-set="blocks"><canvas width="168" height="112" aria-hidden="true"></canvas>Blocks</button>
+      <button type="button" data-set="glass"><canvas width="168" height="112" aria-hidden="true"></canvas>Stained glass</button>
+    </div>
+    <label class="opt">Sound<input type="checkbox" id="oSound"></label>
+    <label class="opt">Music<input type="checkbox" id="oMusic"></label>
+    <label class="opt blocks-only">Symbols on blocks<input type="checkbox" id="oMarks"></label>
+    <div class="row"><button class="primary" id="bDone" type="button">Done</button></div>
   </div>
 </div>
 
@@ -74,6 +114,7 @@
 <script src="engine.js"></script>
 <script src="sound.js"></script>
 <script src="art.js"></script>
+<script src="blocks.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

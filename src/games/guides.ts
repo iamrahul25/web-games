@@ -18,7 +18,7 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
   sunpane: {
     heading: "How to last longer in Sunpane",
     paragraphs: [
-      "Space is your real score. Build from the edges and corners, where a piece has fewer open sides, and keep the middle of the window free for the big ones. Before you set a piece, ask what it leaves behind: one smooth empty area is worth much more than the same number of panes scattered about.",
+      "Space is your real score. Build from the edges and corners, where a piece has fewer open sides, and keep the middle of the board free for the big ones. Before you set a piece, ask what it leaves behind: one smooth empty area is worth much more than the same number of squares scattered about.",
       "Then learn to use the streak. It survives two pieces without a line, so you don't have to clear every turn. Get two or three lines almost full, finish one, place a piece that prepares the next, and finish that one. A double line at a streak of five is worth as much as fifteen single lines.",
     ],
   },

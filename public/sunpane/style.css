@@ -1,5 +1,6 @@
 /*
  * Sunpane. The window, the pieces and every effect are painted on one canvas over the page (game.js and art.js).
+ * The layout here is the stained glass look; the default look, glossy blocks, is in blocks.css.
  * This file has the light bar, the sill the pieces rest on, the words that pop up and the result card. The frame
  * around it all is the shared game shell (/shared/gshell.css).
  */
@@ -38,9 +39,9 @@ body { overflow: hidden; }
 }
 .streak b { min-width: 23px; font: 700 14px/1 var(--g-display); font-variant-numeric: tabular-nums; }
 /* three lights: how many more pieces the streak can wait for a line */
-.streak i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.25; transition: opacity 0.2s; }
+.streak u { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0.25; transition: opacity 0.2s; }
 .streak.lit { background: linear-gradient(90deg, #ff8a3a, #ffc23e); color: #3c1700; }
-.streak.lit i.on { opacity: 1; background: #fffbe0; box-shadow: 0 0 6px #fff6c4; }
+.streak.lit u.on { opacity: 1; background: #fffbe0; box-shadow: 0 0 6px #fff6c4; }
 .streak.pop { animation: streak-pop 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
 @keyframes streak-pop { 35% { transform: scale(1.28) rotate(-3deg); } }
 
@@ -48,7 +49,7 @@ body { overflow: hidden; }
 
 /* ---------- words ---------- */
 /* fixed, so they sit above the canvas */
-.gs-stage .words { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.words { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
 .word, .pts {
   position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; white-space: nowrap; text-align: center;
   font-family: var(--g-display); font-weight: 700; font-size: var(--f); line-height: 1; paint-order: stroke fill;
@@ -77,13 +78,29 @@ body { overflow: hidden; }
 .stuck { z-index: 5; left: 50%; bottom: 8px; translate: -50% 0; width: max-content; max-width: calc(100% - 16px); pointer-events: none; animation: gs-rise 0.35s both; }
 .stuck[hidden] { display: none; }
 .stuck span { display: block; padding: 10px 16px; border-radius: 99px; background: var(--g-text); color: var(--g-bg); font: 600 14px/1.3 var(--g-font); text-align: center; }
-#bGlaze.call { animation: call 1s ease-in-out infinite; background: var(--g-accent) !important; color: var(--g-accent-fg) !important; }
-#bGlaze.call sup { background: var(--g-accent-fg); color: var(--g-accent); }
+.btn.glaze.call { animation: call 1s ease-in-out infinite; background: var(--g-accent) !important; color: var(--g-accent-fg) !important; }
+.btn.glaze.call sup { background: var(--g-accent-fg); color: var(--g-accent); }
 @keyframes call { 50% { transform: translateY(-3px) scale(1.05); box-shadow: 0 8px 20px -6px var(--g-accent); } }
 #bMusic[aria-pressed="false"] svg { opacity: 0.35; }
 
 .gs-chip.score { min-width: 78px; }
 .gs-chip.score b { color: var(--g-accent); font-size: 21px !important; }
+
+/* ---------- settings ---------- */
+.looks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0 10px; }
+.looks button {
+  padding: 8px 8px 10px; border: 0; border-radius: 12px; background: var(--g-surface); box-shadow: 0 0 0 1px var(--g-line); color: var(--g-text);
+  font: 600 15px/1 var(--g-font); cursor: pointer;
+}
+.looks button[aria-pressed="true"] { background: var(--g-accent-soft); box-shadow: 0 0 0 3px var(--g-accent); }
+.looks canvas { display: block; width: 100%; height: auto; margin: 0 0 10px; border-radius: 8px; }
+.opt { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font: 600 16px/1.2 var(--g-font); cursor: pointer; }
+.opt + .opt { border-top: 1px solid var(--g-line); }
+.opt input { appearance: none; position: relative; flex: none; width: 52px; height: 30px; margin: 0; border-radius: 9px; background: light-dark(#c9c6d2, rgba(255, 255, 255, 0.2)); cursor: pointer; transition: background-color 0.2s; }
+.opt input::after { content: ""; position: absolute; inset: 4px auto 4px 4px; width: 22px; border-radius: 6px; background: #fff; transition: transform 0.2s; }
+.opt input:checked { background: #2b9a2a; }
+.opt input:checked::after { transform: translateX(22px); }
+.opt input:focus-visible { outline: 2px solid var(--g-text); outline-offset: 2px; }
 
 /* ---------- result ---------- */
 .pane { display: block; width: 148px; height: 148px; margin: 2px auto 16px; border-radius: 14px; box-shadow: 0 10px 30px -10px rgba(30, 10, 60, 0.6); }
@@ -105,5 +122,5 @@ body { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   .word, .pts { animation: calm 1.1s both; }
-  .streak.pop, .track.gain u, #bGlaze.call, .stuck { animation: none; }
+  .streak.pop, .track.gain u, .btn.glaze.call, .stuck { animation: none; }
 }

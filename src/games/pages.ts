@@ -149,11 +149,11 @@ export const GAME_PAGES: Record<string, GamePage> = {
   sunpane: {
     slug: "sunpane",
     name: "Sunpane",
-    heading: "Sunpane: the endless stained glass block puzzle",
-    title: "Sunpane: Endless Stained Glass Block Puzzle",
-    description: "Play Sunpane free in your browser. Drag pieces of stained glass into an 8 by 8 window. Fill a whole row or column and it bursts into light and shards, making room for more. Fill several lines at once or keep a streak going to multiply your points, up to ten times. Every few lines the sky behind the window changes, from first light through golden hour to the northern lights, and brings a Reglaze that swaps your pieces for three new ones. There is no timer and no last level: the run goes on until nothing fits. Your run and best score are saved on your device. Free, no download, no sign-up.",
-    short: "Set stained glass pieces into the window, fill rows and columns, and chase your best score through seven skies.",
-    summary: "Set stained glass pieces into the window, fill rows and columns, and chase your best score through seven skies.",
+    heading: "Sunpane: the endless block puzzle under seven skies",
+    title: "Sunpane: Free Online Block Puzzle, Endless Play",
+    description: "Play Sunpane free in your browser. Drag glossy blocks onto an 8 by 8 board. Fill a whole row or column and it bursts into light and tumbling cubes, making room for more. Fill several lines at once or keep a streak going to multiply your points, up to ten times. Every few lines the sky behind the board changes, from first light through golden hour to the northern lights, and brings a Reglaze that swaps your pieces for three new ones. There is no timer and no last level: the run goes on until nothing fits. Prefer something calmer? Switch to the stained glass look in Settings. Your run and best score are saved on your device. Free, no download, no sign-up.",
+    short: "Drag glossy blocks onto the board, fill rows and columns, and chase your best score through seven skies.",
+    summary: "Drag glossy blocks onto the board, fill rows and columns, and chase your best score through seven skies.",
     genre: [
       "Puzzle",
       "Block puzzle",
@@ -170,8 +170,8 @@ export const GAME_PAGES: Record<string, GamePage> = {
     ],
     src: "/sunpane/index.html",
     howTo: [
-      "Drag one of the three glass pieces into the window. Pieces can't be turned.",
-      "Fill a whole row or column and it bursts, leaving those panes empty again.",
+      "Drag one of the three pieces onto the board. Pieces can't be turned.",
+      "Fill a whole row or column and it bursts, leaving those squares empty again.",
       "Fill two or more lines with one piece for far more points.",
       "Keep a streak going: each piece that fills a line raises your multiplier. The three lights show how many pieces you have left before it goes out.",
       "Reach a new sky to earn a Reglaze, which swaps your pieces for three new ones.",
@@ -188,17 +188,21 @@ export const GAME_PAGES: Record<string, GamePage> = {
       },
       {
         q: "Does Sunpane save my game?",
-        a: "Yes. The window, your pieces, your score and your best score are saved in your browser, so you can close the page and carry on later."
+        a: "Yes. The board, your pieces, your score and your best score are saved in your browser, so you can close the page and carry on later."
       },
       {
         q: "Can I turn the sound off?",
-        a: "Yes. Music and Sound have their own buttons under the window, and the game remembers your choice."
+        a: "Yes. Open Settings in the game to switch the music or all sound off. The game remembers your choice."
+      },
+      {
+        q: "Can I change how Sunpane looks?",
+        a: "Yes. Settings has two looks: glossy blocks and stained glass. You can switch in the middle of a run without losing anything."
       }
     ],
     share: {
-      alt: "Sunpane: the endless stained glass block puzzle",
+      alt: "Sunpane: the endless block puzzle under seven skies",
       title: "Sunpane",
-      subtitle: "Fill rows and columns with stained glass and let the light burst through.",
+      subtitle: "Fill rows and columns with glossy blocks and let the light burst through.",
       badge: "Free block puzzle"
     }
   },
