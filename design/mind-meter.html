@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mind Meter: light redesign (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* A standalone preview of a new, light look for the Mind Meter home screen. Nothing in public/mind-meter uses this file. */
+:root {
+  --bg: #f7f4ee; --surface: #ffffff; --ink: #1d1a2c; --ink-2: #4a4660; --muted: #7b778d; --line: #e9e4da; --line-2: #f1ede5;
+  --speed: #ee6a1f; --speed-t: #fff0e5; --memory: #6f4ff2; --memory-t: #f0ecff; --focus: #0b9a7c; --focus-t: #e2f5ee;
+  --pink: #ff5fb3; --sun: #ffd24d;
+  --r-lg: 28px; --r-md: 20px; --r-sm: 14px;
+  --shadow-1: 0 1px 2px rgba(29, 26, 44, .05), 0 4px 14px rgba(29, 26, 44, .05);
+  --shadow-2: 0 2px 4px rgba(29, 26, 44, .05), 0 18px 40px -12px rgba(29, 26, 44, .18);
+  --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; font: 500 16px/1.5 var(--body); color: var(--ink); background: var(--bg);
+  -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+}
+body::before { /* soft colour wash behind the top of the page */
+  content: ""; position: fixed; inset: 0 0 auto 0; height: 760px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(420px 320px at 8% 6%, rgba(255, 95, 179, .13), transparent 70%),
+    radial-gradient(480px 360px at 92% 0%, rgba(111, 79, 242, .11), transparent 70%),
+    radial-gradient(520px 300px at 60% 80%, rgba(255, 210, 77, .12), transparent 70%);
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid color-mix(in srgb, var(--memory) 55%, transparent); outline-offset: 3px; border-radius: 12px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -.02em; }
+p { margin: 0; }
+.wrap { width: min(1180px, 100% - 40px); margin: 0 auto; }
+
+/* ---------- top bar ---------- */
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); letter-spacing: -.02em; text-decoration: none; color: var(--ink); }
+.brand svg { width: 40px; height: 38px; }
+.brand span { color: var(--memory); }
+.nav-r { display: flex; gap: 8px; }
+.pill-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 15px; box-shadow: var(--shadow-1); transition: transform .15s, box-shadow .15s; }
+.pill-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-2); }
+.pill-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pill-btn.icon { width: 44px; padding: 0; justify-content: center; }
+.pill-btn[aria-pressed="false"] .w { display: none; }
+.pill-btn[aria-pressed="true"] .x { display: none; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; grid-template-columns: 1.08fr .92fr; gap: 28px; align-items: stretch; padding: 22px 0 18px; }
+.hero-copy { padding: 34px 8px 10px 0; display: flex; flex-direction: column; justify-content: center; }
+.eyebrow { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; padding: 7px 14px 7px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.eyebrow i { display: inline-grid; place-items: center; height: 22px; padding: 0 8px; border-radius: 999px; background: var(--ink); color: #fff; font-style: normal; font-size: 12px; }
+.hero h1 { font-size: clamp(42px, 5.6vw, 72px); line-height: .98; font-weight: 800; margin: 22px 0 18px; }
+.hero h1 .hl { position: relative; white-space: nowrap; z-index: 0; }
+.hero h1 .hl::after { content: ""; position: absolute; left: -4px; right: -6px; bottom: .06em; height: .36em; background: var(--sun); border-radius: 8px 14px 10px 16px; transform: rotate(-1.5deg); z-index: -1; }
+.hero-copy > p { font-size: 19px; line-height: 1.5; color: var(--ink-2); max-width: 30em; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 56px; padding: 0 24px; border-radius: 999px; font-weight: 800; font-size: 17px; transition: transform .15s, box-shadow .15s, background .15s; }
+.btn svg { width: 18px; height: 18px; }
+.btn.primary { background: var(--ink); color: #fff; box-shadow: 0 10px 24px -10px rgba(29, 26, 44, .6); }
+.btn.primary:hover { transform: translateY(-2px); box-shadow: 0 16px 30px -12px rgba(29, 26, 44, .6); }
+.btn.primary small { font-weight: 600; font-size: 14px; opacity: .7; padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, .3); }
+.btn.ghost { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+.btn.ghost:hover { transform: translateY(-2px); }
+.how { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; padding: 0; margin: 30px 0 0; color: var(--ink-2); font-size: 15px; font-weight: 600; }
+.how li { display: flex; align-items: center; gap: 9px; }
+.how b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); font-size: 13px; color: var(--ink); }
+
+/* ---------- profile card ---------- */
+.profile { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.p-head { display: flex; align-items: center; gap: 14px; }
+.p-head .mascot { width: 76px; height: 72px; flex: none; animation: bob 4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
+.mascot .lid { transform-origin: center; transform-box: fill-box; transform: scaleY(0); animation: blink 5s infinite; }
+@keyframes blink { 0%, 92%, 100% { transform: scaleY(0); } 95% { transform: scaleY(1); } }
+.bubble { position: relative; background: var(--bg); border-radius: 16px 16px 16px 4px; padding: 11px 14px; font-weight: 600; font-size: 15px; color: var(--ink-2); }
+.bubble b { color: var(--ink); }
+.p-score { display: flex; align-items: center; gap: 20px; padding: 18px; border-radius: var(--r-md); background: linear-gradient(135deg, #fff5fb, #f4f0ff 60%, #eefaf6); }
+.ring { position: relative; width: 124px; height: 124px; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .track { stroke: rgba(29, 26, 44, .08); }
+.ring .arc { transition: stroke-dashoffset 1.4s cubic-bezier(.2, .8, .2, 1); }
+.ring .val { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring .val b { font: 800 36px/1 var(--display); letter-spacing: -.03em; }
+.ring .val small { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+.p-score .lbl { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.p-score h2 { font-size: 28px; margin: 2px 0 4px; }
+.p-score .sub { color: var(--ink-2); font-size: 15px; }
+.explain { margin-top: 8px; font-size: 14px; }
+.explain summary { cursor: pointer; list-style: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--memory); }
+.explain summary::-webkit-details-marker { display: none; }
+.explain summary::before { content: "?"; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--memory-t); font-size: 12px; }
+.explain p { margin-top: 6px; color: var(--ink-2); line-height: 1.45; }
+
+.pillars { display: grid; gap: 14px; }
+.pillar { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: baseline; }
+.pillar .nm { display: flex; align-items: center; gap: 8px; font-weight: 800; }
+.pillar .nm i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+.pillar .nm small { font-weight: 500; color: var(--muted); font-size: 13px; }
+.pillar .pct { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.pillar .pct.none { color: var(--muted); font-weight: 600; font-size: 13px; }
+.bar { grid-column: 1 / -1; height: 10px; border-radius: 99px; background: var(--line-2); overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--c); transition: width 1.2s cubic-bezier(.2, .8, .2, 1); }
+.p-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px dashed var(--line); font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.dots { display: flex; gap: 5px; }
+.dots i { width: 14px; height: 14px; border-radius: 5px; border: 2px solid var(--c); background: transparent; }
+.dots i.on { background: var(--c); }
+
+/* ---------- tests ---------- */
+.sec-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 46px 0 8px; }
+.sec-head h2 { font-size: 38px; font-weight: 800; }
+.sec-head p { color: var(--ink-2); margin-top: 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 40px; padding: 0 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 8px; transition: background .15s, color .15s, border-color .15s; }
+.chip i { width: 9px; height: 9px; border-radius: 3px; background: var(--c, var(--ink)); }
+.chip small { font-weight: 700; color: var(--muted); }
+.chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.chip[aria-pressed="true"] small { color: rgba(255, 255, 255, .6); }
+.chip[aria-pressed="true"] i { background: #fff; }
+
+.group { margin-top: 26px; }
+.group[hidden] { display: none; }
+.g-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.g-head .badge { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px 0 10px; border-radius: 999px; background: var(--t); color: var(--c); font-weight: 800; font-size: 15px; }
+.g-head .badge svg { width: 18px; height: 18px; }
+.g-head span { color: var(--muted); font-size: 15px; }
+.g-head::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+.tcard { position: relative; text-align: left; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); padding: 20px; box-shadow: var(--shadow-1); transition: transform .18s, box-shadow .18s, border-color .18s; animation: rise .5s both; }
+.tcard[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.tcard:hover { transform: translateY(-3px); box-shadow: var(--shadow-2); border-color: color-mix(in srgb, var(--c) 40%, var(--line)); }
+.tcard .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ico { width: 58px; height: 58px; border-radius: 17px; display: grid; place-items: center; background: linear-gradient(140deg, var(--g1), var(--g2)); box-shadow: 0 8px 18px -8px var(--g2), inset 0 1px 0 rgba(255, 255, 255, .35); flex: none; }
+.ico svg { width: 34px; height: 34px; }
+.time { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border-radius: 999px; background: var(--bg); font-size: 13px; font-weight: 700; color: var(--ink-2); white-space: nowrap; }
+.time svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.tcard h3 { font-size: 22px; font-weight: 800; margin: 16px 0 4px; }
+.tcard .desc { color: var(--ink-2); font-size: 15px; line-height: 1.45; flex: 1; }
+.tcard .meas { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; font-size: 13px; font-weight: 700; color: var(--c); }
+.tcard .meas::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.foot { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line-2); display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+.foot .how-link { font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+.foot .how-link svg { width: 16px; height: 16px; transition: transform .18s; }
+.tcard:hover .how-link svg { transform: translateX(3px); }
+.foot .np { color: var(--muted); font-weight: 600; }
+.res { flex: 1; display: grid; gap: 6px; }
+.res .row { display: flex; justify-content: space-between; gap: 8px; color: var(--ink-2); font-weight: 600; }
+.res .row b { color: var(--ink); }
+.res .bar { height: 8px; }
+.tag-next { position: absolute; top: -10px; left: 18px; height: 22px; padding: 0 10px; border-radius: 999px; background: var(--pink); color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; letter-spacing: .02em; box-shadow: 0 6px 14px -6px var(--pink); }
+
+/* ---------- fact + footer ---------- */
+.fact { margin: 46px 0 30px; display: flex; gap: 18px; align-items: center; background: #fff8de; border: 1px solid #f6e7a8; border-radius: var(--r-md); padding: 20px 22px; }
+.fact .bulb { width: 46px; height: 46px; flex: none; border-radius: 14px; background: var(--sun); display: grid; place-items: center; }
+.fact .bulb svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fact p { color: var(--ink-2); font-size: 16px; }
+.fact p b:first-child { color: var(--ink); }
+.fact .more { margin-left: auto; flex: none; height: 40px; padding: 0 14px; border-radius: 999px; background: #fff; border: 1px solid #f1df95; font-weight: 700; font-size: 14px; }
+.fine { color: var(--muted); font-size: 13px; text-align: center; padding: 0 0 110px; }
+
+/* ---------- how-it-works sheet ---------- */
+dialog.sheet { padding: 0; border: 0; margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(480px, 100vw); background: var(--surface); color: var(--ink); box-shadow: -20px 0 60px -20px rgba(29, 26, 44, .3); transform: translateX(100%); transition: transform .32s cubic-bezier(.2, .8, .2, 1); display: flex; flex-direction: column; }
+dialog.sheet:not([open]) { display: none; }
+dialog.sheet.in { transform: none; }
+dialog.sheet::backdrop { background: rgba(29, 26, 44, 0); transition: background .3s; }
+dialog.sheet.in::backdrop { background: rgba(29, 26, 44, .35); }
+.sh-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.sh-top { position: relative; padding: 26px 26px 24px; background: var(--t); }
+.sh-close { position: absolute; top: 16px; right: 16px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255, 255, 255, .8); display: grid; place-items: center; }
+.sh-close svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; }
+.sh-top .ico { width: 72px; height: 72px; border-radius: 22px; }
+.sh-top .ico svg { width: 42px; height: 42px; }
+.sh-meta { display: flex; gap: 8px; margin: 16px 0 8px; flex-wrap: wrap; }
+.sh-meta span { height: 28px; padding: 0 11px; border-radius: 999px; background: rgba(255, 255, 255, .85); display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; }
+.sh-meta .cat { color: var(--c); }
+.sh-top h2 { font-size: 34px; font-weight: 800; }
+.sh-top p { color: var(--ink-2); margin-top: 8px; font-size: 16px; }
+.sh-sec { padding: 22px 26px 0; }
+.sh-sec h3 { font: 800 13px/1 var(--body); text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin-bottom: 14px; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.steps li { display: flex; gap: 14px; align-items: flex-start; font-size: 16px; color: var(--ink-2); }
+.steps li i { flex: none; width: 30px; height: 30px; border-radius: 10px; background: var(--t); color: var(--c); display: grid; place-items: center; font-style: normal; font-weight: 800; }
+.steps li span { padding-top: 3px; }
+.steps b { color: var(--ink); }
+.modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mode { border: 2px solid var(--line); border-radius: var(--r-sm); padding: 10px 4px; text-align: center; transition: border-color .15s, background .15s; }
+.mode b { display: block; font-size: 17px; font-weight: 800; }
+.mode small { color: var(--muted); font-weight: 600; font-size: 12px; }
+.mode[aria-pressed="true"] { border-color: var(--c); background: var(--t); }
+.box { border-radius: var(--r-sm); padding: 14px 16px; background: var(--bg); color: var(--ink-2); font-size: 15px; }
+.box b { color: var(--ink); }
+.box.yellow { background: #fff8de; }
+.sh-foot { padding: 16px 26px calc(18px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); display: flex; align-items: center; gap: 14px; background: var(--surface); }
+.sh-foot .yb { flex: 1; font-size: 14px; color: var(--muted); font-weight: 600; line-height: 1.3; }
+.sh-foot .yb b { display: block; color: var(--ink); font-size: 16px; }
+.sh-foot .btn { flex: none; }
+
+/* ---------- toast + preview switch ---------- */
+.toast { position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 600; font-size: 15px; transition: .25s; z-index: 50; max-width: calc(100vw - 32px); text-align: center; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.preview { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 14px; border-radius: 999px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(10px); border: 1px solid var(--line); box-shadow: var(--shadow-2); font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.preview button { height: 34px; padding: 0 14px; border-radius: 999px; font-weight: 800; font-size: 13px; color: var(--ink-2); }
+.preview button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 980px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-copy { padding: 18px 0 0; }
+  .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .wrap { width: calc(100% - 28px); }
+  .nav .pill-btn .t { display: none; }
+  .nav .pill-btn:not(.icon) { width: 44px; padding: 0; justify-content: center; }
+  .hero h1 { margin-top: 18px; }
+  .hero-copy > p { font-size: 17px; }
+  .btn { height: 52px; font-size: 16px; padding: 0 20px; }
+  .cta-row .btn { width: 100%; justify-content: center; }
+  .profile { padding: 18px; }
+  .p-score { padding: 14px; gap: 14px; }
+  .ring { width: 104px; height: 104px; }
+  .ring .val b { font-size: 30px; }
+  .sec-head h2 { font-size: 30px; }
+  .filters { flex-wrap: nowrap; overflow-x: auto; width: calc(100% + 28px); margin-right: -14px; padding: 2px 14px 6px 0; scrollbar-width: none; }
+  .chip { flex: none; }
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .tcard { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; padding: 16px; }
+  .tcard .top { display: contents; }
+  .tcard .ico { grid-row: 1 / span 3; width: 52px; height: 52px; border-radius: 15px; }
+  .tcard .time { grid-column: 2; grid-row: 1; justify-self: start; height: 24px; font-size: 12px; }
+  .tcard h3 { grid-column: 2; margin: 6px 0 2px; font-size: 20px; }
+  .tcard .desc { grid-column: 2; }
+  .tcard .meas { display: none; }
+  .tcard .foot { grid-column: 1 / -1; }
+  .fact { flex-wrap: wrap; }
+  .fact .more { margin-left: 0; }
+  dialog.sheet { margin: auto 0 0; width: 100vw; max-width: 100vw; height: auto; max-height: 92dvh; border-radius: 26px 26px 0 0; transform: translateY(100%); }
+  .sh-top { border-radius: 26px 26px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="nav">
+    <a class="brand" href="#" aria-label="Mind Meter home"><svg viewBox="0 0 200 190" aria-hidden="true" id="brandMark"></svg><span style="color:inherit">Mind <span style="color:var(--memory)">Meter</span></span></a>
+    <div class="nav-r">
+      <button class="pill-btn" data-toast="Leaderboards open here in the real site."><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 13v4M8 20h8M9.5 17h5"/></svg><span class="t">Leaderboards</span></button>
+      <button class="pill-btn icon" id="sound" aria-pressed="true" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="eyebrow"><i>Free</i>9 quick tests · no sign-up</span>
+        <h1>How sharp is your brain <span class="hl">today?</span></h1>
+        <p>Short games that measure your <b>speed</b>, <b>memory</b> and <b>focus</b>. After each one you see what percent of people you beat.</p>
+        <div class="cta-row">
+          <button class="btn primary" id="heroGo"></button>
+          <a class="btn ghost" href="#tests" style="text-decoration:none;color:inherit">See all 9 tests</a>
+        </div>
+        <ol class="how">
+          <li><b>1</b>Pick a test</li>
+          <li><b>2</b>Play for 30 sec to 3 min</li>
+          <li><b>3</b>See where you rank</li>
+        </ol>
+      </div>
+
+      <aside class="profile" aria-label="Your brain profile">
+        <div class="p-head"><svg class="mascot" viewBox="0 0 200 190" aria-hidden="true" id="mascot"></svg><p class="bubble" id="bubble"></p></div>
+        <div class="p-score">
+          <div class="ring">
+            <svg viewBox="0 0 124 124"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5fb3"/><stop offset=".5" stop-color="#6f4ff2"/><stop offset="1" stop-color="#0b9a7c"/></linearGradient></defs><circle class="track" cx="62" cy="62" r="52" fill="none" stroke-width="12"/><circle class="arc" id="arc" cx="62" cy="62" r="52" fill="none" stroke="url(#rg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+            <div class="val"><b id="scoreNum">0</b><small>of 1000</small></div>
+          </div>
+          <div>
+            <p class="lbl">Brain score</p>
+            <h2 id="rankTitle"></h2>
+            <p class="sub" id="rankSub"></p>
+            <details class="explain"><summary>How is this worked out?</summary><p>Every result becomes “you beat X% of people”. Your brain score is the average across the tests you have played, shown out of 1000.</p></details>
+          </div>
+        </div>
+        <div class="pillars" id="pillars"></div>
+        <div class="p-foot"><span id="doneTxt"></span><span class="dots" id="dots"></span></div>
+      </aside>
+    </section>
+
+    <section id="tests">
+      <div class="sec-head">
+        <div><h2>Pick a test</h2><p>Tap any card to see how it works before you start.</p></div>
+        <div class="filters" role="group" aria-label="Filter tests" id="filters"></div>
+      </div>
+      <div id="groups"></div>
+    </section>
+
+    <section class="fact" aria-live="polite">
+      <span class="bulb"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span>
+      <p id="fact"></p>
+      <button class="more" id="nextFact">Another fact</button>
+    </section>
+    <p class="fine">Scores are compared with typical results from published research and with everyone who has played Mind Meter.</p>
+  </main>
+</div>
+
+<dialog class="sheet" id="sheet" aria-labelledby="shTitle"></dialog>
+<div class="toast" id="toast" role="status"></div>
+<div class="preview" role="group" aria-label="Design preview">Preview as <button data-state="new" aria-pressed="true">New player</button><button data-state="back" aria-pressed="false">Returning player</button></div>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  /* ---------- art (the game's own icons and mascot) ---------- */
+  const MASCOT = `<defs><radialGradient id="mmB" cx="38%" cy="28%" r="85%"><stop offset="0" stop-color="#ffd3f0"/><stop offset=".55" stop-color="#ff83cf"/><stop offset="1" stop-color="#c13f90"/></radialGradient></defs>
+    <g fill="url(#mmB)"><circle cx="62" cy="68" r="38"/><circle cx="100" cy="48" r="40"/><circle cx="140" cy="66" r="38"/><circle cx="160" cy="104" r="30"/><circle cx="40" cy="106" r="30"/><circle cx="72" cy="126" r="36"/><circle cx="128" cy="126" r="36"/><circle cx="100" cy="100" r="44"/></g>
+    <g stroke="#b13684" stroke-width="4" fill="none" stroke-linecap="round" opacity=".55"><path d="M100 14 C 92 40, 108 58, 98 78"/><path d="M50 50 q 14 4 16 18"/><path d="M146 46 q -14 6 -12 20"/><path d="M30 98 q 14 -2 20 10"/><path d="M170 96 q -14 -2 -20 10"/><path d="M62 142 q 6 -12 20 -10"/><path d="M138 142 q -6 -12 -20 -10"/></g>
+    <ellipse cx="66" cy="120" rx="10" ry="6" fill="#ff4fa3" opacity=".45"/><ellipse cx="134" cy="120" rx="10" ry="6" fill="#ff4fa3" opacity=".45"/>
+    <g><ellipse cx="82" cy="98" rx="14" ry="16" fill="#fff"/><circle cx="85" cy="101" r="7.5" fill="#1b1340"/><circle cx="88" cy="97" r="2.6" fill="#fff"/><ellipse class="lid" cx="82" cy="98" rx="15" ry="17" fill="#ff8fd0"/></g>
+    <g><ellipse cx="118" cy="98" rx="14" ry="16" fill="#fff"/><circle cx="121" cy="101" r="7.5" fill="#1b1340"/><circle cx="124" cy="97" r="2.6" fill="#fff"/><ellipse class="lid" cx="118" cy="98" rx="15" ry="17" fill="#ff8fd0"/></g>
+    <path d="M88 126 Q100 138 112 126" stroke="#5a1745" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  const F = 'Figtree,sans-serif';
+  const ICON = {
+    reaction: '<svg viewBox="0 0 48 48"><path d="M28 3 9 27h13l-4 18 21-26H26l2-16z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>',
+    aim: '<svg viewBox="0 0 48 48" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="8"/><circle cx="24" cy="24" r="2.5" fill="#fff"/><path d="M24 2v8M24 38v8M2 24h8M38 24h8"/></svg>',
+    sequence: '<svg viewBox="0 0 48 48">' + [0, 1, 2].map((r) => [0, 1, 2].map((c) => `<rect x="${5 + c * 13.5}" y="${5 + r * 13.5}" width="11" height="11" rx="3.5" fill="#fff" opacity="${[0, 4, 8].includes(r * 3 + c) ? 1 : 0.35}"/>`).join('')).join('') + '</svg>',
+    number: `<svg viewBox="0 0 48 48"><rect x="3" y="11" width="42" height="26" rx="9" fill="rgba(255,255,255,.28)"/><text x="24" y="30.5" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="${F}" letter-spacing="1">739</text></svg>`,
+    visual: '<svg viewBox="0 0 48 48">' + [...Array(16)].map((_, i) => `<rect x="${4 + (i % 4) * 10.5}" y="${4 + Math.floor(i / 4) * 10.5}" width="8.5" height="8.5" rx="2.5" fill="#fff" opacity="${[1, 6, 7, 12, 14].includes(i) ? 1 : 0.3}"/>`).join('') + '</svg>',
+    verbal: `<svg viewBox="0 0 48 48"><path d="M8 7h32a5 5 0 0 1 5 5v18a5 5 0 0 1-5 5H22l-9 8v-8H8a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5z" fill="#fff"/><text x="24" y="27.5" text-anchor="middle" font-size="15" font-weight="800" fill="#b5179e" font-family="${F}">Aa</text></svg>`,
+    chimp: '<svg viewBox="0 0 48 48"><circle cx="8" cy="23" r="6.5" fill="#6b3f1f"/><circle cx="40" cy="23" r="6.5" fill="#6b3f1f"/><circle cx="8" cy="23" r="3.5" fill="#f3c99a"/><circle cx="40" cy="23" r="3.5" fill="#f3c99a"/><ellipse cx="24" cy="23" rx="16" ry="17" fill="#6b3f1f"/><path d="M14 22c0-6 4-9 10-9s10 3 10 9c3 3 3 8 0 12-2 4-6 6-10 6s-8-2-10-6c-3-4-3-9 0-12z" fill="#f3c99a"/><circle cx="19" cy="21" r="2.6" fill="#2a1608"/><circle cx="29" cy="21" r="2.6" fill="#2a1608"/><circle cx="19.8" cy="20.2" r=".9" fill="#fff"/><circle cx="29.8" cy="20.2" r=".9" fill="#fff"/><path d="M21.5 28h5M18 33q6 4 12 0" stroke="#7a4a2a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    stroop: `<svg viewBox="0 0 48 48"><rect x="3" y="9" width="42" height="30" rx="10" fill="#fff"/><text x="24" y="29.5" text-anchor="middle" font-size="14" font-weight="800" fill="#ff3d6e" font-family="${F}">BLUE</text><circle cx="10" cy="44" r="3" fill="#3d8bff"/><circle cx="19" cy="44" r="3" fill="#ffd166"/><circle cx="28" cy="44" r="3" fill="#2fe07a"/><circle cx="37" cy="44" r="3" fill="#ff3d6e"/></svg>`,
+    tap: '<svg viewBox="0 0 48 48" fill="none"><circle cx="22" cy="14" r="6" stroke="#fff" stroke-width="2.5" opacity=".9"/><circle cx="22" cy="14" r="11.5" stroke="#fff" stroke-width="2" opacity=".45"/><path d="M19 15v15l-3.5-3a3 3 0 0 0-4.3 4.2l7.5 8.8c1.7 2 4 3 6.6 3H31c4.4 0 8-3.6 8-8v-8.5a3 3 0 0 0-6 0V25v-1.5a3 3 0 0 0-6 0V25v-3a3 3 0 0 0-6 0v3V15a3 3 0 0 0-6 0z" fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>',
+  };
+  const PILLAR_ICON = {
+    speed: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 5 13.5h6L10 22l9-12h-6z"/></svg>',
+    memory: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="6" height="6" rx="1.6"/><rect x="14" y="4" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="4" y="14" width="6" height="6" rx="1.6" fill="currentColor"/><rect x="14" y="14" width="6" height="6" rx="1.6"/></svg>',
+    focus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg>',
+  };
+  const CLOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2h4"/></svg>';
+  const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></svg>';
+  $('#brandMark').innerHTML = MASCOT.replaceAll('mmB', 'mmB2');
+  $('#mascot').innerHTML = MASCOT;
+
+  /* ---------- the three things Mind Meter measures ---------- */
+  const PILLARS = {
+    speed: { name: 'Speed', blurb: 'How fast you react and move', c: 'var(--speed)', t: 'var(--speed-t)' },
+    memory: { name: 'Memory', blurb: 'How much you can hold in mind', c: 'var(--memory)', t: 'var(--memory-t)' },
+    focus: { name: 'Focus', blurb: 'Keeping order, ignoring distractions', c: 'var(--focus)', t: 'var(--focus-t)' },
+  };
+
+  /* ---------- the tests (copy from public/mind-meter/game.js, plainer card lines) ---------- */
+  const TESTS = [
+    { id: 'reaction', pillar: 'speed', name: 'Lightning Reflex', time: '30 sec', quick: true, g1: '#ffb627', g2: '#ff6a3d',
+      desc: 'Wait for green, then tap as fast as you can.', meas: 'Reaction time',
+      lead: 'Wait for the flash. Five rounds tell us how quick your eyes, brain and finger really are.',
+      steps: ['Tap to start. The screen turns <b>red</b>.', 'The moment it turns <b>green</b>, tap anywhere.', 'Five rounds. Your score is your <b>average time</b>.'],
+      measures: '<b>Processing speed</b>: the time from seeing a signal to moving a muscle.',
+      fact: 'A light signal reaches your brain in about <b>20 to 40 ms</b>. Most of your reaction time is the brain deciding to act.' },
+    { id: 'aim', pillar: 'speed', name: 'Target Rush', time: '30 sec', quick: true, g1: '#ff4d6d', g2: '#ff9a8b',
+      desc: 'Hit 25 targets in a row, as fast as you can.', meas: 'Hand–eye coordination',
+      lead: 'Targets pop up all over the arena. Snap to each one. Speed and accuracy both count.',
+      steps: ['Tap the first target to start the clock.', 'A new target appears somewhere else. Hit it fast.', '25 targets. Your score is the <b>average time</b> per target.'],
+      measures: '<b>Hand–eye coordination</b>: finding a target, moving to it and stopping on it.',
+      fact: '<b>Fitts’s law</b> (1954): the time to hit a target grows with its distance and shrinks with its size.' },
+    { id: 'tap', pillar: 'speed', name: 'Tap Storm', time: '10 sec – 10 min', quick: true, g1: '#f857a6', g2: '#ff5858',
+      desc: 'Tap one button as many times as you can.', meas: 'Finger speed',
+      lead: 'Pure finger speed. Pick a length, hammer the big button and see your taps per second.',
+      steps: ['Pick a length below: a 10 second sprint up to a 10 minute marathon.', 'The clock starts on your <b>first tap</b>.', 'Mouse, touch or keyboard all count. Each length has its own leaderboard.'],
+      measures: '<b>Motor speed and stamina</b>: how fast your finger can fire, and for how long.',
+      fact: 'Most people manage about <b>6 to 7 taps a second</b> in a short burst.',
+      modes: [['10s', 'Sprint'], ['30s', 'Classic'], ['1 min', 'Endurance'], ['10 min', 'Marathon']] },
+    { id: 'number', pillar: 'memory', name: 'Digit Span', time: '1–2 min', g1: '#2ee6a6', g2: '#00b4d8',
+      desc: 'Remember a number. It gets one digit longer each round.', meas: 'Number memory',
+      lead: 'A number flashes for a moment. Type it back. Every success adds a digit. Where does your memory run out?',
+      steps: ['Read the number before the bar runs out.', 'Type it back with the keypad or keyboard.', 'Each success adds a digit. <b>Two misses</b> end the run.'],
+      measures: '<b>Verbal working memory</b>: the brain’s scratchpad for sounds and numbers.',
+      fact: 'Grouping digits like a phone number (<b>415 · 902 · 7731</b>) makes them much easier to hold. That is called chunking.' },
+    { id: 'verbal', pillar: 'memory', name: 'Word Vault', time: '2–4 min', g1: '#f72585', g2: '#b5179e',
+      desc: 'Words appear one by one. Have you seen this one before?', meas: 'Word memory',
+      lead: 'Words appear one at a time. Is this word new, or did it already come up in this run?',
+      steps: ['A word appears on the card.', 'Tap <b>SEEN</b> if it came up before, <b>NEW</b> if not.', '<b>Three mistakes</b> end the run. One point per right answer.'],
+      measures: '<b>Recognition memory</b>: telling the familiar from the new.',
+      fact: 'Recognising is far easier than recalling: that is why <b>multiple choice</b> feels easier than a blank line.' },
+    { id: 'visual', pillar: 'memory', name: 'Flash Grid', time: '1–3 min', g1: '#00c2ff', g2: '#4facfe',
+      desc: 'Some tiles light up for a second. Tap them all again.', meas: 'Visual memory',
+      lead: 'A pattern of tiles lights up, then hides. Tap every one. The grid grows and the pattern gets busier.',
+      steps: ['Some tiles flip and glow for a moment.', 'Tap every tile that glowed.', 'Three wrong taps cost a life. You have <b>three lives</b>.'],
+      measures: '<b>Visual memory</b>: keeping a picture of a pattern in your mind’s eye.',
+      fact: 'Visual working memory holds only about <b>three or four objects</b> at once. Seeing the tiles as one shape beats that limit.' },
+    { id: 'stroop', pillar: 'focus', name: 'Color Clash', time: '30 sec', quick: true, g1: '#43e97b', g2: '#38f9d7',
+      desc: 'Tap the colour of the ink, not the word you read.', meas: 'Ignoring distractions',
+      lead: 'The word says one colour, the ink shows another. Tap the ink colour as fast as you can for 30 seconds.',
+      steps: ['A colour word appears in coloured ink.', 'Tap the button that matches the <b>ink</b>. Ignore the word.', '30 seconds. Wrong answers freeze you for a moment.'],
+      measures: '<b>Cognitive control</b>: ignoring the automatic answer to give the right one.',
+      fact: 'This is the <b>Stroop effect</b>, published by John Ridley Stroop in 1935, one of the most repeated findings in psychology.' },
+    { id: 'sequence', pillar: 'focus', name: 'Echo Pads', time: '1–3 min', g1: '#8b6cff', g2: '#c77dff',
+      desc: 'Watch the pads light up, then repeat them in order.', meas: 'Sequence memory',
+      lead: 'Nine glowing pads, each with its own note. The sequence grows by one every round. How long can you echo it?',
+      steps: ['Watch the pads light up and listen to the notes.', 'Repeat the whole sequence <b>in order</b>.', 'Each round adds one step. <b>One mistake</b> ends the run.'],
+      measures: '<b>Spatial working memory</b>: holding an order of places in mind.',
+      fact: 'This is a cousin of the <b>Corsi block-tapping test</b>, used by psychologists since the 1970s.' },
+    { id: 'chimp', pillar: 'focus', name: 'Chimp Challenge', time: '1–3 min', g1: '#ff9f1c', g2: '#ffbf69',
+      desc: 'Remember where the numbers are, then tap them in order.', meas: 'Snapshot memory',
+      lead: 'Numbers are scattered on the board. Tap 1 and the rest hide. Now tap them all in order, from memory.',
+      steps: ['Memorise where each number sits.', 'Tap <b>1</b>: every other number hides.', 'Tap the hidden tiles in order. <b>Three strikes</b> and you are out.'],
+      measures: '<b>Working memory for positions</b>: a snapshot of where things are.',
+      fact: 'In 2007, a young chimpanzee called <b>Ayumu</b> remembered flashed numbers better than university students.' },
+  ];
+  const T = Object.fromEntries(TESTS.map((t) => [t.id, t]));
+
+  /* ---------- sample progress for the "returning player" preview ---------- */
+  const SAMPLE = {
+    reaction: { best: '231 ms', p: 0.78 }, aim: { best: '418 ms', p: 0.64 }, tap: { best: '8.1 taps/s', p: 0.88 },
+    number: { best: '9 digits', p: 0.74 }, visual: { best: 'Level 11', p: 0.55 }, sequence: { best: 'Level 8', p: 0.61 },
+  };
+  let state = 'new';
+  const prog = () => (state === 'back' ? SAMPLE : {});
+
+  const titleFor = (avg, n) => !n ? ['Not measured yet', 'Play any test to get your first score.'] :
+    avg >= 0.88 ? ['Mastermind', 'Rare air. You sit among the very best.'] :
+    avg >= 0.75 ? ['Brainiac', 'Well above the crowd on most tests.'] :
+    avg >= 0.6 ? ['Quick Wit', 'Sharper than most people out there.'] :
+    avg >= 0.45 ? ['Sharp Thinker', 'Right around the middle, with room to climb.'] :
+    ['Warming Up', 'Everyone starts somewhere. Scores climb fast.'];
+
+  /* ---------- profile ---------- */
+  function renderProfile() {
+    const P = prog(), played = Object.values(P), n = played.length;
+    const avg = n ? played.reduce((s, x) => s + x.p, 0) / n : 0;
+    const score = Math.round(avg * 1000);
+    const [title, sub] = titleFor(avg, n);
+    const next = TESTS.find((t) => !P[t.id]);
+    $('#rankTitle').textContent = title;
+    $('#rankSub').innerHTML = n ? `${sub} On average you beat <b>${Math.round(avg * 100)}%</b> of people.` : sub;
+    $('#bubble').innerHTML = !n ? 'Hi! Play any test and I’ll start <b>mapping your brain</b>.' :
+      n < 9 ? `Nice work! <b>${9 - n} tests left</b> to complete your map. Try ${next.name} next?` : 'Your map is complete. Now beat your weakest score!';
+    $('#pillars').innerHTML = Object.entries(PILLARS).map(([k, pl]) => {
+      const ts = TESTS.filter((t) => t.pillar === k), got = ts.filter((t) => P[t.id]);
+      const pa = got.length ? got.reduce((s, t) => s + P[t.id].p, 0) / got.length : 0;
+      return `<div class="pillar" style="--c:${pl.c}">
+        <span class="nm"><i></i>${pl.name} <small>${got.length}/${ts.length} played</small></span>
+        <span class="pct${got.length ? '' : ' none'}">${got.length ? `Beats ${Math.round(pa * 100)}%` : 'Not played'}</span>
+        <span class="bar"><i data-w="${Math.round(pa * 100)}"></i></span></div>`;
+    }).join('');
+    $('#doneTxt').textContent = `${n} of 9 tests played`;
+    $('#dots').innerHTML = TESTS.map((t) => `<i class="${P[t.id] ? 'on' : ''}" style="--c:${PILLARS[t.pillar].c}" title="${t.name}"></i>`).join('');
+    const go = next || TESTS[0];
+    $('#heroGo').innerHTML = `${PLAY} ${n ? 'Next up:' : 'Start with'} ${go.name} <small>${go.id === 'tap' ? '10 sec' : go.time}</small>`;
+    $('#heroGo').onclick = () => openSheet(go.id);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      $('#arc').style.strokeDashoffset = 326.7 * (1 - avg);
+      $$('#pillars .bar i').forEach((b) => (b.style.width = b.dataset.w + '%'));
+      if (n) countUp($('#scoreNum'), score); else $('#scoreNum').textContent = '–';
+    }));
+  }
+  function countUp(node, to) {
+    const from = parseInt(node.textContent) || 0, t0 = performance.now(), dur = 1200;
+    const step = (now) => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3); node.textContent = Math.round(from + (to - from) * e); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+
+  /* ---------- test cards ---------- */
+  let filter = 'all';
+  function renderFilters() {
+    const opts = [['all', 'All tests', 9], ...Object.entries(PILLARS).map(([k, p]) => [k, p.name, 3]), ['quick', 'Under 1 min', TESTS.filter((t) => t.quick).length]];
+    $('#filters').innerHTML = opts.map(([k, label, n]) => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}" style="${PILLARS[k] ? `--c:${PILLARS[k].c}` : ''}">${PILLARS[k] ? '<i></i>' : ''}${label} <small>${n}</small></button>`).join('');
+    $$('#filters .chip').forEach((c) => c.addEventListener('click', () => { filter = c.dataset.f; renderFilters(); renderCards(); }));
+  }
+  function renderCards() {
+    const P = prog(), next = TESTS.find((t) => !P[t.id]);
+    let i = 0;
+    $('#groups').innerHTML = Object.entries(PILLARS).map(([k, pl]) => {
+      const ts = TESTS.filter((t) => t.pillar === k && (filter === 'all' || filter === k || (filter === 'quick' && t.quick)));
+      if (!ts.length) return '';
+      return `<div class="group" style="--c:${pl.c};--t:${pl.t}">
+        <div class="g-head"><span class="badge">${PILLAR_ICON[k]}${pl.name}</span><span>${pl.blurb}</span></div>
+        <div class="grid">${ts.map((t) => {
+          const r = P[t.id];
+          return `<button class="tcard" data-test="${t.id}" style="--g1:${t.g1};--g2:${t.g2};animation-delay:${i++ * 40}ms" aria-label="${t.name}: ${t.desc}">
+            ${state === 'back' && next && next.id === t.id ? '<span class="tag-next">Try next</span>' : ''}
+            <span class="top"><span class="ico">${ICON[t.id]}</span><span class="time">${CLOCK}${t.time}</span></span>
+            <h3>${t.name}</h3>
+            <p class="desc">${t.desc}</p>
+            <span class="meas">${t.meas}</span>
+            <span class="foot">${r
+              ? `<span class="res"><span class="row"><span>Best <b>${r.best}</b></span><span>Beats <b>${Math.round(r.p * 100)}%</b></span></span><span class="bar"><i style="width:${Math.round(r.p * 100)}%"></i></span></span>`
+              : `<span class="np">Not played yet</span><span class="how-link">How it works ${ARROW}</span>`}</span>
+          </button>`;
+        }).join('')}</div></div>`;
+    }).join('');
+    $$('.tcard').forEach((c) => c.addEventListener('click', () => openSheet(c.dataset.test)));
+  }
+
+  /* ---------- how-it-works sheet ---------- */
+  const sheet = $('#sheet');
+  let tapMode = 1;
+  function openSheet(id) {
+    const t = T[id], pl = PILLARS[t.pillar], r = prog()[id];
+    sheet.style.cssText = `--c:${pl.c};--t:${pl.t};--g1:${t.g1};--g2:${t.g2}`;
+    sheet.innerHTML = `<div class="sh-body">
+        <div class="sh-top">
+          <button class="sh-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <span class="ico">${ICON[id]}</span>
+          <div class="sh-meta"><span class="cat">${PILLAR_ICON[t.pillar].replace('<svg', '<svg width="14" height="14"')}${pl.name}</span><span>${CLOCK.replace('<svg', '<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"')}${t.time}</span></div>
+          <h2 id="shTitle">${t.name}</h2>
+          <p>${t.lead}</p>
+        </div>
+        <div class="sh-sec"><h3>How to play</h3><ol class="steps">${t.steps.map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join('')}</ol></div>
+        ${t.modes ? `<div class="sh-sec"><h3>Pick a length</h3><div class="modes">${t.modes.map(([l, s], i) => `<button class="mode" data-m="${i}" aria-pressed="${i === tapMode}"><b>${l}</b><small>${s}</small></button>`).join('')}</div></div>` : ''}
+        <div class="sh-sec"><h3>What it measures</h3><p class="box">${t.measures}</p></div>
+        <div class="sh-sec" style="padding-bottom:24px"><h3>Did you know?</h3><p class="box yellow">${t.fact}</p></div>
+      </div>
+      <div class="sh-foot">
+        <span class="yb">${r ? `Your best<b>${r.best} · beats ${Math.round(r.p * 100)}%</b>` : `First time?<b>No pressure, just play.</b>`}</span>
+        <button class="btn primary" id="shGo">${PLAY} ${r ? 'Play again' : 'Start test'}</button>
+      </div>`;
+    sheet.showModal();
+    requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('in')));
+    $('.sh-close', sheet).onclick = closeSheet;
+    $$('.mode', sheet).forEach((m) => m.addEventListener('click', () => { tapMode = +m.dataset.m; $$('.mode', sheet).forEach((x) => x.setAttribute('aria-pressed', x === m)); }));
+    $('#shGo').onclick = () => { closeSheet(); toast(`Preview only: the real site starts ${t.name} here.`); };
+    $('#shGo').focus();
+  }
+  function closeSheet() {
+    if (!sheet.open) return;
+    sheet.classList.remove('in');
+    const done = () => { sheet.close(); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) done(); else setTimeout(done, 300);
+  }
+  sheet.addEventListener('cancel', (e) => { e.preventDefault(); closeSheet(); });
+  sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });
+
+  /* ---------- facts, toast, sound, preview switch ---------- */
+  let fi = Math.floor(Math.random() * TESTS.length);
+  const showFact = () => { $('#fact').innerHTML = `<b>Did you know?</b> ${TESTS[fi].fact}`; };
+  $('#nextFact').onclick = () => { fi = (fi + 1) % TESTS.length; showFact(); };
+  let tt;
+  function toast(msg) { const n = $('#toast'); n.textContent = msg; n.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => n.classList.remove('on'), 2400); }
+  $$('[data-toast]').forEach((b) => (b.onclick = () => toast(b.dataset.toast)));
+  $('#sound').onclick = (e) => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+  $$('.preview button').forEach((b) => b.addEventListener('click', () => {
+    state = b.dataset.state;
+    $$('.preview button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    renderProfile(); renderCards();
+  }));
+
+  showFact(); renderFilters(); renderProfile(); renderCards();
+})();
+</script>
+</body>
+</html>

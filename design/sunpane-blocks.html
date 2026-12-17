@@ -1,0 +1,1394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunpane: glossy block theme (preview)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+/* A standalone preview of the glossy block look for Sunpane. Nothing in public/sunpane uses this file. */
+:root {
+  --well: #14123f; --rim: #a9a4ff; --s: 400px; --side: 160px; --gap: 14px;
+  --ink: #fff; --soft: #d9dcff;
+  --font: "Fredoka", "Nunito", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #2b35b8; }
+body { font: 500 15px/1.35 var(--font); color: var(--ink); -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.sky { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s; }
+.sky.on { opacity: 1; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+/* ---------- layout ---------- */
+.app { position: fixed; inset: 0; display: grid; justify-content: center; align-content: center; gap: var(--gap); touch-action: none; }
+.logo { grid-area: logo; justify-self: center; align-self: center; display: block; }
+.stat { display: flex; flex-direction: column; line-height: 1.05; }
+.stat span { font-size: 15px; color: var(--soft); }
+.stat b { font-weight: 700; font-size: 30px; font-variant-numeric: tabular-nums; text-shadow: 0 2px 0 rgba(10, 8, 50, 0.35); }
+.score { grid-area: score; }
+.best { grid-area: best; }
+.streak { grid-area: streak; }
+.streak div { display: flex; align-items: center; gap: 8px; }
+.streak i { display: flex; gap: 4px; }
+/* three lights: how many more pieces the streak waits for a line */
+.streak u { width: 9px; height: 9px; border-radius: 2px; background: rgba(255, 255, 255, 0.22); transition: background-color 0.2s; }
+.streak u.on { background: #ffe27a; box-shadow: 0 0 8px #ffc83d; }
+.streak.lit b { color: #ffe27a; }
+.pop { animation: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes pop { 35% { transform: scale(1.2); } }
+#bNew { grid-area: new; }
+#bSet { grid-area: set; }
+
+.panel { border-radius: 14px; background: color-mix(in srgb, var(--well) 78%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--rim) 26%, transparent), inset 0 6px 14px rgba(0, 0, 10, 0.28); }
+.board {
+  grid-area: board; position: relative; width: var(--s); height: var(--s); border-radius: 14px; background: var(--well);
+  box-shadow: 0 0 0 2px rgba(6, 5, 34, 0.55), 0 22px 50px -14px rgba(5, 3, 40, 0.75);
+}
+.board::after { /* the rim: lit from above, like the blocks */
+  content: ""; position: absolute; inset: 0; border-radius: 14px; border: var(--f, 6px) solid; pointer-events: none;
+  border-color: color-mix(in srgb, var(--rim) 75%, #fff) var(--rim) color-mix(in srgb, var(--rim) 62%, #15104a) color-mix(in srgb, var(--rim) 88%, #fff);
+}
+.board.hot::before { content: ""; position: absolute; inset: -4px; border-radius: 18px; box-shadow: 0 0 34px 8px #ffc83d; opacity: 0.75; animation: hot 1.4s ease-in-out infinite; }
+@keyframes hot { 50% { opacity: 0.4; } }
+.tray { grid-area: tray; display: grid; gap: var(--gap); }
+.slot { cursor: grab; }
+.slot.empty { cursor: default; }
+.held, .held .slot { cursor: grabbing; }
+
+/* ---------- light meter: the sun travels to the next sky ---------- */
+.light { grid-area: light; display: flex; align-items: center; }
+.light span { font-weight: 600; white-space: nowrap; }
+.light small { font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.track { position: relative; flex: 1; border-radius: 99px; background: rgba(0, 0, 14, 0.45); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5); }
+.track i { position: absolute; border-radius: 99px; transition: 0.7s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.track canvas { position: absolute; transition: 0.7s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.track canvas.pop { animation: pop 0.5s; }
+
+/* ---------- buttons are blocks too: a mitred border makes the bevel ---------- */
+.key {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 5px solid; border-radius: 9px;
+  border-color: #a0c8ff #1f52cf #12359a #6a9dff; background: linear-gradient(#5592ff, #3272ee); color: #fff; font-weight: 600; font-size: 17px; line-height: 1;
+  box-shadow: 0 0 0 2px rgba(8, 6, 44, 0.55), 0 5px 12px rgba(5, 3, 40, 0.35); transition: transform 0.12s, filter 0.15s;
+}
+.key:hover { filter: brightness(1.08); }
+.key:active { transform: translateY(2px) scale(0.98); filter: brightness(0.94); }
+.key svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.key.icon { width: 48px; height: 48px; padding: 0; }
+.key.gold { border-color: #fff0a0 #e09a00 #ab6c00 #ffdf5e; background: linear-gradient(#ffd645, #ffbe14); color: #4a2500; }
+.key:disabled { filter: saturate(0.25) brightness(0.72); cursor: default; transform: none; }
+#bGlaze { grid-area: glaze; }
+#bGlaze sup { display: grid; place-items: center; min-width: 24px; height: 24px; border-radius: 5px; background: #4a2500; color: #ffe27a; font-size: 15px; line-height: 1; vertical-align: baseline; }
+#bGlaze.call { animation: call 1s ease-in-out infinite; }
+@keyframes call { 50% { transform: scale(1.05); box-shadow: 0 0 0 2px rgba(8, 6, 44, 0.55), 0 0 26px #ffd645; } }
+
+/* phone, upright */
+.app { grid-template-columns: 48px 1fr auto 1fr 48px; width: var(--s); margin: 0 auto; grid-template-areas:
+  "new logo logo logo set" "score score best streak streak" "light light light light light" "board board board board board" "tray tray tray tray tray" "glaze glaze glaze glaze glaze"; }
+.best { align-items: center; } .streak { align-items: flex-end; }
+.tray { grid-template-columns: repeat(3, 1fr); height: var(--side); }
+.light { gap: 14px; padding: 0 14px; height: 36px; }
+.light small { order: 3; } .light .to { display: none; }
+.track { height: 10px; }
+.track i { inset: 0 auto 0 0; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, #ff8a5c, #ffe27a); }
+.track canvas { width: 38px; height: 38px; top: -14px; left: calc(var(--p, 0) * (100% - 18px) - 10px); }
+
+/* wide: light meter, board, pieces, like a cabinet */
+.wide .app { width: auto; grid-template-columns: 48px calc(var(--side) - 48px - var(--gap)) var(--s) calc(var(--side) - 48px - var(--gap)) 48px; grid-template-areas:
+  "new score logo streak set" "light light board tray tray" "glaze glaze board tray tray"; grid-template-rows: auto calc(var(--s) - var(--gap) - 48px) 48px; }
+.wide .best { display: none; }
+.wide .tray { grid-template-columns: none; grid-template-rows: repeat(3, 1fr); height: var(--s); }
+.wide .light { flex-direction: column; gap: 4px; height: auto; padding: 16px 8px; min-height: 0; text-align: center; }
+.wide .light span { white-space: normal; line-height: 1.1; font-size: 17px; }
+.wide .light small { order: 0; } .wide .light .to { display: block; order: -1; }
+.wide .track { width: 16px; height: auto; margin: 20px 0 26px; }
+.wide .track i { inset: auto 0 0 0; width: auto; height: calc(var(--p, 0) * 100%); background: linear-gradient(0deg, #ff8a5c, #ffe27a); }
+.wide .track canvas { width: 64px; height: 64px; left: -24px; top: auto; bottom: calc(var(--p, 0) * (100% - 32px) - 16px); }
+.low .stat b { font-size: 22px; } .low .stat span { font-size: 13px; }
+.low .light { padding: 8px 4px; } .low .light span { font-size: 14px; } .low .track { width: 12px; margin: 12px 0 16px; }
+.low .track canvas { width: 44px; height: 44px; left: -16px; bottom: calc(var(--p, 0) * (100% - 22px) - 11px); }
+.low .key { font-size: 15px; padding: 0 6px; }
+
+/* ---------- words ---------- */
+#words { position: fixed; inset: 0; z-index: 4; pointer-events: none; }
+.word, .pts { position: absolute; left: var(--x); top: var(--y); translate: -50% -50%; white-space: nowrap; text-align: center; font-weight: 700; font-size: var(--z); line-height: 1; paint-order: stroke fill; -webkit-text-stroke: 0.22em #1a1150; }
+.word { color: #ffe27a; filter: drop-shadow(0 5px 0 rgba(12, 6, 50, 0.6)); animation: word 1.3s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.word small { display: block; margin-top: 0.22em; font-size: 0.5em; color: #fff; }
+.pts { animation: pts 1s ease-out both; }
+@keyframes word { 0% { opacity: 0; transform: scale(0.3) rotate(-7deg); } 18% { opacity: 1; transform: scale(1.16) rotate(2deg); } 30% { transform: none; } 74% { opacity: 1; transform: translateY(-6px); } 100% { opacity: 0; transform: translateY(-40px); } }
+@keyframes pts { 0% { opacity: 0; transform: scale(0.5); } 20% { opacity: 1; transform: scale(1.1); } 100% { opacity: 0; transform: translateY(-46px); } }
+@keyframes calm { 0%, 100% { opacity: 0; } 15%, 75% { opacity: 1; } }
+#stuck { position: fixed; z-index: 5; left: 50%; bottom: 14px; translate: -50% 0; width: max-content; max-width: calc(100% - 28px); padding: 10px 16px; border-radius: 9px; background: #fff; color: #1a1150; font-weight: 600; text-align: center; box-shadow: 0 6px 20px rgba(0, 0, 20, 0.5); }
+#stuck[hidden] { display: none; }
+
+/* ---------- dialogs ---------- */
+dialog { width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - 24px); overflow: auto; padding: 22px; border: 6px solid; border-radius: 16px; color: #fff; background: var(--well);
+  border-color: color-mix(in srgb, var(--rim) 75%, #fff) var(--rim) color-mix(in srgb, var(--rim) 62%, #15104a) color-mix(in srgb, var(--rim) 88%, #fff); box-shadow: 0 30px 70px rgba(3, 1, 30, 0.7); }
+dialog[open] { animation: rise 0.35s cubic-bezier(0.2, 1.2, 0.4, 1); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px) scale(0.95); } }
+dialog::backdrop { background: rgba(8, 5, 44, 0.6); }
+h2 { margin: 0 0 14px; font-size: 26px; line-height: 1.1; font-weight: 700; }
+.opt { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 17px; cursor: pointer; }
+.opt + .opt { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.opt input { appearance: none; width: 52px; height: 30px; margin: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.18); position: relative; cursor: pointer; transition: background-color 0.2s; }
+.opt input::after { content: ""; position: absolute; inset: 4px auto 4px 4px; width: 22px; border-radius: 5px; background: #fff; transition: transform 0.2s; }
+.opt input:checked { background: #2fae2b; } .opt input:checked::after { transform: translateX(22px); }
+.skies { display: grid; grid-template-columns: repeat(7, 1fr); gap: 7px; margin: 10px 0 20px; }
+.skies button { aspect-ratio: 1; min-height: 38px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 8px; }
+.skies button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px #fff; }
+dialog p { margin: 0; color: var(--soft); }
+dialog .key { width: 100%; }
+#over { text-align: center; }
+#over canvas { display: block; width: 150px; height: 150px; margin: 0 auto 14px; border-radius: 10px; }
+#over .total { margin: 0 0 4px; color: #ffe27a; font-size: 54px; line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+#over .key { margin-top: 20px; }
+@media (max-height: 480px) { #over canvas { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .word, .pts { animation: calm 1.1s both; }
+  .pop, .board.hot::before, #bGlaze.call, dialog[open] { animation: none; }
+}
+</style>
+</head>
+<body>
+<canvas class="sky on" aria-hidden="true"></canvas><canvas class="sky" aria-hidden="true"></canvas>
+<main class="app" id="app">
+  <button class="key icon" id="bNew" type="button" aria-label="New game"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+  <div class="stat score"><span>Score</span><b id="score">0</b></div>
+  <canvas class="logo" id="logo" role="img" aria-label="Sunpane"></canvas>
+  <div class="stat best"><span>Best</span><b id="best">0</b></div>
+  <div class="stat streak" id="streak"><span>Streak</span><div><i><u></u><u></u><u></u></i><b id="mult">×1</b></div></div>
+  <button class="key icon" id="bSet" type="button" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+  <div class="light panel" id="light"><span class="to" id="skyTo"></span><small id="skyCount"></small><div class="track"><i></i><canvas id="sun" width="160" height="160"></canvas></div><span id="skyNow"></span></div>
+  <div class="board" id="board" role="img" aria-label="Sunpane board, 8 by 8"></div>
+  <div class="tray" id="tray"><div class="slot panel"></div><div class="slot panel"></div><div class="slot panel"></div></div>
+  <button class="key gold" id="bGlaze" type="button">Reglaze<sup id="charges">1</sup></button>
+</main>
+<canvas id="view" aria-hidden="true"></canvas>
+<div id="words" aria-hidden="true"></div>
+<div id="stuck" hidden>Nothing fits. Tap Reglaze for three new pieces.</div>
+<p class="sr" id="say" role="status"></p>
+
+<dialog id="settings" aria-labelledby="setTitle">
+  <h2 id="setTitle">Settings</h2>
+  <label class="opt">Sound<input type="checkbox" id="oSound" checked></label>
+  <label class="opt">Music<input type="checkbox" id="oMusic"></label>
+  <label class="opt">Symbols on blocks<input type="checkbox" id="oMarks"></label>
+  <p style="margin-top:14px">Jump to a sky (preview only)</p>
+  <div class="skies" id="skies"></div>
+  <button class="key" id="bDone" type="button">Done</button>
+</dialog>
+<dialog id="over" aria-labelledby="overTitle">
+  <canvas id="pane" width="300" height="300"></canvas>
+  <h2 id="overTitle">No room left</h2>
+  <p class="total" id="overScore">0</p>
+  <p id="overNote"></p>
+  <button class="key gold" id="bAgain" type="button">Play again</button>
+</dialog>
+
+<script>/* ===== rules: a copy of public/sunpane/engine.js ===== */
+/* Sunpane rules, without any drawing. Shared by the game and scripts/check-sunpane.mjs. */
+(function (root) {
+  const N = 8;
+  const COLORS = 7; // glass colours are 1 to 7, 0 is an empty pane
+  const GLOW = 3; // a streak goes out after this many pieces in a row without a full line
+  const CHARGES = 3; // the most Reglazes a player can hold
+  const TOP_STREAK = 10; // the highest multiplier
+  const SKIES = 7;
+
+  // ---------- the pieces: rows of a drawing, how often it comes early in a run and how often late ----------
+  const DRAWN = [
+    ['#', 3, 2], ['##', 5, 3], ['#/#', 5, 3], ['###', 7, 5], ['#/#/#', 7, 5], ['####', 6, 6], ['#/#/#/#', 6, 6],
+    ['#####', 3, 5], ['#/#/#/#/#', 3, 5], ['##/##', 9, 6], ['###/###', 5, 6], ['##/##/##', 5, 6], ['###/###/###', 3, 6],
+    ['##/#.', 4, 3], ['##/.#', 4, 3], ['#./##', 4, 3], ['.#/##', 4, 3],
+    ['###/#..', 2, 3], ['###/..#', 2, 3], ['#../###', 2, 3], ['..#/###', 2, 3],
+    ['##/#./#.', 2, 3], ['##/.#/.#', 2, 3], ['#./#./##', 2, 3], ['.#/.#/##', 2, 3],
+    ['###/.#.', 2, 3], ['.#./###', 2, 3], ['#./##/#.', 2, 3], ['.#/##/.#', 2, 3],
+    ['##./.##', 1.5, 3], ['.##/##.', 1.5, 3], ['#./##/.#', 1.5, 3], ['.#/##/#.', 1.5, 3],
+    ['###/#../#..', 1.5, 3], ['###/..#/..#', 1.5, 3], ['#../#../###', 1.5, 3], ['..#/..#/###', 1.5, 3],
+    ['#./.#', 0, 1.5], ['.#/#.', 0, 1.5],
+  ];
+
+  // Boards are also kept as two 32-bit numbers (rows 0-3 and 4-7), so whole hands can be tried out quickly.
+  const bit = (i) => (i < 32 ? [(1 << i) >>> 0, 0] : [0, (1 << (i - 32)) >>> 0]);
+  const maskOf = (list) => list.reduce(([a, b], i) => { const [c, d] = bit(i); return [(a | c) >>> 0, (b | d) >>> 0]; }, [0, 0]);
+
+  const SHAPES = DRAWN.map(([rows, early, late], id) => {
+    const cells = [];
+    rows.split('/').forEach((r, y) => [...r].forEach((ch, x) => ch === '#' && cells.push([x, y])));
+    const w = Math.max(...cells.map((c) => c[0])) + 1, h = Math.max(...cells.map((c) => c[1])) + 1;
+    const spots = [];
+    for (let y = 0; y + h <= N; y++)
+      for (let x = 0; x + w <= N; x++) spots.push(maskOf(cells.map(([cx, cy]) => (y + cy) * N + x + cx)));
+    return { id, cells, w, h, early, late, spots };
+  });
+
+  const LINES = []; // rows 0-7, then columns 0-7, each a list of eight cells
+  for (let a = 0; a < N; a++) LINES.push(Array.from({ length: N }, (_, k) => a * N + k));
+  for (let a = 0; a < N; a++) LINES.push(Array.from({ length: N }, (_, k) => k * N + a));
+  const LINE_MASKS = LINES.map(maskOf);
+
+  const bitsOf = (board) => { const l = []; board.forEach((c, i) => c && l.push(i)); return maskOf(l); };
+
+  /** Takes the full lines off a bit board. Returns [a, b, how many]. */
+  function wipe(a, b) {
+    let ca = 0, cb = 0, n = 0;
+    for (const [ma, mb] of LINE_MASKS)
+      if ((a & ma) >>> 0 === ma && (b & mb) >>> 0 === mb) { ca |= ma; cb |= mb; n++; }
+    return [(a & ~ca) >>> 0, (b & ~cb) >>> 0, n];
+  }
+
+  /** Whether all the shapes can go down in some order. Stops looking after `budget.n` placements. */
+  function solvable(a, b, shapes, budget) {
+    if (!shapes.length) return true;
+    const tried = new Set();
+    for (let k = 0; k < shapes.length; k++) {
+      if (tried.has(shapes[k])) continue;
+      tried.add(shapes[k]);
+      const rest = shapes.filter((_, j) => j !== k);
+      for (const [ma, mb] of SHAPES[shapes[k]].spots) {
+        if (a & ma || b & mb) continue;
+        if (--budget.n < 0) return false;
+        const [na, nb] = wipe((a | ma) >>> 0, (b | mb) >>> 0);
+        if (solvable(na, nb, rest, budget)) return true;
+      }
+    }
+    return false;
+  }
+
+  /** The most lines one of these shapes could fill right now. */
+  function promise(a, b, shapes) {
+    let best = 0;
+    for (const s of shapes)
+      for (const [ma, mb] of SHAPES[s].spots)
+        if (!(a & ma || b & mb)) best = Math.max(best, wipe((a | ma) >>> 0, (b | mb) >>> 0)[2]);
+    return best;
+  }
+
+  function pick(late, rnd) {
+    const weight = (s) => Math.max(0.5 * late, s.early + (s.late - s.early) * late); // late: 0 to 1.5
+    let r = rnd() * SHAPES.reduce((sum, s) => sum + weight(s), 0);
+    for (const s of SHAPES) if ((r -= weight(s)) < 0) return s.id;
+    return 0;
+  }
+
+  /**
+   * Three new pieces. The draw is random, with a helping hand that fades as the skies go by: at first the three pieces
+   * can always all be placed in some order, and a hand that can fill a line is preferred. Later more and more hands are
+   * pure luck. A Reglaze always gets the full help.
+   */
+  function deal(board, hour, rnd = Math.random, helped = false) {
+    const [a, b] = bitsOf(board);
+    const late = Math.min(1.5, hour / 8);
+    const want = helped || rnd() < 0.65 - hour * 0.07 ? 4 : 1;
+    const fair = helped || rnd() < 1 - Math.max(0, hour - 3) * 0.1;
+    let hand = null, top = -1, found = 0;
+    for (let t = 0; t < 60 && found < want; t++) {
+      const ids = [pick(late, rnd), pick(late, rnd), pick(late, rnd)];
+      if (ids[0] === ids[1] && ids[1] === ids[2]) continue;
+      if (fair ? !solvable(a, b, ids, { n: 4000 }) : !ids.some((s) => fitsAnywhere(board, s))) continue;
+      found++;
+      const p = promise(a, b, ids);
+      if (p > top) { top = p; hand = ids; }
+    }
+    if (!hand) {
+      // a nearly full window: at least one piece that fits, as long as there is an empty pane
+      const fit = SHAPES.filter((s) => fitsAnywhere(board, s.id)).map((s) => s.id);
+      hand = [fit.length ? fit[Math.floor(rnd() * fit.length)] : 0, pick(late, rnd), pick(late, rnd)];
+    }
+    const bag = Array.from({ length: COLORS }, (_, i) => i + 1);
+    return hand.map((s) => ({ s, c: bag.splice(Math.floor(rnd() * bag.length), 1)[0] }));
+  }
+
+  function fits(board, s, x, y) {
+    const sh = SHAPES[s];
+    if (x < 0 || y < 0 || x + sh.w > N || y + sh.h > N) return false;
+    return sh.cells.every(([cx, cy]) => !board[(y + cy) * N + x + cx]);
+  }
+  function fitsAnywhere(board, s) {
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (fits(board, s, x, y)) return true;
+    return false;
+  }
+
+  /** The lines (numbers into LINES) a piece would fill at this spot. */
+  function wouldFill(board, s, x, y) {
+    const mine = new Set(SHAPES[s].cells.map(([cx, cy]) => (y + cy) * N + x + cx));
+    const out = [];
+    LINES.forEach((l, i) => l.every((c) => board[c] || mine.has(c)) && out.push(i));
+    return out;
+  }
+
+  /** Lines needed to bring on the next sky. */
+  const need = (hour) => Math.min(18, 8 + hour * 2);
+  /** Points for n lines at once, before the streak: 10, 30, 60, 100, ... */
+  const linePoints = (n) => 5 * n * (n + 1);
+
+  function fresh(rnd = Math.random) {
+    const board = Array(N * N).fill(0);
+    return { board, hand: deal(board, 0, rnd), score: 0, streak: 0, idle: 0, hour: 0, toward: 0, lines: 0, placed: 0, topStreak: 0, charges: 1 };
+  }
+
+  const stuck = (run) => run.hand.every((p) => !p || !fitsAnywhere(run.board, p.s));
+  const over = (run) => stuck(run) && !run.charges;
+
+  /**
+   * Puts piece `slot` with its top left corner at x, y and changes the run. Returns null when it does not fit,
+   * otherwise { cells, lines, cleared: [{ i, c }], pure, sky, gained, lost, hours, dealt }:
+   *   pure   full lines of a single colour     sky    the window is empty again
+   *   lost   the streak that just went out     hours  new skies reached     dealt  three new pieces came
+   */
+  function place(run, slot, x, y, rnd = Math.random) {
+    const p = run.hand[slot];
+    if (!p || !fits(run.board, p.s, x, y)) return null;
+    const cells = SHAPES[p.s].cells.map(([cx, cy]) => (y + cy) * N + x + cx);
+    for (const i of cells) run.board[i] = p.c;
+    run.hand[slot] = null;
+    run.placed++;
+    let gained = cells.length, lost = 0, hours = 0, pure = 0;
+
+    const lines = LINES.map((_, i) => i).filter((i) => LINES[i].every((c) => run.board[c]));
+    pure = lines.filter((i) => LINES[i].every((c) => run.board[c] === run.board[LINES[i][0]])).length;
+    const cleared = [...new Set(lines.flatMap((i) => LINES[i]))].map((i) => ({ i, c: run.board[i] }));
+    for (const { i } of cleared) run.board[i] = 0;
+    const sky = cleared.length > 0 && run.board.every((c) => !c);
+
+    if (lines.length) {
+      run.streak++;
+      run.idle = 0;
+      run.topStreak = Math.max(run.topStreak, run.streak);
+      gained += (linePoints(lines.length) + pure * 50) * Math.min(TOP_STREAK, run.streak) + (sky ? 300 : 0);
+      run.lines += lines.length;
+      run.toward += lines.length;
+      while (run.toward >= need(run.hour)) {
+        run.toward -= need(run.hour);
+        run.hour++;
+        hours++;
+        run.charges = Math.min(CHARGES, run.charges + 1);
+      }
+    } else if (run.streak && ++run.idle >= GLOW) {
+      lost = run.streak;
+      run.streak = run.idle = 0;
+    }
+    run.score += gained;
+    const dealt = run.hand.every((h) => !h);
+    if (dealt) run.hand = deal(run.board, run.hour, rnd);
+    return { cells, color: p.c, lines, cleared, pure, sky, gained, lost, hours, dealt };
+  }
+
+  /** Spends a charge on three new pieces. */
+  function reglaze(run, rnd = Math.random) {
+    if (!run.charges) return false;
+    run.charges--;
+    run.hand = deal(run.board, run.hour, rnd, true);
+    return true;
+  }
+
+  const api = { N, COLORS, GLOW, CHARGES, TOP_STREAK, SKIES, SHAPES, LINES, need, linePoints, fresh, deal, fits, fitsAnywhere, wouldFill, place, reglaze, stuck, over, bitsOf, solvable };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.SunpaneEngine = api;
+})(this);
+</script>
+<script>/* ===== sound: a copy of public/sunpane/sound.js ===== */
+/*
+ * The sound of Sunpane, made in the browser: struck glass in a large stone room. Full lines ring upwards on a
+ * five-note scale, starting higher the longer the streak, so a good run climbs. Behind it a quiet pad changes chord
+ * with a few loose chimes over it; it can be turned off on its own.
+ */
+(function () {
+  const STEPS = [0, 2, 4, 7, 9]; // major pentatonic
+  const D4 = 293.66;
+  /** Note k of the scale, counted from the D above middle C. */
+  const note = (k) => D4 * Math.pow(2, Math.floor(k / 5) + STEPS[((k % 5) + 5) % 5] / 12);
+  // the pad's chords, in semitones from D3: one set by day, one by night
+  const DAY = [[0, 7, 16], [-5, 7, 11], [-3, 4, 12], [2, 9, 16]];
+  const NIGHT = [[-3, 4, 12], [-7, 5, 9], [0, 7, 14], [-5, 2, 11]];
+  const LOUD = 0.9;
+  let ctx = null, out = null, room = null, bed = null, hiss = null;
+  let on = true, music = true, night = false, heat = 0, timer = 0, bar = 0;
+
+  function start() {
+    if (ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    ctx = new AC();
+    const squeeze = ctx.createDynamicsCompressor();
+    squeeze.threshold.value = -18;
+    squeeze.ratio.value = 4;
+    out = ctx.createGain();
+    out.gain.value = on ? LOUD : 0;
+    out.connect(squeeze).connect(ctx.destination);
+
+    const sr = ctx.sampleRate;
+    const buf = ctx.createBuffer(2, Math.floor(sr * 2.6), sr);
+    for (let c = 0; c < 2; c++) {
+      const d = buf.getChannelData(c);
+      let y = 0;
+      for (let i = 0; i < d.length; i++) {
+        const t = i / d.length;
+        y += (Math.random() * 2 - 1 - y) * (0.7 - 0.55 * t);
+        d[i] = y * Math.pow(1 - t, 3.2);
+      }
+    }
+    room = ctx.createConvolver();
+    room.buffer = buf;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.55;
+    room.connect(wet).connect(out);
+    bed = ctx.createGain();
+    bed.gain.value = music ? 1 : 0;
+    bed.connect(out);
+    bed.connect(room);
+
+    hiss = ctx.createBuffer(1, sr, sr);
+    const h = hiss.getChannelData(0);
+    for (let i = 0; i < h.length; i++) h[i] = Math.random() * 2 - 1;
+    timer = setTimeout(pad, 500);
+  }
+
+  /** Browsers allow sound only after a tap or key press; call this from one. */
+  function wake() {
+    start();
+    if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {});
+  }
+  const ready = () => on && ctx && ctx.state !== 'closed';
+
+  function tone(f, at, vol, { attack = 0.003, decay = 0.5, pan = 0, type = 'sine', to = 0, dest = null } = {}) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f, at);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, at + decay * 0.6);
+    g.gain.setValueAtTime(0.0001, at);
+    g.gain.linearRampToValueAtTime(vol, at + attack);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + attack + decay);
+    let tail = o.connect(g);
+    if (pan && ctx.createStereoPanner) {
+      const p = ctx.createStereoPanner();
+      p.pan.value = Math.max(-0.8, Math.min(0.8, pan));
+      tail = g.connect(p);
+    }
+    if (dest) tail.connect(dest);
+    else { tail.connect(out); tail.connect(room); }
+    o.start(at);
+    o.stop(at + attack + decay + 0.05);
+  }
+  /** Struck glass: a clear tone with the uneven overtones of a bowl. */
+  function glass(f, at, vol, o = {}) {
+    const decay = o.decay || 1;
+    tone(f, at, vol, { ...o, decay });
+    tone(f * 2.76, at, vol * 0.26, { ...o, decay: decay * 0.45 });
+    tone(f * 5.4, at, vol * 0.1, { ...o, decay: decay * 0.16 });
+  }
+  function noise(at, len, vol, type, f0, f1 = f0, q = 0.8, pan = 0) {
+    const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = hiss;
+    f.type = type;
+    f.Q.value = q;
+    f.frequency.setValueAtTime(f0, at);
+    f.frequency.exponentialRampToValueAtTime(f1, at + len);
+    g.gain.setValueAtTime(vol, at);
+    g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    let tail = s.connect(f).connect(g);
+    if (pan && ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; tail = tail.connect(p); }
+    tail.connect(out);
+    tail.connect(room);
+    s.start(at, Math.random() * 0.5);
+    s.stop(at + len + 0.02);
+  }
+
+  function pad() {
+    const len = 6.4;
+    timer = setTimeout(pad, len * 1000);
+    if (!ready() || !music || ctx.state !== 'running') return;
+    const t = ctx.currentTime + 0.05;
+    const chord = (night ? NIGHT : DAY)[bar++ % 4];
+    chord.forEach((n, i) => {
+      const f = (D4 / 2) * Math.pow(2, n / 12);
+      tone(f, t, 0.032, { attack: 2.6, decay: len, pan: (i - 1) * 0.5, dest: bed });
+      tone(f * 1.004, t, 0.016, { attack: 2.6, decay: len, type: 'triangle', pan: (1 - i) * 0.5, dest: bed });
+    });
+    tone((D4 / 4) * Math.pow(2, chord[0] / 12), t, 0.05, { attack: 1.2, decay: len - 1, dest: bed });
+    // the hotter the streak, the more chimes
+    const chimes = 2 + Math.floor(Math.random() * 2) + Math.min(5, heat);
+    for (let i = 0; i < chimes; i++) {
+      const k = Math.floor(Math.random() * 9) + (night ? 0 : 2);
+      glass(note(k), t + ((i + Math.random() * 0.6) / chimes) * len, 0.014 + Math.random() * 0.01, { decay: 1.8, pan: Math.random() * 1.2 - 0.6, dest: bed });
+    }
+  }
+
+  window.SunpaneSound = {
+    wake,
+    get on() { return on; },
+    set on(v) { on = v; if (ctx) out.gain.setTargetAtTime(v ? LOUD : 0, ctx.currentTime, 0.03); },
+    get music() { return music; },
+    set music(v) { music = v; if (ctx) bed.gain.setTargetAtTime(v ? 1 : 0, ctx.currentTime, 0.25); },
+    sleep(hidden) { if (ctx) (hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); },
+    /** The hour (for the pad's chords) and the streak (for how busy it gets). */
+    mood(hour, streak) { night = hour % 7 >= 4; heat = streak; },
+
+    lift() {
+      if (!ready()) return;
+      const t = ctx.currentTime;
+      noise(t, 0.05, 0.05, 'bandpass', 2600, 4200, 1.5);
+      glass(note(7), t, 0.035, { decay: 0.16 });
+    },
+    /** The held piece found another spot. */
+    tick() { if (ready()) tone(note(10), ctx.currentTime, 0.012, { decay: 0.04 }); },
+    back() {
+      if (!ready()) return;
+      const t = ctx.currentTime;
+      tone(210, t, 0.1, { decay: 0.14, to: 130 });
+      noise(t, 0.06, 0.04, 'lowpass', 900, 400);
+    },
+    /** A piece of n panes set into the lead at column x. */
+    set(n, x) {
+      if (!ready()) return;
+      const t = ctx.currentTime, pan = (x - 3.5) * 0.12;
+      tone(190 - n * 7, t, 0.26, { decay: 0.13, to: 80 });
+      noise(t, 0.035, 0.12, 'bandpass', 1900, 900, 0.9, pan);
+      glass(note(5 - Math.min(5, n >> 1)), t + 0.012, 0.085, { decay: 0.45, pan });
+      glass(note(8 - Math.min(5, n >> 1)), t + 0.05, 0.04, { decay: 0.5, pan });
+    },
+    /** Lines bursting: more lines ring longer, a longer streak starts higher. */
+    burst(lines, streak, pure) {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.02;
+      const from = Math.min(8, streak - 1);
+      const n = 5 + Math.min(5, lines * 2);
+      for (let i = 0; i < n; i++) glass(note(from + i), t + i * 0.052, 0.12 - i * 0.004, { decay: 0.8 + i * 0.07, pan: (i / n - 0.5) * 0.9 });
+      tone(note(from) / 4, t, 0.2 + lines * 0.03, { decay: 0.6 + lines * 0.12 });
+      tone(120, t, 0.2 + lines * 0.05, { decay: 0.3, to: 42 });
+      // shards: a wash of air and a handful of tiny hard clinks
+      noise(t + 0.03, 0.4 + lines * 0.08, 0.07 + lines * 0.018, 'highpass', 2800, 7000, 0.5);
+      for (let i = 0; i < 7 + lines * 4; i++) tone(2600 + Math.random() * 4200, t + 0.05 + Math.random() * (0.35 + lines * 0.1), 0.012 + Math.random() * 0.014, { decay: 0.05 + Math.random() * 0.1, pan: Math.random() * 1.6 - 0.8 });
+      if (lines >= 3) [0, 2, 4].forEach((k) => tone(note(from + k), t + 0.1, 0.045, { attack: 0.25, decay: 1.6, type: 'triangle' }));
+      if (pure) [10, 12, 14, 15].forEach((k, i) => glass(note(k), t + 0.34 + i * 0.07, 0.06, { decay: 1.2 }));
+    },
+    cool() {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.1;
+      glass(note(2), t, 0.05, { decay: 0.6 });
+      glass(note(0), t + 0.12, 0.05, { decay: 0.9 });
+    },
+    /** A new sky. */
+    hour() {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.3;
+      [0, 2, 3, 5, 7, 8, 10].forEach((k, i) => glass(note(k), t + i * 0.085, 0.1, { decay: 1.6, pan: (i - 3) * 0.2 }));
+      [0.25, 0.5, 0.75, 1].forEach((r) => tone(D4 * r, t, 0.055, { attack: 0.5, decay: 2.6, type: r > 0.5 ? 'triangle' : 'sine' }));
+      noise(t, 1.4, 0.035, 'bandpass', 500, 5000, 0.6);
+    },
+    reglaze() {
+      if (!ready()) return;
+      const t = ctx.currentTime;
+      noise(t, 0.45, 0.08, 'bandpass', 700, 4800, 0.8);
+      [4, 6, 8, 11].forEach((k, i) => glass(note(k), t + i * 0.06, 0.07, { decay: 0.7 }));
+    },
+    best() {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.25;
+      [5, 7, 9, 10, 12, 15].forEach((k, i) => glass(note(k), t + i * 0.09, 0.11, { decay: 1.5 }));
+    },
+    warn() {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.15;
+      [0, 0.18].forEach((d) => glass(note(1), t + d, 0.08, { decay: 0.4 }));
+    },
+    over() {
+      if (!ready()) return;
+      const t = ctx.currentTime + 0.15;
+      [7, 5, 4, 2, 0].forEach((k, i) => glass(note(k) / 2, t + i * 0.2, 0.13, { decay: 1.8 }));
+      [0.25, 0.375, 0.5].forEach((r) => tone(D4 * r, t + 0.8, 0.07, { attack: 0.6, decay: 2.6 }));
+    },
+  };
+})();
+</script>
+<script>
+/* ===== art: the blocks, the sunlet, the skies and the logo, all painted by code ===== */
+(function () {
+  /** Each colour: [face top, face bottom, bevel top, bevel left, bevel right, bevel bottom]. */
+  const BLOCKS = [
+    null,
+    ['#ff5561', '#e8283b', '#ffa3a3', '#ff7276', '#bd1a35', '#8a0f2c'], // red
+    ['#ff9f3a', '#f97d12', '#ffd09a', '#ffb25e', '#d25a06', '#9c3d00'], // orange
+    ['#ffd93f', '#fdbd12', '#fff3b4', '#ffe474', '#dc9400', '#a66500'], // yellow
+    ['#62d653', '#36b336', '#bff5a6', '#84e570', '#1d9028', '#0f661d'], // green
+    ['#36dcdb', '#13b9c4', '#b0faf3', '#6aebe6', '#0b8e9d', '#066676'], // aqua
+    ['#5591ff', '#2c69ea', '#b3d2ff', '#7daaff', '#1b4ac4', '#102f8e'], // blue
+    ['#b66bf6', '#9143e0', '#e4c1ff', '#c78cfb', '#6a28b6', '#481789'], // violet
+  ];
+  const SKIES = [
+    { name: 'First light', sky: ['#2b35b8', '#4f45d2', '#a358d2', '#ff9a8b'], glow: '#ffd9a0', hills: ['#7d50c6', '#5439ab', '#342780'], well: '#14123f', rim: '#a9a4ff', stars: 24 },
+    { name: 'Morning', sky: ['#1a5ac8', '#2b82e0', '#62b8f0', '#c4ecf7'], glow: '#fff3c0', hills: ['#3f93d6', '#2670b8', '#17508f'], well: '#0c1b45', rim: '#9fd0ff', clouds: 5 },
+    { name: 'High noon', sky: ['#0a49ba', '#1270d8', '#1f9fe2', '#86e4e6'], glow: '#ffffff', hills: ['#1fa59b', '#127f80', '#0b5a63'], well: '#08193f', rim: '#8fdcff', clouds: 4 },
+    { name: 'Golden hour', sky: ['#9c2c4e', '#d64f3d', '#ff9636', '#ffdc7a'], glow: '#fff0b0', hills: ['#cf5a35', '#9c3a38', '#66263a'], well: '#2c0f24', rim: '#ffd09a', clouds: 3 },
+    { name: 'Dusk', sky: ['#2a1c78', '#6a2c9c', '#c23f93', '#ff7d78'], glow: '#ffc58a', hills: ['#7b2d8c', '#501f70', '#2f1450'], well: '#1a0f3d', rim: '#e6a4f0', stars: 40 },
+    { name: 'Moonrise', sky: ['#0b1450', '#182a80', '#2d49ad', '#5f7fd6'], glow: '#c9d8ff', hills: ['#2a409a', '#1b2c74', '#101c50'], well: '#080d2e', rim: '#9db4ff', stars: 110 },
+    { name: 'Northern lights', sky: ['#061538', '#0b3158', '#0f5a68', '#2a9c86'], glow: '#8affd2', hills: ['#10566a', '#0a3b50', '#062637'], well: '#04162a', rim: '#8ff0d4', stars: 130, aurora: true },
+  ];
+  const canvas = (w, h = w) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+  function seeded(a) {
+    return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  }
+  const line = (g, a, b, ...stops) => { const l = g.createLinearGradient(...a, ...b); stops.forEach(([at, c]) => l.addColorStop(at, c)); return l; };
+  const quad = (g, ...p) => { g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); };
+
+  /** A small embossed sign for each colour, so colour need not be the only clue. Unit square, centred on 0, 0. */
+  const MARKS = [
+    null,
+    (g) => { g.moveTo(0, -1); g.lineTo(1, 0); g.lineTo(0, 1); g.lineTo(-1, 0); g.closePath(); },
+    (g) => g.arc(0, 0, 0.85, 0, 7),
+    (g) => g.rect(-0.78, -0.78, 1.56, 1.56),
+    (g) => { g.moveTo(-0.9, 0.9); g.quadraticCurveTo(-0.9, -0.9, 0.9, -0.9); g.quadraticCurveTo(0.9, 0.9, -0.9, 0.9); g.closePath(); },
+    (g) => { g.moveTo(0, -1); g.bezierCurveTo(1.3, 0.4, 0.7, 1, 0, 1); g.bezierCurveTo(-0.7, 1, -1.3, 0.4, 0, -1); g.closePath(); },
+    (g) => { g.rect(-0.32, -0.95, 0.64, 1.9); g.rect(-0.95, -0.32, 1.9, 0.64); },
+    (g) => { for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.45 : 1.05; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); },
+  ];
+
+  /** One block, s device pixels wide: four mitred bevels around a raised face. `open` leaves a window in the face for a sunlet. */
+  function block(c, s, { marks = false, open = false } = {}) {
+    const cv = canvas(s), g = cv.getContext('2d'), [faceA, faceB, top, left, right, bottom] = BLOCKS[c];
+    s = cv.width;
+    const m = Math.max(0.5, s * 0.012), w = s - m * 2, b = w * 0.155, q = w - b;
+    g.translate(m, m);
+    g.save();
+    g.beginPath();
+    g.roundRect(0, 0, w, w, w * 0.075);
+    g.clip();
+    g.fillStyle = bottom;
+    g.fillRect(0, 0, w, w);
+    quad(g, [0, 0], [b, b], [b, q], [0, w]);
+    g.fillStyle = line(g, [0, 0], [b, 0], [0, left], [1, faceA]);
+    g.fill();
+    quad(g, [w, 0], [w, w], [q, q], [q, b]);
+    g.fillStyle = line(g, [q, 0], [w, 0], [0, faceB], [0.15, right], [1, right]);
+    g.fill();
+    quad(g, [0, w], [w, w], [q, q], [b, q]);
+    g.fillStyle = line(g, [0, q], [0, w], [0, right], [0.25, bottom], [1, bottom]);
+    g.fill();
+    quad(g, [0, 0], [w, 0], [q, b], [b, b]);
+    g.fillStyle = line(g, [0, 0], [0, b], [0, '#ffffff'], [0.22, top], [1, left]);
+    g.fill();
+
+    // the raised face
+    g.beginPath();
+    g.roundRect(b, b, q - b, q - b, w * 0.035);
+    g.fillStyle = line(g, [0, b], [0, q], [0, faceA], [1, faceB]);
+    g.fill();
+    if (open) {
+      const o = b * 1.02, e = w - o;
+      g.beginPath();
+      g.roundRect(o, o, e - o, e - o, w * 0.07);
+      g.fillStyle = line(g, [0, o], [0, e], [0, bottom], [1, right]);
+      g.fill();
+      g.save();
+      g.clip();
+      g.fillStyle = 'rgba(8,4,40,.42)';
+      g.fillRect(0, 0, w, w);
+      g.strokeStyle = 'rgba(0,0,20,.45)';
+      g.lineWidth = w * 0.07;
+      g.strokeRect(o - w * 0.02, o - w * 0.01, e - o + w * 0.04, w);
+      g.restore();
+    } else {
+      // a soft sheen across the upper left half, as from a window
+      g.save();
+      g.clip();
+      quad(g, [b, b], [q, b], [b + (q - b) * 0.2, q], [b, q]);
+      g.fillStyle = line(g, [b, b], [q, q], [0, 'rgba(255,255,255,.3)'], [0.6, 'rgba(255,255,255,.05)'], [1, 'rgba(255,255,255,0)']);
+      g.fill();
+      g.restore();
+      if (marks) {
+        for (const [dy, col] of [[0.022, 'rgba(255,255,255,.45)'], [0, bottom]]) {
+          g.save();
+          g.translate(w / 2, w * (0.5 + dy));
+          g.scale(w * 0.17, w * 0.17);
+          g.beginPath();
+          MARKS[c](g);
+          g.globalAlpha = 0.62;
+          g.fillStyle = col;
+          g.fill();
+          g.restore();
+        }
+      }
+    }
+    // hairlines where the face meets the bevels
+    g.lineWidth = Math.max(1, w * 0.016);
+    g.strokeStyle = 'rgba(255,255,255,.42)';
+    g.beginPath();
+    g.moveTo(b, q);
+    g.lineTo(b, b);
+    g.lineTo(q, b);
+    g.stroke();
+    g.strokeStyle = 'rgba(0,0,20,.16)';
+    g.beginPath();
+    g.moveTo(q, b);
+    g.lineTo(q, q);
+    g.lineTo(b, q);
+    g.stroke();
+    // a glint on the upper left corner
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.beginPath();
+    g.roundRect(w * 0.06, w * 0.045, w * 0.2, w * 0.042, w * 0.02);
+    g.fill();
+    g.beginPath();
+    g.arc(w * 0.315, w * 0.066, w * 0.021, 0, 7);
+    g.fill();
+    g.restore();
+    g.beginPath();
+    g.roundRect(0, 0, w, w, w * 0.075);
+    g.strokeStyle = 'rgba(8,4,36,.55)';
+    g.lineWidth = Math.max(1, w * 0.018);
+    g.stroke();
+    return cv;
+  }
+
+  function blank(s) {
+    const cv = canvas(s), g = cv.getContext('2d');
+    g.beginPath();
+    g.roundRect(cv.width * 0.012, cv.width * 0.012, cv.width * 0.976, cv.width * 0.976, cv.width * 0.075);
+    g.fillStyle = '#fffdf0';
+    g.fill();
+    return cv;
+  }
+
+  /** The sunlet: r is the radius of its face, look the way its eyes point, shut 0 to 1. */
+  function sunlet(g, x, y, r, { look = [0, 0], shut = 0, turn = 0, joy = 0 } = {}) {
+    g.save();
+    g.translate(x, y);
+    g.save();
+    g.rotate(turn);
+    g.fillStyle = '#ffa51f';
+    for (let i = 0; i < 10; i++) {
+      g.rotate(Math.PI / 5);
+      g.beginPath();
+      g.roundRect(-r * 0.17, -r * (1.36 + joy * 0.14), r * 0.34, r * 0.6, r * 0.15);
+      g.fill();
+    }
+    g.restore();
+    const body = g.createRadialGradient(-r * 0.3, -r * 0.4, 0, 0, 0, r * 1.05);
+    body.addColorStop(0, '#fffbd0');
+    body.addColorStop(0.45, '#ffdf4d');
+    body.addColorStop(1, '#ffb01c');
+    g.beginPath();
+    g.arc(0, 0, r, 0, 7);
+    g.fillStyle = body;
+    g.fill();
+    g.strokeStyle = '#e8850c';
+    g.lineWidth = r * 0.08;
+    g.stroke();
+    g.fillStyle = 'rgba(255,104,84,.55)';
+    for (const k of [-1, 1]) { g.beginPath(); g.ellipse(k * r * 0.62, r * 0.24, r * 0.19, r * 0.13, 0, 0, 7); g.fill(); }
+    const ex = look[0] * r * 0.12, ey = look[1] * r * 0.1;
+    for (const k of [-1, 1]) {
+      g.fillStyle = '#42200a';
+      g.beginPath();
+      g.ellipse(k * r * 0.34 + ex, -r * 0.06 + ey, r * 0.135, r * 0.19 * Math.max(0.1, 1 - shut), 0, 0, 7);
+      g.fill();
+      if (shut < 0.5) { g.fillStyle = '#fff'; g.beginPath(); g.arc(k * r * 0.34 + ex - r * 0.04, -r * 0.13 + ey, r * 0.055, 0, 7); g.fill(); }
+    }
+    g.strokeStyle = '#42200a';
+    g.fillStyle = '#b8321e';
+    g.lineWidth = r * 0.09;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.arc(ex, r * 0.2 + ey, r * 0.2, 0.15 * Math.PI, 0.85 * Math.PI);
+    if (joy > 0.3) { g.closePath(); g.fill(); }
+    g.stroke();
+    g.restore();
+  }
+
+  /** A sky over stepped hills, w by h pixels; u is the size of one step. */
+  function sky(k, w, h, u) {
+    const d = SKIES[k], cv = canvas(w, h), g = cv.getContext('2d'), rnd = seeded(k * 31 + 7), sx = w / 2, sy = h * 0.82, far = Math.hypot(w, h);
+    g.fillStyle = line(g, [0, 0], [0, h * 0.95], [0, d.sky[0]], [0.38, d.sky[1]], [0.72, d.sky[2]], [1, d.sky[3]]);
+    g.fillRect(0, 0, w, h);
+    for (let i = 0; i < (d.stars || 0); i++) {
+      const y = Math.pow(rnd(), 1.4) * 0.7, z = u * (0.03 + rnd() * 0.05);
+      g.globalAlpha = (0.3 + rnd() * 0.6) * (1 - y);
+      g.fillStyle = '#fff';
+      g.fillRect(rnd() * w, y * h, z, z);
+    }
+    g.globalAlpha = 1;
+    if (d.aurora) {
+      g.save();
+      g.globalCompositeOperation = 'screen';
+      for (const [col, y0, off] of [['#35f0a6', 0.5, 0.4], ['#2fc6e8', 0.38, 2.2], ['#a56cf5', 0.3, 4]])
+        for (let i = 0; i < 160; i++) {
+          const x = i / 160, y = y0 + Math.sin(x * 7 + off) * 0.06, tall = 0.24 + 0.12 * Math.sin(x * 9 + off * 2) + rnd() * 0.04;
+          g.fillStyle = line(g, [0, (y - tall) * h], [0, (y + 0.04) * h], [0, col + '00'], [0.8, col + '42'], [1, col + '00']);
+          const from = Math.floor(x * w); // whole pixels, so the strips neither overlap nor leave gaps
+          g.fillRect(from, (y - tall) * h, Math.floor(((i + 1) / 160) * w) - from, (tall + 0.04) * h);
+        }
+      g.restore();
+    }
+    // rays from the sun below the board
+    const ray = g.createRadialGradient(sx, sy, 0, sx, sy, far * 0.75);
+    ray.addColorStop(0, d.glow + '50');
+    ray.addColorStop(1, d.glow + '00');
+    g.fillStyle = ray;
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + 0.1;
+      quad(g, [sx, sy], [sx + Math.cos(a) * far, sy + Math.sin(a) * far], [sx + Math.cos(a + 0.17) * far, sy + Math.sin(a + 0.17) * far]);
+      g.fill();
+    }
+    const glow = g.createRadialGradient(sx, sy, 0, sx, sy, Math.max(w, h) * 0.55);
+    glow.addColorStop(0, d.glow + 'd0');
+    glow.addColorStop(0.4, d.glow + '4a');
+    glow.addColorStop(1, d.glow + '00');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+    // clouds and hills are stacked from the same square as the blocks
+    const c = u * 0.5;
+    for (let i = 0; i < (d.clouds || 0); i++) {
+      const x = Math.round((((i + rnd() * 0.8) / d.clouds) * w) / c) * c, y = Math.round(((0.12 + rnd() * 0.45) * h) / c) * c, n = 4 + Math.floor(rnd() * 4);
+      g.fillStyle = 'rgba(255,255,255,.3)';
+      g.beginPath();
+      g.rect(x, y, n * c, c);
+      g.rect(x + c, y - c, (n - 2) * c, c);
+      if (n > 5) g.rect(x + 2 * c, y - 2 * c, (n - 4) * c, c);
+      g.fill();
+    }
+    d.hills.forEach((col, i) => {
+      const a = rnd() * 6, b = rnd() * 6, from = h - u * (3.6 - i * 1.15);
+      for (let x = -1; x * u < w + u; x++) {
+        const y = from - Math.round(Math.sin(x * 0.5 + a) * 1.2 + Math.sin(x * 1.13 + b) * 0.8) * u * 0.5;
+        g.fillStyle = col;
+        g.fillRect(Math.floor(x * u), y, Math.ceil(u) + 1, h - y + 1);
+        g.fillStyle = 'rgba(255,255,255,.16)';
+        g.fillRect(Math.floor(x * u), y, Math.ceil(u), Math.max(1, u * 0.07));
+      }
+    });
+    return cv;
+  }
+
+  /** Seven letters, seven block colours, and a sunlet coming up behind them. */
+  function logo(cv, h, dpr) {
+    const g = cv.getContext('2d'), f = h * 0.66, text = 'Sunpane', font = `700 ${f}px Fredoka, "Segoe UI", sans-serif`;
+    g.font = font;
+    const gap = f * 0.035, widths = [...text].map((c) => g.measureText(c).width + gap), total = widths.reduce((a, b) => a + b, 0), w = Math.ceil(total + f * 0.5);
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+    cv.style.width = w + 'px';
+    cv.style.height = h + 'px';
+    g.scale(dpr, dpr);
+    g.font = font;
+    g.lineJoin = 'round';
+    const base = h * 0.74;
+    sunlet(g, w / 2, h * 0.3, h * 0.2, { look: [0, 0.8], turn: 0.3 });
+    const each = (draw) => {
+      let x = (w - total) / 2 + gap / 2;
+      [...text].forEach((c, i) => {
+        g.save();
+        g.translate(x + (widths[i] - gap) / 2, base + Math.sin(i * 1.9) * h * 0.012);
+        g.rotate([-0.07, 0.03, -0.03, 0.03, -0.03, 0.03, 0.07][i]);
+        g.textAlign = 'center';
+        draw(c, i);
+        g.restore();
+        x += widths[i];
+      });
+    };
+    each((c) => { g.strokeStyle = '#150d48'; g.lineWidth = f * 0.25; g.strokeText(c, 0, 0); g.strokeText(c, 0, f * 0.07); });
+    each((c, i) => { g.strokeStyle = g.fillStyle = BLOCKS[i + 1][5]; g.lineWidth = f * 0.05; for (let k = 4; k > 0; k--) { g.strokeText(c, 0, f * 0.016 * k); g.fillText(c, 0, f * 0.016 * k); } });
+    each((c, i) => {
+      const [a, b, top] = BLOCKS[i + 1];
+      g.strokeStyle = top;
+      g.lineWidth = f * 0.05;
+      g.strokeText(c, 0, 0);
+      g.fillStyle = line(g, [0, -f * 0.7], [0, f * 0.1], [0, top], [0.3, a], [1, b]);
+      g.fillText(c, 0, 0);
+    });
+  }
+
+  window.BlockArt = { BLOCKS, SKIES, canvas, block, blank, sunlet, sky, logo };
+})();
+</script>
+<script>
+/* ===== the preview itself ===== */
+(function () {
+  const E = window.SunpaneEngine, S = window.SunpaneSound, Art = window.BlockArt, { N, SHAPES } = E;
+  const $ = (id) => document.getElementById(id);
+  const calmQuery = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => calmQuery.matches;
+  const fmt = (n) => n.toLocaleString('en-US');
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const view = $('view'), g = view.getContext('2d'), boardEl = $('board'), slotEls = [...document.querySelectorAll('.slot')];
+
+  // ---------- the run; the preview opens in the middle of one ----------
+  let run, suns, best = 9120, ended = false;
+  function showcase() {
+    const rows = ['........', '3......1', '3......1', '37....62', '3744..62', '1744.362', '115..433', '5511.644'];
+    run = E.fresh();
+    run.board = [...rows.join('')].map((c) => (c === '.' ? 0 : +c));
+    run.hand = [{ s: 28, c: 4, sun: -1 }, { s: 26, c: 2, sun: 1 }, { s: 17, c: 7, sun: -1 }];
+    Object.assign(run, { score: 4260, streak: 2, topStreak: 2, lines: 14, toward: 4, placed: 31 });
+    suns = new Set([5 * N + 1, 6 * N + 6]);
+  }
+  /** Now and then one block of a hand has a sunlet in it. They are only for show: freeing one changes no score. */
+  function hideSun() {
+    run.hand.forEach((p) => { if (p) p.sun = -1; });
+    if (suns.size < 4 && Math.random() < 0.7) { const p = run.hand[Math.floor(Math.random() * 3)]; p.sun = Math.floor(Math.random() * SHAPES[p.s].cells.length); }
+  }
+
+  // ---------- sizes ----------
+  let W = 0, H = 0, dpr = 1, cell = 40, F = 6, bx = 0, by = 0, size = 320, marks = false;
+  let tiles = [], panes = [], flash = null, well = null;
+  const slots = slotEls.map(() => ({ x: 0, y: 0, hx: 0, hy: 0, w: 0, h: 0, k: 0, v: 0, wait: 0, alpha: 1, fits: true }));
+  /** The size of one block of piece p as it waits in slot s. */
+  const rest = (p, s) => Math.min(cell * 0.66, (s.w * 0.8) / SHAPES[p.s].w, (s.h * 0.76) / SHAPES[p.s].h);
+
+  function fit() {
+    W = innerWidth;
+    H = innerHeight;
+    const wide = W > H && W >= 600, low = H < 520, pad = W < 500 || low ? 10 : 22, gap = low || W < 500 ? 10 : 16;
+    const head = wide ? (low ? 48 : clamp(H * 0.13, 72, 112)) : clamp(H * 0.08, 50, 76);
+    const s = wide ? Math.min(H - head - gap - pad * 2, (W - pad * 2 - gap * 2) / 1.54, 820) : Math.min(W - pad * 2, (H - head - 46 - 36 - 50 - gap * 5 - pad * 2) / 1.3, 620);
+    F = Math.max(4, Math.round(s * 0.011));
+    cell = Math.floor((s - F * 2) / N);
+    size = cell * N + F * 2;
+    const root = document.documentElement.style;
+    root.setProperty('--s', size + 'px');
+    root.setProperty('--f', F + 'px');
+    root.setProperty('--gap', gap + 'px');
+    root.setProperty('--side', Math.round(wide ? Math.max(124, size * 0.27) : size * 0.3) + 'px');
+    document.body.classList.toggle('wide', wide);
+    document.body.classList.toggle('low', wide && low);
+    dpr = Math.min(2, devicePixelRatio || 1);
+    Art.logo($('logo'), head, Math.max(2, dpr));
+    const b = boardEl.getBoundingClientRect();
+    bx = b.left;
+    by = b.top;
+    slotEls.forEach((el, i) => { const r = el.getBoundingClientRect(), t = slots[i]; t.w = r.width; t.h = r.height; t.x = t.hx = r.left + r.width / 2; t.y = t.hy = r.top + r.height / 2; });
+    view.width = Math.round(W * dpr);
+    view.height = Math.round(H * dpr);
+    drag = null;
+    paintBlocks();
+    paintSky(true);
+  }
+  function paintBlocks() {
+    const px = cell * dpr;
+    tiles = Art.BLOCKS.map((c, i) => (c ? Art.block(i, px, { marks }) : null));
+    panes = Art.BLOCKS.map((c, i) => (c ? Art.block(i, px, { open: true }) : null));
+    flash = Art.blank(px);
+    // the empty board: shallow square wells
+    const w = cell * N;
+    well = Art.canvas(w * dpr);
+    const c = well.getContext('2d');
+    c.scale(dpr, dpr);
+    for (let i = 0; i < N * N; i++) {
+      const x = (i % N) * cell, y = Math.floor(i / N) * cell;
+      c.fillStyle = (i + Math.floor(i / N)) % 2 ? 'rgba(160,175,255,.045)' : 'rgba(160,175,255,.085)';
+      c.fillRect(x + 1, y + 1, cell - 2, cell - 2);
+      c.fillStyle = 'rgba(0,0,14,.32)';
+      c.fillRect(x + 1, y + 1, cell - 2, Math.max(1, cell * 0.035));
+      c.fillStyle = 'rgba(190,200,255,.12)';
+      c.fillRect(x + 1, y + cell - 2, cell - 2, 1);
+    }
+  }
+  const skyEls = [...document.querySelectorAll('.sky')];
+  function paintSky(now) {
+    const d = Art.SKIES[run.hour % E.SKIES], on = skyEls.find((e) => e.classList.contains('on')), next = now ? on : skyEls.find((e) => e !== on), k = Math.min(1.5, dpr);
+    const pic = Art.sky(run.hour % E.SKIES, W * k, H * k, clamp(Math.min(W, H) * 0.075, 34, 60) * k);
+    next.width = pic.width;
+    next.height = pic.height;
+    next.getContext('2d').drawImage(pic, 0, 0);
+    if (!now) { on.classList.remove('on'); next.classList.add('on'); }
+    document.documentElement.style.setProperty('--well', d.well);
+    document.documentElement.style.setProperty('--rim', d.rim);
+  }
+  const cx = (i) => bx + F + ((i % N) + 0.5) * cell, cy = (i) => by + F + (Math.floor(i / N) + 0.5) * cell;
+
+  // ---------- things that move ----------
+  let now = 0, last = 0, drag = null, shake = 0, hold = 0, drain = 0;
+  let born = [], dying = [], bits = [], beams = [], rings = [], flying = [];
+  let gaze = [0, 0];
+  const beat = { at: 2, shut: 0 }; // blinking
+
+  function stamp(img, x, y, u, alpha = 1) { g.globalAlpha = alpha; g.drawImage(img, x - u / 2, y - u / 2, u, u); g.globalAlpha = 1; }
+  function paneSun(x, y, u, i = 0) {
+    const eye = Math.hypot(gaze[0] - x, gaze[1] - y) || 1;
+    Art.sunlet(g, x, y + u * 0.01, u * 0.225, { look: drag ? [(gaze[0] - x) / eye, (gaze[1] - y) / eye] : [Math.sin(now * 0.6 + i), 0.1], shut: beat.shut, turn: calm() ? 0 : now * 0.35 });
+  }
+  function drawPiece(p, x, y, u, alpha = 1, glow = 0) {
+    const sh = SHAPES[p.s];
+    if (glow) {
+      // a bright edge around the whole piece
+      g.save();
+      g.globalAlpha = glow;
+      g.shadowColor = Art.BLOCKS[p.c][2];
+      g.shadowBlur = u * 0.5 * dpr;
+      g.fillStyle = '#f6fff0';
+      g.beginPath();
+      const e = Math.max(2, u * 0.05);
+      for (const [a, b] of sh.cells) g.roundRect(x + (a - sh.w / 2) * u - e, y + (b - sh.h / 2) * u - e, u + e * 2, u + e * 2, u * 0.12);
+      g.fill();
+      g.restore();
+    }
+    sh.cells.forEach(([a, b], i) => {
+      const px = x + (a + 0.5 - sh.w / 2) * u, py = y + (b + 0.5 - sh.h / 2) * u;
+      stamp(p.sun === i ? panes[p.c] : tiles[p.c], px, py, u, alpha);
+      if (p.sun === i) { g.globalAlpha = alpha; paneSun(px, py, u); g.globalAlpha = 1; }
+    });
+  }
+
+  function drawBoard() {
+    g.drawImage(well, bx + F, by + F, cell * N, cell * N);
+    const doomed = drag && drag.spot && drag.lines.length ? new Set(drag.lines.flatMap((l) => E.LINES[l])) : null;
+    for (let i = 0; i < N * N; i++) {
+      const c = run.board[i];
+      if (!c) continue;
+      let x = cx(i), y = cy(i), u = cell, white = 0;
+      const b = born[i];
+      if (b) {
+        const t = now - b.at, s = t - 0.07, glide = Math.pow(1 - clamp(t / 0.09, 0, 1), 2);
+        x += b.dx * glide;
+        y += b.dy * glide;
+        if (s > 0) { if (!calm()) u = cell * (1 + 0.12 * Math.exp(-s * 13) * Math.cos(s * 30)); white = 0.55 * Math.pow(1 - clamp(s / 0.3, 0, 1), 2); }
+        if (t > 0.42) born[i] = null;
+      }
+      const going = doomed && doomed.has(i), k = going ? drag.piece.c : c;
+      if (going) white = 0.1 + 0.1 * Math.sin(now * 9);
+      stamp(suns.has(i) ? panes[k] : tiles[k], x, y, u);
+      if (white > 0.01) stamp(flash, x, y, u, white);
+      if (suns.has(i)) paneSun(x, y, u, i);
+      // a run that ended loses its colour from the top down
+      const grey = drain ? clamp((now - drain) * 2.2 - Math.floor(i / N) * 0.22, 0, 1) : 0;
+      if (grey) { g.fillStyle = `rgba(34,30,72,${grey * 0.74})`; g.fillRect(x - u / 2, y - u / 2, u, u); }
+    }
+    if (drag && drag.spot) {
+      // where the held piece would land: empty blocks outlined in its colour
+      const { x, y } = drag.spot, col = Art.BLOCKS[drag.piece.c], full = drag.lines.length > 0;
+      for (const [a, b] of SHAPES[drag.piece.s].cells) {
+        const px = bx + F + (x + a) * cell, py = by + F + (y + b) * cell, e = Math.max(2, cell * 0.05);
+        if (full) stamp(tiles[drag.piece.c], px + cell / 2, py + cell / 2, cell, 0.8);
+        else { g.fillStyle = col[0] + '4d'; g.fillRect(px + 1, py + 1, cell - 2, cell - 2); }
+        g.strokeStyle = full ? '#fffbe0' : col[2];
+        g.lineWidth = e;
+        g.beginPath();
+        g.roundRect(px + e / 2 + 1, py + e / 2 + 1, cell - e - 2, cell - e - 2, cell * 0.07);
+        g.stroke();
+      }
+    }
+    for (const d of dying) {
+      const t = clamp(1 - (d.at - now) / 0.16, 0, 1), u = cell * (1 + 0.14 * t);
+      stamp(tiles[d.c], cx(d.i), cy(d.i), u);
+      stamp(flash, cx(d.i), cy(d.i), u, 0.2 + 0.75 * t);
+    }
+  }
+
+  function drawEffects(dt) {
+    g.globalCompositeOperation = 'lighter';
+    beams = beams.filter((b) => (b.t += dt / b.life) < 1);
+    for (const b of beams) {
+      if (b.t < 0) continue;
+      const long = size * 1.35 * (1 - Math.pow(1 - clamp(b.t * 2.6, 0, 1), 3)), tall = cell * (0.9 - 0.7 * b.t);
+      g.save();
+      g.translate(b.x, b.y);
+      if (b.column) g.rotate(Math.PI / 2);
+      const l = g.createLinearGradient(0, -tall, 0, tall);
+      [[0, b.c + '00'], [0.35, b.c + '88'], [0.5, '#fffdf2'], [0.65, b.c + '88'], [1, b.c + '00']].forEach(([a, c]) => l.addColorStop(a, c));
+      g.globalAlpha = Math.pow(1 - b.t, 1.6) * 0.85;
+      g.fillStyle = l;
+      g.beginPath();
+      g.ellipse(0, 0, long / 2, tall, 0, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    rings = rings.filter((r) => (r.t += dt / r.life) < 1);
+    for (const r of rings) {
+      // square waves, to suit the blocks
+      const e = r.r * (1 - Math.pow(1 - r.t, 3));
+      g.globalAlpha = 0.7 * (1 - r.t);
+      g.strokeStyle = r.c;
+      g.lineWidth = Math.max(0.5, cell * 0.16 * (1 - r.t));
+      g.beginPath();
+      g.roundRect(r.x - e, r.y - e, e * 2, e * 2, e * 0.18);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
+    // little blocks tumbling out of the burst
+    bits = bits.filter((b) => (b.t += dt / b.life) < 1);
+    for (const b of bits) {
+      b.vy += cell * 26 * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.turn += b.spin * dt;
+      g.save();
+      g.translate(b.x, b.y);
+      g.rotate(b.turn);
+      g.globalAlpha = Math.min(1, (1 - b.t) * 3);
+      g.drawImage(tiles[b.c], -b.u / 2, -b.u / 2, b.u, b.u);
+      g.restore();
+    }
+    // freed sunlets fly to the light meter
+    flying = flying.filter((f) => {
+      f.t += dt / 0.95;
+      if (f.t >= 1) { replay($('sun'), 'pop'); return false; }
+      const k = f.t * f.t * (3 - 2 * f.t), q = $('sun').getBoundingClientRect(), tx = q.left + q.width / 2, ty = q.top + q.height / 2;
+      const x = f.x + (tx - f.x) * k, y = f.y + (ty - f.y) * k - Math.sin(Math.PI * k) * cell * 2.2;
+      Art.sunlet(g, x, y, cell * (0.23 + 0.2 * Math.sin(Math.PI * k)), { joy: 1, turn: k * 7 });
+      return true;
+    });
+  }
+
+  function tick(ms) {
+    requestAnimationFrame(tick);
+    const real = clamp((ms - last) / 1000, 0, 0.05);
+    last = ms;
+    // a big burst holds the picture for a moment before it goes off
+    const dt = hold > 0 ? real * 0.12 : real;
+    hold = Math.max(0, hold - real);
+    now += dt;
+    if (now > beat.at + 0.18) beat.at = now + rnd(1.6, 4.5);
+    beat.shut = calm() || now < beat.at ? 0 : clamp(1 - Math.abs((now - beat.at) / 0.09 - 1), 0, 1);
+    const soft = 1 - Math.exp(-dt * 18);
+    slots.forEach((s, i) => {
+      if (now < s.wait) return;
+      s.v = (s.v + ((run.hand[i] ? 1 : 0) - s.k) * 420 * dt) * Math.exp(-20 * dt);
+      s.k = Math.max(0, s.k + s.v * dt);
+      s.x += (s.hx - s.x) * soft;
+      s.y += (s.hy - s.y) * soft;
+      s.alpha += ((s.fits ? 1 : 0.35) - s.alpha) * soft;
+    });
+    if (drag) {
+      const quick = calm() ? 1 : 1 - Math.exp(-dt * 34);
+      drag.x += (drag.px + drag.liftX - drag.x) * quick;
+      drag.y += (drag.py + drag.liftY - drag.y) * quick;
+      drag.k += (1 - drag.k) * (1 - Math.exp(-dt * 22));
+      gaze = [drag.x, drag.y];
+    }
+    dying = dying.filter((d) => {
+      if (now < d.at) return true;
+      if (d.sun) flying.push({ x: cx(d.i), y: cy(d.i), t: 0 });
+      if (!calm()) for (let k = 0; k < 4; k++) {
+        const a = ((k + 0.5) * Math.PI) / 2 + rnd(-0.4, 0.4), v = cell * rnd(2, 6.5);
+        bits.push({ x: cx(d.i) + Math.cos(a) * cell * 0.25, y: cy(d.i) + Math.sin(a) * cell * 0.25, vx: Math.cos(a) * v, vy: Math.sin(a) * v - cell * rnd(2, 6), u: cell * rnd(0.18, 0.42), turn: 0, spin: rnd(-9, 9), c: d.c, t: 0, life: rnd(0.7, 1.2) });
+      }
+      return false;
+    });
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    if (shake > 0.2 && !calm()) { g.translate(Math.sin(now * 71) * shake, Math.cos(now * 59) * shake); shake *= Math.exp(-dt * 8); } else shake = 0;
+    drawBoard();
+    run.hand.forEach((p, i) => {
+      const s = slots[i];
+      if (p && s.k > 0.01 && !(drag && drag.slot === i)) drawPiece(p, s.x, s.y + (calm() ? 0 : Math.sin(now * 1.7 + i * 1.3) * 1.5), rest(p, s) * s.k, s.alpha);
+    });
+    drawEffects(dt);
+    if (drag) {
+      const sh = SHAPES[drag.piece.s], u = drag.from + (cell - drag.from) * drag.k;
+      g.fillStyle = 'rgba(4,2,30,.3)';
+      for (const [a, b] of sh.cells) g.fillRect(drag.x + (a - sh.w / 2 + 0.06) * u, drag.y + (b - sh.h / 2 + 0.24) * u, u, u);
+      drawPiece(drag.piece, drag.x, drag.y, u, 1, 0.95);
+    }
+  }
+
+  // ---------- words and numbers ----------
+  const replay = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  function words(cls, text, sub, x, y, z) {
+    if (cls === 'word') document.querySelectorAll('.word').forEach((w) => w.remove());
+    const el = document.createElement('div'), half = Math.min(size / 2, text.length * z * 0.3);
+    el.className = cls;
+    el.textContent = text;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; el.append(s); }
+    el.style.cssText = `--x:${clamp(x, bx + half, bx + size - half)}px;--y:${clamp(y, by + cell, by + size - cell)}px;--z:${z}px`;
+    $('words').append(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+  let shown = 0, counting = 0;
+  function drawScore(jump) {
+    cancelAnimationFrame(counting);
+    const from = shown, to = run.score, t0 = performance.now();
+    const put = (n) => { shown = n; $('score').textContent = fmt(n); $('best').textContent = fmt(Math.max(best, n)); };
+    if (jump || calm()) return put(to);
+    const step = (t) => { const k = clamp((t - t0) / 600, 0, 1); put(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) counting = requestAnimationFrame(step); };
+    counting = requestAnimationFrame(step);
+  }
+  function drawStatus() {
+    const need = E.need(run.hour), at = run.hour % E.SKIES;
+    $('skyNow').textContent = Art.SKIES[at].name;
+    $('skyTo').textContent = Art.SKIES[(at + 1) % E.SKIES].name;
+    $('skyCount').textContent = document.body.classList.contains('wide') ? `${run.toward} of ${need} lines` : `${run.toward}/${need}`;
+    $('light').style.setProperty('--p', run.toward / need);
+    $('mult').textContent = '×' + clamp(run.streak, 1, E.TOP_STREAK);
+    $('streak').classList.toggle('lit', run.streak > 0);
+    document.querySelectorAll('.streak u').forEach((d, i) => d.classList.toggle('on', run.streak > 0 && i < E.GLOW - run.idle));
+    boardEl.classList.toggle('hot', run.streak > 2 && !ended);
+    $('charges').textContent = run.charges;
+    $('bGlaze').disabled = !run.charges || ended;
+    $('bGlaze').setAttribute('aria-label', `Reglaze: three new pieces, ${run.charges} left`);
+    run.hand.forEach((p, i) => { slots[i].fits = !p || E.fitsAnywhere(run.board, p.s); slotEls[i].classList.toggle('empty', !p); });
+    const stuck = !ended && run.charges > 0 && E.stuck(run);
+    if (stuck && $('stuck').hidden) S.warn();
+    $('stuck').hidden = !stuck;
+    $('stuck').style.top = by + size - 70 + 'px';
+    $('stuck').style.bottom = 'auto';
+    $('bGlaze').classList.toggle('call', stuck);
+    S.mood(run.hour, run.streak);
+  }
+  function deliver(wait = 0) { slots.forEach((s, i) => Object.assign(s, { k: 0, v: 0, x: s.hx, y: s.hy + cell * 0.5, alpha: 1, wait: now + wait + i * 0.07 })); }
+
+  // ---------- playing ----------
+  const CHEERS = { 2: 'Bright!', 3: 'Brilliant!', 4: 'Radiant!', 5: 'Dazzling!' };
+  function set(d) {
+    const { slot, piece } = d, { x, y } = d.spot, sh = SHAPES[piece.s];
+    if (piece.sun >= 0) { const [a, b] = sh.cells[piece.sun]; suns.add((y + b) * N + x + a); }
+    const e = E.place(run, slot, x, y), mx = bx + F + (x + sh.w / 2) * cell, my = by + F + (y + sh.h / 2) * cell, n = e.lines.length;
+    for (const i of e.cells) if (run.board[i]) born[i] = { at: now, dx: d.x - mx, dy: d.y - my };
+    S.set(e.cells.length, x + sh.w / 2);
+    if (n) {
+      for (const p of e.cleared) dying.push({ i: p.i, c: p.c, sun: suns.delete(p.i), at: now + 0.1 + (Math.hypot(cx(p.i) - mx, cy(p.i) - my) / cell) * 0.032 });
+      if (!calm()) {
+        for (const l of e.lines) { const column = l >= N, first = E.LINES[l][0]; beams.push({ x: column ? cx(first) : bx + size / 2, y: column ? by + size / 2 : cy(first), column, c: Art.BLOCKS[piece.c][0], t: -0.1, life: 0.6 }); }
+        rings.push({ x: mx, y: my, r: size * (0.25 + n * 0.08), c: '#ffe9ae', t: 0, life: 0.6 });
+        shake = Math.min(14, 2 + n * 2.4);
+        if (n > 2) hold = 0.07;
+      }
+      S.burst(n, run.streak, e.pure > 0);
+      words('pts', '+' + fmt(e.gained), '', mx, my + cell * 0.2, Math.min(cell * 0.9, 42));
+      const streak = run.streak > 1 ? `Streak ×${Math.min(run.streak, E.TOP_STREAK)}` : '', big = Math.min(72, size * 0.115) + n * 2;
+      if (e.sky) words('word', 'Open sky!', '+300', bx + size / 2, by + size * 0.4, big);
+      else if (n > 1) words('word', CHEERS[Math.min(5, n)], streak, bx + size / 2, my - cell * 2.2, big);
+      else if (streak) words('word', streak, '', bx + size / 2, my - cell * 1.7, big * 0.75);
+      replay($('streak'), 'pop');
+    } else if (e.lost > 1) S.cool();
+    if (e.hours) { S.hour(); paintSky(); setTimeout(() => words('word', Art.SKIES[run.hour % E.SKIES].name, '+1 Reglaze', bx + size / 2, by + size * 0.45, Math.min(64, size * 0.105)), 700); }
+    slots[slot].k = 0;
+    if (e.dealt) { hideSun(); deliver(0.12); }
+    ended = E.over(run);
+    drawScore();
+    drawStatus();
+    $('say').textContent = `${n ? `${n} ${n > 1 ? 'lines' : 'line'} cleared. ` : ''}Score ${run.score}.`;
+    if (ended) finish();
+  }
+  function finish() { S.over(); drain = now + 0.5; setTimeout(openOver, calm() ? 600 : 2300); }
+  function openOver() {
+    if (!ended) return;
+    const c = $('pane').getContext('2d'), u = 300 / N;
+    c.fillStyle = Art.SKIES[run.hour % E.SKIES].well;
+    c.fillRect(0, 0, 300, 300);
+    run.board.forEach((k, i) => k && c.drawImage(tiles[k], (i % N) * u, Math.floor(i / N) * u, u, u));
+    $('overTitle').textContent = run.score > best ? 'New best score' : 'No room left';
+    $('overScore').textContent = fmt(run.score);
+    $('overNote').textContent = run.score > best ? `You beat your old best by ${fmt(run.score - best)}.` : `Your best is ${fmt(best)}.`;
+    $('over').showModal();
+  }
+  function newGame() {
+    const moved = run.hour % E.SKIES;
+    best = Math.max(best, run.score);
+    run = E.fresh();
+    suns = new Set();
+    hideSun();
+    ended = false;
+    drain = 0;
+    born = [];
+    dying = [];
+    if (moved) paintSky();
+    deliver(0.1);
+    drawScore(true);
+    drawStatus();
+    S.wake();
+    S.reglaze();
+  }
+
+  // ---------- dragging ----------
+  function aim() {
+    const p = drag.piece, sh = SHAPES[p.s], fx = (drag.px + drag.liftX - bx - F) / cell - sh.w / 2, fy = (drag.py + drag.liftY - by - F) / cell - sh.h / 2;
+    let spot = null, near = 0.95;
+    for (let y = Math.floor(fy); y <= Math.floor(fy) + 1; y++)
+      for (let x = Math.floor(fx); x <= Math.floor(fx) + 1; x++) { const d = Math.hypot(fx - x, fy - y); if (d < near && E.fits(run.board, p.s, x, y)) { near = d; spot = { x, y }; } }
+    const old = drag.spot;
+    if (spot === old || (spot && old && spot.x === old.x && spot.y === old.y)) return;
+    drag.spot = spot;
+    drag.lines = spot ? E.wouldFill(run.board, p.s, spot.x, spot.y) : [];
+    if (spot) S.tick();
+  }
+  function letGo(quiet) {
+    if (!drag) return;
+    Object.assign(slots[drag.slot], { x: drag.x, y: drag.y, k: 1 + drag.k * 0.6, v: 0 });
+    drag = null;
+    document.body.classList.remove('held');
+    if (!quiet) S.back();
+  }
+  slotEls.forEach((el, slot) => el.addEventListener('pointerdown', (e) => {
+    const piece = run.hand[slot];
+    if (!e.isPrimary || e.button || ended || !piece) return;
+    if (e.pointerType !== 'touch') S.wake();
+    const s = slots[slot], sh = SHAPES[piece.s], from = rest(piece, s), ratio = cell / from, mouse = e.pointerType === 'mouse', half = [(sh.w * cell) / 2, (sh.h * cell) / 2];
+    // over a finger the piece floats higher, so the hand never hides where it goes
+    drag = {
+      id: e.pointerId, slot, piece, from, px: e.clientX, py: e.clientY, x: s.x, y: s.y, k: 0, spot: null, lines: [],
+      liftX: mouse ? clamp((s.hx - e.clientX) * ratio, -half[0], half[0]) : 0,
+      liftY: mouse ? clamp((s.hy - e.clientY) * ratio, -half[1], half[1]) : -half[1] - 1.15 * cell,
+    };
+    document.body.classList.add('held');
+    S.lift();
+    e.preventDefault();
+  }));
+  const mine = (e) => drag && e.pointerId === drag.id;
+  addEventListener('pointermove', (e) => { if (mine(e)) { drag.px = e.clientX; drag.py = e.clientY; aim(); } });
+  addEventListener('pointerup', (e) => {
+    S.wake();
+    if (!mine(e)) return;
+    drag.px = e.clientX;
+    drag.py = e.clientY;
+    aim();
+    if (!drag.spot) return letGo();
+    const d = drag;
+    drag = null;
+    document.body.classList.remove('held');
+    set(d);
+  });
+  addEventListener('pointercancel', (e) => { if (mine(e)) letGo(true); });
+  addEventListener('blur', () => letGo(true));
+
+  // ---------- buttons ----------
+  $('bNew').onclick = newGame;
+  $('bAgain').onclick = () => { $('over').close(); newGame(); };
+  $('over').oncancel = (e) => e.preventDefault();
+  $('bGlaze').onclick = () => {
+    if (ended || !E.reglaze(run)) return;
+    S.wake();
+    S.reglaze();
+    hideSun();
+    ended = E.over(run);
+    deliver();
+    drawStatus();
+    if (ended) finish();
+  };
+  const drawPicks = () => [...$('skies').children].forEach((b, i) => b.setAttribute('aria-pressed', String(run.hour % E.SKIES === i)));
+  $('bSet').onclick = () => { drawPicks(); $('settings').showModal(); };
+  $('bDone').onclick = () => $('settings').close();
+  S.music = false;
+  $('oSound').onchange = (e) => { S.on = e.target.checked; S.wake(); };
+  $('oMusic').onchange = (e) => { S.music = e.target.checked; S.wake(); };
+  $('oMarks').onchange = (e) => { marks = e.target.checked; paintBlocks(); };
+  Art.SKIES.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.title = d.name;
+    b.setAttribute('aria-label', d.name);
+    b.style.background = `linear-gradient(${d.sky.join(',')})`;
+    b.onclick = () => { if (run.hour % E.SKIES === i) return; run.hour = i; run.toward = 0; paintSky(); drawStatus(); drawPicks(); };
+    $('skies').append(b);
+  });
+  document.addEventListener('visibilitychange', () => S.sleep(document.hidden));
+
+  // ---------- start ----------
+  showcase();
+  Art.sunlet($('sun').getContext('2d'), 80, 80, 48, { turn: 0.2 });
+  fit();
+  drawScore(true);
+  drawStatus();
+  deliver(0.2);
+  addEventListener('resize', () => { fit(); drawStatus(); });
+  document.fonts?.load('700 40px Fredoka', 'Sunpane').then(() => { fit(); drawStatus(); }).catch(() => {});
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
