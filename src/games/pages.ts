@@ -832,6 +832,72 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "60 levels"
     }
   },
+  wordgrove: {
+    slug: "wordgrove",
+    name: "Wordgrove",
+    heading: "Wordgrove: a crossword tile game with 100 levels",
+    title: "Crossword Tile Word Game Online: Wordgrove, Free",
+    description: "Build crossing words from seven letter tiles on a 15 by 15 board with double and triple squares. 100 levels from Easy to Elite and quick matches against four word bots. Free in your browser, no sign-up.",
+    short: "Build crossing words from letter tiles and climb 100 levels.",
+    summary: "Build crossing words from seven letter tiles on a board with bonus squares, climb 100 levels or beat a word bot.",
+    genre: [
+      "Puzzle",
+      "Words",
+      "Board"
+    ],
+    keywords: [
+      "word game",
+      "crossword tile game",
+      "word board game",
+      "letter tile game",
+      "word game vs computer",
+      "free word game",
+      "spelling game",
+      "word puzzle levels",
+      "Oolo Games"
+    ],
+    src: "/wordgrove/index.html",
+    howTo: [
+      "Press Play levels and pick a level, or Quick match for a full game against a bot.",
+      "Drag tiles from your rack onto the board, or tap a tile and then a square.",
+      "Place tiles in one line, touching the tiles already on the board. The first word covers the centre square.",
+      "Every new word you make must be in the word list. Press Play to score it, or Recall to take the tiles back.",
+      "Coloured squares double or triple a letter or the whole word. Using all seven tiles adds 40 points.",
+      "Meet the level's goal within its turns to win and earn up to three stars."
+    ],
+    faq: [
+      {
+        q: "Is Wordgrove free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "What kinds of levels are there?",
+        a: "Three. In a score level you reach a target score within a few turns. In a long-word level you play one word of the length asked. In a duel you finish ahead of a grove bot. Every 25th level is a boss duel."
+      },
+      {
+        q: "What do the coloured squares do?",
+        a: "Light blue doubles a letter and dark blue triples it. Yellow doubles the whole word and red triples it. A square only counts in the turn you cover it."
+      },
+      {
+        q: "What are the blank tiles?",
+        a: "There are two wild tiles. When you place one, choose any letter for it. It is worth no points."
+      },
+      {
+        q: "Can I swap my tiles?",
+        a: "Yes. Swap trades the tiles you choose for new ones from the bag, but it uses your turn."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Your stars and unlocked levels are saved in your browser."
+      }
+    ],
+    share: {
+      alt: "Wordgrove, a crossword tile word game with 100 levels",
+      title: "Wordgrove",
+      subtitle: "Grow words. Score big. Climb 100 levels.",
+      badge: "Free word game"
+    }
+  },
   hangman: {
     slug: "hangman",
     name: "Hangman",
@@ -1084,6 +1150,72 @@ export const GAME_PAGES: Record<string, GamePage> = {
       title: "Skyfin",
       subtitle: "Swim the sky. Slip between the spires",
       badge: "One tap"
+    }
+  },
+  "oak-and-ivory": {
+    slug: "oak-and-ivory",
+    name: "Oak & Ivory",
+    heading: "Oak & Ivory: backgammon against the computer",
+    title: "Backgammon Online vs Computer: Oak & Ivory, Free",
+    description: "Play backgammon free against the computer or a friend on one device. Five bots from Easy to Elite plus one that adapts to you, matches to 1, 3, 5 or 7 points, hints and undo on a warm wooden board. No download, no sign-up.",
+    short: "Play backgammon against five bots, from Easy to Elite and one that adapts to you.",
+    summary: "Play backgammon against five bots, from Easy to Elite and one that adapts to you, or a friend on one device.",
+    genre: [
+      "Board",
+      "Strategy",
+      "Classic"
+    ],
+    keywords: [
+      "backgammon",
+      "backgammon online",
+      "play backgammon",
+      "backgammon vs computer",
+      "free backgammon game",
+      "backgammon two player",
+      "tavla",
+      "nardy",
+      "Oolo Games"
+    ],
+    src: "/oak-and-ivory/index.html",
+    howTo: [
+      "Choose Play a bot and a level, or Two players, pick a match length and press Play.",
+      "Press Roll to start. The higher die moves first and plays both dice.",
+      "Tap a glowing checker and then a lit point, or drag it there. Each die is one move, and doubles count four times.",
+      "Land on a single enemy checker to hit it to the bar. It must come back in before anything else moves.",
+      "Bring all 15 checkers into your home board, then bear them off. Press Done to end your turn.",
+      "Bear off every checker first to win the game. Win the match by reaching the points you chose."
+    ],
+    faq: [
+      {
+        q: "Is this backgammon game free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can two people play?",
+        a: "Yes. Choose Two players and pass the device between turns. Ivory plays from the bottom and Ebony from the top."
+      },
+      {
+        q: "What are a gammon and a backgammon?",
+        a: "If you bear off all your checkers before the loser bears off any, it is a gammon and scores 2 points. If the loser also still has a checker on the bar or in your home board, it is a backgammon and scores 3."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "The Adaptive bot rates every move you make against the best one available, then plays at a level just above yours. It shows that level, from 1 to 10, and changes it after each game."
+      },
+      {
+        q: "Are the dice fair?",
+        a: "Yes. Every roll is random for you and for the bot. The bots never see your next roll and get no lucky dice."
+      },
+      {
+        q: "Is my match saved if I leave?",
+        a: "Yes. The match is saved in your browser after every turn, and Continue picks it up where you stopped."
+      }
+    ],
+    share: {
+      alt: "Oak & Ivory, a backgammon game against computer bots",
+      title: "Oak & Ivory",
+      subtitle: "Backgammon on warm wood. Roll, race, bear off.",
+      badge: "Free backgammon game"
     }
   },
   "dots-and-boxes": {

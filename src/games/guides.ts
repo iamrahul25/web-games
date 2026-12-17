@@ -99,6 +99,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "From Lagoon on, that runs dry and notes become useful. Two patterns open many grids. If a number fits only in one line of a box, you can remove it from the rest of that line. And if two cells of a row, column or box hold the same two notes, no other cell there can have either number. Ember and Aurora add patterns across the whole grid, such as the X-wing, where one number is limited to the same two columns in two rows.",
     ],
   },
+  wordgrove: {
+    heading: "How to score more in Wordgrove",
+    paragraphs: [
+      "Points come from the squares more than the letters. Before you look for long words, look for the double and triple word squares the board leaves open, and for ways to reach them. A short word that crosses a triple word square often beats a long word in the middle. Heavy letters such as Z, Q and X are worth most on a letter square that also forms two words.",
+      "Learn the two-letter words. They let you lay a word parallel to another and score every pair you make. Keep a rack that mixes vowels and consonants, play duplicate letters early and hold an S or a wild tile for a play that uses all seven tiles. In a duel, avoid opening a triple word square that the bot can reach next turn.",
+    ],
+  },
   hangman: {
     heading: "Which letters to guess first in Hangman",
     paragraphs: [
@@ -125,6 +132,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
     paragraphs: [
       "Potting one ball is only half of a good shot. The other half is where the cue ball stops. Hit the cue ball in the middle and it stops or drifts a little to the side. Hit it high and it runs on after the hit, low and it comes back. Before you shoot, choose the ball you want next, and use just enough power to leave the cue ball on an easy angle for it.",
       "Use less power than you think you need. A slow ball that touches the edge of a pocket often still drops, while a fast one rattles and stays out. Save the full pull for the break. In 8 Ball, look for the balls that are stuck on a cushion or behind others and deal with them early, while you still have simple shots to come back to. Clearing only the easy balls leaves you with the hard ones and opens the table for the other side.",
+    ],
+  },
+  "oak-and-ivory": {
+    heading: "How to win more games of backgammon",
+    paragraphs: [
+      "The opening rolls decide a lot. With 3 and 1, 4 and 2, 6 and 1 or 5 and 3, make a new point in or near your home board. Every point you hold there is a wall the bot must get past, and when you hit one of its checkers, a strong home board can keep it on the bar for turns.",
+      "Count the race. When your pip count is well below the bot's, stop hitting and simply bring everything home safely. When you are behind, keep two checkers back on a point in the bot's home board and wait for a shot. Leave single checkers only where few rolls can reach them, and never where a 6 and 1 hits them.",
     ],
   },
   "dots-and-boxes": {

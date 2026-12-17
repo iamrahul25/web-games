@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Wordgrove</title>
+<meta name="description" content="Build crossword words with lettered tiles on a 15 by 15 board. Hit bonus squares, clear 100 levels from Easy to Elite, or play a full match against a bot.">
+<meta name="theme-color" content="#a7663a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="loading" id="loading">Setting up the grove…</div>
+
+<!-- HOME -->
+<section class="screen" id="home">
+  <div class="logo" id="logo"></div>
+  <p class="tagline">Grow words. Score big. Climb 100 levels.</p>
+  <div class="homestats" id="homestats"></div>
+  <div class="menu">
+    <button class="big" id="bLevels"><span class="bi" data-i="levels"></span><span>Play levels<small id="contLbl">Start with Easy level 1</small></span></button>
+    <button class="big alt" id="bMatch"><span class="bi" data-i="duel"></span><span>Quick match<small>Full game against a grove bot</small></span></button>
+  </div>
+  <div class="linkrow">
+    <button class="chipbtn" id="bHow">How to play</button>
+    <button class="chipbtn" id="bSoundH">Sound: on</button>
+  </div>
+</section>
+
+<!-- LEVELS -->
+<section class="screen" id="levels">
+  <div class="bar">
+    <button class="ibtn" id="lvBack" aria-label="Back" data-i="back"></button>
+    <div class="title">Levels<small id="lvTotal"></small></div>
+  </div>
+  <div class="wrap">
+    <div class="tabs" id="tabs"></div>
+    <div class="tierHead" id="tierHead"></div>
+    <div class="lgrid" id="lgrid"></div>
+  </div>
+</section>
+
+<!-- GAME -->
+<section class="screen" id="game">
+  <div class="bar">
+    <button class="ibtn" id="gBack" aria-label="Back" data-i="back"></button>
+    <div class="title" id="gTitle"></div>
+    <button class="ibtn mobileOnly" id="gBag" aria-label="Tiles left" style="width:auto;padding:0 10px;font-weight:900;gap:4px;font-size:14px"></button>
+    <button class="ibtn" id="gSound" aria-label="Sound" data-i="sound"></button>
+    <button class="ibtn" id="gMenu" aria-label="Menu" data-i="menu"></button>
+  </div>
+  <div class="wrap">
+    <div class="mainCol">
+      <div class="goal panel mobileOnly" id="goalM"></div>
+      <div class="boardFrame" id="frame"><div class="board" id="board"></div></div>
+      <div class="rackRow">
+        <div class="rack" id="rack"></div>
+        <div class="actions">
+          <button class="act" id="aShuffle" data-i="shuffle"><span></span>Shuffle</button>
+          <button class="act" id="aRecall" data-i="recall"><span></span>Recall</button>
+          <button class="act" id="aSwap" data-i="swap"><span></span>Swap</button>
+          <button class="act" id="aHint" data-i="hint"><span></span>Hint</button>
+          <button class="act play" id="aPlay">Play<small></small></button>
+        </div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="panel" id="goalD"></div>
+      <div class="panel movesP"><h3>Moves</h3><div class="log" id="log"></div></div>
+      <div class="panel"><div class="bagline"><span>Tiles in the bag</span><span id="bagN"></span></div><div class="tracker" id="tracker"></div></div>
+      <div class="panel legend" id="legend"></div>
+    </div>
+  </div>
+</section>
+
+<div class="veil" id="veil"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

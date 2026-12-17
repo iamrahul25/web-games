@@ -231,6 +231,10 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   device. Standalone page in `public/dots-and-boxes/`.
   - Rules and bots (no DOM): `public/dots-and-boxes/engine.js`. `npm run check:dots-and-boxes` tests the rules and the chain
     count, and lets the bot levels play each other.
+- **Oak & Ivory** (`/game/oak-and-ivory`): backgammon against bots on Easy, Medium, Hard, Elite and Adaptive, or two players on one
+  device, in matches to 1, 3, 5 or 7 points. Standalone page in `public/oak-and-ivory/`.
+  - Rules and bots (no DOM): `public/oak-and-ivory/engine.js`. `npm run check:oak-and-ivory` tests the rules and lets the bot levels
+    play each other (pass a number to set the games per match, `0` to skip the matches).
 - **Kettle Corps** (`/game/kettle-corps`): a retro 2D jetpack shooter, one player against 1 to 20 bots on Easy, Medium, Hard, Elite and
   Adaptive, in a random or hand-made mix. Standalone page in `public/kettle-corps/`.
   - Arena, physics, weapons and bots (no DOM): `public/kettle-corps/engine.js`. What a bot level is worth is one row in `SKILL`.
@@ -252,6 +256,13 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 - **Hangman** (`/game/hangman`): 1,000 word levels and an endless word generator. Standalone page in `public/hangman/`.
   - Words, each with a category, a one-word hint and a meaning: `public/hangman/words.js`. Easy has 3-4 letters, Medium 5-6,
     Hard 7 or more. `npm run check:hangman` checks the list.
+- **Wordgrove** (`/game/wordgrove`): a crossword tile game on a 15 by 15 board, 100 levels (score targets, long words and duels)
+  and quick matches against four bots. Standalone page in `public/wordgrove/`.
+  - Board, scoring, move finder and bots (no DOM): `public/wordgrove/engine.js`. The 100 levels and three packed word lists
+    (the full list, and the smaller ones the Easy and Medium bots know) are in `data.js`. `npm run check:wordgrove` checks
+    the words, scoring and levels and lets the bots play each other.
+  - The board grows to fill the screen; on wide screens the rack and buttons move into the side column to give it the full
+    height.
 - **Marble Mosaic** (`/game/marble-mosaic`): roll a marble from wall to wall and paint every tile, 60 levels. Standalone page in
   `public/marble-mosaic/`.
   - Boards: `public/marble-mosaic/levels.js`. `npm run check:marble-mosaic` solves each one and checks its move goal.

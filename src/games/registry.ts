@@ -537,6 +537,17 @@ export const GAMES: GameEntry[] = [
     levels: 3,
   },
   {
+    slug: "oak-and-ivory",
+    title: "Oak & Ivory",
+    tagline: "Backgammon on warm wood. Roll, race, bear off.",
+    description:
+      "Backgammon on a wooden board with ivory and ebony checkers. Play a bot on Easy, Medium, Hard, Elite or Adaptive, which reads how well you move and plays just above you, or pass one device between two players. Matches to 1, 3, 5 or 7 points with gammons and backgammons. Tap or drag checkers, see every legal move, undo, ask for a hint, and pick up a saved match where you left it.",
+    tags: ["Board", "Strategy", "Classic"],
+    status: "live",
+    accent: "from-amber-200 via-orange-700 to-stone-900",
+    levels: 5,
+  },
+  {
     slug: "dots-and-boxes",
     title: "Dots and Boxes",
     tagline: "Draw lines, close boxes and claim the most squares.",
@@ -600,6 +611,17 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-amber-200 via-orange-400 to-rose-500",
     levels: 1000,
+  },
+  {
+    slug: "wordgrove",
+    title: "Wordgrove",
+    tagline: "Grow words. Score big. Climb 100 levels.",
+    description:
+      "A crossword tile game on a 15 by 15 board with bonus squares. Lay letter tiles from your rack to build words that cross the ones already there, land on double and triple squares and use all seven tiles for a 40-point bonus. Climb 100 levels from Easy to Elite: reach a score in a few turns, play one long word, or beat a grove bot. Or play a full quick match against a bot on four levels.",
+    tags: ["Puzzle", "Words", "Board"],
+    status: "live",
+    accent: "from-amber-200 via-emerald-600 to-green-900",
+    levels: 100,
   },
   {
     slug: "marble-mosaic",

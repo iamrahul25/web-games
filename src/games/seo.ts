@@ -307,6 +307,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Do I have to play the levels in order?", a: "Within a world, yes. The next world opens as soon as you have solved three levels in the one before." },
     ],
   },
+  wordgrove: {
+    kind: "crossword tile word game with levels and word bots",
+    intro: [
+      "Wordgrove is a word game on a green board of 15 by 15 squares. You hold seven letter tiles on a wooden rack and lay them in a line to make words that cross the words already there. Each letter has a value, and coloured squares double or triple a letter or a whole word. Use all seven tiles at once for 40 points more.",
+      "There are 100 levels in four tiers, Easy, Medium, Hard and Elite. Some ask for a score within a few turns, some for one long word, and some are duels against a grove bot, with a boss duel at the end of each tier. Quick match is a full game against a bot on any of the four levels.",
+    ],
+    features: [
+      "100 levels from Easy to Elite, with up to three stars each",
+      "Score targets, long-word challenges and duels against grove bots",
+      "Quick matches against four bots, from gentle to the best play every turn",
+      "Double and triple letter and word squares on a 15 by 15 board",
+      "Drag or tap tiles, shuffle, recall, swap and ask for a hint",
+      "A live score preview that checks every word before you play",
+      "A tile tracker that shows which letters are still in the bag",
+    ],
+    tips: [
+      "Look for the coloured squares first. A word that crosses two of them can score far more.",
+      "Play heavy letters such as Q, Z, X and J on a double or triple letter square.",
+      "Two-letter words let you lay a word alongside another and score every pair.",
+      "Keep a good mix of vowels and consonants on your rack, and swap a bad rack early.",
+      "Hold on to S and the wild tiles for a big play or all seven tiles at once.",
+    ],
+    faq: [
+      { q: "Which words count?", a: "Words from the built-in English word list. Names, abbreviations and words with hyphens do not count." },
+      { q: "How are stars earned?", a: "Each level shows its goals before you start. Meet the first to win one star, and beat the higher marks for two and three." },
+      { q: "Can I replay a level?", a: "Yes. Every level you have reached stays open, so you can go back for more stars." },
+      { q: "How strong are the bots?", a: "The Easy bot knows fewer words and plays modest moves. The Elite bot knows every word and picks the best play each turn." },
+    ],
+  },
   hangman: {
     kind: "word guessing game",
     intro: [
@@ -412,6 +441,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
     faq: [
       { q: "Are the spires the same in every run?", a: "No. Each run is different, but a gap is never out of reach of the one before it." },
       { q: "What happens when I switch tabs?", a: "The game pauses by itself. When you come back, press Resume and a short countdown starts." },
+    ],
+  },
+  "oak-and-ivory": {
+    kind: "backgammon game against the computer or a friend",
+    intro: [
+      "Oak & Ivory is backgammon on a wooden board, with 15 ivory checkers for you and 15 ebony ones for the other side. Roll two dice, move a checker for each die and race all of yours home, then bear them off. Land on a lone enemy checker to send it to the bar, and stack two or more on a point to block it.",
+      "Play a bot on Easy, Medium, Hard or Elite, or the Adaptive bot, which rates your moves and plays just above your level. Or pass one device between two players. Matches run to 1, 3, 5 or 7 points, with gammons worth 2 and backgammons 3, and are saved after every turn.",
+    ],
+    features: [
+      "Five bots: Easy, Medium, Hard, Elite and an Adaptive one that follows how well you play",
+      "Two players on one device, with Ivory at the bottom and Ebony at the top",
+      "Matches to 1, 3, 5 or 7 points, with gammons and backgammons",
+      "Glowing checkers and lit points that show every legal move",
+      "Tap or drag, play both dice in one move, undo until you press Done",
+      "Hints from the strongest bot, pip counts and point numbers",
+      "A saved match, wins and losses for each level, and sound you can turn off",
+    ],
+    tips: [
+      "Make points in your home board early. Each one makes it harder to come in from the bar.",
+      "Avoid leaving single checkers where the bot can hit them with a likely roll.",
+      "Six blocked points in a row trap a checker until you break them.",
+      "Check the pip count. When you are ahead in the race, stop fighting and run home.",
+      "Bear off from the highest point you can, and keep your checkers spread.",
+    ],
+    faq: [
+      { q: "What happens when I roll a double?", a: "You play the number four times instead of twice. A roll of 4 and 4 moves 16 pips." },
+      { q: "What if I cannot move?", a: "You lose your turn. If you can play only one die, you must play the higher one when you can." },
+      { q: "What do the pips show?", a: "How far each side still has to travel to bear off every checker. The lower number is ahead in the race." },
+      { q: "Does the game use the doubling cube?", a: "No. Every game is worth 1, 2 or 3 points, depending on how it ends." },
     ],
   },
   "dots-and-boxes": {
