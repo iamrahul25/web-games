@@ -28,7 +28,37 @@
   // The frame can load before the page's tracker listens; when it starts it asks for the current level again.
   addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.oolo === 't-ready' && current) post('level'); });
 
+  // ---------- a game's own progress, synced with the player's account ----------
+  // The form and its merge rules are described in src/lib/player/game-save.ts (the site) and backend/src/lib/game-save.js.
+  const mergeSave = (a, b) => {
+    if (!a || !b) return a || b || null;
+    const out = {}, max = Object.assign({}, a.max), cnt = Object.assign({}, a.cnt);
+    for (const [k, v] of Object.entries(b.max || {})) max[k] = Math.max(max[k] || 0, v);
+    if (Object.keys(max).length) out.max = max;
+    const has = [...new Set([...(a.has || []), ...(b.has || [])])].sort(); if (has.length) out.has = has;
+    for (const [copy, c] of Object.entries(b.cnt || {})) { const mine = cnt[copy] || {}; cnt[copy] = {}; for (const k of new Set([...Object.keys(mine), ...Object.keys(c)])) cnt[copy][k] = Math.max(mine[k] || 0, c[k] || 0); }
+    if (Object.keys(cnt).length) out.cnt = cnt;
+    const p = a.pick, q = b.pick, pick = !p || !q ? p || q : p.at !== q.at ? (p.at > q.at ? p : q) : JSON.stringify(p) >= JSON.stringify(q) ? p : q;
+    if (pick) out.pick = pick;
+    return Object.keys(out).length ? out : null;
+  };
+
   window.GS = {
+    /**
+     * Keeps a game's own progress (coins, what was bought, choices) in step with the player's account: the site sends it
+     * when a player is signed in, and puts the account's back, merged, also while the game is open. `get()` reads it,
+     * `put(form)` merges the game's latest into it, `on(fn)` calls fn(form) when the account's arrives.
+     */
+    sync(slug) {
+      const key = 'oolo.sync.' + slug + '.v1';
+      const read = () => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
+      return {
+        get: read,
+        merge: mergeSave,
+        put(form) { const was = localStorage.getItem(key), next = JSON.stringify(mergeSave(read(), form)); if (next !== was) try { localStorage.setItem(key, next); } catch (e) { /* storage full */ } },
+        on(fn) { addEventListener('storage', (e) => { if (e.key === key && e.newValue) fn(read()); }); },
+      };
+    },
     /** A level (1-based) starts or restarts. Call at the top of the game's level-loading function. */
     level(n) { current = n; post('level'); },
     /** The current level is solved. extra: { moves, ms } when the game counts them. */

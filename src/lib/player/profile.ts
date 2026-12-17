@@ -12,6 +12,7 @@ import { GAMES, LIVE_GAMES } from "@/games/registry";
 import { readEndlessBest, readGameStars, saveKeys, writeGameStars, writeStardropBest } from "./game-saves";
 import { pageIsStale, swapSaves, writeSave } from "./save-owner";
 import { evaluateBadges } from "./badges";
+import { mergeSave, readGameSync, sameSave, syncSlug, writeGameSync, type GameSave } from "./game-save";
 
 /** [stars, best ms, best moves, first clear time]; 0 means unknown. */
 export type LevelRec = [number, number, number, number];
@@ -20,6 +21,8 @@ export interface GameRec {
   best?: number;
   /** Last played (ms). */
   p?: number;
+  /** The game's own progress: coins, what was bought (./game-save.ts). */
+  s?: GameSave;
 }
 export const COUNTERS = ["wins", "fails", "quits", "restarts", "hints", "ms", "runs", "comebacks", "hintFree", "night", "early"] as const;
 export type Counters = Record<(typeof COUNTERS)[number], number>;
@@ -114,8 +117,32 @@ function absorbGameSaves(p: Profile): boolean {
       (p.games[g.slug] ??= {}).best = best;
       changed = true;
     }
+    if (absorbGameSync(p, g.slug)) changed = true;
   }
   return changed;
+}
+
+/** Takes in what a game saved of its own progress (coins, purchases). True when the profile changed. */
+function absorbGameSync(p: Profile, slug: string): boolean {
+  const mine = readGameSync(slug);
+  if (!mine) return false;
+  const merged = mergeSave(p.games[slug]?.s, mine);
+  if (!merged || sameSave(merged, p.games[slug]?.s)) return false;
+  (p.games[slug] ??= {}).s = merged;
+  return true;
+}
+
+/** A game open in this page (or another tab) saved its progress: it goes into the profile, and so to the account. */
+let watching = false;
+function watchGameSyncs() {
+  if (watching) return;
+  watching = true;
+  addEventListener("storage", (e) => {
+    const slug = syncSlug(e.key);
+    if (!slug || pageIsStale()) return;
+    const p = getProfile();
+    if (absorbGameSync(p, slug)) commit(p);
+  });
 }
 
 export function getProfile(): Profile {
@@ -127,6 +154,7 @@ export function getProfile(): Profile {
   const earned = evaluateBadges(p);
   if (absorbed || earned.length) persist(p);
   current = p;
+  watchGameSyncs();
   return p;
 }
 
@@ -251,6 +279,8 @@ export function mergeProfiles(a: Profile, b: Profile): Profile {
     if (Object.keys(levels).length) g.l = levels;
     if (x.best || y.best) g.best = Math.max(x.best ?? 0, y.best ?? 0);
     if (x.p || y.p) g.p = Math.max(x.p ?? 0, y.p ?? 0);
+    const s = mergeSave(x.s, y.s);
+    if (s) g.s = s;
     out.games[slug] = g;
   }
   for (const [d, n] of Object.entries(b.days)) out.days[d] = Math.max(out.days[d] ?? 0, n);
@@ -280,6 +310,7 @@ export function adoptAccountProfile(server: Omit<Profile, "owner">, owner: strin
   for (const [slug, game] of Object.entries(p.games)) {
     if (game.l) writeGameStars(slug, Object.fromEntries(Object.entries(game.l).map(([k, r]) => [k, r[0]])));
     if (slug === "stardrop" && game.best) writeStardropBest(game.best);
+    if (game.s) writeGameSync(slug, game.s);
   }
   commit(p);
 }

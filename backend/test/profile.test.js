@@ -225,3 +225,64 @@ test("only games without levels rank by best score", async () => {
   const { boards } = rank({ games: { "knife-toss": { best: 39000 }, "snake-fill": { best: 1500 } }, days: {} });
   assert.deepEqual(boards, [{ g: "snake-fill", v: 1500, c: 0, s: 0 }]);
 });
+
+// ---------- a game's own save (coins, what was bought): lib/game-save.js ----------
+const S = await import("../src/lib/game-save.js");
+
+test("a game save keeps only its shape and limits", () => {
+  const s = S.sanitizeSave({
+    max: { "best.meadow": 1902.6, "up.jeep.engine": 3, "bad key!": 5, neg: -1 },
+    has: ["ride:bike", "scene:desert", "ride:bike", 7, "x".repeat(60)],
+    cnt: { "copy-aaaa": { c: 500, cs: 120, junk: "a" }, "no!": { c: 9 } },
+    pick: { at: now, v: { ride: "bike", "paint.jeep": 2, huge: 1e9, obj: {} } },
+    extra: "dropped",
+  }, now);
+  assert.deepEqual(s, {
+    max: { "best.meadow": 1903, "up.jeep.engine": 3 },
+    has: ["ride:bike", "scene:desert"],
+    cnt: { "copy-aaaa": { c: 500, cs: 120 } },
+    pick: { at: now, v: { ride: "bike", "paint.jeep": 2 } },
+  });
+  assert.equal(S.sanitizeSave({ pick: { at: 5, v: { ride: "bike" } } }, now), null, "a choice from before 2025 is dropped");
+  assert.equal(S.sanitizeSave("nope"), null);
+});
+
+test("game saves merge without losing play from either device", () => {
+  const phone = { max: { "best.meadow": 900, "up.jeep.engine": 2 }, has: ["ride:bike"], cnt: { "copy-phone": { c: 1000, cs: 400 } }, pick: { at: now - 5000, v: { ride: "bike" } } };
+  const laptop = { max: { "best.meadow": 1200, "up.jeep.engine": 1 }, has: ["scene:snow"], cnt: { "copy-phone": { c: 800, cs: 400 }, "copy-lapt": { c: 300 } }, pick: { at: now, v: { ride: "jeep" } } };
+  const m = S.mergeSave(phone, laptop);
+  assert.deepEqual(m, {
+    max: { "best.meadow": 1200, "up.jeep.engine": 2 },
+    has: ["ride:bike", "scene:snow"],
+    cnt: { "copy-phone": { c: 1000, cs: 400 }, "copy-lapt": { c: 300 } },
+    pick: { at: now, v: { ride: "jeep" } },
+  });
+  assert.deepEqual(S.mergeSave(laptop, phone), m, "order does not matter");
+  assert.deepEqual(S.mergeSave(m, laptop), m, "merging again changes nothing");
+  assert.deepEqual(S.mergeSave(null, phone), phone);
+  const tie = [{ pick: { at: now, v: { ride: "a" } } }, { pick: { at: now, v: { ride: "b" } } }];
+  assert.deepEqual(S.mergeSave(...tie), S.mergeSave(...tie.reverse()), "a tie picks the same either way round");
+});
+
+test("sync keeps a game's save for every device, and the player page does not show it", async () => {
+  const cara = await makeUser(61, "Cara Hill");
+  const cookie = cookieFor(cara);
+  const phone = { games: { "hill-hopper": { best: 900, s: { max: { "best.meadow": 900 }, has: ["ride:bike"], cnt: { "copy-phone": { c: 1000, cs: 400, g: 3 } }, pick: { at: now - 1000, v: { ride: "bike" } } } } } };
+  // a new laptop starts with nothing and plays a little before it syncs: its coins add to the phone's, never replace them
+  const laptop = { games: { "hill-hopper": { best: 40, s: { max: { "best.meadow": 40 }, cnt: { "copy-lapt": { c: 50 } }, pick: { at: now, v: { ride: "jeep" } } } } } };
+  assert.equal((await put(cookie, phone)).status, 200);
+  const { profile } = await (await put(cookie, laptop)).json();
+  assert.deepEqual(profile.games["hill-hopper"].s, {
+    max: { "best.meadow": 900 },
+    has: ["ride:bike"],
+    cnt: { "copy-phone": { c: 1000, cs: 400, g: 3 }, "copy-lapt": { c: 50 } },
+    pick: { at: now, v: { ride: "jeep" } },
+  });
+  assert.equal(profile.games["hill-hopper"].best, 900);
+  const stored = await Profile.findOne({ userId: cara._id }).lean();
+  assert.ok(stored.data.games["hill-hopper"].s.cnt["copy-phone"], "kept in the database");
+  const page = await (await fetch(`${base}/api/players/${stored._id}`)).json();
+  assert.equal(page.profile.games["hill-hopper"].best, 900);
+  assert.equal(page.profile.games["hill-hopper"].s, undefined, "coins and purchases stay private");
+  await Profile.deleteOne({ userId: cara._id });
+});

@@ -16,11 +16,13 @@ export const playersRouter = Router();
 playersRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
 playersRouter.use(statsReady);
 
-/** Per-device counters are keyed by browser id: add them up into one so no id leaves the server. */
+/** Per-device counters are keyed by browser id: add them up into one so no id leaves the server. A game's own save
+ * (coins, what was bought) is the player's business and stays out too. */
 function publicData(data) {
   const profile = sanitize(data);
   const total = Object.fromEntries(COUNTERS.map((c) => [c, 0]));
   for (const counters of Object.values(profile.dev)) for (const c of COUNTERS) total[c] += counters[c] ?? 0;
+  for (const game of Object.values(profile.games)) delete game.s;
   return { ...profile, dev: { all: total } };
 }
 

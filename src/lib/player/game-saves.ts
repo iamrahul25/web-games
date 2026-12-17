@@ -3,6 +3,7 @@
  * account's progress can be put back into the games on a new device. The formats are described in src/lib/resume.ts.
  */
 import { GAMES } from "@/games/registry";
+import { syncKey } from "./game-save";
 
 const REACT_GAMES = new Set(["dig-drop", "trail", "twofold", "wordwind", "parcel", "stardrop"]);
 const ZERO_BASED = new Set(["glaze", "lumen-board", "tumble-brick"]);
@@ -11,7 +12,7 @@ const STARDROP_SCORES = "oolo.stardrop.scores.v1";
 const keyOf = (slug: string) => (REACT_GAMES.has(slug) ? `oolo.${slug}.progress.v1` : `${slug}-v1`);
 
 /** Everything in this browser that shows how far a player got: what changes hands when another account signs in. */
-export const saveKeys = () => [...GAMES.map((g) => keyOf(g.slug)), STARDROP_SCORES, "oolo.stardrop.zen.best", "oolo:recent"];
+export const saveKeys = () => [...GAMES.map((g) => keyOf(g.slug)), ...GAMES.map((g) => syncKey(g.slug)), STARDROP_SCORES, "oolo.stardrop.zen.best", "oolo:recent"];
 
 type Saved = { stars?: Record<string, number>; unlocked?: number; order?: number; [k: string]: unknown };
 

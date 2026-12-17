@@ -18,7 +18,7 @@
   /** Take the price from the purse, or shake it when there is not enough. */
   function pay(coins, gems = 0) {
     if (S.coins < coins || S.gems < gems) { Snd.play('no'); const p = $(S.coins < coins ? 'walletCoins' : 'walletGems').parentNode; p.classList.remove('poor'); void p.offsetWidth; p.classList.add('poor'); return false; }
-    S.coins -= coins; S.gems -= gems; Snd.play('buy'); return true;
+    G.spend(coins, gems); Snd.play('buy'); return true;
   }
 
   /** What the player is saving for: the cheapest scene or vehicle still locked. */
@@ -44,7 +44,7 @@
   // ------------------------------------------------------------------ garage
   function garage() { G.open('garage'); G.park(S.ride); shop(); }
   function turn(by) { const i = RIDES.indexOf(G.shown); Snd.play('click'); pick(RIDES[(i + by + RIDES.length) % RIDES.length]); }
-  function pick(id) { if (S.rides.includes(id)) { S.ride = id; G.keep(); } G.park(id); shop(); $('garage').querySelector('.scroll').scrollTop = 0; }
+  function pick(id) { if (S.rides.includes(id)) { S.ride = id; G.keep(true); } G.park(id); shop(); $('garage').querySelector('.scroll').scrollTop = 0; }
   function shop() {
     const id = G.shown, V = VEHICLES[id], mine = S.rides.includes(id); $('walletCoins').textContent = num(S.coins); $('walletGems').textContent = num(S.gems);
     $('rideTitle').textContent = V.name; $('rideNote').textContent = V.note; $('owned').hidden = !mine; $('shopDrive').classList.toggle('dear', !mine); $('shopDrive').disabled = !mine;
@@ -60,7 +60,7 @@
     $('setHeight').value = S.set[id]?.height || 0; $('setStiff').value = S.set[id]?.stiff || 0;
     const own = S.paints[id] || [0]; $('coats').replaceChildren(...Car.ART[id].paints.map(([a, b, c, stripe], i) => {
       const has = own.includes(i), on = (S.paint[id] || 0) === i, q = el('button', 'coat' + (on ? ' on' : '')); q.style.background = `linear-gradient(135deg,${a} 0 18%,${b} 18% 52%,${stripe} 52% 66%,${c} 66%)`; q.setAttribute('aria-label', `Paint ${i + 1}` + (has ? '' : `, ${PAINT_GEMS} gems`)); if (!has) { const t = el('span'); t.append(PAINT_GEMS, pic('gem', 28)); q.append(t); }
-      q.onclick = () => { if (!has) { if (!pay(0, PAINT_GEMS)) return; S.paints[id] = [...own, i]; } else Snd.play('click'); S.paint[id] = i; G.keep(); shop(); }; return q;
+      q.onclick = () => { if (!has) { if (!pay(0, PAINT_GEMS)) return; S.paints[id] = [...own, i]; } else Snd.play('click'); S.paint[id] = i; G.keep(true); shop(); }; return q;
     }));
   }
 
@@ -77,8 +77,8 @@
   window.Menu = {
     init(game) {
       G = game; S = game.save; $('prevRide').onclick = () => turn(-1); $('nextRide').onclick = () => turn(1);
-      $('buyRide').onclick = () => { const id = G.shown; if (S.rides.includes(id) || !pay(VEHICLES[id].price)) return; S.rides.push(id); S.ride = id; G.keep(); G.park(id); shop(); };
-      for (const [id, k] of [['setHeight', 'height'], ['setStiff', 'stiff']]) $(id).oninput = (e) => { (S.set[G.shown] ||= {})[k] = +e.target.value; G.keep(); G.refit(); };
+      $('buyRide').onclick = () => { const id = G.shown; if (S.rides.includes(id) || !pay(VEHICLES[id].price)) return; S.rides.push(id); S.ride = id; G.keep(true); G.park(id); shop(); };
+      for (const [id, k] of [['setHeight', 'height'], ['setStiff', 'stiff']]) $(id).oninput = (e) => { (S.set[G.shown] ||= {})[k] = +e.target.value; G.keep(true); G.refit(); };
     },
     refresh, garage, scenes, goal,
   };

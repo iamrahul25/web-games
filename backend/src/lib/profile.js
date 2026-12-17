@@ -5,11 +5,13 @@
 //   games[slug].l[level] = [stars, bestMs, bestMoves, firstClearAt]   (0 = unknown)
 //   games[slug].best     = best score (endless games)
 //   games[slug].p        = last played (ms)
+//   games[slug].s        = the game's own progress: coins, what was bought (lib/game-save.js)
 //   days[YYYY-MM-DD]     = levels finished that day, in the player's own time zone
 //   dev[deviceId]        = counters from one browser: wins, fails, ms (active play) ...
 //   badges[id]           = when it was earned
 import { addDays, dayOf } from "./day.js";
 import { LEVELS } from "../games.js";
+import { mergeSave, sanitizeSave } from "./game-save.js";
 
 export const COUNTERS = ["wins", "fails", "quits", "restarts", "hints", "ms", "runs", "comebacks", "hintFree", "night", "early"];
 const COUNTER_MAX = { ms: 1e10 };
@@ -47,6 +49,8 @@ export function sanitize(raw, now = Date.now()) {
     if (best) g.best = best;
     const played = time(game.p, now);
     if (played) g.p = played;
+    const save = sanitizeSave(game.s, now);
+    if (save) g.s = save;
     if (Object.keys(g).length) out.games[slug] = g;
   }
 
@@ -80,6 +84,8 @@ export function merge(a, b) {
     if (best) g.best = best;
     const played = Math.max(x.p ?? 0, y.p ?? 0);
     if (played) g.p = played;
+    const save = mergeSave(x.s, y.s);
+    if (save) g.s = save;
     out.games[slug] = g;
   }
   for (const [day, n] of Object.entries(b.days)) out.days[day] = Math.max(out.days[day] ?? 0, n);

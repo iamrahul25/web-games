@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check:levels": "tsx scripts/check-levels.ts",
+    "check:game-save": "tsx scripts/check-game-save.ts",
     "gen:sitemap": "tsx scripts/gen-site-map.ts",
     "check:sitemap": "tsx scripts/gen-site-map.ts --check",
     "icons": "node scripts/generate-icons.mjs",

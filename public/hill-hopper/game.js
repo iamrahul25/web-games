@@ -7,7 +7,65 @@
   const rich = /[?&]rich/.test(location.search), KEY = rich ? 'hill-hopper-rich' : 'hill-hopper-v1', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const save = Object.assign({ best: {}, coins: rich ? 999999 : 0, gems: rich ? 99 : 0, runs: 0, scene: 'meadow', ride: 'jeep', scenes: ['meadow'], rides: ['jeep'], up: {}, set: {}, paint: {}, paints: {} }, (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })());
   if (typeof save.best === 'number') save.best = { meadow: save.best }; // the first version had one scene
-  const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } };
+
+  // ------------------------------------------------------------------ the purse, and the account
+  // Coins and gems are kept as what each copy of the save earned and spent (purse.l[copy] = { c, cs, g, gs, runs }); the
+  // balance is the sum over the copies. This device's copy is purse.me, new whenever a save starts from nothing. So the
+  // account can add up play from every device without one device's purse ever replacing another's.
+  const copyId = () => (crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^A-Za-z0-9]/g, '').slice(0, 24);
+  if (!save.purse?.me) save.purse = { me: copyId(), l: {} };
+  // a save from before the purse: what it holds was earned here
+  const mine = () => (save.purse.l[save.purse.me] ||= { c: 0, cs: 0, g: 0, gs: 0, runs: 0 });
+  if (!save.purse.l[save.purse.me]) Object.assign(mine(), { c: save.coins, g: save.gems, runs: save.runs });
+  function tally() { let c = 0, g = 0, r = 0; for (const x of Object.values(save.purse.l)) { c += (x.c || 0) - (x.cs || 0); g += (x.g || 0) - (x.gs || 0); r += x.runs || 0; } save.coins = max(0, c); save.gems = max(0, g); save.runs = r; }
+  tally();
+  const earn = (c, gems, run) => { const m = mine(); m.c += c; m.g += gems; m.runs += run ? 1 : 0; tally(); };
+  const spend = (c, gems = 0) => { const m = mine(); m.cs += c; m.gs += gems; tally(); };
+
+  // Signed in, the site sends this to the account and puts the account's back (public/shared/gshell.js, GS.sync).
+  const SYNC = !rich && window.GS?.sync ? GS.sync('hill-hopper') : null;
+  /** The save in the form that merges across devices: bests and upgrades only go up, what was bought stays, choices go to the newest. */
+  function toSync() {
+    const m = {}, has = [], v = { scene: save.scene, ride: save.ride };
+    for (const [k, d] of Object.entries(save.best)) if (d > 0) m['best.' + k] = floor(d);
+    for (const [r, parts] of Object.entries(save.up)) for (const [p, n] of Object.entries(parts || {})) if (n > 0) m[`up.${r}.${p}`] = n;
+    for (const k of save.scenes) has.push('scene:' + k); for (const k of save.rides) has.push('ride:' + k);
+    for (const [r, list] of Object.entries(save.paints)) for (const i of list || []) has.push(`paint:${r}:${i}`);
+    for (const [r, i] of Object.entries(save.paint)) v['paint.' + r] = i;
+    for (const [r, o] of Object.entries(save.set)) { if (o?.height) v['height.' + r] = o.height; if (o?.stiff) v['stiff.' + r] = o.stiff; }
+    return { max: m, has, cnt: save.purse.l, pick: save.at ? { at: save.at, v } : undefined };
+  }
+  /** Takes in the merged form: whatever it has that this save lacks. True when anything changed. */
+  function fromSync(f) {
+    if (!f) return false; const was = JSON.stringify(save), S = Hill.SCENES, V = Hill.VEHICLES, int = (n) => Number.isInteger(n) ? n : null;
+    for (const [k, n] of Object.entries(f.max || {})) {
+      const [kind, a, b] = k.split('.');
+      if (kind === 'best' && S[a]) save.best[a] = max(save.best[a] || 0, n);
+      else if (kind === 'up' && V[a] && b in Hill.PARTS) { const u = (save.up[a] ||= {}); u[b] = max(u[b] || 0, min(Hill.LEVELS, n)); }
+    }
+    for (const k of f.has || []) {
+      const [kind, a, b] = k.split(':'), i = +b;
+      if (kind === 'scene' && S[a] && !save.scenes.includes(a)) save.scenes.push(a);
+      else if (kind === 'ride' && V[a] && !save.rides.includes(a)) save.rides.push(a);
+      else if (kind === 'paint' && Car.ART[a]?.paints[i] && !(save.paints[a] ||= [0]).includes(i)) save.paints[a].push(i);
+    }
+    for (const [id, c] of Object.entries(f.cnt || {})) { const x = (save.purse.l[id] ||= {}); for (const [k, n] of Object.entries(c)) x[k] = max(x[k] || 0, n); }
+    const p = f.pick;
+    if (p && p.at > (save.at || 0)) {
+      save.at = p.at;
+      for (const [k, x] of Object.entries(p.v || {})) {
+        const [kind, r] = k.split('.');
+        if (kind === 'scene' && save.scenes.includes(x)) save.scene = x;
+        else if (kind === 'ride' && save.rides.includes(x)) save.ride = x;
+        else if (kind === 'paint' && (save.paints[r] || [0]).includes(x)) save.paint[r] = x;
+        else if ((kind === 'height' || kind === 'stiff') && V[r] && int(x) !== null && abs(x) <= 2) (save.set[r] ||= {})[kind] = x;
+      }
+    }
+    tally(); return JSON.stringify(save) !== was;
+  }
+  fromSync(SYNC?.get());
+  /** Save. `chose`: the player picked a vehicle, scene, paint or set-up just now, so this choice is the newest one. */
+  const keep = (chose) => { if (chose === true) save.at = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* private mode */ } SYNC?.put(toSync()); };
   try { Snd.mute(localStorage.getItem('oolo.sound.muted') === '1'); } catch { /* private mode */ }
 
   // ------------------------------------------------------------------ graphics
@@ -176,7 +234,7 @@
     q.drawImage(cv, sx * D, sy * D, sw * D, sh * D, 0, 0, p.width, p.height); const v = q.createRadialGradient(280, 210, 160, 280, 210, 380); v.addColorStop(0, 'rgba(60,25,0,0)'); v.addColorStop(1, 'rgba(60,25,0,.45)'); q.fillStyle = v; q.fillRect(0, 0, p.width, p.height);
   }
   function finish() {
-    mode = 'over'; stage.dataset.mode = 'over'; const dist = floor(w.dist), was = save.best[save.scene] || 0, best = dist > floor(was); save.best[save.scene] = max(was, w.dist); save.coins += w.coins; save.gems += w.gems; save.runs++; keep(); window.GS?.score(dist);
+    mode = 'over'; stage.dataset.mode = 'over'; const dist = floor(w.dist), was = save.best[save.scene] || 0, best = dist > floor(was); save.best[save.scene] = max(was, w.dist); earn(w.coins, w.gems, true); keep(); window.GS?.score(dist);
     txt('overTitle', w.over === 'fuel' ? 'Out of fuel' : 'Driver down!'); txt('caption', `${w.scene.name}, ${dist} m`); txt('overDist', String(dist)); $('overBest').hidden = !best; txt('overPick', String(w.coins - w.stats.bonus)); txt('overTricks', String(w.stats.bonus)); txt('overCoins', String(w.coins));
     const s = w.stats, bits = [`Top speed ${round(s.top * 3.6)} km/h`]; if (s.air > .4) bits.push(`longest jump ${s.air.toFixed(1)} s`); if (s.flips) bits.push(`${s.flips} flip${s.flips > 1 ? 's' : ''}`); txt('overExtra', bits.join(', ') + '.'); txt('overNext', Menu.goal()); Menu.refresh(); show('over'); stage.classList.remove('low');
     release();
@@ -188,7 +246,11 @@
     w = new Hill.World({ scene: save.scene, vehicle: vehicle(shown) }); d = Car.newDriver(); parts = []; flying = []; shake = 0; endT = 0; shot = false; lowT = 0; shownCoins = 0; beaten = false; bestAtStart = save.best[save.scene] || 0; paused = false; mode = to; stage.dataset.mode = to; stage.classList.remove('low'); $('pops').textContent = ''; $('gems').textContent = '0'; release();
     place(); follow(0, true);
   }
-  function title() { reset('title'); show('title'); Menu.refresh(); clear(); follow(0, true); }
+  function title() {
+    // the account moved this player to another scene while they were driving: paint it first
+    if (Scene.look !== Scene.LOOKS[save.scene] && !busy) { travel(save.scene, false); return; }
+    reset('title'); show('title'); Menu.refresh(); clear(); follow(0, true);
+  }
   /** Keep the parked car above the buttons of the title. */
   function clear() { titleY = ($('sceneBtn').getBoundingClientRect().top - stage.getBoundingClientRect().top - S * 1.15) / HH; }
   /** Open the garage or the scene list over the parked car. */
@@ -197,8 +259,8 @@
   function park(id) { if (id !== shown) { shown = id; Car.setup(vehicle(id)); } Snd.voice(VOICE[id]); w = new Hill.World({ scene: save.scene, vehicle: vehicle(id) }); d = Car.newDriver(); for (const b of [w.car, ...w.wheels]) b.y += .7; w.snap(); parts = []; place(); }
   /** Show a new set-up or upgrade on the parked car at once, with a push on the roof. */
   function refit() { w.refit(vehicle(shown)); w.car.vy -= w.scene.gravity < 9 ? 1.2 : 2; }
-  /** Change scenes; its pictures are painted behind the loading screen. */
-  async function travel(id) { save.scene = id; keep(); await rebuild(`Driving to ${Hill.SCENES[id].name}`); title(); await lift(); }
+  /** Change scenes; its pictures are painted behind the loading screen. `chose`: the player picked it (not the account). */
+  async function travel(id, chose = true) { save.scene = id; keep(chose); await rebuild(`Driving to ${Hill.SCENES[id].name}`); title(); await lift(); }
   function start() {
     if (panel === 'garage' && !save.rides.includes(shown)) { Snd.play('no'); return; }
     if (mode === 'title') { const px = cam.px; reset('play'); cam.px = px; } else reset('play');
@@ -255,7 +317,13 @@
   }
   const fit2 = () => { if (busy) return; resize(); follow(0, true); redraw(); };
   let wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit2, 120); });
-  Menu.init({ save, keep, open, park, refit, travel, title, vehicle, coat, get shown() { return shown; } });
+  Menu.init({ save, keep, spend, open, park, refit, travel, title, vehicle, coat, get shown() { return shown; } });
+  // The account's progress arrived while the game is open (another device played, or this one just signed in).
+  SYNC?.on((f) => {
+    if (busy || !fromSync(f)) return;
+    keep(); if (mode === 'play' || paused) return; // nothing moves under a player mid-run; the title shows it next
+    if (mode === 'title' && !panel) title(); else Menu.refresh();
+  });
   const FONTS = ['40px "Lilita One"', '900 20px Nunito'], fontsIn = () => !document.fonts || FONTS.every((f) => document.fonts.check(f));
   async function boot() {
     // the font sheet loads without holding up the first paint (index.html); the coins and the dials want its letters
