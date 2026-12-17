@@ -277,6 +277,7 @@
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || busy) return; Snd.init();
     if ($('gfx').classList.contains('show')) { if (e.code === 'Escape' || (e.code === 'KeyG' && !e.repeat)) gfxSheet(false); return; }
+    if ($('turn').classList.contains('show')) { if (e.code === 'Escape' || e.code === 'Enter') hint(false); return; }
     const go = e.code === 'Enter' || e.code === 'Space', onButton = e.target.closest?.('button');
     if (e.target.matches?.('input')) return;
     if (PEDAL[e.code]) { e.preventDefault(); if (mode === 'title' && !panel && !e.repeat) start(); if (mode === 'play' && !paused) keys.add(e.code); }
@@ -309,6 +310,30 @@
   }
   for (const b of document.querySelectorAll('#gfxPick button')) b.addEventListener('click', () => { Snd.init(); Snd.play('click'); setGfx(b.dataset.q); });
 
+  // ------------------------------------------------------------------ landscape
+  // On a phone the turn button fills the screen with the game and holds it sideways. A page cannot turn an iPhone (it has
+  // no full screen for pages), so there the button asks the player to turn the phone instead. Inside the site's frame
+  // the frame itself goes full screen, which hides the site's bar too.
+  const docs = [document, window.frameElement?.ownerDocument].filter(Boolean), canFull = docs.some((x) => x.fullscreenEnabled || x.webkitFullscreenEnabled);
+  const full = () => docs.some((x) => x.fullscreenElement || x.webkitFullscreenElement), upright = () => innerHeight > innerWidth, touchy = matchMedia('(pointer:coarse)');
+  function turnState() {
+    const on = full(); $('turnBtn').hidden = !touchy.matches || (!canFull && !upright()); $('turnBtn').setAttribute('aria-label', on ? 'Leave full screen' : 'Play in landscape');
+    $('turnIcon').innerHTML = on ? '<path d="M9 4v3.500A1.500 1.500 0 0 1 7.500 9H4M20 9h-3.500A1.500 1.500 0 0 1 15 7.500V4M15 20v-3.500a1.500 1.500 0 0 1 1.500-1.500H20M4 15h3.500A1.500 1.500 0 0 1 9 16.500V20"/>' : '<rect x="3" y="10.500" width="18" height="10" rx="2.500"/><path d="M7 7a7 7 0 0 1 10 0M17 3.500V7h-3.500"/>';
+    if (!upright()) hint(false);
+  }
+  const hint = (on) => $('turn').classList.toggle('show', on);
+  async function turn() {
+    if (full()) { try { window.screen.orientation?.unlock?.(); } catch { /* nothing locked */ } for (const x of docs) if (x.fullscreenElement || x.webkitFullscreenElement) (x.exitFullscreen || x.webkitExitFullscreen)?.call(x)?.catch?.(() => {}); return; }
+    // the game's own page, or in the site's frame the frame, with the site's lock on the screen
+    const el = window.frameElement || document.documentElement, scr = (window.frameElement ? parent : window).screen, go = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (canFull && go) { try { await go.call(el, { navigationUI: 'hide' }); } catch { /* refused */ } }
+    if (full()) { try { await scr.orientation.lock('landscape'); return; } catch { /* no lock: tablets, computers */ } }
+    if (upright()) hint(true);
+  }
+  for (const x of docs) for (const t of ['fullscreenchange', 'webkitfullscreenchange']) x.addEventListener(t, turnState);
+  touchy.addEventListener?.('change', turnState);
+  $('turnBtn').addEventListener('click', () => { Snd.init(); Snd.play('click'); turn(); }); $('turnDone').addEventListener('click', () => { Snd.init(); Snd.play('click'); hint(false); });
+
   // ------------------------------------------------------------------ go
   function icons() {
     for (const c of document.querySelectorAll('.coinPic')) { const q = c.getContext('2d'); q.setTransform(1, 0, 0, -1, 30, 30); q.clearRect(-30, -30, 60, 60); Scene.paintCoin(q, 100, 28); }
@@ -316,7 +341,7 @@
     const q = $('canPic').getContext('2d'); q.setTransform(78, 0, 0, -78, 42, 52); Scene.paintCan(q);
   }
   const fit2 = () => { if (busy) return; resize(); follow(0, true); redraw(); };
-  let wait; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(fit2, 120); });
+  let wait; addEventListener('resize', () => { turnState(); clearTimeout(wait); wait = setTimeout(fit2, 120); });
   Menu.init({ save, keep, spend, open, park, refit, travel, title, vehicle, coat, get shown() { return shown; } });
   // The account's progress arrived while the game is open (another device played, or this one just signed in).
   SYNC?.on((f) => {
@@ -333,7 +358,7 @@
     await Promise.race([loaded, later(2500)]);
     const early = fontsIn();
     await rebuild('Painting the hills'); progress(.88, 'Parking the car'); await nextFrame();
-    icons(); icon(); title(); requestAnimationFrame((t) => { last = t; tick(t); }); await lift(); fit2();
+    icons(); icon(); turnState(); title(); requestAnimationFrame((t) => { last = t; tick(t); }); await lift(); fit2();
     // fonts that came after the loading screen: the coins and the dials are painted again with them
     if (!early) loaded.then(() => { if (!fontsIn() || busy) return; resize(true); icons(); Menu.refresh(); redraw(); });
   }

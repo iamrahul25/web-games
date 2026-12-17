@@ -80,7 +80,7 @@ h1 span:first-child{transform:rotate(-5deg) translateY(.03em);margin-right:.16em
 kbd{display:inline-block;min-width:26px;padding:1px 6px 2px;margin:0 2px;border-radius:7px;background:var(--cream);border:2px solid var(--ink);box-shadow:0 2px 0 var(--ink);color:var(--ink);font:700 16px/1.2 "Segoe UI",system-ui,sans-serif;-webkit-text-stroke:0;paint-order:normal}
 .taps{display:none}@media (hover:none){.keys{display:none}.taps{display:block}}
 
-#over,#paused,#scenes,#gfx{display:grid;place-items:center;background:rgba(40,24,26,.48);padding:var(--t) var(--r) var(--b) var(--l);overflow:auto;touch-action:pan-y}
+#over,#paused,#scenes,#gfx,#turn{display:grid;place-items:center;place-items:safe center;background:rgba(40,24,26,.48);padding:var(--t) var(--r) var(--b) var(--l);overflow:auto;touch-action:pan-y}
 .report{display:flex;align-items:center;justify-content:center;width:min(820px,100%)}
 .photo{width:min(400px,46%);padding:12px 12px 8px;background:#fffdf6;box-shadow:0 14px 30px rgba(30,15,15,.4);transform:rotate(-5deg);margin-right:-20px;z-index:1}
 .photo canvas{width:100%;height:auto}.photo figcaption{padding:8px 2px 2px;font:400 19px/1.1 "Lilita One",sans-serif;color:#6a4a3c;text-align:center}
@@ -152,11 +152,23 @@ input:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radiu
   .swap p{min-height:0}.scene{grid-template-columns:1fr;align-items:start;align-content:start;gap:7px}#sceneList{gap:10px}.wide{padding:16px 12px 18px}.scene b{font-size:18px}.scene p{font-size:12px}
 }
 @keyframes jolt2{50%{transform:scale(1.05)}}
+/* narrow phones held upright: a big purse beside three buttons */
+@media (max-aspect-ratio:1/1) and (max-width:400px){.tools{gap:6px}#wallet{gap:8px}#wallet span{font-size:21px;gap:4px;-webkit-text-stroke-width:4px}#wallet canvas{width:26px;height:26px}.trip{width:min(150px,calc(100vw - 230px))}}
 /* phones held sideways */
 @media (max-height:440px) and (min-aspect-ratio:1/1){
-  h1{font-size:min(14vw,25vh)}#title{padding-top:var(--t);padding-bottom:var(--b)}.start{gap:6px}#title .go{min-height:56px;font-size:30px}.place b{font-size:17px}
+  /* the name keeps clear of the purse on the left and the buttons on the right: it is about five of its letters wide */
+  h1{font-size:max(42px,min(22vh,(100vw - var(--l) - var(--r) - 356px) / 5))}#title{padding-top:var(--t);padding-bottom:var(--b)}#title .go{min-height:56px;font-size:30px}
+  /* the two picks either side of Drive, in one row, so the parked car has the height between them and the name */
+  .start{grid-template-columns:auto auto auto;grid-template-areas:"scene go garage" "tip tip tip";align-items:center;gap:6px 12px}.picks{display:contents}
+  #sceneBtn{grid-area:scene}#garageBtn{grid-area:garage}#title .go{grid-area:go;min-width:0;padding:0 24px 3px}.keys,.taps{grid-area:tip}.pick{width:min(250px,29vw)}
   .sheet{padding-top:12px;padding-bottom:14px}h2{font-size:26px}.total{margin:2px 0}.total b{font-size:42px}dl div{padding:2px 0}dl .sum{padding-top:5px}.extra{margin:2px 0 8px}.go{min-height:50px}.row .plain{min-height:46px}.photo{width:min(300px,40%)}
-  .small{gap:10px}.pick{padding:5px}.pick canvas{width:78px;height:50px}.pick b{font-size:17px}#shop{padding-top:calc(var(--t) + 2px);padding-right:calc(var(--r) + 62px);gap:6px;width:54vw}#shop h2{font-size:22px}.swap p{min-height:0;font-size:12px;margin-top:2px}.foot .go,.foot .plain{min-height:44px;font-size:20px}.row.two{margin-top:8px}.row.two .plain{min-height:38px}.report .row .go{min-height:44px}.scene p{display:none}#scenes .sheet{align-self:start}#scenes{padding-right:calc(var(--r) + 62px)}#wallet{gap:10px}#wallet span{font-size:20px;gap:5px}#wallet canvas{width:26px;height:26px}#stage:has(#title.show) #wallet{top:auto;bottom:calc(var(--b) + 46px)}#stage:has(#scenes.show) #wallet{left:50%;top:calc(var(--t) + 20px);transform:translateX(-50%)}#hud{--p:clamp(78px,27vh,104px)}
+  .small{gap:10px}.pick{padding:5px}.pick canvas{width:78px;height:50px}.pick b{font-size:17px}#shop{padding-top:calc(var(--t) + 2px);padding-right:calc(var(--r) + 62px);gap:6px;width:54vw}#shop h2{font-size:22px}.swap p{min-height:0;font-size:12px;margin-top:2px}.foot .go,.foot .plain{min-height:44px;font-size:20px}.row.two{margin-top:8px}.row.two .plain{min-height:38px}.report .row .go{min-height:44px}.scene p{display:none}#sceneList{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.scene{grid-template-columns:1fr;align-items:start;align-content:start;gap:6px;padding:6px}.scene b{font-size:17px}.wide .swap{margin-bottom:10px}#scenes .sheet{align-self:start}#scenes{padding-right:calc(var(--r) + 62px)}#wallet{gap:10px}#wallet span{font-size:20px;gap:5px}#wallet canvas{width:26px;height:26px}#stage:has(#scenes.show) #wallet{left:50%;top:calc(var(--t) + 20px);transform:translateX(-50%)}#hud{--p:clamp(78px,27vh,104px)}
+}
+/* sideways under the site's bar and the browser's own: the end of a run in two columns, the numbers beside the buttons */
+@media (max-height:320px) and (min-aspect-ratio:1/1){
+  .photo{width:min(230px,30%)}.report .sheet{width:min(540px,66%);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;grid-auto-flow:column;column-gap:18px;padding-left:34px}
+  .report .extra{margin:0;align-self:end;font-size:13px;line-height:1.25}.report .row .go{font-size:20px}.report .row.two{margin-top:0;align-self:end}
+  h2{font-size:23px}.total b{font-size:36px}dl div{padding:1px 0;font-size:14px}.sum dd{font-size:23px}.note{min-height:0}.small{gap:8px}#title .go{min-height:50px;font-size:26px}
 }
 /* the smallest phones: the pips already show the level */
 @media (max-height:440px) and (max-width:760px),(max-width:350px){.part b small{display:none}.part b{white-space:nowrap}}
@@ -187,5 +199,11 @@ input:focus-visible{outline:3px solid var(--red);outline-offset:2px;border-radiu
 #loadTxt{color:#fff;font-size:16px;font-weight:900;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-align:center}
 @media (max-aspect-ratio:1/1){.logo span{display:table;margin:0 auto!important}.logo span:last-child{margin-top:.04em!important}}
 @media (prefers-reduced-motion:reduce){.bar b{animation:none}}
-/* the graphics button sits on the title and the pause screen, out of the way of the garage and the scene list */
-#stage:not(:has(#title.show)):not(:has(#paused.show)) #gfxBtn{display:none}
+/* the graphics and turn buttons sit on the title and the pause screen, out of the way of the garage and the scene list */
+#stage:not(:has(#title.show)):not(:has(#paused.show)) :is(#gfxBtn,#turnBtn){display:none}
+
+/* asked to turn the phone, where a page cannot turn it */
+#turn{z-index:7}
+.phone{justify-self:center;width:64px;height:64px;fill:#fffaf0;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;animation:turn 2.4s cubic-bezier(.5,0,.3,1) infinite}
+@keyframes turn{0%,25%{transform:none}55%,100%{transform:rotate(-90deg)}}
+@media (prefers-reduced-motion:reduce){.phone{animation:none;transform:rotate(-90deg)}}

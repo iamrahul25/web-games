@@ -38,6 +38,7 @@
     <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13"/></svg></button>
     <button id="muteBtn" aria-label="Mute sound"><svg viewBox="0 0 24 24" id="muteIcon"></svg></button>
     <button id="gfxBtn" aria-label="Graphics"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.200"/><circle cx="9" cy="17" r="2.200"/></svg></button>
+    <button id="turnBtn" aria-label="Play in landscape" hidden><svg viewBox="0 0 24 24" id="turnIcon"></svg></button>
   </div>
 
   <div id="wallet"><span><canvas class="coinPic" width="60" height="60"></canvas><b id="walletCoins">0</b></span><span><canvas class="gemPic" width="60" height="60"></canvas><b id="walletGems">0</b></span></div>
@@ -106,6 +107,13 @@
       <div class="seg" id="gfxPick" role="radiogroup" aria-label="Graphics quality"><button role="radio" data-q="low">Low</button><button role="radio" data-q="medium">Medium</button><button role="radio" data-q="high">High</button></div>
       <p class="note" id="gfxNote"></p>
       <button class="go" id="gfxDone">Done</button>
+    </div>
+  </section>
+
+  <section id="turn" class="screen" aria-label="Turn your phone">
+    <div class="sheet small"><svg class="phone" viewBox="0 0 48 48" aria-hidden="true"><rect x="15" y="6" width="18" height="36" rx="4"/><path d="M21 37h6"/></svg><h2>Turn your phone</h2>
+      <p class="note">Hold it sideways to drive in landscape. If the screen stays upright, switch off the rotation lock.</p>
+      <button class="go" id="turnDone">OK</button>
     </div>
   </section>
 
