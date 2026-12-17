@@ -179,7 +179,6 @@ flowchart TD
 ```
 <!-- site-map:end -->
 
-
 ## Games
 
 Every game has two URLs: `/game/<slug>` is its guide page (the one search engines index) and `/game/<slug>/play` is
@@ -231,6 +230,11 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   device. Standalone page in `public/dots-and-boxes/`.
   - Rules and bots (no DOM): `public/dots-and-boxes/engine.js`. `npm run check:dots-and-boxes` tests the rules and the chain
     count, and lets the bot levels play each other.
+- **Hop & Crown** (`/game/hop-and-crown`): checkers for one player against bots on Easy, Medium, Hard, Elite and Adaptive, with classic or
+  flying kings and six board themes. Standalone page in `public/hop-and-crown/`.
+  - Rules and bots (no DOM): `public/hop-and-crown/engine.js`; the bots think in `worker.js`. `npm run check:hop-and-crown` tests the rules
+    and lets the bot levels play each other (pass a number to set the games per match, `0` to skip the matches).
+  - A board theme is one row in `THEMES` in `game.js`.
 - **Oak & Ivory** (`/game/oak-and-ivory`): backgammon against bots on Easy, Medium, Hard, Elite and Adaptive, or two players on one
   device, in matches to 1, 3, 5 or 7 points. Standalone page in `public/oak-and-ivory/`.
   - Rules and bots (no DOM): `public/oak-and-ivory/engine.js`. `npm run check:oak-and-ivory` tests the rules and lets the bot levels

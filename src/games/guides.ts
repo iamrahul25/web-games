@@ -134,6 +134,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Use less power than you think you need. A slow ball that touches the edge of a pocket often still drops, while a fast one rattles and stays out. Save the full pull for the break. In 8 Ball, look for the balls that are stuck on a cushion or behind others and deal with them early, while you still have simple shots to come back to. Clearing only the easy balls leaves you with the hard ones and opens the table for the other side.",
     ],
   },
+  "hop-and-crown": {
+    heading: "How to win more games of checkers",
+    paragraphs: [
+      "Because jumps are compulsory, every piece you offer is an order. Before each move, look at which jumps it opens for the bot and where its piece would land. Giving up one piece is a good trade when it drags an enemy piece to a square from which you can jump two. The same rule works against you, so be suspicious of a free piece.",
+      "Keep your back row at home as long as you can, because a full back row stops the bot from crowning. Move your pieces in pairs, so that the square behind each one is covered, and head for the middle, where a piece has two ways forward. Pieces on the edge cannot be jumped but have only one. Once you are ahead, trade piece for piece: three against two is much easier to win than eight against seven.",
+    ],
+  },
   "oak-and-ivory": {
     heading: "How to win more games of backgammon",
     paragraphs: [

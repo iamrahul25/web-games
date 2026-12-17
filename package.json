@@ -46,6 +46,7 @@
     "check:hill-hopper": "node scripts/check-hill-hopper.mjs",
     "check:ludo": "node scripts/check-ludo.mjs",
     "check:crater-duel": "node scripts/check-crater-duel.mjs",
+    "check:hop-and-crown": "node scripts/check-hop-and-crown.mjs",
     "check:oak-and-ivory": "node scripts/check-oak-and-ivory.mjs",
     "check:wordgrove": "node scripts/check-wordgrove.mjs",
     "check:dots-and-boxes": "node scripts/check-dots-and-boxes.mjs",

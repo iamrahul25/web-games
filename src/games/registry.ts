@@ -537,6 +537,17 @@ export const GAMES: GameEntry[] = [
     levels: 3,
   },
   {
+    slug: "hop-and-crown",
+    title: "Hop & Crown",
+    tagline: "Checkers. Jump them all. Wear the crown.",
+    description:
+      "Checkers, also called draughts, against five bots: Easy, Medium, Hard, Elite and Echo, who adapts to how well you play. Jumps are compulsory and chain into multi-jumps, and a piece that reaches the far row is crowned a king. Choose classic or flying kings and one of six boards, from plum to classic black and white. Undo, hints, a move book and saved games included.",
+    tags: ["Board", "Strategy", "Classic"],
+    status: "live",
+    accent: "from-rose-200 via-pink-700 to-amber-500",
+    levels: 5,
+  },
+  {
     slug: "oak-and-ivory",
     title: "Oak & Ivory",
     tagline: "Backgammon on warm wood. Roll, race, bear off.",

@@ -50,6 +50,7 @@ import LudoPreview from "@/components/LudoPreview";
 import CraterDuelPreview from "@/components/CraterDuelPreview";
 import KettleCorpsPreview from "@/components/KettleCorpsPreview";
 import HillHopperPreview from "@/components/HillHopperPreview";
+import HopAndCrownPreview from "@/components/HopAndCrownPreview";
 import OakAndIvoryPreview from "@/components/OakAndIvoryPreview";
 import DotsAndBoxesPreview from "@/components/DotsAndBoxesPreview";
 import NinefoldPreview from "@/components/NinefoldPreview";
@@ -111,6 +112,7 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "crater-duel": CraterDuelPreview,
   "kettle-corps": KettleCorpsPreview,
   "hill-hopper": HillHopperPreview,
+  "hop-and-crown": HopAndCrownPreview,
   "oak-and-ivory": OakAndIvoryPreview,
   "dots-and-boxes": DotsAndBoxesPreview,
   ninefold: NinefoldPreview,

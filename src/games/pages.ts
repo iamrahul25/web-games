@@ -1152,6 +1152,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "One tap"
     }
   },
+  "hop-and-crown": {
+    slug: "hop-and-crown",
+    name: "Hop & Crown",
+    heading: "Hop & Crown: checkers against the computer",
+    title: "Checkers Online vs Computer: Hop & Crown, Free",
+    description: "Play checkers (draughts) free against the computer. Five bots from Easy to Elite plus one that adapts to you, classic or flying kings, hints, undo and six boards including classic black and white. No download, no sign-up.",
+    short: "Play checkers against five bots, from Easy to Elite and one that adapts to you.",
+    summary: "Play checkers against five bots, from Easy to Elite and one that adapts to you.",
+    genre: [
+      "Board",
+      "Strategy",
+      "Classic"
+    ],
+    keywords: [
+      "checkers",
+      "checkers online",
+      "play checkers",
+      "checkers vs computer",
+      "draughts",
+      "draughts online",
+      "free checkers game",
+      "flying kings checkers",
+      "black and white checkers",
+      "Oolo Games"
+    ],
+    src: "/hop-and-crown/index.html",
+    howTo: [
+      "Choose a bot, the rule for kings, who moves first and a board, then press Play.",
+      "Tap a piece and then a glowing square, or drag the piece there. Pieces move one square diagonally forward.",
+      "Jump over an enemy piece to the empty square behind it to capture it. If you can jump, you must.",
+      "If the same piece can jump again from where it lands, keep going.",
+      "Reach the far row and your piece becomes a king, which also moves and jumps backward.",
+      "Take all of the bot's pieces, or leave it without a move, to win."
+    ],
+    faq: [
+      {
+        q: "Is this checkers game free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Are checkers and draughts the same game?",
+        a: "Yes. Checkers is the American name and draughts the British one. The classic setting follows those rules, on 8 by 8 squares with 12 pieces each."
+      },
+      {
+        q: "Do I have to capture?",
+        a: "Yes. When a jump is possible you must take one, and the pieces that can jump are marked with a ring. If there are several jumps, you choose."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "The Adaptive bot, Echo, watches how good your moves are and who wins. It starts gently, gets stronger as you do and eases off after losses."
+      },
+      {
+        q: "Can I play on a black and white board?",
+        a: "Yes. Pick the last board in the New game window or in Settings for classic black and white. There are five colour boards too."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every move, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Hop & Crown, a checkers game against computer bots",
+      title: "Hop & Crown",
+      subtitle: "Checkers. Jump them all. Wear the crown.",
+      badge: "Free checkers game"
+    }
+  },
   "oak-and-ivory": {
     slug: "oak-and-ivory",
     name: "Oak & Ivory",

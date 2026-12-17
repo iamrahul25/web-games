@@ -443,6 +443,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What happens when I switch tabs?", a: "The game pauses by itself. When you come back, press Resume and a short countdown starts." },
     ],
   },
+  "hop-and-crown": {
+    kind: "checkers (draughts) game against the computer",
+    intro: [
+      "Hop & Crown is checkers, known as draughts in Britain, on the usual board of 8 by 8 squares with 12 pieces a side. Pieces step diagonally forward and capture by jumping. If you can jump, you must, and one jump can lead straight to the next. A piece that reaches the far row becomes a king and may also move backward. You win by taking every enemy piece or leaving the bot without a move.",
+      "Five bots sit across the board. Pebble is gentle, Juno grabs what you leave open, Rook reads combinations and Vesper looks as far ahead as time allows. Echo adapts: it watches your moves and results and plays just above your level. Your game is saved after every move, so you can leave and come back.",
+    ],
+    features: [
+      "Five bots: Easy, Medium, Hard, Elite and an Adaptive one that follows how well you play",
+      "Two rule sets: classic kings that step one square, or flying kings that cross the board",
+      "Six boards: Plum, Walnut, Lagoon, Midnight, Candy and Classic black and white",
+      "Hints, undo, fast moves and sound, all of them optional",
+      "A move book that lists every turn in standard square numbers",
+      "Up to three stars for each bot, plus win streaks and statistics",
+      "Tap or drag on phones, tablets and computers, in light and dark mode",
+    ],
+    tips: [
+      "Check for jumps first. The bot must take what you offer, and so must you.",
+      "Keep your back row in place early on. It stops enemy kings.",
+      "Move pieces side by side, so nothing can land behind them.",
+      "Ahead by a piece? Trade one for one whenever you can.",
+      "Hunt with two kings together. One king alone rarely catches another.",
+    ],
+    faq: [
+      { q: "What are flying kings?", a: "A rule used in many countries. A flying king moves any distance along a free diagonal and can capture from afar. In this rule set ordinary pieces may also capture backward." },
+      { q: "When is a game a draw?", a: "When the same position comes up three times, or after 40 moves by each side with no capture and no ordinary piece moved." },
+      { q: "How do I earn stars?", a: "One star for your first win against a bot, two for three wins and all three for ten wins." },
+      { q: "Do I have to take the most pieces?", a: "No. If several jumps are open, you choose any of them, but you must finish the one you start." },
+    ],
+  },
   "oak-and-ivory": {
     kind: "backgammon game against the computer or a friend",
     intro: [

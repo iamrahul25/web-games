@@ -27,6 +27,7 @@ const EXTRA: Record<string, string> = {
   "hill-hopper": "hill climb climbing climber car cars jeep bike motorbike dirt motocross monster truck racer race racing drive driving driver road uphill mountain desert snow ice moon wheelie flip stunt jump fuel gas petrol coins garage upgrade suspension dog endless distance high score",
   "moon-market": "card cards deck property properties set collection collect sets deal rent fee fees steal swap trade block money bank market bazaar night stalls fox owl raccoon hedgehog two three four player bots family party quick",
   ludo: "parchisi parcheesi pachisi dice die token pawn race king computer bots friends two three four player party multiplayer kids",
+  "hop-and-crown": "checkers checker draughts draught chequers dama damas board king kings crown jump jumps capture flying black white red computer bot bots opponent classic kids",
   "oak-and-ivory": "backgammon back gammon tavla nardy nard dice die checkers bear off gammon match points doubles bar blot bot bots computer two player pass and play board wood classic",
   "dots-and-boxes": "dots boxes squares pencil paper line grid territory two three four player bots friends party multiplayer kids classic chain",
   ninefold: "sudoku number numbers 9x9 grid logic digits soduku sudoko suduku math classic notes pencil",
