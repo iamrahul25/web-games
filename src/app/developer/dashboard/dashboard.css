@@ -214,3 +214,37 @@ html[data-theme="dark"] .dash {
   min-height: 0;
   flex: none;
 }
+
+/* Site map: tree lines drawn on each item, an elbow into the row and a rail down to the next sibling. */
+.dash-tree ul {
+  margin-left: 9px;
+}
+.dash-tree li {
+  position: relative;
+  padding-left: 16px;
+}
+.dash-tree li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 13px;
+  height: 17px;
+  border-left: 1px solid var(--d-line);
+  border-bottom: 1px solid var(--d-line);
+  border-bottom-left-radius: 6px;
+}
+.dash-tree li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 17px;
+  bottom: 0;
+  border-left: 1px solid var(--d-line);
+}
+.dash-tree li:last-child::after {
+  display: none;
+}
+.dash-flow svg {
+  height: auto;
+}
