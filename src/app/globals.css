@@ -1086,3 +1086,8 @@ html:has(#about) { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   html:has(#about) { scroll-behavior: auto; }
 }
+
+/* The header's search button: a box-shaped button from tablet up. */
+@media (min-width: 640px) {
+  .home .home-search { border-color: var(--h-field-line); background: var(--h-field); min-width: 40px; }
+}

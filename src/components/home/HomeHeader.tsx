@@ -7,6 +7,7 @@ import ProfileButton from "@/components/player/ProfileButton";
 import SettingsButton from "@/components/settings/SettingsButton";
 import FullscreenToggle from "@/components/FullscreenToggle";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
+import SearchButton from "@/components/search/SearchButton";
 import { useAccount } from "@/lib/player/hooks";
 import { playPath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
@@ -31,7 +32,7 @@ function NavIcon({ color, children }: { color: string; children: ReactNode }) {
   );
 }
 
-/** The site's main header: logo, section links, settings / full screen / install, profile and Play Random. */
+/** The site's main header: logo, section links, search, settings / full screen / install, profile and Play Random. */
 export default function HomeHeader() {
   const router = useRouter();
   const account = useAccount();
@@ -98,6 +99,11 @@ export default function HomeHeader() {
       </nav>
 
       <div className="ml-auto flex flex-none items-center gap-1 sm:gap-3 xl:min-w-0 xl:shrink">
+        {/* An icon on phones; from tablet up it looks like a search box, which most people look for here. */}
+        <SearchButton
+          className="home-iconbtn home-search flex h-9 w-9 flex-none cursor-pointer items-center justify-center rounded-lg sm:h-10 sm:w-auto sm:justify-start sm:gap-2 sm:rounded-[10px] sm:border sm:px-3"
+          labelClassName="hidden items-center text-[15px] font-medium sm:flex sm:pr-0.5 xl:hidden min-[1440px]:flex"
+        />
         {/* Settings-type buttons sit together in one quiet group, apart from the actions. */}
         <div className="home-tools flex flex-none items-center">
           <SettingsButton size={19} className={ICON} />
