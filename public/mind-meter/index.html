@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d26">
+<script>
+/* Light or dark before first paint: the site's saved choice (oolo:theme), else the device setting. Inside the site
+   the frame also sets <html data-theme>, and game.js keeps it in step after that. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('oolo:theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  if (t === 'light') document.querySelector('meta[name=theme-color]').content = '#f3f1ff';
+})();
+</script>
 <title>Mind Meter</title>
 <meta name="description" content="Mind Meter: nine quick brain tests. Reaction time, aim, sequence memory, digit span, visual memory, word memory, the chimp test, the Stroop colour test and Tap Storm clicking speed. See how you rank against everyone else.">
 <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -1,6 +1,5 @@
 // Mind Meter (public/mind-meter): the brain tests, how each is scored and the bins its score chart uses. Scores are
-// each device's best, kept anonymously under a generated nickname, so players can see where they stand among
-// everyone else. The same list lives in the game (TESTS in public/mind-meter/game.js); keep the two in step.
+// each browser's (or signed-in account's) best, so players can see where they stand among everyone else. The same list lives in the game (TESTS in public/mind-meter/game.js); keep the two in step.
 
 /** lower: a smaller score is better (times). min/max: the range a real person can reach; anything else is dropped. */
 export const BENCH_TESTS = {
@@ -19,40 +18,21 @@ export const BENCH_TESTS = {
   tap600: { lower: false, min: 0, max: 9000, lo: 0, hi: 6000, step: 100 },
 };
 
-// Nicknames are two words from these lists and a number, picked in the game. No free text, so nothing needs
-// moderating.
-export const NICK_ADJ = [
-  "Swift", "Clever", "Brave", "Calm", "Cosmic", "Dizzy", "Electric", "Fuzzy", "Gentle", "Happy", "Jolly", "Lucky",
-  "Mighty", "Neon", "Nimble", "Quiet", "Rapid", "Sneaky", "Sunny", "Turbo", "Witty", "Zippy", "Bold", "Breezy",
-  "Crafty", "Daring", "Eager", "Fierce", "Golden", "Hyper", "Keen", "Lunar", "Mellow", "Noble", "Plucky", "Quirky",
-  "Rocket", "Silver", "Sly", "Snappy", "Spicy", "Stellar", "Tiny", "Wild", "Wise", "Zesty",
-];
-export const NICK_ANIMAL = [
-  "Otter", "Fox", "Panda", "Falcon", "Koala", "Tiger", "Owl", "Gecko", "Lynx", "Dolphin", "Raven", "Badger", "Bunny",
-  "Cobra", "Crane", "Eagle", "Ferret", "Hedgehog", "Jaguar", "Lemur", "Llama", "Mantis", "Moose", "Narwhal", "Octopus",
-  "Panther", "Parrot", "Penguin", "Puffin", "Quokka", "Seal", "Shark", "Sloth", "Squid", "Turtle", "Walrus", "Wombat",
-  "Yak", "Zebra", "Axolotl", "Beaver", "Chimp", "Corgi", "Hawk", "Kiwi", "Mole",
-];
-
-const ADJ = new Set(NICK_ADJ);
-const ANIMAL = new Set(NICK_ANIMAL);
-
-export function validNick(name) {
-  const m = /^([A-Za-z]+) ([A-Za-z]+) (\d{1,2})$/.exec(String(name ?? ""));
-  return Boolean(m && ADJ.has(m[1]) && ANIMAL.has(m[2]));
-}
-
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const validAnonId = (id) => typeof id === "string" && UUID.test(id);
 
-/** A score as the game sends it, checked: { test, score, name, anonId }, or null. */
+/** How a player who is not signed in shows on the board: "Guest" and the start of their browser id. */
+export const guestName = (anonId) => `Guest ${String(anonId).replace(/-/g, "").slice(0, 6).toLowerCase()}`;
+
+/** A score as the game sends it, checked: { test, score, anonId }, or null. Any name it sends is ignored: the board
+ * names players itself (routes/bench.js). */
 export function parseScore(body) {
   if (!body || typeof body !== "object") return null;
   const spec = BENCH_TESTS[body.test];
   const score = Number(body.score);
   if (!spec || !Number.isFinite(score) || score < spec.min || score > spec.max) return null;
-  if (!validAnonId(body.anonId) || !validNick(body.name)) return null;
-  return { test: body.test, score: Math.round(score), name: body.name, anonId: body.anonId.toLowerCase() };
+  if (!validAnonId(body.anonId)) return null;
+  return { test: body.test, score: Math.round(score), anonId: body.anonId.toLowerCase() };
 }
 
 /** Which bin of the test's chart a score falls in; scores past either end go in the end bins. */

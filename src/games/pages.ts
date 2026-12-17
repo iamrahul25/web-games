@@ -2122,7 +2122,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
       },
       {
         q: "Does my name appear on the leaderboard?",
-        a: "Only an anonymous nickname, such as Swift Otter 42, that the game picks for you. You can roll a new one on the Leaderboards page."
+        a: "If you are signed in, your first name and last initial appear, as on every oolo leaderboard. Your email is never shown. If you are not signed in, you appear as a guest with a short id, such as Guest 3f2b8c."
       },
       {
         q: "Is this an IQ test?",

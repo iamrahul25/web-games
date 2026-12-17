@@ -1,7 +1,8 @@
 /* Mind Meter: nine quick brain tests (reaction, aim, sequence, digit span, visual memory, word memory, chimp test,
    Stroop and Tap Storm), each scored against typical human results and against everyone who played here.
    Views are plain DOM, built from template strings; the neural background and confetti are canvas 2D; every sound is
-   synthesised. Scores are kept in this browser and posted anonymously to /api/bench (backend/src/routes/bench.js). */
+   synthesised. Scores are kept in this browser and posted to /api/bench (backend/src/routes/bench.js), which names each
+   player on the boards: a signed-in player's site name, else "Guest" and a short id. */
 (() => {
   'use strict';
 
@@ -24,15 +25,36 @@
      saved state
      ================================================================================================================ */
   const KEY = 'mind-meter-v1';
-  const NICK_ADJ = ['Swift', 'Clever', 'Brave', 'Calm', 'Cosmic', 'Dizzy', 'Electric', 'Fuzzy', 'Gentle', 'Happy', 'Jolly', 'Lucky', 'Mighty', 'Neon', 'Nimble', 'Quiet', 'Rapid', 'Sneaky', 'Sunny', 'Turbo', 'Witty', 'Zippy', 'Bold', 'Breezy', 'Crafty', 'Daring', 'Eager', 'Fierce', 'Golden', 'Hyper', 'Keen', 'Lunar', 'Mellow', 'Noble', 'Plucky', 'Quirky', 'Rocket', 'Silver', 'Sly', 'Snappy', 'Spicy', 'Stellar', 'Tiny', 'Wild', 'Wise', 'Zesty'];
-  const NICK_ANIMAL = ['Otter', 'Fox', 'Panda', 'Falcon', 'Koala', 'Tiger', 'Owl', 'Gecko', 'Lynx', 'Dolphin', 'Raven', 'Badger', 'Bunny', 'Cobra', 'Crane', 'Eagle', 'Ferret', 'Hedgehog', 'Jaguar', 'Lemur', 'Llama', 'Mantis', 'Moose', 'Narwhal', 'Octopus', 'Panther', 'Parrot', 'Penguin', 'Puffin', 'Quokka', 'Seal', 'Shark', 'Sloth', 'Squid', 'Turtle', 'Walrus', 'Wombat', 'Yak', 'Zebra', 'Axolotl', 'Beaver', 'Chimp', 'Corgi', 'Hawk', 'Kiwi', 'Mole'];
-  const newNick = () => `${pick(NICK_ADJ)} ${pick(NICK_ANIMAL)} ${1 + rnd(99)}`;
 
-  let S = { v: 1, sound: true, nick: '', best: {}, hist: {}, plays: 0, ms: 0, tapMode: 'tap10', seen: false };
+  let S = { v: 1, sound: true, best: {}, hist: {}, plays: 0, ms: 0, tapMode: 'tap10', seen: false };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked */ }
-  if (!S.nick) S.nick = newNick();
+  delete S.nick; // older versions picked a random nickname; the server names players now
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } };
   save();
+
+  /* ================================================================================================================
+     light / dark
+     Follows the site: its choice is saved as "oolo:theme" (same origin), and the site's game frame also writes
+     <html data-theme>. index.html applies it before first paint; the toggle here saves it back, so the site and every
+     other open page switch with it.
+     ================================================================================================================ */
+  const THEME_KEY = 'oolo:theme', root = document.documentElement;
+  let light = root.dataset.theme === 'light';
+  const savedTheme = () => { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : null; } catch (e) { return null; } };
+  function syncTheme() {
+    light = root.dataset.theme === 'light';
+    const meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = light ? '#f3f1ff' : '#0b0d26';
+    $$('[data-act="theme"]').forEach((b) => { b.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode'); b.title = b.getAttribute('aria-label'); });
+  }
+  function setTheme(t) {
+    root.classList.add('theming'); root.dataset.theme = t;
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* storage blocked */ }
+    clearTimeout(setTheme.h); setTheme.h = setTimeout(() => root.classList.remove('theming'), 450);
+  }
+  new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', (e) => { if (!savedTheme()) root.dataset.theme = e.matches ? 'light' : 'dark'; });
+  addEventListener('storage', (e) => { if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) root.dataset.theme = e.newValue; });
 
   /* ================================================================================================================
      sound (all synthesised) and haptics
@@ -134,6 +156,7 @@
     back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
     sound: '<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="m16 9 6 6m0-6-6 6"/></svg>',
+    theme: '<svg viewBox="0 0 24 24"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
     trophy: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3.5 3.5 0 0 0 3.8 4M16 6h3.5a3.5 3.5 0 0 1-3.8 4M12 13v4M8 20h8M9.5 17h5"/></svg>',
     retry: '<svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></svg>',
     share: '<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
@@ -178,9 +201,9 @@
     aim: () => {
       const P = [[80, 70], [220, 90], [120, 190], [230, 200]];
       const n = P.length, dur = 3.6;
-      return `<svg viewBox="0 0 300 260"><rect x="14" y="14" width="272" height="232" rx="26" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)"/>
+      return `<svg viewBox="0 0 300 260"><rect x="14" y="14" width="272" height="232" rx="26" fill="currentColor" fill-opacity=".04" stroke="currentColor" stroke-opacity=".14"/>
         ${P.map(([x, y], i) => `<g opacity="0">${win(i / n, (i + 0.95) / n - 0.01, dur, 0, 1)}<circle cx="${x}" cy="${y}" r="26" fill="#ff4d6d"/><circle cx="${x}" cy="${y}" r="18" fill="#fff"/><circle cx="${x}" cy="${y}" r="10" fill="#ff4d6d"/><circle cx="${x}" cy="${y}" r="4" fill="#fff"/></g>`).join('')}
-        <g><animateMotion dur="${dur}s" repeatCount="indefinite" path="M150 130 L${P[0].join(' ')} L${P[1].join(' ')} L${P[2].join(' ')} L${P[3].join(' ')}" keyPoints="0;.2;.25;.45;.5;.7;.75;.95;1" keyTimes="0;.18;.25;.43;.5;.68;.75;.93;1" calcMode="linear"/><path d="M0 -14v10M0 4v10M-14 0h10M4 0h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="#fff"/></g></svg>`;
+        <g><animateMotion dur="${dur}s" repeatCount="indefinite" path="M150 130 L${P[0].join(' ')} L${P[1].join(' ')} L${P[2].join(' ')} L${P[3].join(' ')}" keyPoints="0;.2;.25;.45;.5;.7;.75;.95;1" keyTimes="0;.18;.25;.43;.5;.68;.75;.93;1" calcMode="linear"/><path d="M0 -14v10M0 4v10M-14 0h10M4 0h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle r="3" fill="currentColor"/></g></svg>`;
     },
     sequence: () => {
       const C = ['#ff5c8a', '#ffb627', '#3dffa8', '#3dd8ff', '#8b6cff', '#ff7a3d', '#c77dff', '#2fe0d0', '#ffd166'];
@@ -188,49 +211,49 @@
       return `<svg viewBox="0 0 300 260">${C.map((c, i) => {
         const x = 63 + (i % 3) * 60, y = 43 + Math.floor(i / 3) * 60;
         const k = order.indexOf(i);
-        return `<g><rect x="${x}" y="${y}" width="52" height="52" rx="13" fill="${c}" opacity=".28">${k < 0 ? '' : win(0.05 + k * slot, 0.05 + k * slot + 0.08, dur, 0.28, 1)}</rect>${k < 0 ? '' : `<rect x="${x}" y="${y}" width="52" height="52" rx="13" fill="none" stroke="#fff" stroke-width="3" opacity="0">${win(0.55 + k * 0.09, 0.55 + k * 0.09 + 0.05, dur, 0, 1)}</rect>`}</g>`;
-      }).join('')}<text x="150" y="245" text-anchor="middle" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Watch… then repeat</text></svg>`;
+        return `<g><rect x="${x}" y="${y}" width="52" height="52" rx="13" fill="${c}" opacity=".28">${k < 0 ? '' : win(0.05 + k * slot, 0.05 + k * slot + 0.08, dur, 0.28, 1)}</rect>${k < 0 ? '' : `<rect x="${x}" y="${y}" width="52" height="52" rx="13" fill="none" stroke="currentColor" stroke-width="3" opacity="0">${win(0.55 + k * 0.09, 0.55 + k * 0.09 + 0.05, dur, 0, 1)}</rect>`}</g>`;
+      }).join('')}<text x="150" y="245" text-anchor="middle" class="dl" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Watch… then repeat</text></svg>`;
     },
-    number: () => `<svg viewBox="0 0 300 260"><g>${win(0.02, 0.45, 4, 0, 1)}<text x="150" y="120" text-anchor="middle" fill="#fff" font-size="54" font-weight="900" font-family="Outfit" letter-spacing="8">48159</text>
-      <rect x="60" y="150" width="180" height="8" rx="4" fill="rgba(255,255,255,.12)"/><rect x="60" y="150" width="180" height="8" rx="4" fill="#2ee6a6"><animate attributeName="width" values="180;180;0;0" keyTimes="0;.02;.45;1" dur="4s" repeatCount="indefinite"/></rect></g>
-      <g opacity="0">${win(0.47, 0.97, 4, 0, 1)}<rect x="40" y="80" width="220" height="64" rx="18" fill="rgba(0,0,0,.3)" stroke="#2ee6a6" stroke-width="2"/>
-      ${'48159'.split('').map((d, i) => `<text x="${86 + i * 32}" y="124" text-anchor="middle" fill="#fff" font-size="34" font-weight="900" font-family="Outfit" opacity="0">${win(0.52 + i * 0.07, 0.97, 4, 0, 1)}${d}</text>`).join('')}
-      <text x="150" y="190" text-anchor="middle" fill="#3dffa8" font-size="20" font-weight="800" font-family="Outfit" opacity="0">${win(0.9, 0.97, 4, 0, 1)}Correct! +1 digit</text></g></svg>`,
+    number: () => `<svg viewBox="0 0 300 260"><g>${win(0.02, 0.45, 4, 0, 1)}<text x="150" y="120" text-anchor="middle" fill="currentColor" font-size="54" font-weight="900" font-family="Outfit" letter-spacing="8">48159</text>
+      <rect x="60" y="150" width="180" height="8" rx="4" fill="currentColor" fill-opacity=".12"/><rect x="60" y="150" width="180" height="8" rx="4" fill="#2ee6a6"><animate attributeName="width" values="180;180;0;0" keyTimes="0;.02;.45;1" dur="4s" repeatCount="indefinite"/></rect></g>
+      <g opacity="0">${win(0.47, 0.97, 4, 0, 1)}<rect x="40" y="80" width="220" height="64" rx="18" class="sk" fill="rgba(0,0,0,.3)" stroke="#2ee6a6" stroke-width="2"/>
+      ${'48159'.split('').map((d, i) => `<text x="${86 + i * 32}" y="124" text-anchor="middle" fill="currentColor" font-size="34" font-weight="900" font-family="Outfit" opacity="0">${win(0.52 + i * 0.07, 0.97, 4, 0, 1)}${d}</text>`).join('')}
+      <text x="150" y="190" text-anchor="middle" class="ok" fill="#3dffa8" font-size="20" font-weight="800" font-family="Outfit" opacity="0">${win(0.9, 0.97, 4, 0, 1)}Correct! +1 digit</text></g></svg>`,
     visual: () => {
       const lit = [1, 6, 7, 12, 14], dur = 4.2;
       return `<svg viewBox="0 0 300 260">${[...Array(16)].map((_, i) => {
         const x = 70 + (i % 4) * 42, y = 40 + Math.floor(i / 4) * 42, k = lit.indexOf(i);
-        return `<rect x="${x}" y="${y}" width="36" height="36" rx="8" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.15)"/>${k < 0 ? '' : `<rect x="${x}" y="${y}" width="36" height="36" rx="8" fill="#5cd8ff" opacity="0">${win(0.04, 0.3, dur, 0, 1)}</rect><rect x="${x}" y="${y}" width="36" height="36" rx="8" fill="#fff" opacity="0">${win(0.45 + k * 0.08, 0.96, dur, 0, 1)}</rect>`}`;
-      }).join('')}<text x="150" y="232" text-anchor="middle" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Remember the glowing tiles</text></svg>`;
+        return `<rect x="${x}" y="${y}" width="36" height="36" rx="8" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".16"/>${k < 0 ? '' : `<rect x="${x}" y="${y}" width="36" height="36" rx="8" fill="#5cd8ff" opacity="0">${win(0.04, 0.3, dur, 0, 1)}</rect><rect x="${x}" y="${y}" width="36" height="36" rx="8" class="vk" fill="#fff" opacity="0">${win(0.45 + k * 0.08, 0.96, dur, 0, 1)}</rect>`}`;
+      }).join('')}<text x="150" y="232" text-anchor="middle" class="dl" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Remember the glowing tiles</text></svg>`;
     },
-    verbal: () => `<svg viewBox="0 0 300 260"><rect x="60" y="40" width="180" height="96" rx="22" fill="rgba(255,255,255,.1)" stroke="rgba(255,255,255,.18)"/>
-      ${[['comet', 0], ['maple', 1], ['comet', 2]].map(([w, i]) => `<text x="150" y="102" text-anchor="middle" fill="#fff" font-size="36" font-weight="900" font-family="Outfit" opacity="0">${win(i / 3 + 0.01, (i + 1) / 3 - 0.02, 4.5, 0, 1)}${w}</text>`).join('')}
+    verbal: () => `<svg viewBox="0 0 300 260"><rect x="60" y="40" width="180" height="96" rx="22" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".18"/>
+      ${[['comet', 0], ['maple', 1], ['comet', 2]].map(([w, i]) => `<text x="150" y="102" text-anchor="middle" fill="currentColor" font-size="36" font-weight="900" font-family="Outfit" opacity="0">${win(i / 3 + 0.01, (i + 1) / 3 - 0.02, 4.5, 0, 1)}${w}</text>`).join('')}
       <rect x="56" y="160" width="86" height="46" rx="14" fill="#8b6cff"/><text x="99" y="189" text-anchor="middle" fill="#fff" font-size="16" font-weight="800" font-family="Outfit">SEEN</text>
       <rect x="158" y="160" width="86" height="46" rx="14" fill="#00d2a8"/><text x="201" y="189" text-anchor="middle" fill="#062026" font-size="16" font-weight="800" font-family="Outfit">NEW</text>
-      <rect x="156" y="158" width="90" height="50" rx="16" fill="none" stroke="#fff" stroke-width="3" opacity="0">${win(0.2, 0.3, 4.5, 0, 1)}</rect>
-      <rect x="156" y="158" width="90" height="50" rx="16" fill="none" stroke="#fff" stroke-width="3" opacity="0">${win(0.53, 0.63, 4.5, 0, 1)}</rect>
-      <rect x="54" y="158" width="90" height="50" rx="16" fill="none" stroke="#fff" stroke-width="3" opacity="0">${win(0.86, 0.96, 4.5, 0, 1)}</rect></svg>`,
+      <rect x="156" y="158" width="90" height="50" rx="16" fill="none" stroke="currentColor" stroke-width="3" opacity="0">${win(0.2, 0.3, 4.5, 0, 1)}</rect>
+      <rect x="156" y="158" width="90" height="50" rx="16" fill="none" stroke="currentColor" stroke-width="3" opacity="0">${win(0.53, 0.63, 4.5, 0, 1)}</rect>
+      <rect x="54" y="158" width="90" height="50" rx="16" fill="none" stroke="currentColor" stroke-width="3" opacity="0">${win(0.86, 0.96, 4.5, 0, 1)}</rect></svg>`,
     chimp: () => {
       const cells = [[0, 1], [3, 0], [5, 2], [2, 3], [4, 1]], dur = 4.6;
       return `<svg viewBox="0 0 300 260">${cells.map(([c, r], i) => {
         const x = 30 + c * 42, y = 40 + r * 42;
-        return `<g opacity="1">${win(0.42 + i * 0.1, 0.99, dur, 1, 0)}<rect x="${x}" y="${y}" width="36" height="36" rx="9" fill="rgba(255,255,255,.08)" stroke="#fff" stroke-width="2"/><text x="${x + 18}" y="${y + 25}" text-anchor="middle" fill="#fff" font-size="20" font-weight="900" font-family="Outfit">${i + 1}</text>
+        return `<g opacity="1">${win(0.42 + i * 0.1, 0.99, dur, 1, 0)}<rect x="${x}" y="${y}" width="36" height="36" rx="9" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2"/><text x="${x + 18}" y="${y + 25}" text-anchor="middle" fill="currentColor" font-size="20" font-weight="900" font-family="Outfit">${i + 1}</text>
           <rect x="${x}" y="${y}" width="36" height="36" rx="9" fill="#ffae42" opacity="0">${win(0.34, 0.99, dur, 0, 1)}</rect></g>`;
-      }).join('')}<text x="150" y="232" text-anchor="middle" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Tap 1, 2, 3… from memory</text></svg>`;
+      }).join('')}<text x="150" y="232" text-anchor="middle" class="dl" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Tap 1, 2, 3… from memory</text></svg>`;
     },
     stroop: () => {
       const W = [['BLUE', '#ff3d6e', 3], ['GREEN', '#ffd166', 1], ['RED', '#3d8bff', 0]];
       const K = ['#3d8bff', '#ffd166', '#2fe07a', '#ff3d6e'];
       return `<svg viewBox="0 0 300 260">${W.map(([w, c], i) => `<text x="150" y="112" text-anchor="middle" fill="${c}" font-size="56" font-weight="900" font-family="Outfit" opacity="0">${win(i / 3 + 0.01, (i + 1) / 3 - 0.02, 4.5, 0, 1)}${w}</text>`).join('')}
         ${K.map((c, i) => `<rect x="${28 + i * 64}" y="160" width="52" height="52" rx="14" fill="${c}"/>`).join('')}
-        ${W.map(([, , k], i) => `<rect x="${24 + k * 64}" y="156" width="60" height="60" rx="17" fill="none" stroke="#fff" stroke-width="3.5" opacity="0">${win(i / 3 + 0.18, (i + 1) / 3 - 0.04, 4.5, 0, 1)}</rect>`).join('')}
-        <text x="150" y="244" text-anchor="middle" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Tap the INK colour, not the word</text></svg>`;
+        ${W.map(([, , k], i) => `<rect x="${24 + k * 64}" y="156" width="60" height="60" rx="17" fill="none" stroke="currentColor" stroke-width="3.5" opacity="0">${win(i / 3 + 0.18, (i + 1) / 3 - 0.04, 4.5, 0, 1)}</rect>`).join('')}
+        <text x="150" y="244" text-anchor="middle" class="dl" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">Tap the INK colour, not the word</text></svg>`;
     },
     tap: () => `<svg viewBox="0 0 300 260"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f857a6"/><stop offset="1" stop-color="#ff5858"/></linearGradient></defs>
       ${[0, 0.33, 0.66].map((d) => `<circle cx="150" cy="122" r="70" fill="none" stroke="#ff8fb8" stroke-width="4"><animate attributeName="r" values="70;112" dur="1s" begin="${d}s" repeatCount="indefinite"/><animate attributeName="opacity" values=".8;0" dur="1s" begin="${d}s" repeatCount="indefinite"/></circle>`).join('')}
       <g><animateTransform attributeName="transform" type="scale" values="1;.94;1" dur=".33s" repeatCount="indefinite" additive="sum"/><circle cx="150" cy="122" r="70" fill="url(#tg)"/></g>
       <text x="150" y="138" text-anchor="middle" fill="#fff" font-size="44" font-weight="900" font-family="Outfit">TAP</text>
-      <text x="150" y="232" text-anchor="middle" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">As many taps as you can</text></svg>`,
+      <text x="150" y="232" text-anchor="middle" class="dl" fill="#a3a7d6" font-size="14" font-weight="700" font-family="Outfit">As many taps as you can</text></svg>`,
   };
 
   /* ================================================================================================================
@@ -399,7 +422,7 @@
     ['Warming Up', 'Everyone starts somewhere. Try again after a short break.'];
 
   /* ================================================================================================================
-     online scores (anonymous) — backend/src/routes/bench.js
+     online scores — backend/src/routes/bench.js
      ================================================================================================================ */
   const API = '/api/bench';
   const isLocalHost = (h) => {
@@ -416,7 +439,10 @@
       return id;
     } catch (e) { return null; }
   })();
-  let stats = null; // { tests: { id: { n, lo, step, lower, counts, top, you } } }
+  let stats = null; // { tests: { id: { n, lo, step, lower, counts, top, you } }, me: { name, signedIn } }
+  /** The name this player shows under on the boards, as the server last said (it knows who is signed in). */
+  const guestName = anonId ? `Guest ${anonId.replace(/-/g, '').slice(0, 6).toLowerCase()}` : 'Guest';
+  const me = () => (stats && stats.me) || { name: guestName, signedIn: false };
   let statsState = 'loading'; // loading | online | offline
   async function fetchStats() {
     try {
@@ -433,7 +459,7 @@
   async function postScore(id, score) {
     if (LOCAL || !anonId) return;
     try {
-      await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anonId, test: id, score, name: S.nick }), credentials: 'same-origin' });
+      await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ anonId, test: id, score }), credentials: 'same-origin' });
     } catch (e) { /* offline: the score is still saved here */ }
     fetchStats();
   }
@@ -479,7 +505,7 @@
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) {
         const a = nodes[i], b = nodes[j], dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
         if (d2 > D * D) continue;
-        g.strokeStyle = `rgba(150,140,255,${(1 - Math.sqrt(d2) / D) * 0.28})`;
+        g.strokeStyle = light ? `rgba(105,85,230,${(1 - Math.sqrt(d2) / D) * 0.32})` : `rgba(150,140,255,${(1 - Math.sqrt(d2) / D) * 0.28})`;
         g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
         if (!reduced && Math.random() < 0.0006) pulses.push({ a, b, t: 0, c: a.c });
       }
@@ -558,11 +584,13 @@
       <div class="logo">${backTo ? '' : `<svg viewBox="0 0 200 190">${MASCOT.replace(/^<svg[^>]*>|<\/svg>$/g, '')}</svg>`}<span>Mind <b>Meter</b></span></div>
       <div class="grow"></div>
       <button class="pill" data-act="boards">${UI.trophy}<span>Leaderboards</span></button>
+      <button class="ib theme" data-act="theme" aria-label="${light ? 'Switch to dark mode' : 'Switch to light mode'}" title="${light ? 'Switch to dark mode' : 'Switch to light mode'}">${UI.theme}</button>
       <button class="ib" data-act="sound" aria-label="Sound" aria-pressed="${S.sound}">${UI.sound}</button>
     </header>`;
   function wireTop(root, back) {
     root.querySelector('[data-act="boards"]')?.addEventListener('click', () => { sfx.click(); go('boards'); });
     root.querySelector('[data-act="back"]')?.addEventListener('click', () => { sfx.click(); back(); });
+    root.querySelector('[data-act="theme"]')?.addEventListener('click', () => { sfx.click(); setTheme(light ? 'dark' : 'light'); });
     const snd = root.querySelector('[data-act="sound"]');
     snd?.addEventListener('click', () => { S.sound = !S.sound; save(); snd.setAttribute('aria-pressed', S.sound); if (S.sound) sfx.good(); });
   }
@@ -574,15 +602,15 @@
     const cx = 150, cy = 140, R = 100, n = TESTS.length;
     const pt = (i, r) => { const a = -Math.PI / 2 + (i / n) * Math.PI * 2; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
     const vals = TESTS.map((t) => { const b = cardBest(t); return b ? Math.max(0.04, b.p) : 0; });
-    const rings = [0.25, 0.5, 0.75, 1].map((k) => `<polygon points="${TESTS.map((_, i) => pt(i, R * k).join(',')).join(' ')}" fill="none" stroke="rgba(255,255,255,${k === 1 ? 0.18 : 0.08})"/>`).join('');
-    const spokes = TESTS.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, R)[0]}" y2="${pt(i, R)[1]}" stroke="rgba(255,255,255,.08)"/>`).join('');
+    const rings = [0.25, 0.5, 0.75, 1].map((k) => `<polygon points="${TESTS.map((_, i) => pt(i, R * k).join(',')).join(' ')}" fill="none" class="${k === 1 ? 'gl2' : 'gl'}" stroke="rgba(255,255,255,${k === 1 ? 0.18 : 0.08})"/>`).join('');
+    const spokes = TESTS.map((_, i) => `<line x1="${cx}" y1="${cy}" x2="${pt(i, R)[0]}" y2="${pt(i, R)[1]}" class="gl" stroke="rgba(255,255,255,.08)"/>`).join('');
     const labels = TESTS.map((t, i) => { const [x, y] = pt(i, R + 20); return `<text x="${x}" y="${y + 3}" text-anchor="middle">${t.axis}</text>`; }).join('');
     const shape = vals.some((v) => v > 0) ? `<g class="shape"><polygon points="${vals.map((v, i) => pt(i, R * v).join(',')).join(' ')}" fill="url(#rg)" stroke="#ff8ad8" stroke-width="2.5" stroke-linejoin="round"/>${vals.map((v, i) => v ? `<circle cx="${pt(i, R * v)[0]}" cy="${pt(i, R * v)[1]}" r="4.5" fill="${TESTS[i].c2}" stroke="#fff" stroke-width="1.5"/>` : '').join('')}</g>` : `<text x="${cx}" y="${cy + 4}" text-anchor="middle" style="font-size:12px">Your brain map appears here</text>`;
     return `<svg class="radar" viewBox="0 0 300 280"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7ad9" stop-opacity=".55"/><stop offset="1" stop-color="#3dd8ff" stop-opacity=".35"/></linearGradient></defs>${rings}${spokes}${shape}${labels}</svg>`;
   }
   function ringSvg(frac, c1 = '#ff7ad9', c2 = '#3dd8ff') {
     const r = 58, L = 2 * Math.PI * r;
-    return `<svg viewBox="0 0 136 136"><defs><linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle cx="68" cy="68" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11"/><circle class="arc" cx="68" cy="68" r="${r}" fill="none" stroke="url(#ringg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L * (1 - frac)}" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.9,.3,1)"/></svg>`;
+    return `<svg viewBox="0 0 136 136"><defs><linearGradient id="ringg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><circle class="trk" cx="68" cy="68" r="${r}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="11"/><circle class="arc" cx="68" cy="68" r="${r}" fill="none" stroke="url(#ringg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${L}" data-to="${L * (1 - frac)}" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.9,.3,1)"/></svg>`;
   }
   function countUp(node, to, ms = 1100, dp = 0) {
     if (!node) return;
@@ -755,7 +783,7 @@
     const bolt = '<svg class="bolt" viewBox="0 0 48 48"><path d="M28 3 9 27h13l-4 18 21-26H26l2-16z" fill="#fff"/></svg>';
     const roundsHtml = () => `<div class="rounds">${[...Array(ROUNDS)].map((_, i) => `<span class="${i === times.length ? 'on' : ''}">${times[i] ? times[i] + ' ms' : '—'}</span>`).join('')}</div>`;
     const show = (cls, html) => { box.className = `rx ${cls}`; box.innerHTML = html; };
-    show('idle', center(bolt, 'Tap anywhere to start', '<div class="sub" style="font-size:.95rem">When the screen turns <b style="color:#3dffa8">green</b>, tap as fast as you can.</div>'));
+    show('idle', center(bolt, 'Tap anywhere to start', '<div class="sub" style="font-size:.95rem">When the screen turns <b style="color:var(--good)">green</b>, tap as fast as you can.</div>'));
     const wait = () => {
       state = 'wait'; t0 = 0;
       show('wait', center('<div class="dots3"><i></i><i></i><i></i></div>', 'Wait for green…'));
@@ -1059,7 +1087,7 @@
     c.set('score', 0); c.set('wrong', 0);
     const L = 2 * Math.PI * 27;
     const start = () => {
-      c.arena.innerHTML = `<div class="clock"><svg viewBox="0 0 62 62"><circle cx="31" cy="31" r="27" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle class="arc" cx="31" cy="31" r="27" fill="none" stroke="var(--c2)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}"/></svg><b>30</b></div>
+      c.arena.innerHTML = `<div class="clock"><svg viewBox="0 0 62 62"><circle class="trk" cx="31" cy="31" r="27" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="6"/><circle class="arc" cx="31" cy="31" r="27" fill="none" stroke="var(--c2)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${L}"/></svg><b>30</b></div>
         <div class="center"><div class="sub">Tap the <b style="color:var(--ink)">INK</b> colour</div><div class="stroop-word"></div><div class="combo"></div><div class="inks">${K.map((k, i) => `<button class="ink" style="--k:${k.c}" data-i="${i}">${k.n}</button>`).join('')}</div></div>`;
       $$('.ink', c.arena).forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); answer(Number(b.dataset.i)); }));
       endAt = performance.now() + DUR; locked = false; next();
@@ -1218,21 +1246,21 @@
         return `<rect x="${Math.min(x1, x2) + 0.5}" y="${base - h}" width="${Math.max(1, Math.abs(x2 - x1) - 1)}" height="${h}" rx="2" fill="#ffd166" opacity=".35"/>`;
       }).join('');
     }
-    const ticks = [...Array(5)].map((_, i) => { const v = sp.lo + ((sp.hi - sp.lo) * i) / 4; return `<text x="${xr(v)}" y="${base + 20}" text-anchor="middle" fill="#6f74a8" font-size="12">${nf(Math.round(v))}</text>`; }).join('');
+    const ticks = [...Array(5)].map((_, i) => { const v = sp.lo + ((sp.hi - sp.lo) * i) / 4; return `<text x="${xr(v)}" y="${base + 20}" text-anchor="middle" class="tk" fill="#6f74a8" font-size="12">${nf(Math.round(v))}</text>`; }).join('');
     const id = 'b' + Math.random().toString(36).slice(2, 7);
     return `<svg class="bell" viewBox="0 0 ${W} ${H + 10}">
       <defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c2)" stop-opacity=".75"/><stop offset="1" stop-color="var(--c1)" stop-opacity=".12"/></linearGradient>
       <clipPath id="${id}c"><rect x="0" y="0" width="${yx}" height="${H}"/></clipPath></defs>
-      <line x1="20" y1="${base}" x2="${W - 20}" y2="${base}" stroke="rgba(255,255,255,.15)"/>
+      <line class="gl2" x1="20" y1="${base}" x2="${W - 20}" y2="${base}" stroke="rgba(255,255,255,.15)"/>
       ${bars}
-      <path d="${area}" fill="rgba(255,255,255,.05)"/>
-      <path class="fill" d="${area}" fill="url(#${id}g)" clip-path="url(#${id}c)"/>
-      <path d="${line}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/>
+      <path class="ar" d="${area}" fill="rgba(255,255,255,.05)"/>
+      <g clip-path="url(#${id}c)"><path class="fill" d="${area}" fill="url(#${id}g)"/></g>
+      <path class="ln" d="${line}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5"/>
       ${ticks}
-      <text x="20" y="${H + 6}" fill="#6f74a8" font-size="11">${sp.lower ? 'slower' : 'lower'}</text><text x="${W - 20}" y="${H + 6}" text-anchor="end" fill="#6f74a8" font-size="11">${sp.lower ? 'faster →' : 'higher →'}</text>
-      <g class="you"><line x1="${yx}" y1="${top - 6}" x2="${yx}" y2="${base}" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/>
-        <rect x="${clamp(yx - 44, 2, W - 90)}" y="2" width="88" height="28" rx="14" fill="#fff"/><text x="${clamp(yx, 46, W - 46)}" y="21" text-anchor="middle" fill="#0a0b1e" font-size="14">${opts.label || 'You'}</text>
-        <circle cx="${yx}" cy="${base}" r="6" fill="#fff"/></g>
+      <text x="20" y="${H + 6}" class="tk" fill="#6f74a8" font-size="11">${sp.lower ? 'slower' : 'lower'}</text><text x="${W - 20}" y="${H + 6}" text-anchor="end" class="tk" fill="#6f74a8" font-size="11">${sp.lower ? 'faster →' : 'higher →'}</text>
+      <g class="you"><line x1="${yx}" y1="${top - 6}" x2="${yx}" y2="${base}" class="ym" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <rect x="${clamp(yx - 44, 2, W - 90)}" y="2" width="88" height="28" rx="14" class="ym" fill="#fff"/><text x="${clamp(yx, 46, W - 46)}" y="21" text-anchor="middle" class="yt" fill="#0a0b1e" font-size="14">${opts.label || 'You'}</text>
+        <circle cx="${yx}" cy="${base}" r="6" class="ym" fill="#fff"/></g>
     </svg>`;
   }
   function sparkSvg(board) {
@@ -1243,7 +1271,7 @@
     const pts = vals.map((v, i) => [10 + (i / (vals.length - 1)) * (W - 20), 10 + (sp.lower ? (v - mn) / span : 1 - (v - mn) / span) * (H - 20)]);
     const bestV = sp.lower ? mn : mx;
     return `<svg class="spark" viewBox="0 0 ${W} ${H}"><path d="${pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="var(--c2)" stroke-width="2.5" stroke-linejoin="round"/>
-      ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${vals[i] === bestV ? 5 : 3}" fill="${vals[i] === bestV ? '#ffd166' : i === pts.length - 1 ? '#fff' : 'var(--c1)'}"/>`).join('')}</svg>`;
+      ${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${vals[i] === bestV ? 5 : 3}" fill="${vals[i] === bestV ? '#ffd166' : i === pts.length - 1 ? 'var(--fg)' : 'var(--c1)'}"/>`).join('')}</svg>`;
   }
   const avatarColor = (name) => { let h = 0; for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 85% 68%)`; };
   const initials = (name) => String(name).split(' ').slice(0, 2).map((w) => w[0]).join('');
@@ -1280,7 +1308,7 @@
             : `<div class="pb">Personal best: ${nf(S.best[board])} ${unit}</div>`}
           <p class="beat">You ${sp.lower ? 'were faster than' : 'beat'} <b>${pctText(p)}%</b><br>of people who take this test</p>
           ${bellSvg(board, score)}
-          <div class="legend"><span><i style="background:linear-gradient(90deg,var(--c1),var(--c2))"></i>People you beat</span><span><i style="background:rgba(255,255,255,.75)"></i>Typical human results</span><span class="pl" hidden><i style="background:#ffd16699"></i>Mind Meter players</span></div>
+          <div class="legend"><span><i style="background:linear-gradient(90deg,var(--c1),var(--c2))"></i>People you beat</span><span><i style="background:var(--curve)"></i>Typical human results</span><span class="pl" hidden><i style="background:#ffd16699"></i>Mind Meter players</span></div>
           <div class="btns res-actions">
             <button class="btn go" data-act="again">${UI.retry} Try again</button>
             <button class="btn" data-act="share">${UI.share} Share</button>
@@ -1349,7 +1377,7 @@
         <div class="side">
           <div class="panel"><h3 class="h">${UI.chart} Where everyone lands</h3><div data-dist></div></div>
           <div class="panel"><h3 class="h">${UI.users} You on the boards</h3>
-            <div class="nick"><span class="av" style="background:${avatarColor(S.nick)}">${initials(S.nick)}</span><div><b data-nick>${esc(S.nick)}</b><small>Your anonymous player name</small></div><div class="grow"></div><button class="pill" data-act="reroll">${UI.dice}<span>New name</span></button></div>
+            <div class="nick" data-me></div>
           </div>
         </div>
       </div>
@@ -1358,13 +1386,9 @@
     wireTop(v, () => go('hub'));
     $$('.tab', v).forEach((b) => b.addEventListener('click', () => { sfx.click(); go('boards', { board: b.dataset.b }); }));
     requestAnimationFrame(() => $('.tab[aria-pressed="true"]', v)?.scrollIntoView({ inline: 'center', block: 'nearest' }));
-    $('[data-act="reroll"]', v).addEventListener('click', () => {
-      S.nick = newNick(); save(); sfx.pop(4);
-      $('[data-nick]', v).textContent = S.nick;
-      const av = $('.nick .av', v); av.style.background = avatarColor(S.nick); av.textContent = initials(S.nick);
-      toast('New name! It shows on the boards with your next score.');
-    });
     const draw = () => {
+      const who = me();
+      $('[data-me]', v).innerHTML = `<span class="av" style="background:${avatarColor(who.name)}">${esc(initials(who.name))}</span><div><b>${esc(who.name)}</b><small>${who.signedIn ? 'Your name from your oolo account' : 'Playing as a guest'}</small></div>${who.signedIn ? '' : '<div class="grow"></div><a class="pill" href="/profile" target="_top">' + UI.users + '<span>Sign in</span></a>'}`;
       const b = stats && stats.tests && stats.tests[board];
       const mine = S.best[board];
       $('[data-off]', v).hidden = statsState !== 'offline';
@@ -1376,9 +1400,10 @@
       } else {
         const rows = b.top.map((r, i) => ({ rank: i + 1, ...r }));
         rows.forEach((r, i) => { if (i && r.best === rows[i - 1].best) r.rank = rows[i - 1].rank; });
-        const meIn = rows.some((r) => r.name === S.nick && b.you && r.best === b.you.best);
-        top.innerHTML = `<ol class="lb">${rows.map((r, i) => `<li class="r${r.rank}${r.name === S.nick && b.you && r.best === b.you.best ? ' me' : ''}" style="animation-delay:${i * 40}ms"><span class="rk">${r.rank}</span><span class="nm"><span class="av" style="background:${avatarColor(r.name)}">${esc(initials(r.name))}</span>${esc(r.name)}</span><span class="sc">${fmtScore(board, r.best)}</span></li>`).join('')}
-          ${b.you && !meIn ? `<li class="me"><span class="rk">${b.you.rank}</span><span class="nm"><span class="av" style="background:${avatarColor(S.nick)}">${initials(S.nick)}</span>You</span><span class="sc">${fmtScore(board, b.you.best)}</span></li>` : ''}</ol>
+        const isMe = (r) => r.name === who.name && b.you && r.best === b.you.best;
+        const meIn = rows.some(isMe);
+        top.innerHTML = `<ol class="lb">${rows.map((r, i) => `<li class="r${r.rank}${isMe(r) ? ' me' : ''}" style="animation-delay:${i * 40}ms"><span class="rk">${r.rank}</span><span class="nm"><span class="av" style="background:${avatarColor(r.name)}">${esc(initials(r.name))}</span>${esc(r.name)}</span><span class="sc">${fmtScore(board, r.best)}</span></li>`).join('')}
+          ${b.you && !meIn ? `<li class="me"><span class="rk">${b.you.rank}</span><span class="nm"><span class="av" style="background:${avatarColor(who.name)}">${esc(initials(who.name))}</span>You</span><span class="sc">${fmtScore(board, b.you.best)}</span></li>` : ''}</ol>
           <p class="empty" style="padding:12px 0 0">${nf(b.n)} player${b.n === 1 ? '' : 's'} on this board</p>`;
       }
       $('[data-act="play"]', v)?.addEventListener('click', () => go('intro', { test: t.id }));
