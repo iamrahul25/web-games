@@ -1,13 +1,14 @@
 import { Figtree } from "next/font/google";
 import HomeView from "@/components/home/HomeView";
 import { gamePath } from "@/games/links";
+import { homeOrder } from "@/games/home-order";
 import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 export default function Home() {
-  const liveGames = GAMES.filter((g) => g.status === "live");
+  const liveGames = homeOrder(GAMES.filter((g) => g.status === "live"));
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [

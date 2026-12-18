@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 360px; height: 640px; overflow: hidden; background: transparent; font-family: Fredoka, system-ui, sans-serif; color: #fff; }
+  .el { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; opacity: 0; }
+  /* hook captions: TikTok-style heavy outlined text */
+  .hook { text-align: center; font-weight: 700; line-height: 1.02; letter-spacing: .3px;
+          -webkit-text-stroke: 7px #000; paint-order: stroke fill; text-shadow: 0 5px 0 #000, 0 10px 22px #0009; }
+  .hook .l1 { font-size: 34px; } .hook .l2 { font-size: 46px; color: #ffd84a; }
+  .hook .l2.blue { color: #6fd3ff; }
+  /* game label */
+  .tag { flex-direction: row; justify-content: center; }
+  .pill { display: flex; align-items: center; gap: 9px; padding: 8px 18px 8px 10px; border-radius: 999px; background: #0b0b12d9; border: 2px solid #ffffff30;
+          box-shadow: 0 8px 24px #0007; backdrop-filter: blur(4px); }
+  .pill .ic { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; }
+  .pill .tx { display: flex; flex-direction: column; line-height: 1.05; }
+  .pill .nm { font-size: 23px; font-weight: 700; }
+  .pill .sb { font-size: 13px; font-weight: 500; color: #b9c3e6; }
+  .flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .count { position: absolute; right: 12px; top: 0; font-weight: 700; font-size: 14px; padding: 4px 10px; border-radius: 999px; background: #000a; color: #ffd84a; opacity: 0; }
+
+  @keyframes popIn { 0% { opacity: 0; transform: scale(.3) rotate(-4deg); } 60% { opacity: 1; transform: scale(1.12) rotate(1deg); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes slideIn { 0% { opacity: 0; transform: translateX(-60px); } 70% { opacity: 1; transform: translateX(6px); } 100% { opacity: 1; transform: none; } }
+  @keyframes out { to { opacity: 0; transform: scale(.85); } }
+  @keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+  @keyframes wob { 0%,100% { transform: rotate(0); } 50% { transform: rotate(-2deg) scale(1.03); } }
+</style></head>
+<body>
+<script>
+  // window.build(cfg): cfg = { hooks: [{t0,t1,l1,l2,y,blue}], tags: [{t0,t1,name,sub,icon,color,y}], flashes: [t] }
+  window.build = (cfg) => {
+    const add = (html, cls, css, anims) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; Object.assign(d.style, css); d.style.animation = anims; document.body.appendChild(d); return d; };
+    for (const h of cfg.hooks) add(`<div class="l1">${h.l1}</div><div class="l2 ${h.blue ? "blue" : ""}">${h.l2}</div>`, "el hook", { top: h.y + "px" },
+      `popIn .45s cubic-bezier(.2,1.4,.4,1) ${h.t0}s forwards, out .2s ease-in ${h.t1 - .2}s forwards`);
+    for (const g of cfg.tags) add(`<div class="pill"><div class="ic" style="background:${g.color}">${g.icon}</div><div class="tx"><div class="nm">${g.name}</div><div class="sb">${g.sub}</div></div></div>`,
+      "el tag", { top: g.y + "px" }, `slideIn .4s cubic-bezier(.2,1.3,.4,1) ${g.t0 + .08}s forwards, out .18s ease-in ${g.t1 - .18}s forwards`);
+    for (const t of cfg.flashes) add("", "flash", {}, `flash .22s ease-out ${t}s forwards`);
+  };
+  window.seek = (t) => { for (const a of document.getAnimations()) { a.pause(); a.currentTime = t * 1000; } };
+</script>
+</body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  :root { --T: 0s; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 360px; height: 640px; overflow: hidden; background: #08080d; font-family: Fredoka, system-ui, sans-serif; color: #fff; }
+  .paused * { animation-play-state: paused !important; }
+  /* ---------- card wall ---------- */
+  #wall { position: absolute; inset: -260px -200px; display: flex; gap: 12px; justify-content: center; transform: rotate(-14deg) scale(1.05);
+          animation: wallOut 1s cubic-bezier(.6,0,.3,1) 3.7s forwards; }
+  .col { display: flex; flex-direction: column; gap: 12px; width: 150px; }
+  .col.up { animation: up 9s linear infinite; } .col.down { animation: down 9s linear infinite; }
+  .col img { width: 150px; height: 115px; object-fit: cover; border-radius: 16px; box-shadow: 0 6px 18px #0008; }
+  @keyframes up { from { transform: translateY(0); } to { transform: translateY(-640px); } }
+  @keyframes down { from { transform: translateY(-640px); } to { transform: translateY(0); } }
+  @keyframes wallOut { to { transform: rotate(-14deg) scale(.6); opacity: 0; filter: blur(8px); } }
+  #shade { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 40% at 50% 48%, #08080dee 0%, #08080d99 55%, #08080d22 100%);
+           animation: shadeOut .6s ease 3.7s forwards; }
+  @keyframes shadeOut { to { background: #08080d; } }
+  #big { position: absolute; left: 0; right: 0; top: 205px; text-align: center; animation: bigOut .45s ease-in 3.6s forwards; }
+  #big .n { font-size: 118px; font-weight: 700; line-height: .95; letter-spacing: -2px;
+            background: linear-gradient(180deg, #ffe46b, #ffb020 60%, #ff7a1a); -webkit-background-clip: text; color: transparent;
+            filter: drop-shadow(0 6px 0 #b2410f) drop-shadow(0 12px 24px #000a); transform: scale(0); animation: pop .55s cubic-bezier(.2,1.6,.4,1) .15s forwards; }
+  #big .t { font-size: 38px; font-weight: 700; letter-spacing: 1px; margin-top: 4px; text-shadow: 0 4px 0 #0009; opacity: 0; animation: rise .45s ease-out .55s forwards; }
+  #big .s { font-size: 19px; font-weight: 500; color: #c9d4ff; margin-top: 8px; opacity: 0; animation: rise .45s ease-out .95s forwards; }
+  @keyframes pop { to { transform: scale(1); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes bigOut { to { opacity: 0; transform: scale(1.3); filter: blur(6px); } }
+  /* ---------- end card ---------- */
+  #end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: 118px; opacity: 0; animation: show .01s linear 3.9s forwards; }
+  @keyframes show { to { opacity: 1; } }
+  #glow { position: absolute; width: 520px; height: 520px; left: -80px; top: 40px; border-radius: 50%;
+          background: radial-gradient(circle, #2f80ed55, #2f80ed00 62%); animation: breathe 2.4s ease-in-out infinite alternate; }
+  @keyframes breathe { from { transform: scale(.85); } to { transform: scale(1.1); } }
+  #logo { width: 220px; transform: scale(0) rotate(-8deg); animation: logoIn .7s cubic-bezier(.2,1.5,.4,1) 3.95s forwards; position: relative; }
+  @keyframes logoIn { to { transform: scale(1) rotate(0); } }
+  #url { margin-top: 26px; font-size: 44px; font-weight: 700; letter-spacing: .5px; position: relative; opacity: 0; animation: rise .5s ease-out 4.35s forwards; }
+  #url b { color: #4f9bff; }
+  #tag { margin-top: 6px; font-size: 20px; font-weight: 500; color: #ffd75e; opacity: 0; animation: rise .5s ease-out 4.6s forwards; }
+  .chips { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .chip { width: 250px; display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-radius: 18px; background: #ffffff12; border: 1.5px solid #ffffff22;
+          font-size: 22px; font-weight: 600; opacity: 0; transform: translateX(-40px); animation: slide .45s cubic-bezier(.2,1.3,.4,1) forwards; }
+  .chip i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 18px; font-weight: 700; color: #08080d; }
+  .chip:nth-child(1) { animation-delay: 4.9s; } .chip:nth-child(1) i { background: #3ddc84; }
+  .chip:nth-child(2) { animation-delay: 5.15s; } .chip:nth-child(2) i { background: #4f9bff; }
+  .chip:nth-child(3) { animation-delay: 5.4s; } .chip:nth-child(3) i { background: #ffc531; }
+  @keyframes slide { to { opacity: 1; transform: none; } }
+  #cta { margin-top: 34px; padding: 16px 40px; border-radius: 999px; font-size: 26px; font-weight: 700; color: #fff;
+         background: linear-gradient(180deg, #4f9bff, #1f6fe0); box-shadow: 0 6px 0 #1550a8, 0 14px 30px #2f80ed66;
+         opacity: 0; transform: scale(.4); animation: ctaIn .5s cubic-bezier(.2,1.6,.4,1) 5.8s forwards, pulse 1s ease-in-out 6.4s infinite; }
+  @keyframes ctaIn { to { opacity: 1; transform: scale(1); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  #small { margin-top: 18px; font-size: 15px; color: #9aa3c0; opacity: 0; animation: rise .5s ease-out 6.1s forwards; }
+</style></head>
+<body class="paused">
+<div id="wall"></div>
+<div id="shade"></div>
+<div id="big"><div class="n">100+</div><div class="t">FREE GAMES</div><div class="s">Racing · Pool · Cards · Puzzles · Board</div></div>
+<div id="end">
+  <div id="glow"></div>
+  <img id="logo" src="http://localhost:3000/home/logo-dark.svg">
+  <div id="url">oolo<b>.live</b></div>
+  <div id="tag">100+ games · always free</div>
+  <div class="chips">
+    <div class="chip"><i>✓</i>No signup</div>
+    <div class="chip"><i>✓</i>No login</div>
+    <div class="chip"><i>✓</i>No download</div>
+  </div>
+  <div id="cta">Play free now ▸</div>
+  <div id="small">Works on phone, tablet &amp; PC</div>
+</div>
+<script>
+  const S = ["hill-hopper","rink-rush","corner-pocket","carrom","business-tycoon","pipe-bloom","tiltwood","coil-clash","hedgerow-run","ludo","chess","2048","jigsaw","skyfin","broadside","crowd-surge","helix-drop","knife-toss","water-sort","sprout-splash","stack-tower","snake-fill","buzz-off","beasts-vs-aliens","glaze","wordgrove","moon-market","kettle-corps","deedhaven","crater-duel","oak-and-ivory","marble-mosaic","fickle-floor","loot-lasso","mowbot","neon-link","sizzle-sort","tile-tales","brick-breach","hop-and-crown"];
+  const wall = document.getElementById("wall");
+  for (let c = 0; c < 5; c++) {
+    const col = document.createElement("div"); col.className = "col " + (c % 2 ? "down" : "up");
+    const list = []; for (let i = 0; i < 8; i++) list.push(S[(c * 8 + i) % S.length]);
+    for (const s of [...list, ...list]) { const im = document.createElement("img"); im.src = `http://localhost:3000/cards/${s}.webp`; col.appendChild(im); }
+    wall.appendChild(col);
+  }
+  window.go = () => { document.getAnimations().forEach((a) => (a.currentTime = 0)); document.body.classList.remove("paused"); };
+  // opened directly in a browser (not by the renderer): play on its own, and replay on click
+  if (!navigator.webdriver) { addEventListener("load", () => setTimeout(window.go, 400)); addEventListener("click", () => window.go()); }
+</script>
+</body></html>

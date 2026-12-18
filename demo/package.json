@@ -1,0 +1,18 @@
+{
+  "name": "oolo-demo-reel",
+  "version": "1.0.0",
+  "description": "Builds the 45s 9:16 oolo.live promo reel from live gameplay recordings",
+  "main": "build.mjs",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:fast": "node build.mjs --skip-record"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "playwright-core": "1.66"
+  }
+}

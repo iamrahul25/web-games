@@ -11,6 +11,7 @@ import { useGamesSpot } from "@/components/home/useGamesSpot";
 import { InstallBanner } from "@/components/pwa/InstallAppButton";
 import { readResume } from "@/lib/resume";
 import { playPath } from "@/games/links";
+import { homeOrder } from "@/games/home-order";
 import { GAMES, type GameEntry } from "@/games/registry";
 import { sortGames, type GameSort } from "@/games/sort";
 import { useRatings } from "@/lib/player/ratings";
@@ -97,7 +98,8 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 
   const filtered = useMemo(() => {
     const cat = CATEGORIES.find((c) => c.label === category);
-    return cat ? GAMES.filter((g) => g.tags.some((t) => cat.tags.includes(t))) : GAMES;
+    const games = homeOrder(GAMES);
+    return cat ? games.filter((g) => g.tags.some((t) => cat.tags.includes(t))) : games;
   }, [category]);
   const sorted = useMemo(() => sortGames(filtered, sort, ratings), [filtered, sort, ratings]);
   const liveCount = filtered.filter((g) => g.status === "live").length;

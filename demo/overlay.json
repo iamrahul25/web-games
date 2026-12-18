@@ -1,0 +1,133 @@
+{
+ "dur": 36,
+ "hooks": [
+  {
+   "t0": 0.1,
+   "t1": 2.95,
+   "l1": "This is a FREE",
+   "l2": "browser game 🤯",
+   "y": 120
+  },
+  {
+   "t0": 3,
+   "t1": 5.95,
+   "l1": "…and there are",
+   "l2": "100+ more",
+   "blue": true,
+   "y": 120
+  }
+ ],
+ "tags": [
+  {
+   "t0": 3.1,
+   "t1": 6,
+   "name": "Hill Hopper",
+   "sub": "Flip it. Land it.",
+   "icon": "🏍️",
+   "color": "#7c5cff",
+   "y": 470
+  },
+  {
+   "t0": 6,
+   "t1": 9,
+   "name": "Rink Rush",
+   "sub": "Air hockey · 1v1",
+   "icon": "🏒",
+   "color": "#ff4d8d",
+   "y": 300
+  },
+  {
+   "t0": 9,
+   "t1": 12,
+   "name": "Business Tycoon",
+   "sub": "Buy. Build. Bankrupt.",
+   "icon": "🏨",
+   "color": "#2fb36d",
+   "y": 520
+  },
+  {
+   "t0": 12,
+   "t1": 15,
+   "name": "Carrom",
+   "sub": "Flick for a triple",
+   "icon": "🎯",
+   "color": "#e8892c",
+   "y": 470
+  },
+  {
+   "t0": 15,
+   "t1": 18,
+   "name": "Veggie Drop",
+   "sub": "Drop. Merge. Grow.",
+   "icon": "🥕",
+   "color": "#f2a23a",
+   "y": 545
+  },
+  {
+   "t0": 18,
+   "t1": 21,
+   "name": "Corner Pocket",
+   "sub": "8-ball pool",
+   "icon": "🎱",
+   "color": "#1f9e5a",
+   "y": 520
+  },
+  {
+   "t0": 21,
+   "t1": 24,
+   "name": "Coil Clash",
+   "sub": "Eat. Grow. Coil.",
+   "icon": "🐍",
+   "color": "#21c7a8",
+   "y": 470
+  },
+  {
+   "t0": 24,
+   "t1": 27,
+   "name": "Pipe Bloom",
+   "sub": "Turn pipes, grow flowers",
+   "icon": "🌸",
+   "color": "#3a9bea",
+   "y": 470
+  },
+  {
+   "t0": 27,
+   "t1": 30,
+   "name": "Last Card",
+   "sub": "+2 · +4 · You win!",
+   "icon": "🃏",
+   "color": "#e4453a",
+   "y": 300
+  },
+  {
+   "t0": 30,
+   "t1": 33,
+   "name": "Tiltwood",
+   "sub": "3D tilt maze",
+   "icon": "🪵",
+   "color": "#a0652e",
+   "y": 520
+  },
+  {
+   "t0": 33,
+   "t1": 36,
+   "name": "Hedgerow Run",
+   "sub": "Endless runner",
+   "icon": "🦊",
+   "color": "#f07a2a",
+   "y": 330
+  }
+ ],
+ "flashes": [
+  6,
+  9,
+  12,
+  15,
+  18,
+  21,
+  24,
+  27,
+  30,
+  33
+ ]
+}
