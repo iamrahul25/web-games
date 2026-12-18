@@ -134,6 +134,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "From about a dozen points on, some spires move. Their gap swings slowly up and down, so do not aim at where it is now but at where it will be when you get there. If a low gap follows a high one, stop tapping as soon as your tail is clear of the first spire, because the way down takes time.",
     ],
   },
+  "hedgerow-run": {
+    heading: "How to run further in Hedgerow Run",
+    paragraphs: [
+      "Most runs end on the second obstacle of a pair, not the first. After you dodge something, look straight ahead to the next row before you relax. Each row always leaves you a way through: a free lane, a bale you can jump or bunting you can roll under. Carts and tractors are the only things you have to go around, so when you see one, move early and pick the lane you want to be in after it, not just the one next to you.",
+      "Use the carts. A ramp in front of a cart takes you onto its top, where the coins are and where nothing low can trip you. From the top you can drop into any lane. Save the jump for the far end of the last cart so you land running. With spring boots you can jump onto a cart from the lane, which turns a wall of carts into a road. And finish your missions: every set of three adds one to your multiplier, and later in a run that is worth far more than coins.",
+    ],
+  },
   "beasts-vs-aliens": {
     heading: "How to hold the lanes in Beasts vs Aliens",
     paragraphs: [

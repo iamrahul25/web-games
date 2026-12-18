@@ -666,6 +666,16 @@ export const GAMES: GameEntry[] = [
     accent: "from-sky-300 via-cyan-500 to-indigo-700",
   },
   {
+    slug: "hedgerow-run",
+    title: "Hedgerow Run",
+    tagline: "Three lanes. One hare. Mind the geese.",
+    description:
+      "An endless runner down a country lane. Switch lanes, jump hay bales and wandering geese, roll under the bunting, run up ramps onto the hay carts and dodge tractors coming the other way. The lane goes from morning meadows to golden fields to a firefly-lit dusk. Grab magnets, spring boots and double coins, finish missions to raise your score multiplier, and spend your coins on new runners, scarves and longer power-ups.",
+    tags: ["Arcade", "Action", "Skill", "Casual"],
+    status: "live",
+    accent: "from-sky-300 via-lime-400 to-amber-500",
+  },
+  {
     slug: "corner-pocket",
     title: "Corner Pocket",
     tagline: "Line it up. Pull back. Sink it.",

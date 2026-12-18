@@ -67,6 +67,7 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   guesswork: dynamic(() => import("@/components/GuessworkPreview")),
   "marble-mosaic": dynamic(() => import("@/components/MarbleMosaicPreview")),
   skyfin: dynamic(() => import("@/components/SkyfinPreview")),
+  "hedgerow-run": dynamic(() => import("@/components/HedgerowRunPreview")),
   "beasts-vs-aliens": dynamic(() => import("@/components/BeastsVsAliensPreview")),
   "corner-pocket": dynamic(() => import("@/components/CornerPocketPreview")),
 };

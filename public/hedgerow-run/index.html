@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Hedgerow Run</title>
+<meta name="description" content="Hedgerow Run, an endless lane runner down a country lane. Switch lanes, jump the bales, roll under the bunting, ride the hay carts and grab every coin.">
+<meta name="theme-color" content="#3d9fdc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" data-mode="title" class="loading">
+  <canvas id="cv" aria-label="Hedgerow Run game"></canvas>
+  <div id="flash"></div>
+
+  <!-- while running -->
+  <div id="hud">
+    <div class="score">
+      <div class="pts"><b id="score">0</b><span id="mult">x1</span></div>
+      <div class="goal"><i id="goalBar"></i><span id="goalTxt">Best 0</span></div>
+      <div id="powers"></div>
+    </div>
+    <div class="purse"><canvas class="coinPic" width="60" height="60"></canvas><b id="coins">0</b></div>
+    <div id="zone"><span id="zoneName">Clover Lane</span></div>
+    <div id="pops" aria-live="polite"></div>
+    <div id="hint" hidden>
+      <div class="keys"><kbd>←</kbd><kbd>→</kbd> switch lanes &nbsp; <kbd>↑</kbd> jump &nbsp; <kbd>↓</kbd> roll</div>
+      <div class="taps"><span class="sw l"></span><span class="sw r"></span> swipe to switch lanes &nbsp; <span class="sw u"></span> jump &nbsp; <span class="sw d"></span> roll</div>
+    </div>
+  </div>
+  <div class="tools">
+    <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+    <button id="musicBtn" aria-label="Music off"><svg viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/><path class="x" d="M4 4l16 16"/></svg></button>
+    <button id="muteBtn" aria-label="Mute sound"><svg viewBox="0 0 24 24" id="muteIcon"></svg></button>
+  </div>
+
+  <div id="wallet"><span><canvas class="coinPic" width="60" height="60"></canvas><b id="walletCoins">0</b></span></div>
+
+  <section id="title" class="screen show" aria-label="Title">
+    <h1><span>Hedgerow</span><span>Run</span></h1>
+    <div class="start">
+      <div class="bests"><span>Best <b id="titleBest">0</b></span><span>Farthest <b id="titleFar">0 m</b></span><span class="mpill">Score <b id="titleMult">x1</b></span></div>
+      <button class="go" id="playBtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Run</button>
+      <div class="row menu"><button class="plain" id="shopBtn"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 11.5H6.2zM9 8V6.5a3 3 0 0 1 6 0V8"/></svg>Shop</button><button class="plain" id="missionsBtn"><svg viewBox="0 0 24 24"><path d="M6 4v16M6 5h11l-2.5 4L17 13H6"/></svg>Missions</button></div>
+      <p class="keys"><kbd>←</kbd><kbd>→</kbd> lanes <kbd>↑</kbd> jump <kbd>↓</kbd> roll</p>
+      <p class="taps">Swipe left and right to switch lanes, up to jump, down to roll.</p>
+    </div>
+  </section>
+
+  <section id="over" class="screen" aria-label="Run over">
+    <div class="report">
+      <figure class="photo"><canvas id="photo" width="560" height="420"></canvas><figcaption id="caption"></figcaption></figure>
+      <div class="sheet">
+        <h2 id="overTitle">Bonk!</h2>
+        <div class="total"><b id="overScore">0</b><em id="overBest">New best!</em></div>
+        <dl>
+          <div><dt>Distance</dt><dd id="overDist">0 m</dd></div>
+          <div><dt>Furthest field</dt><dd id="overZone">Clover Lane</dd></div>
+          <div><dt>Score multiplier</dt><dd id="overMult">x1</dd></div>
+          <div class="sum"><dt>Coins</dt><dd><canvas class="coinPic" width="60" height="60"></canvas><b id="overCoins">0</b></dd></div>
+        </dl>
+        <p class="multup" id="overUp" hidden></p>
+        <ol class="mlist mini" id="overMissions"></ol>
+        <div class="row"><button class="go" id="againBtn"><svg viewBox="0 0 24 24"><path class="ln" d="M19.5 12a7.5 7.5 0 1 1-2.3-5.4M19.8 3.6v4.2h-4.2"/></svg>Run again</button></div>
+        <div class="row two"><button class="plain" id="overShopBtn">Shop</button><button class="plain" id="homeBtn">Home</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="paused" class="screen" aria-label="Paused">
+    <div class="sheet small"><h2>Paused</h2><ol class="mlist mini" id="pauseMissions"></ol><button class="go" id="resumeBtn"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Resume</button><div class="row"><button class="plain" id="restartBtn">Restart</button><button class="plain" id="quitBtn">Home</button></div></div>
+  </section>
+
+  <section id="missions" class="screen" aria-label="Missions">
+    <div class="sheet"><div class="swap"><h2>Missions</h2><span class="mult" id="mMult">x1</span></div><p class="note" id="mNote"></p><ol class="mlist" id="mList"></ol><button class="go" id="mBack">OK</button></div>
+  </section>
+
+  <section id="shop" class="screen" aria-label="Shop">
+    <div class="shopbox" id="shopBox">
+      <div class="shophead"><h2>Shop</h2><div class="wal" id="shopWallet"><canvas class="coinPic" width="60" height="60"></canvas><b id="shopCoins">0</b></div><button class="plain" id="shopBack">Back</button></div>
+      <div class="seg" id="tabs" role="radiogroup" aria-label="Shop section"><button role="radio" data-tab="runners">Runners</button><button role="radio" data-tab="scarves">Scarves</button><button role="radio" data-tab="ups">Power-ups</button></div>
+      <div class="shopbody">
+        <div class="pic"><canvas id="pv" aria-hidden="true"></canvas></div>
+        <div class="pane" id="paneRunners">
+          <div class="swap"><button class="arrow" id="prevR" aria-label="Previous runner"><svg viewBox="0 0 24 24"><path d="M15 4.5 7 12l8 7.5"/></svg></button><div><h3 id="rName"></h3><p id="rNote"></p></div><button class="arrow" id="nextR" aria-label="Next runner"><svg viewBox="0 0 24 24"><path d="M9 4.5 17 12l-8 7.5"/></svg></button></div>
+          <button class="go" id="rBtn"></button>
+        </div>
+        <div class="pane" id="paneScarves" hidden><div id="scarfList"></div><button class="go" id="sBtn"></button></div>
+        <div class="pane" id="paneUps" hidden><div id="upList"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div id="loading" role="status" aria-live="polite">
+    <div class="load">
+      <p class="logo" aria-hidden="true"><span>Hedgerow</span><span>Run</span></p>
+      <div class="bar" id="loadBar"><i></i><b></b></div>
+      <p id="loadTxt">Lacing up</p>
+    </div>
+  </div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script src="sound.js"></script>
+<script src="meta.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

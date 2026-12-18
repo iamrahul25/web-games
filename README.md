@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (62): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (63): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 62 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 63 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -275,6 +275,7 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   `public/marble-mosaic/`.
   - Boards: `public/marble-mosaic/levels.js`. `npm run check:marble-mosaic` solves each one and checks its move goal.
 - **Skyfin** (`/game/skyfin`): a one-tap flying game, one endless run. Standalone page in `public/skyfin/`.
+- **Hedgerow Run** (`/game/hedgerow-run`): an endless three-lane runner down a country lane, with missions, a shop and power-up upgrades. Standalone page in `public/hedgerow-run/`.
   - Flight, gaps and the title screen's autopilot (no DOM): `public/skyfin/engine.js`. `npm run check:skyfin` lets the autopilot
     fly to see that every gap can be reached.
 - **Beasts vs Aliens** (`/game/beasts-vs-aliens`): a lane defense game: farm animals hold a five-lane field against space aliens.

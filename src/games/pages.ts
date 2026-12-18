@@ -1281,6 +1281,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "One tap"
     }
   },
+  "hedgerow-run": {
+    slug: "hedgerow-run",
+    name: "Hedgerow Run",
+    heading: "Hedgerow Run: the endless lane runner",
+    title: "Hedgerow Run: Free Endless Runner Game",
+    description: "Play Hedgerow Run free in your browser: an endless three-lane runner down a country lane. Jump bales, roll under bunting, ride the hay carts, finish missions and unlock new runners. Works on phones. No download, no sign-up.",
+    short: "Switch lanes, jump, roll and ride the hay carts down an endless country lane.",
+    summary: "An endless three-lane runner: switch lanes, jump, roll and ride the hay carts down a country lane.",
+    genre: [
+      "Arcade",
+      "Action",
+      "Runner"
+    ],
+    keywords: [
+      "hedgerow run",
+      "endless runner game",
+      "lane runner game",
+      "3 lane runner",
+      "games like subway surfers",
+      "games like temple run",
+      "running game online",
+      "swipe runner game",
+      "free browser runner game",
+      "Oolo Games"
+    ],
+    src: "/hedgerow-run/index.html",
+    howTo: [
+      "Swipe left or right, or press the arrow keys or A and D, to switch lanes.",
+      "Swipe up, or press the up arrow, W or Space, to jump over hay bales, hurdles and geese.",
+      "Swipe down, or press the down arrow or S, to roll under the bunting. In the air it drops you straight down.",
+      "Run up a ramp onto the hay carts and along the tops. Carts and tractors can't be jumped from the lane.",
+      "Pick up coins and power-ups: a coin magnet, spring boots, double coins and a shield that saves you once.",
+      "Finish all three missions to raise your score multiplier, and spend coins in the shop."
+    ],
+    faq: [
+      {
+        q: "Is Hedgerow Run free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. Swipe to switch lanes, jump and roll. It works upright or sideways."
+      },
+      {
+        q: "Does it have levels?",
+        a: "No. Every run is endless and gets faster as you go, through three stretches of the lane: Clover Lane, Golden Fields and Firefly Hollow."
+      },
+      {
+        q: "What does the score multiplier do?",
+        a: "Your distance counts that many times towards your score. It starts at x1 and goes up by one each time you finish a set of three missions, up to x30."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Coins, runners, scarves, upgrades, missions and best scores are kept in your browser, and in your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Hedgerow Run, an endless lane runner with a hare in a red scarf",
+      title: "Hedgerow Run",
+      subtitle: "Three lanes. One hare. Mind the geese.",
+      badge: "Endless runner"
+    }
+  },
   "hop-and-crown": {
     slug: "hop-and-crown",
     name: "Hop & Crown",

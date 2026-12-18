@@ -498,6 +498,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What happens when I switch tabs?", a: "The game pauses by itself. When you come back, press Resume and a short countdown starts." },
     ],
   },
+  "hedgerow-run": {
+    kind: "endless lane runner",
+    intro: [
+      "Hedgerow Run sends a hare down a country lane between two hedgerows, and the lane never ends. There are three lanes. Swipe or press the arrow keys to move between them, jump the low things, roll under the high ones and step aside from the things you can't get over. The longer you run, the faster the lane comes at you.",
+      "The lane changes as the day goes on. Clover Lane is a green spring morning, Golden Fields is an amber afternoon among autumn trees, and Firefly Hollow is a dusk of lanterns, stars and fireflies. Hay carts wait along the way with ramps up to their tops, geese wander from lane to lane, and runaway bales and tractors come the other way.",
+    ],
+    features: [
+      "Three lanes, with swipe controls on phones and arrow keys or WASD on a keyboard",
+      "Hay bales, hurdles, bunting, hay carts with ramps, wandering geese, runaway bales and tractors",
+      "Four power-ups: coin magnet, spring boots, double coins and a shield",
+      "Missions in sets of three that raise your score multiplier up to x30",
+      "A shop with four runners, seven scarves and power-up upgrades",
+      "Three stretches of lane, from morning to golden afternoon to a firefly dusk",
+      "Music and sound effects, each with its own switch",
+      "Progress saved to your account when you sign in",
+    ],
+    tips: [
+      "Watch the lane two obstacles ahead, not the one in front of you.",
+      "Ramps are the safe way past a row of carts: run along the tops and collect the coins up there.",
+      "A red sign means something is coming the other way. Move early.",
+      "Jumping into the bunting hurts. Roll under it instead.",
+      "Down in mid-air drops you to the ground at once, which is handy before a bar.",
+      "Finish your missions: the multiplier counts on every metre you run.",
+    ],
+    faq: [
+      { q: "What happens if I brush the side of a cart?", a: "The first bump knocks you back to your lane. A second bump within a few seconds ends the run." },
+      { q: "How do I get onto the carts without a ramp?", a: "With spring boots. They let you jump high enough to land on a cart from the lane." },
+    ],
+  },
   "hop-and-crown": {
     kind: "checkers (draughts) game against the computer",
     intro: [

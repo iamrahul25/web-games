@@ -67,6 +67,7 @@ export const GAMES: DevGame[] = [
   { slug: "guesswork", title: "Guesswork", key: "guesswork-v1" },
   { slug: "marble-mosaic", title: "Marble Mosaic", key: "marble-mosaic-v1" },
   { slug: "skyfin", title: "Skyfin", key: "skyfin-v1" },
+  { slug: "hedgerow-run", title: "Hedgerow Run", key: "hedgerow-run-v1" },
   { slug: "beasts-vs-aliens", title: "Beasts vs Aliens", key: "beasts-vs-aliens-v1" },
   { slug: "corner-pocket", title: "Corner Pocket", key: "corner-pocket-v1" },
 ];
