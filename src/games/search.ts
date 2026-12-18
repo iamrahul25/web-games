@@ -38,6 +38,7 @@ const EXTRA: Record<string, string> = {
   skyfin: "flappy bird flap fly flying fish tap one button endless jump high score sky wings",
   "hedgerow-run": "endless runner run running lane lanes three 3 subway surfers temple run swipe jump roll slide dodge hare rabbit fox badger hedgehog farm country hay cart tractor goose geese coins magnet missions multiplier high score",
   "beasts-vs-aliens": "tower defense defence lane lanes td farm animals aliens ufo barn hen chicken cow porcupine owl llama bee bear tortoise skunk mole rooster goat strategy waves boss mothership",
+  "snakes-and-ladders": "snakes and ladders snake ladder chutes and ladders chutes moksha patam saanp seedi sap sidi dice die roll board race 100 kids family bots friends two three four five player party multiplayer",
   "corner-pocket": "pool billiard billiards 8ball 9ball eight nine ball snooker cue stick table balls cutthroat stripes solids bots friends two three four player multiplayer sport",
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",

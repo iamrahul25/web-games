@@ -41,7 +41,7 @@ export const GAMES: GameEntry[] = [
     title: "Coil Clash",
     tagline: "Eat. Grow. Outsmart the bots.",
     description:
-      "An endless snake arena. Swallow glowing pellets to grow, boost to cut others off and turn every snake that crashes into you into a feast. Bots come with six brains, from sleepy Noodles to Apex predators that predict your path and coil around you. Ranks without end, power-ups, a live leaderboard and sixteen skins.",
+      "An endless snake arena. Eat berries to grow, boost to cut others off and turn every snake that crashes into you into a feast. Bots come with six brains, from sleepy Noodles to Apex predators that predict your path and coil around you. Ranks without end, power-ups, a live leaderboard and sixteen skins.",
     tags: ["Arcade", "Action", "Casual"],
     status: "live",
     accent: "from-emerald-300 via-sky-400 to-fuchsia-400",
@@ -674,6 +674,17 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "Action", "Skill", "Casual"],
     status: "live",
     accent: "from-sky-300 via-lime-400 to-amber-500",
+  },
+  {
+    slug: "snakes-and-ladders",
+    title: "Snakes & Ladders",
+    tagline: "Climb the ladders. Dodge the snakes. Reach 100.",
+    description:
+      "The classic race to square 100 for up to five players: you and friends on one device against one to four bots. Roll the die, climb ladders of every length and slide down long and short snakes. Three boards, from a gentle Meadow full of ladders to a Volcano of long snakes, an Exact roll or Bounce back finish, a roll again on every six and stars for winning in few rolls. Unfinished games are saved.",
+    tags: ["Board", "Classic", "Casual"],
+    status: "live",
+    accent: "from-lime-300 via-emerald-500 to-amber-500",
+    levels: 3,
   },
   {
     slug: "corner-pocket",

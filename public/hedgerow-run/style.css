@@ -31,12 +31,14 @@ canvas{display:block}
 .power i::after{content:"";position:absolute;inset:0;transform-origin:0 50%;transform:scaleX(var(--v,1));background:var(--c,var(--sun))}
 .power.end{animation:blink .3s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
-.purse{position:absolute;right:var(--r);top:calc(var(--t) + 56px);display:flex;align-items:center;gap:6px;font:400 28px/1 "Lilita One",sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}
-.purse b{font-weight:400;font-variant-numeric:tabular-nums}
-.purse canvas{width:32px;height:32px;order:2}
-.purse.hit{animation:hit .2s}
-@keyframes hit{40%{transform:scale(1.18)}}
-#zone{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);padding:5px 14px 6px;border-radius:12px;background:rgba(51,33,31,.72);font:400 15px/1 "Lilita One",sans-serif;color:var(--cream);letter-spacing:.02em;white-space:nowrap}
+.purse{position:absolute;right:var(--r);top:calc(var(--t) + 56px);display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px 2px 14px;border-radius:14px;background:var(--cream);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font:400 26px/1 "Lilita One",sans-serif;color:var(--ink);transform-origin:100% 50%}
+.purse b{font-weight:400;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+.purse canvas{width:30px;height:30px;order:2}
+.purse.hit{animation:hit .22s}
+@keyframes hit{40%{transform:scale(1.12) rotate(-3deg)}}
+.pts{text-shadow:0 4px 0 var(--ink)}
+#zone{position:absolute;left:50%;top:var(--t);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:6px 15px 7px 12px;border-radius:13px;background:rgba(51,33,31,.74);border:2px solid rgba(255,243,214,.22);font:400 15px/1 "Lilita One",sans-serif;color:var(--cream);letter-spacing:.02em;white-space:nowrap}
+#zone::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--zc,#8fe06a);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.18)}
 
 .tools{position:absolute;right:var(--r);top:var(--t);display:flex;gap:8px;z-index:6}
 .tools button{width:44px;height:44px;border-radius:12px;background:var(--cream);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:grid;place-items:center}
@@ -204,6 +206,14 @@ dl .sum{margin:4px 0 16px;padding-top:9px;border-top:3px dashed #d9bf8e;color:va
 .price{display:flex;align-items:center;justify-content:center;min-width:92px;min-height:44px;padding:0 10px 2px;border-radius:12px;border:3px solid var(--ink);background:var(--sun);box-shadow:0 3px 0 var(--ink);font:400 18px/1 "Lilita One",sans-serif}
 .price:active{transform:translateY(3px);box-shadow:none}.price.dear{background:#eadcb8;color:#8f7a5c}.price.full{background:none;border-color:transparent;box-shadow:none;color:var(--leaf);pointer-events:none}
 #stage:has(#shop.show) #wallet,#stage:has(#missions.show) #wallet{display:none}
+
+/* the graphics quality: a small segmented control on the title screen and the pause sheet */
+.gfx{display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:auto;color:#fff;font-size:14px;font-weight:900;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill}
+.seg.mini{padding:3px;gap:3px;border-radius:12px;box-shadow:0 3px 0 var(--ink);-webkit-text-stroke:0;paint-order:normal}
+.seg.mini button{flex:none;min-width:66px;min-height:32px;padding:0 12px 1px;font-size:15px;border-radius:8px;color:var(--ink);white-space:nowrap}
+.small .gfx{color:var(--ink);-webkit-text-stroke:0;paint-order:normal}
+.pop.gfx{color:#fff;font-size:clamp(18px,3.6vmin,26px);-webkit-text-stroke:5px var(--ink)}.pop.gfx small{display:block;margin:4px 0 0;font-size:.75em;color:var(--sun)}
+@media (max-height:440px) and (min-aspect-ratio:1/1){.seg.mini button{min-height:26px;font-size:14px}}
 
 @media (max-aspect-ratio:1/1){
   .shopbox{padding:14px 12px 16px;gap:10px}.shopbody{grid-template-columns:1fr;gap:10px}.pic{aspect-ratio:16/10}

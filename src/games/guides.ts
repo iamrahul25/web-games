@@ -148,6 +148,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Then read the alien list before the level. Shields mean llamas, Saucers mean owls or bees, Cloakers mean a glowbug in the middle lanes, and a Gobbler means a bear or a lot of firepower. Put tortoises a few tiles in front of your shooters so aliens stop where every quill can reach them, and keep the hay rollers for emergencies: a level won without them is worth three stars.",
     ],
   },
+  "snakes-and-ladders": {
+    heading: "How to get the most out of Snakes & Ladders",
+    paragraphs: [
+      "Every roll is pure luck, so the choices that matter are made before the game starts. Pick Meadow for a quick, friendly game with lots of ladders, Jungle for the classic mix and Volcano when you want long snakes and big swings. With Exact roll you must hit 100 exactly, which makes the last row tense; Bounce back keeps everyone moving but can drop you onto the snakes near the top.",
+      "Stars come from how few rolls you need to win alone against the bots. A six lets you roll again but still counts as a roll, so a lucky streak of sixes is the fastest way to three stars. The Fast button halves the waiting while the bots play, and a game left halfway is saved, so you can come back to it later.",
+    ],
+  },
   "corner-pocket": {
     heading: "How to run more balls in Corner Pocket",
     paragraphs: [
@@ -200,7 +207,7 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
   "coil-clash": {
     heading: "How to survive longer in Coil Clash",
     paragraphs: [
-      "Early in a run, length matters more than kills. Collect pellets away from the busiest part of the hexagon until you are long enough to make a loop. Only then is it worth boosting in front of another head, because a failed cut at small size costs you the whole run.",
+      "Early in a run, length matters more than kills. Collect pellets away from the busiest part of the lawn until you are long enough to make a loop. Only then is it worth boosting in front of another head, because a failed cut at small size costs you the whole run.",
       "Once you are large, your body is the weapon. Curl around a smaller snake and tighten the circle slowly, keeping your own head on the outside. Watch for Hunters and Elites while you do it, since they look for exactly the moment you are busy.",
     ],
   },

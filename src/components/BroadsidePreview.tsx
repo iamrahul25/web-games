@@ -1,109 +1,153 @@
-/** Card scene for Broadside: a top-down patch of chart grid with a cruiser under fire. A shell arcs in, the target
-    square flashes, and a sight bracket hunts across the grid between misses and burning hits. */
-const CELL = 26;
-const X0 = 26;
-const Y0 = 16;
-const at = (c: number, r: number) => ({ x: X0 + c * CELL + CELL / 2, y: Y0 + r * CELL + CELL / 2 });
+/** Card scene for Broadside: close up on the sea chart, where a cruiser burns from two hits. The sight locks on its
+    bow, a shell drops in and bursts, and the cruiser goes dark and sinks. Then a fresh one fades in. */
+const DUR = "5s";
+const loop = { dur: DUR, repeatCount: "indefinite" } as const;
 
-const MISSES: [number, number][] = [[1, 1], [6, 0], [3, 5], [7, 4], [0, 4], [5, 2]];
-const HITS: [number, number][] = [[3, 2], [4, 2]];
+const C = 46; // one square of the chart
+const SHIP = { x: 45, y: 77 }; // the stern corner of the cruiser's three squares
+const TARGET = { x: 160, y: 100 }; // the bow square
+const START = { x: 68, y: 146 }; // where the sight starts hunting
+const SHELL_FROM = { x: 232, y: -18 };
+const HIT = 0.38; // the shell lands
+const SINK = 0.55; // the cruiser is marked sunk
+const GONE = 0.8; // it is under
+const BACK = 0.88; // a new one starts to fade in
+
+const WATER = "#0a2536";
+const AMBER = "#ffb020";
+const RED = "#ff4a3d";
+const HULL = "#7a8794";
+const HULL_DARK = "#29333d";
+const EDGE = "#1b232b";
+
+const r2 = (v: number) => Number(v.toFixed(2));
+/** The game's cruiser hull, three squares long, bow to the right. */
+const HULL_D = (() => {
+  const L = 3 * C, t = C * 0.2, b = C - t, m = C / 2, x0 = C * 0.08, x1 = L - C * 0.05, bow = C * 1.1, sr = t;
+  const p = [x0 + sr, t, x1 - bow, t, x1 - bow * 0.22, t, x1, m, x1 - bow * 0.22, b, x1 - bow, b, x0 + sr, b, x0, b, x0, b - sr, x0, t + sr, x0, t, x0 + sr, t].map(r2);
+  return `M${p[0]} ${p[1]}L${p[2]} ${p[3]}Q${p[4]} ${p[5]} ${p[6]} ${p[7]}Q${p[8]} ${p[9]} ${p[10]} ${p[11]}L${p[12]} ${p[13]}Q${p[14]} ${p[15]} ${p[16]} ${p[17]}L${p[18]} ${p[19]}Q${p[20]} ${p[21]} ${p[22]} ${p[23]}Z`;
+})();
+
+function Turret({ x, dir }: { x: number; dir: 1 | -1 }) {
+  return (
+    <g transform={`translate(${x} ${C / 2}) scale(${dir} 1)`}>
+      <path d="M0-2.6H18M0 2.6H18" stroke="#262e36" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M-7.5-7H1A7 7 0 0 1 1 7H-7.5Z" fill="#56626d" stroke={EDGE} strokeWidth="1" />
+      <rect x="-6" y="-5.6" width="9" height="2.6" rx="1" fill="#fff" opacity=".18" />
+    </g>
+  );
+}
+
+/** A flat flame over a scorch mark, standing on the middle of a square. */
+function Fire({ x }: { x: number }) {
+  return (
+    <g transform={`translate(${x} ${C / 2 + 5})`}>
+      <ellipse cy="-4" rx="12" ry="9" fill="#140c08" opacity=".7" />
+      <path d="M0-21C7-12 11-6 11 0A11 11 0 0 1-11 0C-11-6-6-10-3-16C-1-11 1-10 0-21Z" fill="#ff5a24" />
+      <path d="M0-13C4-8 7-4 7 0A7 7 0 0 1-7 0C-7-5-3-8 0-13Z" fill={AMBER} />
+      <ellipse cx="1" cy="-1" rx="3" ry="4" fill="#fff1b0" />
+    </g>
+  );
+}
+
+const move = (a: { x: number; y: number }, b: { x: number; y: number }) => `${a.x} ${a.y};${a.x} ${a.y};${b.x} ${b.y};${b.x} ${b.y};${a.x} ${a.y};${a.x} ${a.y}`;
 
 export default function BroadsidePreview() {
-  const target = at(2, 2);
+  const mid = { x: SHIP.x + (3 * C) / 2, y: SHIP.y + C / 2 };
   return (
     <svg viewBox="0 0 260 200" className="h-full w-full" aria-hidden>
-      <rect width="260" height="200" fill="#060d14" />
-      <rect x={X0} y={Y0} width={CELL * 8} height={CELL * 7} fill="#0a2536" />
-      {/* grid */}
-      {Array.from({ length: 9 }, (_, i) => (
-        <line key={`v${i}`} x1={X0 + i * CELL} y1={Y0} x2={X0 + i * CELL} y2={Y0 + CELL * 7} stroke="#96cdeb" strokeOpacity={i % 8 === 0 ? 0.3 : 0.1} />
-      ))}
-      {Array.from({ length: 8 }, (_, i) => (
-        <line key={`h${i}`} x1={X0} y1={Y0 + i * CELL} x2={X0 + CELL * 8} y2={Y0 + i * CELL} stroke="#96cdeb" strokeOpacity={i % 7 === 0 ? 0.3 : 0.1} />
-      ))}
-      {"ABCDEFGH".split("").map((l, i) => (
-        <text key={l} x={X0 + i * CELL + CELL / 2} y={Y0 - 4} fill="#a0bcd2" fillOpacity=".6" fontSize="7" fontFamily="ui-monospace, monospace" textAnchor="middle">
-          {l}
-        </text>
-      ))}
+      <defs>
+        <pattern id="bs-grid" width={C} height={C} patternUnits="userSpaceOnUse" x={SHIP.x} y={SHIP.y}>
+          <path d={`M0 0H${C}M0 0V${C}`} stroke="#96cdeb" strokeOpacity=".2" strokeWidth="2" fill="none" />
+        </pattern>
+      </defs>
+      {/* zoomed in on the cruiser's row */}
+      <g transform="translate(130 100) scale(1.32) translate(-114 -100)">
+        <rect x="-20" y="-20" width="300" height="240" fill={WATER} />
+        <path d="M30 36q5-4 10 0t10 0M176 170q5-4 10 0t10 0M178 34q5-4 10 0t10 0M34 166q5-4 10 0t10 0" fill="none" stroke="#2b5d78" strokeWidth="2" strokeLinecap="round" />
+        <rect x="-20" y="-20" width="300" height="240" fill="url(#bs-grid)" />
 
-      {/* a carrier at rest, undiscovered */}
-      <g opacity=".9">
-        <path d={`M${X0 + 5 * CELL + 3} ${Y0 + 5 * CELL + 4} h${CELL * 2.2} q${CELL * 0.6} 0 ${CELL * 0.75} ${CELL / 2 - 4} q-${CELL * 0.15} ${CELL / 2 - 4} -${CELL * 0.75} ${CELL / 2 - 4} h-${CELL * 2.2} z`} fill="#434c55" stroke="#1b232b" />
-        <line x1={X0 + 5 * CELL + 8} y1={Y0 + 5.5 * CELL} x2={X0 + 7.6 * CELL} y2={Y0 + 5.5 * CELL} stroke="#fff" strokeOpacity=".4" strokeDasharray="4 3" />
-        <rect x={X0 + 6.7 * CELL} y={Y0 + 5 * CELL + 5} width="14" height="5" fill="#8693a0" />
-      </g>
-
-      {/* the cruiser being hunted: two hits burning */}
-      <path d={`M${X0 + 2 * CELL + 4} ${Y0 + 2 * CELL + 6} h${CELL * 1.7} q${CELL * 0.9} 0 ${CELL * 1.15} ${CELL / 2 - 6} q-${CELL * 0.25} ${CELL / 2 - 6} -${CELL * 1.15} ${CELL / 2 - 6} h-${CELL * 1.7} q-3 0 -3 -4 v-${CELL - 20} q0 -4 3 -4 z`} fill="#6d7a86" stroke="#1b232b" />
-      <rect x={X0 + 3 * CELL - 2} y={Y0 + 2 * CELL + 9} width="16" height="8" rx="2" fill="#8a97a3" />
-      <circle cx={X0 + 4.3 * CELL} cy={Y0 + 2.5 * CELL} r="4" fill="#56626d" />
-      <line x1={X0 + 4.3 * CELL} y1={Y0 + 2.5 * CELL} x2={X0 + 4.3 * CELL + 10} y2={Y0 + 2.5 * CELL} stroke="#262e36" strokeWidth="2" />
-
-      {MISSES.map(([c, r]) => {
-        const p = at(c, r);
-        return (
-          <g key={`m${c}${r}`}>
-            <circle cx={p.x} cy={p.y} r="5" fill="#dfe9f0" fillOpacity=".15" />
-            <circle cx={p.x} cy={p.y} r="2.4" fill="#dfe9f0" />
+        {/* earlier misses */}
+        {[[68, 54], [206, 54], [160, 146]].map(([x, y]) => (
+          <g key={`${x}${y}`} transform={`translate(${x} ${y})`}>
+            <circle r="9" fill="#dfe9f0" opacity=".16" />
+            <circle r="4.2" fill="#dfe9f0" />
           </g>
-        );
-      })}
-      {HITS.map(([c, r], i) => {
-        const p = at(c, r);
-        return (
-          <g key={`h${c}${r}`}>
-            <circle cx={p.x} cy={p.y} r="8" fill="#140c08" fillOpacity=".55" />
-            <circle cx={p.x} cy={p.y} r="5" fill="#ff8a3a">
-              <animate attributeName="r" values="4;6;4.5;5.5;4" dur={`${0.7 + i * 0.15}s`} repeatCount="indefinite" />
-              <animate attributeName="fill-opacity" values=".9;.6;1;.7;.9" dur={`${0.7 + i * 0.15}s`} repeatCount="indefinite" />
-            </circle>
-            <circle cx={p.x + 1} cy={p.y - 1} r="2" fill="#ffe7b0" />
-            {[0, 1, 2].map((k) => (
-              <circle key={k} cx={p.x} cy={p.y} r="3" fill="#2a2e34">
-                <animate attributeName="cy" values={`${p.y};${p.y - 22}`} dur="2.2s" begin={`${k * 0.7 + i * 0.3}s`} repeatCount="indefinite" />
-                <animate attributeName="cx" values={`${p.x};${p.x + 10}`} dur="2.2s" begin={`${k * 0.7 + i * 0.3}s`} repeatCount="indefinite" />
-                <animate attributeName="r" values="3;9" dur="2.2s" begin={`${k * 0.7 + i * 0.3}s`} repeatCount="indefinite" />
-                <animate attributeName="fill-opacity" values=".6;0" dur="2.2s" begin={`${k * 0.7 + i * 0.3}s`} repeatCount="indefinite" />
-              </circle>
-            ))}
+        ))}
+
+        {/* a ring on the water as the cruiser goes down */}
+        <g transform={`translate(${mid.x} ${mid.y})`}>
+          <ellipse rx="62" ry="24" fill="none" stroke="#bfe6fa" strokeWidth="3" opacity="0">
+            <animateTransform attributeName="transform" type="scale" values="0.8;0.8;1.3;1.3" keyTimes={`0;${SINK + 0.03};${GONE + 0.05};1`} calcMode="spline" keySplines="0 0 1 1;.2 .7 .4 1;0 0 1 1" {...loop} />
+            <animate attributeName="opacity" values="0;0;.8;0;0" keyTimes={`0;${SINK + 0.03};${SINK + 0.06};${GONE + 0.05};1`} {...loop} />
+          </ellipse>
+        </g>
+
+        {/* the cruiser: burning, then sunk, then a fresh one fades in */}
+        <g transform={`translate(${mid.x} ${mid.y})`}>
+          <g>
+            <animateTransform attributeName="transform" type="scale" values="1;1;.78;.78;1;1" keyTimes={`0;${SINK + 0.04};${GONE};${BACK - 0.01};${BACK};1`} calcMode="spline" keySplines="0 0 1 1;.5 0 .8 1;0 0 1 1;0 0 1 1;0 0 1 1" {...loop} />
+            <animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes={`0;${SINK + 0.06};${GONE};${BACK};0.97;1`} {...loop} />
+            <g transform={`translate(${-(3 * C) / 2} ${-C / 2})`}>
+              <path d={HULL_D} fill={HULL_DARK} transform="translate(2 4)" />
+              <path d={HULL_D} fill={HULL} stroke={EDGE} strokeWidth="1.6" />
+              <path d="M14 12.5H84" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".25" />
+              <Turret x={25} dir={-1} />
+              <ellipse cx="44" cy={C / 2} rx="6" ry="6.5" fill="#2b3239" />
+              <ellipse cx="44" cy={C / 2} rx="3.2" ry="3.6" fill="#11161b" />
+              <rect x="52" y="14" width="32" height="18" rx="2.5" fill="#97a4b0" stroke={EDGE} strokeWidth="1" />
+              <rect x="57" y="18" width="15" height="10" rx="2" fill="#b4c0ca" />
+              <Turret x={88} dir={1} />
+              <g>
+                <animate attributeName="opacity" values="1;.75;1;.85;1" dur=".625s" repeatCount="indefinite" />
+                <Fire x={C / 2} />
+                <Fire x={C * 1.5} />
+              </g>
+              <g transform={`translate(${C * 2.5} ${C / 2})`}>
+                <g>
+                  <animateTransform attributeName="transform" type="scale" values="0;0;1.45;1;1;0;0" keyTimes={`0;${HIT};${HIT + 0.04};${HIT + 0.08};${GONE};${GONE + 0.001};1`} calcMode="spline" keySplines="0 0 1 1;.2 .8 .4 1;.4 0 .6 1;0 0 1 1;0 0 1 1;0 0 1 1" {...loop} />
+                  <g transform={`translate(${-C * 2.5} ${-C / 2})`}>
+                    <Fire x={C * 2.5} />
+                  </g>
+                </g>
+              </g>
+              {/* marked sunk, as on the game board: darkened, with a red outline */}
+              <path d={HULL_D} fill="#0a0c0e" fillOpacity=".55" stroke={RED} strokeWidth="2.6" opacity="0">
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes={`0;${SINK};${SINK + 0.04};${GONE};${GONE + 0.001};1`} {...loop} />
+              </path>
+            </g>
           </g>
-        );
-      })}
+        </g>
 
-      {/* incoming shell and its strike on C3 */}
-      <path id="bs-arc" d={`M 250 190 Q 180 10 ${target.x} ${target.y}`} fill="none" />
-      <circle r="3" fill="#fff6dc">
-        <animateMotion dur="3s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;.3;1" calcMode="linear">
-          <mpath href="#bs-arc" />
-        </animateMotion>
-        <animate attributeName="opacity" values="1;1;0;0" keyTimes="0;.3;.31;1" dur="3s" repeatCount="indefinite" />
-      </circle>
-      <circle cx={target.x} cy={target.y} r="0" fill="#ffd27a">
-        <animate attributeName="r" values="0;0;22;0;0" keyTimes="0;.3;.36;.5;1" dur="3s" repeatCount="indefinite" />
-        <animate attributeName="fill-opacity" values="0;0;.85;0;0" keyTimes="0;.3;.34;.5;1" dur="3s" repeatCount="indefinite" />
-      </circle>
-      <circle cx={target.x} cy={target.y} r="0" fill="none" stroke="#ffbe78" strokeWidth="2">
-        <animate attributeName="r" values="0;0;30" keyTimes="0;.3;.6" dur="3s" repeatCount="indefinite" />
-        <animate attributeName="stroke-opacity" values="0;0;.9;0" keyTimes="0;.3;.32;.6" dur="3s" repeatCount="indefinite" />
-      </circle>
-      <circle cx={target.x} cy={target.y} r="7" fill="none" stroke="#ff4a3d" strokeWidth="2.4" opacity="0">
-        <animate attributeName="opacity" values="0;0;1;1" keyTimes="0;.34;.4;1" dur="3s" repeatCount="indefinite" />
-      </circle>
+        {/* the sight hunts across, locks on the bow, and lets go after the hit */}
+        <g transform={`translate(${START.x} ${START.y})`}>
+          <animateTransform attributeName="transform" type="translate" values={move(START, TARGET)} keyTimes={`0;0.06;0.22;${BACK - 0.02};${BACK - 0.01};1`} calcMode="spline" keySplines="0 0 1 1;.4 0 .2 1;0 0 1 1;0 0 1 1;0 0 1 1" {...loop} />
+          <animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes={`0;${HIT};${HIT + 0.05};${BACK};0.96;1`} {...loop} />
+          <rect x={-C / 2 + 2} y={-C / 2 + 2} width={C - 4} height={C - 4} fill={AMBER} opacity=".16" />
+          <path d="M-21-11V-21H-11M11-21H21V-11M21 11V21H11M-11 21H-21V11" fill="none" stroke={AMBER} strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <circle r="2.5" fill={AMBER} />
+        </g>
 
-      {/* sight bracket hunting the grid */}
-      <g stroke="#ffb020" strokeWidth="2" fill="none">
-        <animateTransform attributeName="transform" type="translate" values={`${CELL * 4} ${CELL * 3};${CELL * 4} ${CELL * 3};${CELL * 1} ${CELL * 3};${CELL * 1} ${CELL * 3};${CELL * 4} ${CELL * 3}`} keyTimes="0;.45;.6;.9;1" dur="4s" repeatCount="indefinite" />
-        <path d={`M${X0 + 2} ${Y0 + 8} v-6 h6 M${X0 + CELL - 8} ${Y0 + 2} h6 v6 M${X0 + CELL - 2} ${Y0 + CELL - 8} v6 h-6 M${X0 + 8} ${Y0 + CELL - 2} h-6 v-6`} />
-      </g>
+        {/* the shell drops in from the top right */}
+        <g opacity="0">
+          <animateTransform attributeName="transform" type="translate" values={`${SHELL_FROM.x} ${SHELL_FROM.y};${SHELL_FROM.x} ${SHELL_FROM.y};${TARGET.x} ${TARGET.y};${TARGET.x} ${TARGET.y}`} keyTimes={`0;0.25;${HIT};1`} calcMode="spline" keySplines="0 0 1 1;.4 0 .9 .7;0 0 1 1" {...loop} />
+          <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes={`0;0.25;0.26;${HIT};${HIT + 0.001};1`} {...loop} />
+          <path d="M-5-2.5L20-36L4.5 3Z" fill="#ffe6a8" opacity=".45" />
+          <circle r="7" fill="#3a2a1c" />
+          <circle r="5.5" fill="#fff6dc" />
+          <circle cx="-1.8" cy="-1.8" r="1.8" fill="#fff" />
+        </g>
 
-      <g transform="translate(222 52)" fontFamily="ui-monospace, monospace" fontSize="7" fill="#8fa5b9">
-        <text y="0">SHOTS</text>
-        <text y="12" fill="#e6eef5" fontSize="11" fontWeight="700">14</text>
-        <text y="32">HITS</text>
-        <text y="44" fill="#ff4a3d" fontSize="11" fontWeight="700">3</text>
-        <text y="64">AFLOAT</text>
-        <text y="76" fill="#ffb020" fontSize="11" fontWeight="700">5</text>
+        {/* the burst on impact */}
+        <g transform={`translate(${TARGET.x} ${TARGET.y})`}>
+          <g opacity="0">
+            <animateTransform attributeName="transform" type="scale" values="0;0;1.5;1.5" keyTimes={`0;${HIT};${HIT + 0.08};1`} calcMode="spline" keySplines="0 0 1 1;.1 .7 .3 1;0 0 1 1" {...loop} />
+            <animate attributeName="opacity" values="0;0;1;0;0" keyTimes={`0;${HIT};${HIT + 0.005};${HIT + 0.1};1`} {...loop} />
+            <path d="M0-26L7-9L24-13L12 1L22 16L5 11L0 27L-6 11L-22 16L-11 1L-24-13L-7-9Z" fill="#ff7a2e" />
+            <path d="M0-15L4-5L13-7L7 1L12 9L3 6L0 15L-3 6L-12 9L-7 1L-13-7L-4-5Z" fill="#ffd27a" />
+            <circle r="5" fill="#fffbe8" />
+          </g>
+        </g>
       </g>
     </svg>
   );

@@ -1154,6 +1154,63 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free lane defense"
     }
   },
+  "snakes-and-ladders": {
+    slug: "snakes-and-ladders",
+    name: "Snakes & Ladders",
+    heading: "Snakes & Ladders: play with friends and bots, up to five players",
+    title: "Snakes and Ladders Online: Free, vs Bots or Friends",
+    description: "Play Snakes and Ladders free in your browser for up to five players: you and friends on one device against one to four bots. Three boards, snakes and ladders of every length, saved games. No download, no sign-up.",
+    short: "The classic race to 100 for up to five players, with friends and bots.",
+    summary: "The classic race to 100 for up to five players, with friends and bots on one device.",
+    genre: [
+      "Board",
+      "Family",
+      "Classic"
+    ],
+    keywords: [
+      "snakes and ladders",
+      "snake and ladder game",
+      "snakes and ladders online",
+      "snakes and ladders vs computer",
+      "snakes and ladders multiplayer",
+      "chutes and ladders online",
+      "free board game",
+      "Oolo Games"
+    ],
+    src: "/snakes-and-ladders/index.html",
+    howTo: [
+      "Choose a board, how many people play and one to four bots. Up to five can play.",
+      "On your turn, tap the die or press Space, and your token moves that many squares.",
+      "Stop at the foot of a ladder to climb to its top.",
+      "Stop on a snake's head to slide down to its tail.",
+      "Roll a six and you roll again.",
+      "Reach square 100 first to win. Pick Exact roll or Bounce back for the finish."
+    ],
+    faq: [
+      {
+        q: "Is Snakes & Ladders free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many can play?",
+        a: "Up to five: one to four people on one device, and one to four bots."
+      },
+      {
+        q: "Are the dice fair?",
+        a: "Yes. People and bots roll the same random die, and each number comes up one time in six."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every turn, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Snakes & Ladders: race to 100 against bots or with friends",
+      title: "Snakes & Ladders",
+      subtitle: "Climb the ladders, dodge the snakes. Up to 5 players.",
+      badge: "Free board game"
+    }
+  },
   "corner-pocket": {
     slug: "corner-pocket",
     name: "Corner Pocket",
@@ -1772,9 +1829,9 @@ export const GAME_PAGES: Record<string, GamePage> = {
     name: "Coil Clash",
     heading: "Coil Clash: an endless snake arena against smart bots",
     title: "Coil Clash: Snake Arena Game Online",
-    description: "An endless snake arena in your browser. Steer a glowing snake around a huge hexagon arena, swallow pellets to grow longer and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of pellets. You share the arena with bots that have six different brains: Noodles barely look where they go, Wigglers chase the nearest snack, Sliders sniff out feasts, Hunters predict your path and try to cut you off, Elites boost out of trouble and coil around smaller snakes, and Apex predators hunt you first. Fallen bots keep coming back, so a run lasts as long as you survive. Level up through ranks from Hatchling to Eternal, grab Magnet, Turbo and Double power-ups, climb the live leaderboard and unlock sixteen skins. Pick Chill, Classic or Brutal to choose how sharp the bots are. Free, no download, no sign-up.",
-    short: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
-    summary: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
+    description: "An endless snake arena in your browser. Steer a cartoon snake around a huge garden lawn, eat berries to grow longer and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of pellets. You share the arena with bots that have six different brains: Noodles barely look where they go, Wigglers chase the nearest snack, Sliders sniff out feasts, Hunters predict your path and try to cut you off, Elites boost out of trouble and coil around smaller snakes, and Apex predators hunt you first. Fallen bots keep coming back, so a run lasts as long as you survive. Level up through ranks from Hatchling to Eternal, grab Magnet, Turbo and Double power-ups, climb the live leaderboard and unlock sixteen skins. Pick Chill, Classic or Brutal to choose how sharp the bots are. Free, no download, no sign-up.",
+    short: "Grow a cartoon snake on an endless garden lawn and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
+    summary: "Grow a cartoon snake on an endless garden lawn and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
     genre: [
       "Arcade",
       "Action",
@@ -1783,7 +1840,6 @@ export const GAME_PAGES: Record<string, GamePage> = {
     keywords: [
       "snake io game",
       "snake arena game",
-      "slither game online",
       "worm game",
       "snake game with bots",
       "free browser game",
@@ -1792,7 +1848,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     src: "/coil-clash/index.html",
     howTo: [
       "Move your mouse to steer, or drag anywhere on a touch screen. The arrow keys or A and D also turn.",
-      "Eat glowing pellets to grow. Big pellets from fallen snakes are worth much more.",
+      "Eat berries to grow. Big berries from fallen snakes are worth much more.",
       "Hold click, Space or the bolt button to boost. Boosting burns a little length and leaves a trail of pellets.",
       "If your head touches another snake's body you crash. Make them crash into you instead and eat what they drop.",
       "In a head-on bump the bigger snake wins. Watch the dots under each bot's name: more dots means a smarter brain.",
@@ -1819,7 +1875,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     share: {
       alt: "Coil Clash: an endless snake arena against smart bots",
       title: "Coil Clash",
-      subtitle: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from Noodle to Apex.",
+      subtitle: "Grow a cartoon snake on an endless garden lawn and outsmart bots with six brains, from Noodle to Apex.",
       badge: "Free arcade game"
     }
   },

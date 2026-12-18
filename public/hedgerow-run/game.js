@@ -15,15 +15,15 @@
 
   // ------------------------------------------------------------------ the three stretches of the lane, as the day goes by
   const ZONES = [
-    { name: 'Clover Lane', tag: 'Morning in the meadows', sky: ['#3d9fdc', '#7cc9ec', '#c9ecec', '#fff0cd'], sun: '#fff6d0', sunY: .66, far: '#a9cfe0', mid: '#8cc06a', near: '#5fa447',
+    { name: 'Clover Lane', tag: 'Morning in the meadows', pip: '#8fe06a', sky: ['#3d9fdc', '#7cc9ec', '#c9ecec', '#fff0cd'], sun: '#fff6d0', sunY: .66, far: '#a9cfe0', mid: '#8cc06a', near: '#5fa447',
       grassA: '#8fcd55', grassB: '#84c34c', verge: '#6aae43', roadA: '#e3bd84', roadB: '#dab37a', edgeA: '#b88a58', edgeB: '#f3dcab', rut: '#c49a66', pebble: '#b89062',
       hedgeA: '#3f8a3c', hedgeB: '#387f36', hedgeTop: '#5aa548', fog: '#d4ecee', tint: '#ffffff', cloud: '#ffffff', night: 0,
       trees: ['#2f7440', '#469249', '#79bb52', '#a7d765'], trunk: '#6b432e', wall: '#fff3d6', roof: '#d9573b', glass: '#8cc7e0', flowers: ['#ffffff', '#ffd84a', '#ff8fb1'] },
-    { name: 'Golden Fields', tag: 'The afternoon turns amber', sky: ['#e2794a', '#f2a35e', '#ffd08a', '#ffeac4'], sun: '#fff1c2', sunY: .26, far: '#d8a08a', mid: '#c9a64e', near: '#a69a3e',
+    { name: 'Golden Fields', tag: 'The afternoon turns amber', pip: '#ffb347', sky: ['#e2794a', '#f2a35e', '#ffd08a', '#ffeac4'], sun: '#fff1c2', sunY: .26, far: '#d8a08a', mid: '#c9a64e', near: '#a69a3e',
       grassA: '#c2c450', grassB: '#b6b947', verge: '#a3a83d', roadA: '#ebb676', roadB: '#e0ab6c', edgeA: '#b77f4c', edgeB: '#f8d7a0', rut: '#cc9658', pebble: '#b98552',
       hedgeA: '#6c8a30', hedgeB: '#627f2b', hedgeTop: '#8fa83e', fog: '#ffd8a6', tint: '#fff0dc', cloud: '#fff1dc', night: 0,
       trees: ['#8a3f1f', '#c0602a', '#e08a35', '#f2b84a'], trunk: '#5e3a26', wall: '#fbe4bb', roof: '#7a4a8a', glass: '#f6c27a', flowers: ['#fff0c0', '#ff9b3d', '#e8452e'] },
-    { name: 'Firefly Hollow', tag: 'Lanterns on, eyes open', sky: ['#1b2456', '#3b3a78', '#8a5487', '#e99573'], sun: '#fff3d6', sunY: .74, far: '#5b5a8c', mid: '#3f5a6a', near: '#2f4d45',
+    { name: 'Firefly Hollow', tag: 'Lanterns on, eyes open', pip: '#c9a6ff', sky: ['#1b2456', '#3b3a78', '#8a5487', '#e99573'], sun: '#fff3d6', sunY: .74, far: '#5b5a8c', mid: '#3f5a6a', near: '#2f4d45',
       grassA: '#5a8a55', grassB: '#53814f', verge: '#4a7a4c', roadA: '#c39c84', roadB: '#b9937b', edgeA: '#7a5f58', edgeB: '#e0c2a6', rut: '#a4826f', pebble: '#8f7062',
       hedgeA: '#2e6247', hedgeB: '#295a41', hedgeTop: '#40785a', fog: '#7a6a98', tint: '#b2a6dc', cloud: '#b9a8d8', night: 1,
       trees: ['#1d4a40', '#2a6052', '#3d7862', '#5a9676'], trunk: '#3a2a2a', wall: '#e3d2b8', roof: '#5a3a5e', glass: '#ffd25a', flowers: ['#e8f0ff', '#b3a0ff', '#ffd84a'] },
@@ -40,13 +40,44 @@
     P.night = lerp(a.night, b.night, t); P.sunY = lerp(a.sunY, b.sunY, t);
   }
   const fogc = (c, f) => css(f > 0 ? mixc(c, P.fog, f) : c);
-  const fogAt = (z) => { const f = clamp((z - 55) / 92, 0, 1); return f * f * (3 - 2 * f); };
+  const fogAt = (z) => { if (!Q.fog) return 0; const f = clamp((z - 55) / 92, 0, 1); return f * f * (3 - 2 * f); };
+
+  // ------------------------------------------------------------------ graphics quality: 0 low, 1 medium, 2 high
+  // Kept under its own key, apart from the saved progress. m: the player picked it, so it is never changed for them.
+  const GFX_KEY = 'hedgerow-run-gfx', GFX_NAMES = ['Low', 'Medium', 'High'];
+  let gfx = { q: 2, m: false };
+  try { const s = JSON.parse(localStorage.getItem(GFX_KEY)); if (!(s.q >= 0 && s.q <= 2)) throw 0; gfx = { q: s.q | 0, m: !!s.m }; }
+  catch {
+    // first visit: medium on small or weak devices, high otherwise
+    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4 || (matchMedia('(hover:none)').matches && min(screen.width, screen.height) < 500);
+    gfx.q = weak ? 1 : 2;
+  }
+  const Q = {}; // what the level means, read while painting
+  function setGfx(q, manual) {
+    gfx.q = clamp(q | 0, 0, 2); if (manual) gfx.m = true; const L = gfx.q;
+    try { localStorage.setItem(GFX_KEY, JSON.stringify(gfx)); } catch { /* no storage, no matter */ }
+    Q.dpr = [1, 1.5, 2][L]; Q.fog = L > 0; Q.shadows = L > 0; Q.haze = L > 0; Q.glow = L > 0; Q.patches = L > 0; Q.parts = L; // parts: 0 none, 1 fewer, 2 all
+    Q.tuft = [0, 40, 55][L]; Q.flower = [35, 55, 55][L]; Q.farScen = [0, 115, FAR][L]; Q.bumps = [20, 45, 45][L]; Q.pebbles = [25, 50, 50][L];
+    Q.band2 = [40, 60, 60][L]; Q.band4 = [80, 100, 100][L]; Q.clouds = L ? 6 : 4; Q.stars = L ? 70 : 30; Q.flies = [16, 36, 36][L];
+    for (const b of document.querySelectorAll('[data-q]')) b.setAttribute('aria-checked', String(+b.dataset.q === L));
+    resize();
+  }
+  // steps the graphics down a level when a run is clearly struggling (frames over 28 ms for 3 s); never once the player has chosen
+  let slowT = 0, slowAcc = 0, slowN = 0, gfxCool = 0;
+  function watchFrames(ms) {
+    if (gfx.m || gfx.q === 0 || state !== 'play' || runT < 2) { slowT = slowAcc = slowN = 0; return; }
+    if (gfxCool > 0) { gfxCool -= ms / 1000; return; }
+    ms = min(ms, 200); slowAcc += ms; slowN++; slowT += ms / 1000;
+    if (slowT < 3) return;
+    if (slowAcc / slowN > 28) { setGfx(gfx.q - 1); gfxCool = 8; popUp(`Graphics: ${GFX_NAMES[gfx.q]}<small>Lightened for a smoother run</small>`, 'gfx'); }
+    slowT = slowAcc = slowN = 0;
+  }
 
   // ------------------------------------------------------------------ canvas and camera
   const cv = $('cv'), g = cv.getContext('2d'), stage = $('stage');
   let W = 0, H = 0, DPR = 1, F = 600, HZ = 200, CAMH = 3.5;
   function resize() {
-    DPR = min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    DPR = min(window.devicePixelRatio || 1, Q.dpr || 2); W = innerWidth; H = innerHeight;
     cv.width = round(W * DPR); cv.height = round(H * DPR);
     const portrait = H > W * 1.05;
     const roadPx = portrait ? min(W * 1.15, H * .62) : min(W * .95, H * 1.08);
@@ -112,6 +143,11 @@
       for (let i = 0; i < 9; i++) { const a = -.35 + i / 8 * .7, l = .22 + hash(v, i) * .15; x.beginPath(); x.moveTo(a * .5, 0); x.quadraticCurveTo(a * .6, l * .5, a * 1.05, l); x.stroke(); }
       for (let i = 0; i < 4; i++) { const fx = (hash(v, i + 20) - .5) * .6, fy = .22 + hash(v, i + 30) * .16; dot(x, fx, fy, .065, Z.flowers[(i + v) % 3]); dot(x, fx, fy, .025, '#ffd84a'); }
     }));
+    // tufts of long grass along the verge, in the hedge's greens
+    S.tuft = [0, 1, 2].map((v) => sprite(.6, .4, (x) => {
+      x.lineWidth = .045;
+      for (let i = 0; i < 9; i++) { const a = -.4 + i / 8 * .8, l = .16 + hash(v + 3, i) * .22; x.strokeStyle = i & 1 ? Z.hedgeTop : Z.trees[2]; x.beginPath(); x.moveTo(a * .35, 0); x.quadraticCurveTo(a * .5, l * .55, a * 1.1, l); x.stroke(); }
+    }));
     S.cottage = sprite(5.4, 5, (x) => {
       x.lineWidth = .07; x.strokeStyle = 'rgba(51,33,31,.65)';
       x.fillStyle = 'rgba(30,40,20,.22)'; ell(x, 0, .05, 2.8, .3); x.fill();
@@ -164,6 +200,8 @@
       x.strokeStyle = 'rgba(160,100,30,.55)'; x.lineWidth = .025;
       for (let i = 0; i < 46; i++) { const a = -.74 + hash(i, 1) * 1.48, y = .05 + hash(i, 2) * .85, l = .08 + hash(i, 3) * .12; x.beginPath(); x.moveTo(a, y); x.lineTo(a + l, y + (hash(i, 4) - .5) * .06); x.stroke(); }
       x.fillStyle = '#7a4a2a'; x.fillRect(-.42, 0, .06, .95); x.fillRect(.36, 0, .06, .95);
+      x.fillStyle = 'rgba(255,255,255,.22)'; x.fillRect(-.4, .3, .04, .65); x.fillRect(.38, .3, .04, .65);
+      shade(x, -.78, 1.56, .95);
       x.strokeStyle = INK; x.lineWidth = .045; x.strokeRect(-.78, 0, 1.56, .95);
     }, 0);
     OB.hurdle = sprite(1.7, 1.05, (x) => {
@@ -189,8 +227,13 @@
     }, 0);
     OB.cart = sprite(1.72, 1.1, (x) => {
       x.fillStyle = '#a8643a'; x.fillRect(-.86, 0, 1.72, 1.1);
+      // the grain of the planks, then the gaps between them
+      x.strokeStyle = 'rgba(60,30,15,.22)'; x.lineWidth = .02;
+      for (let i = 0; i < 28; i++) { const a = -.8 + hash(i, 11) * 1.5, y = .03 + hash(i, 12) * 1.02, l = .12 + hash(i, 13) * .3; x.beginPath(); x.moveTo(a, y); x.lineTo(a + l, y + (hash(i, 14) - .5) * .02); x.stroke(); }
       x.strokeStyle = 'rgba(60,30,15,.55)'; x.lineWidth = .035;
       for (let i = 1; i < 4; i++) { x.beginPath(); x.moveTo(-.86, i * .275); x.lineTo(.86, i * .275); x.stroke(); }
+      x.fillStyle = 'rgba(255,230,200,.16)'; for (let i = 0; i < 4; i++) x.fillRect(-.86, i * .275 + .22, 1.72, .04);
+      shade(x, -.86, 1.72, 1.1);
       x.fillStyle = '#7a4527'; x.fillRect(-.86, 0, .14, 1.1); x.fillRect(.72, 0, .14, 1.1); x.fillRect(-.86, .98, 1.72, .12);
       x.fillStyle = '#ffd84a'; for (const a of [-.62, .62]) { dot(x, a, .78, .09); x.strokeStyle = INK; x.lineWidth = .03; x.stroke(); }
       x.fillStyle = '#e8452e'; for (const a of [-.62, .62]) { dot(x, a, .3, .07); }
@@ -200,9 +243,20 @@
       x.fillStyle = '#e8bd55'; x.beginPath(); x.moveTo(-.8, 0); x.lineTo(-.8, .35); x.quadraticCurveTo(-.6, .72, 0, .7); x.quadraticCurveTo(.6, .72, .8, .35); x.lineTo(.8, 0); x.fill();
       x.strokeStyle = 'rgba(160,100,30,.6)'; x.lineWidth = .025;
       for (let i = 0; i < 30; i++) { const a = -.72 + hash(i, 7) * 1.44, y = .05 + hash(i, 8) * .55; x.beginPath(); x.moveTo(a, y); x.lineTo(a + .1, y + .05); x.stroke(); }
+      x.fillStyle = 'rgba(255,255,220,.28)'; for (let i = 0; i < 12; i++) { const a = -.6 + hash(i, 9) * 1.2; x.fillRect(a, .42 + hash(i, 10) * .2, .09, .025); }
+      shade(x, -.8, 1.6, .25);
       x.strokeStyle = INK; x.lineWidth = .04; x.beginPath(); x.moveTo(-.8, 0); x.lineTo(-.8, .35); x.quadraticCurveTo(-.6, .72, 0, .7); x.quadraticCurveTo(.6, .72, .8, .35); x.lineTo(.8, 0); x.stroke();
     }, .06);
-    OB.coin = sprite(.62, .62, (x) => paintCoin(x, 0, .31, .31), .02);
+    coinSheet();
+    // soft blobs: the ground shadow under things, and a pale one for sun-bleached patches of lane
+    for (const [k, c] of [['sh', '40,25,20'], ['lt', '255,250,230']]) {
+      const c2 = document.createElement('canvas'); c2.width = 128; c2.height = 64; const x = c2.getContext('2d');
+      const gr = x.createRadialGradient(64, 32, 0, 64, 32, 32); gr.addColorStop(0, `rgba(${c},1)`); gr.addColorStop(.45, `rgba(${c},.8)`); gr.addColorStop(1, `rgba(${c},0)`);
+      x.setTransform(2, 0, 0, 1, -64, 0); x.fillStyle = gr; x.fillRect(0, 0, 128, 64); OB[k] = c2;
+    }
+    // the "+1" that floats off a taken coin
+    OB.lbl = [1, 2].map((n) => { const c2 = document.createElement('canvas'); c2.width = 96; c2.height = 64; const x = c2.getContext('2d');
+      x.font = '400 60px "Lilita One",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 12; x.strokeStyle = INK; x.strokeText('+' + n, 48, 36); x.fillStyle = '#fff6b0'; x.fillText('+' + n, 48, 36); return c2; });
     // the pickups are painted y down, in pixels, the same as their icons in the display
     const pickup = (paint) => sprite(.8, .8, (x) => { x.translate(0, .4); x.scale(1 / PX, -1 / PX); paint(x, 0, 0, .36 * PX); }, .04);
     OB.magnet = pickup(paintMagnet); OB.shield = pickup(paintShield); OB.boots = pickup(paintBoots); OB.double = pickup(paintDouble);
@@ -243,16 +297,53 @@
     x.lineWidth = r * .24; x.strokeStyle = INK; x.strokeText('x2', cx + r * .42, cy + r * .5); x.fillStyle = '#fff'; x.fillText('x2', cx + r * .42, cy + r * .5);
     x.restore();
   }
-  /** The coin: gold with a star stamp. Drawn in whatever units the context uses, y up or down alike. */
+  /** Ground shade along the foot of a painted face, and a touch of light along its top. l, w: left and width; h: height. */
+  function shade(x, l, w, h) {
+    x.fillStyle = 'rgba(70,35,10,.1)'; x.fillRect(l, 0, w, h * .16); x.fillStyle = 'rgba(70,35,10,.08)'; x.fillRect(l, 0, w, h * .07);
+    x.fillStyle = 'rgba(255,255,230,.14)'; x.fillRect(l, h * .9, w, h * .1);
+  }
+  /** Which way is up in this context: 1 when y runs up (the world's sprites), -1 when it runs down (icons). */
+  const upOf = (x) => x.getTransform().d < 0 ? 1 : -1;
+  /** The coin: gold with a star stamp, a sliver of its edge showing below. Drawn in whatever units the context uses, y up or down alike. */
   function paintCoin(x, cx, cy, r) {
-    x.save(); x.translate(cx, cy);
-    dot(x, 0, 0, r, INK);
-    const gr = x.createRadialGradient(-r * .3, r * .3, r * .1, 0, 0, r); gr.addColorStop(0, '#fff3a8'); gr.addColorStop(.55, '#ffc93c'); gr.addColorStop(1, '#e0901a');
-    dot(x, 0, 0, r * .84, gr);
-    x.strokeStyle = '#d98a14'; x.lineWidth = r * .08; x.beginPath(); x.arc(0, 0, r * .6, 0, TAU); x.stroke();
-    x.beginPath(); for (let i = 0; i < 10; i++) { const a = PI / 2 + i * PI / 5, rr = i & 1 ? r * .16 : r * .38; x[i ? 'lineTo' : 'moveTo'](cos(a) * rr, sin(a) * rr); } x.closePath();
-    x.fillStyle = '#fff0a0'; x.fill(); x.lineWidth = r * .06; x.stroke();
+    x.save(); x.translate(cx, cy); const dn = -upOf(x) * r * .1;
+    dot(x, 0, 0, r, INK); dot(x, 0, dn, r, INK); dot(x, 0, dn, r * .84, '#b9720e');
+    coinFace(x, r * .84, -.6);
     x.restore();
+  }
+  /** The gold face of a coin, radius r, with its ring, star stamp and shine. hl: where the shine sits round the rim, -1 (left) to 1 (right). */
+  function coinFace(x, r, hl) {
+    const up = upOf(x);
+    const gr = x.createRadialGradient(-r * .3, r * .3 * up, r * .1, 0, 0, r); gr.addColorStop(0, '#fff3a8'); gr.addColorStop(.55, '#ffc93c'); gr.addColorStop(1, '#e0901a');
+    dot(x, 0, 0, r, gr);
+    x.strokeStyle = '#d98a14'; x.lineWidth = r * .09; x.beginPath(); x.arc(0, 0, r * .7, 0, TAU); x.stroke();
+    x.beginPath(); for (let i = 0; i < 10; i++) { const a = up * PI / 2 + i * PI / 5, rr = i & 1 ? r * .19 : r * .45; x[i ? 'lineTo' : 'moveTo'](cos(a) * rr, sin(a) * rr); } x.closePath();
+    x.fillStyle = '#fff0a0'; x.fill(); x.lineWidth = r * .07; x.stroke();
+    const ph = up * (PI / 2 - hl * .95);
+    x.fillStyle = 'rgba(255,255,255,.6)'; ell(x, cos(ph) * r * .64, sin(ph) * r * .64, r * .26, r * .09, ph + PI / 2); x.fill();
+  }
+  // ------------------------------------------------------------------ the coin in the round
+  const COIN_R = .31, COIN_TH = .075, NCF = 16; // radius and thickness in metres, and how many steps of a half turn are kept
+  let COINS = null; // the spin sheet: frame i is the coin turned i / NCF of a half turn, fw pixels square, m metres across
+  function coinSheet() {
+    const K = 160, fw = ceil((COIN_R * 2 + COIN_TH + .12) * K), c = document.createElement('canvas'); c.width = fw * NCF; c.height = fw;
+    const x = c.getContext('2d'); x.lineJoin = x.lineCap = 'round';
+    for (let i = 0; i < NCF; i++) { x.setTransform(K, 0, 0, -K, (i + .5) * fw, fw / 2); coinTurn(x, COIN_R, COIN_TH, i / NCF * PI); }
+    COINS = { c, fw, m: fw / K };
+  }
+  /** The outline of a coin seen part way round: the near face at x = d, the far face at -d and the edge between them, as one shape. */
+  function hull(x, d, rx, ry) { d = abs(d); x.beginPath(); x.ellipse(-d, 0, rx, ry, 0, 0, TAU); x.ellipse(d, 0, rx, ry, 0, 0, TAU); x.rect(-d, -ry, d * 2, ry * 2); x.fill(); }
+  /** A coin turned by a about its upright axis. The face narrows as it turns, the edge shows as a band beside it and the shine slides round. */
+  function coinTurn(x, r, th, a) {
+    const c = cos(a), k = max(abs(c), .05), d = th / 2 * sin(a) * (c < 0 ? -1 : 1), rx = r * k; // d: where the near face sits, left or right of the middle
+    x.fillStyle = INK; hull(x, d, rx + .035, r + .035);
+    x.fillStyle = '#b9720e'; hull(x, d, rx, r);
+    x.fillStyle = '#dd9a2c'; hull(x, d, rx * .8, r * .42);
+    x.save(); x.beginPath(); x.ellipse(d, 0, rx, r, 0, 0, TAU); x.clip();
+    x.translate(d, 0); x.scale(k, 1); coinFace(x, r, -sin(a) * (c < 0 ? -1 : 1));
+    x.fillStyle = `rgba(120,60,0,${(1 - k) * .35})`; x.fillRect(-r, -r, r * 2, r * 2);
+    x.restore();
+    x.strokeStyle = INK; x.lineWidth = .028; x.beginPath(); x.ellipse(d, 0, rx, r, 0, 0, TAU); x.stroke();
   }
   function paintMagnet(x, cx, cy, r) {
     x.save(); x.translate(cx, cy); x.lineCap = 'butt';
@@ -455,14 +546,15 @@
     proj(x1, 0, zF); const cx = qx, cy = qy; proj(x0, 0, zF); const dx = qx;
     g.fillStyle = col; g.beginPath(); g.moveTo(ax, ay + .6); g.lineTo(bx, ay + .6); g.lineTo(cx, cy); g.lineTo(dx, cy); g.closePath(); g.fill();
   }
+  let skyG = null, skyKey = '', glowG = null, glowKey = '';
   function drawSky() {
-    const gr = g.createLinearGradient(0, 0, 0, HZ + 2);
-    gr.addColorStop(0, css(P.sky[0])); gr.addColorStop(.45, css(P.sky[1])); gr.addColorStop(.8, css(P.sky[2])); gr.addColorStop(1, css(P.sky[3]));
-    g.fillStyle = gr; g.fillRect(0, 0, W, HZ + 2);
+    const key = css(P.sky[0]) + css(P.sky[2]) + HZ;
+    if (key !== skyKey) { skyKey = key; skyG = g.createLinearGradient(0, 0, 0, HZ + 2); skyG.addColorStop(0, css(P.sky[0])); skyG.addColorStop(.45, css(P.sky[1])); skyG.addColorStop(.8, css(P.sky[2])); skyG.addColorStop(1, css(P.sky[3])); }
+    g.fillStyle = skyG; g.fillRect(0, 0, W, HZ + 2);
     // stars come out at dusk
     if (P.night > .05) {
       g.fillStyle = '#fff';
-      for (let i = 0; i < 70; i++) {
+      for (let i = 0; i < Q.stars; i++) {
         const x = hash(i, 1) * W, y = hash(i, 2) * HZ * .7, a = P.night * (.35 + .65 * (.5 + .5 * sin(t * (1 + hash(i, 3) * 2) + i)));
         g.globalAlpha = a; g.fillRect(x, y, 1.6 + hash(i, 4) * 1.4, 1.6 + hash(i, 4) * 1.4);
       }
@@ -470,12 +562,13 @@
     }
     // the sun, or the moon later on
     const u = min(W, H), sx = W * .72 - hillX * .02 % W, sy = HZ - P.sunY * HZ * .82, sr = u * (P.night > .5 ? .045 : .06);
-    const glow = g.createRadialGradient(sx, sy, sr * .5, sx, sy, sr * 5); glow.addColorStop(0, css(P.sun, .55)); glow.addColorStop(1, css(P.sun, 0));
-    g.fillStyle = glow; g.fillRect(sx - sr * 5, sy - sr * 5, sr * 10, sr * 10);
+    const gk = css(P.sun) + sr;
+    if (gk !== glowKey) { glowKey = gk; glowG = g.createRadialGradient(0, 0, sr * .5, 0, 0, sr * 5); glowG.addColorStop(0, css(P.sun, .55)); glowG.addColorStop(1, css(P.sun, 0)); }
+    if (Q.glow) { g.save(); g.translate(sx, sy); g.fillStyle = glowG; g.fillRect(-sr * 5, -sr * 5, sr * 10, sr * 10); g.restore(); }
     g.fillStyle = css(P.sun); g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
     if (P.night > .02) { g.globalAlpha = P.night; g.fillStyle = css(P.sky[1]); g.beginPath(); g.arc(sx + sr * .45, sy - sr * .25, sr * .85, 0, TAU); g.fill(); g.globalAlpha = 1; }
     // clouds drift and slide round the bends
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < Q.clouds; i++) {
       const cw = u * (.16 + hash(i, 5) * .14), span = W + cw * 2;
       let x = (hash(i, 6) * span + t * (6 + i * 2) + hillX * .25) % span; if (x < 0) x += span; x -= cw;
       const y = HZ * (.12 + hash(i, 7) * .45);
@@ -505,11 +598,13 @@
     }
   }
   function drawGround() {
-    g.fillStyle = css(mixc(P.grassA, P.fog, .9)); g.fillRect(0, HZ, W, H - HZ);
+    // the bands below paint the rest; only the strip between the horizon and the farthest band needs a fill of its own
+    proj(0, 0, FAR - 10); g.fillStyle = css(Q.fog ? mixc(P.grassA, P.fog, .9) : P.grassA); g.fillRect(0, HZ, W, qy - HZ + 1);
     const i0 = floor((dist - ZC + .5) / SEG), i1 = floor((dist + FAR) / SEG);
     for (let i = i1; i >= i0; i--) {
-      let zN = i * SEG - dist; const zF = zN + SEG; if (zF < -ZC + .5) continue; zN = max(zN, -ZC + .45);
-      const f = fogAt(zN), par = i & 1;
+      const n = bandN(i); if (i % n) continue;
+      let zN = i * SEG - dist; const zF = zN + SEG * n; if (zF < -ZC + .5) continue; zN = max(zN, -ZC + .45);
+      const f = fogAt(zN), par = (i / n) & 1;
       proj(0, 0, zN); const yN = qy; proj(0, 0, zF); const yF = qy;
       g.fillStyle = fogc(par ? P.grassA : P.grassB, f); g.fillRect(0, yF, W, yN - yF + 1);
       quad(-HEDGE - .3, HEDGE + .3, zN, zF, fogc(P.verge, f));
@@ -517,27 +612,45 @@
       const ec = fogc(par ? P.edgeA : P.edgeB, f);
       quad(-ROAD - .06, -ROAD + .16, zN, zF, ec); quad(ROAD - .16, ROAD + .06, zN, zF, ec);
       if (par) { const rc = fogc(P.rut, f); quad(-LANE / 2 - .05, -LANE / 2 + .05, zN, zF, rc); quad(LANE / 2 - .05, LANE / 2 + .05, zN, zF, rc); }
-      if (zN < 50) {
+      if (zN < Q.pebbles) {
         g.fillStyle = fogc(P.pebble, f);
         for (let k = 0; k < 3; k++) {
           if (hash(i, k + 3) < .45) continue;
           proj((hash(i, k + 9) - .5) * 2 * ROAD * .92, 0, zN + hash(i, k + 5) * SEG);
           g.beginPath(); g.ellipse(qx, qy, .07 * qs, .028 * qs, 0, 0, TAU); g.fill();
         }
+        // worn patches: damp hollows and sun-bleached spots, one soft blob each
+        const pk = hash(i, 17);
+        if (Q.patches && pk < .5 && zN > 1.5) {
+          proj((hash(i, 18) - .5) * 2 * ROAD * .75, 0, zN + hash(i, 19) * SEG); const w = min(110, (.5 + hash(i, 20) * .7) * qs), h = w * .3;
+          g.globalAlpha = pk < .25 ? .07 : .13; g.drawImage(pk < .25 ? OB.sh : OB.lt, qx - w, qy - h, w * 2, h * 2); g.globalAlpha = 1;
+        }
       }
     }
   }
+  // a band of haze over the horizon, its gradient remade only when the light changes
+  let hazeG = null, hazeKey = '';
+  function drawHaze() {
+    if (!Q.haze) return;
+    const top = HZ - H * .065, h = H * .095, key = css(P.fog) + top + h;
+    if (key !== hazeKey) { hazeKey = key; hazeG = g.createLinearGradient(0, top, 0, top + h); hazeG.addColorStop(0, css(P.fog, 0)); hazeG.addColorStop(.62, css(P.fog, .34)); hazeG.addColorStop(1, css(P.fog, 0)); }
+    g.fillStyle = hazeG; g.fillRect(0, top, W, h);
+  }
+  // far bands of lane and hedge are under a pixel tall, so from 60 m they are painted two segments at a time and from 100 m four
+  // (on multiples of four, so the bands tile without gaps). I2, I4: the first segment of each stretch, set once a frame.
+  let I2 = 0, I4 = 0;
+  const bandN = (i) => i >= I4 ? 4 : i >= I2 ? 2 : 1;
   const hedgeOn = (i, side) => hash(floor(i / 7), side + 5) > .2;
   function drawHedge(i, side, zN, zF) {
     const f = fogAt(zN), x0 = side * HEDGE, x1 = side * (HEDGE + HEDGE_W);
     proj(x0, 0, zN); const nx = qx, nb = qy; proj(x0, HEDGE_H, zN); const nt = qy;
     proj(x0, 0, zF); const fx = qx, fb = qy; proj(x0, HEDGE_H, zF); const ft = qy;
     proj(x1, HEDGE_H, zN); const ox = qx; proj(x1, HEDGE_H, zF); const ofx = qx;
-    const face = fogc(i & 1 ? P.hedgeA : P.hedgeB, f), top = fogc(P.hedgeTop, f);
+    const face = fogc((i / bandN(i)) & 1 ? P.hedgeA : P.hedgeB, f), top = fogc(P.hedgeTop, f);
     g.fillStyle = top; g.beginPath(); g.moveTo(nx, nt + .5); g.lineTo(ox, nt + .5); g.lineTo(ofx, ft); g.lineTo(fx, ft); g.closePath(); g.fill();
     g.fillStyle = face; g.beginPath(); g.moveTo(nx, nb + .5); g.lineTo(nx, nt); g.lineTo(fx, ft); g.lineTo(fx, fb); g.closePath(); g.fill();
     if (!hedgeOn(i - 1, side)) { g.fillRect(min(nx, ox), nt, abs(ox - nx), nb - nt); }
-    if (zN < 60) {
+    if (zN < Q.bumps) {
       g.fillStyle = top;
       for (let k = 0; k < 2; k++) { const zz = lerp(zN, zF, k * .5 + .25); proj(x0 + side * .12, HEDGE_H - .05, zz); g.beginPath(); g.arc(qx, qy, .26 * qs, 0, TAU); g.fill(); }
     }
@@ -584,7 +697,7 @@
       g.globalAlpha = 1; return;
     }
     drawZoneSpr(o.k, o.v || 0, o.x, z, o.sc || 1, a, o.flip);
-    if (P.night > .05) {
+    if (P.night > .05 && Q.glow) {
       if (o.k === 'lantern') { const lx = o.x + (o.flip ? -.42 : .42); proj(lx, 1.95, z); glows.push(qx, qy, 1.5 * qs, P.night * a); }
       if (o.k === 'cottage') for (const wx of [-1.4, 1.4]) { proj(o.x + wx * o.sc, 1.38 * o.sc, z); glows.push(qx, qy, 1.1 * o.sc * qs, P.night * a * .8); }
     }
@@ -603,12 +716,21 @@
     else if (front) { g.fillStyle = front; g.fillRect(nl, nt, nr - nl, nb - nt); g.strokeRect(nl, nt, nr - nl, nb - nt); }
     g.globalAlpha = 1;
   }
-  function shadow(x, z, rx, a = .22, y = 0) {
-    proj(x, y, z); g.fillStyle = `rgba(40,25,20,${a})`; g.beginPath(); g.ellipse(qx, qy, rx * qs, rx * .32 * qs, 0, 0, TAU); g.fill();
+  /** A soft shadow on the ground at x, z (or at height y): the blob, rx metres wide, flattened for the ground. */
+  function shadow(x, z, rx, a = .3, y = 0, always = false) {
+    if (!Q.shadows && !always) return; // only the runner's own shadow stays at every level
+    proj(x, y, z); const w = rx * qs, h = w * .36; if (qx + w < 0 || qx - w > W) return;
+    g.globalAlpha = a; g.drawImage(OB.sh, qx - w, qy - h, w * 2, h * 2); g.globalAlpha = 1;
+  }
+  /** The shadow under a box: stretched from its near edge to its far one, a little wider than its foot. */
+  function shadowBox(x, z, d, hw, a) {
+    if (!Q.shadows) return;
+    proj(x, 0, max(z, -ZC + .5)); const yN = qy, w = hw * 1.3 * qs, cx = qx; proj(x, 0, z + d); const yF = qy, h = max(yN - yF, w * .4) * .5;
+    g.globalAlpha = a; g.drawImage(OB.sh, cx - w, (yN + yF) / 2 - h + w * .12, w * 2, h * 2); g.globalAlpha = 1;
   }
   function drawOb(o, z) {
     const a = 1 - fogAt(z), x = o.x, zF = z + o.d;
-    if (z < 30) shadow(x, z + o.d * .5, o.hw * 1.15, .18 * a);
+    if (z < 34) shadowBox(x, z, o.d, o.hw, .3 * a);
     if (o.k === 'bale') box(x - o.hw, x + o.hw, 0, o.h, z, zF, null, '#c98d35', '#efc766', OB.bale, a);
     else if (o.k === 'hurdle') box(x - .85, x + .85, 0, o.h, z, zF, null, '#e8d6bb', '#fff6e6', OB.hurdle, a);
     else if (o.k === 'bar') {
@@ -695,33 +817,38 @@
   function drawItem(c, z) {
     const a = 1 - fogAt(z), bob = sin(t * 4 + c.s) * .08;
     if (c.k === 'coin') {
-      if (z < 35 && !c.mag) shadow(c.x, z, .2, .14 * a);
-      const sp = OB.coin; proj(c.x, c.y - .31 + bob, z); const s = qs, w = sp.w * s * max(.12, abs(cos(t * 5 + c.s * .4))), h = sp.h * s;
-      g.globalAlpha = a; g.drawImage(sp.c, qx - w / 2, qy - h + sp.pad * s, w, h); g.globalAlpha = 1;
+      if (z < 40 && !c.mag && c.y < 1.6) shadow(c.x, z, .26 - c.y * .06, .22 * a);
+      // the spin: one frame of the sheet, picked by the coin's own phase
+      proj(c.x, c.y + bob, z); const w = COINS.m * qs, fi = floor((((t * 5 + c.s * .4) / PI) % 1 + 1) % 1 * NCF) % NCF;
+      if (qx + w < 0 || qx - w > W) return;
+      g.globalAlpha = a; g.drawImage(COINS.c, fi * COINS.fw, 0, COINS.fw, COINS.fw, qx - w / 2, qy - w / 2, w, w); g.globalAlpha = 1;
     } else {
-      shadow(c.x, z, .35, .18 * a);
+      shadow(c.x, z, .4, .26 * a);
       proj(c.x, c.y + bob, z); const s = qs;
-      g.globalAlpha = a * .5; const gl = g.createRadialGradient(qx, qy, 0, qx, qy, .8 * s); gl.addColorStop(0, GLOW[c.k]); gl.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = gl; g.fillRect(qx - .8 * s, qy - .8 * s, 1.6 * s, 1.6 * s);
+      if (Q.glow) { g.globalAlpha = a * .5; const gl = g.createRadialGradient(qx, qy, 0, qx, qy, .8 * s); gl.addColorStop(0, GLOW[c.k]); gl.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gl; g.fillRect(qx - .8 * s, qy - .8 * s, 1.6 * s, 1.6 * s); }
       g.globalAlpha = a; const sp = OB[c.k], k = 1 + sin(t * 6) * .06; g.drawImage(sp.c, qx - sp.w * s * k / 2, qy - sp.h * s * k / 2, sp.w * s * k, sp.h * s * k); g.globalAlpha = 1;
     }
   }
   function drawPlayer() {
     const dead = state === 'dead';
-    shadow(px, 0, .42, .28 * clamp(1 - (py - groundY) * .4, .3, 1), groundY);
+    shadow(px, 0, .48, .42 * clamp(1 - (py - groundY) * .4, .3, 1), groundY, true);
     proj(px, py, 0);
     drawRunner(g, qx, qy, qs, { style: Meta.save.runner, scarf: Meta.scarf().cols, ph, air: py > groundY + .02, roll: slideT > 0 && !dead ? 1 : 0, spin: t * 16, tt: t,
       lean: dead ? sin(deadT * 9) * .12 * exp(-deadT * 3) + .18 : lean, shield: shieldOn, dizzy: dead, boots: bootsT > 0 && !dead });
   }
 
   // ------------------------------------------------------------------ particles, in screen space
+  const few = (n) => Q.parts === 2 ? n : Q.parts ? ceil(n / 2) : 0; // how many particles this level gets
   function puff(x, y, n, col, sz, spread = 1, up = 1) {
+    n = few(n);
     for (let i = 0; i < n; i++) parts.push({ x, y, vx: rnd(-1, 1) * 60 * spread, vy: -rnd(10, 60) * up, life: 0, max: rnd(.35, .6), r: sz * rnd(.6, 1.2), col, k: 'dust' });
   }
   function sparkle(x, y, n, col = '#fff6b0') {
+    n = few(n);
     for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(60, 180); parts.push({ x, y, vx: cos(a) * v, vy: sin(a) * v, life: 0, max: rnd(.3, .5), r: rnd(3, 6), col, k: 'spark' }); }
   }
   function straw(x, y, n) {
+    n = Q.parts ? n : ceil(n / 3);
     for (let i = 0; i < n; i++) { const a = rnd(-PI, 0), v = rnd(120, 380); parts.push({ x, y, vx: cos(a) * v, vy: sin(a) * v, life: 0, max: rnd(.6, 1), r: rnd(6, 12), col: pick(['#efc766', '#d9a845', '#f6dc8a']), k: 'straw', a: rnd(0, TAU), va: rnd(-12, 12) }); }
   }
   function drawParts(dt) {
@@ -731,7 +858,12 @@
       if (p.k === 'straw') { p.vy += 900 * dt; p.a += p.va * dt; }
       else if (p.k === 'spark') { p.vx *= .9; p.vy *= .9; } else { p.vx *= .94; p.vy *= .94; }
       g.globalAlpha = 1 - k;
-      if (p.k === 'dust') { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + k), 0, TAU); g.fill(); }
+      if (p.k === 'pop') {
+        // a ring that swells and a "+1" that floats off where a coin was taken
+        const r = p.r * (.6 + k * 1.6); g.strokeStyle = '#fffbe0'; g.lineWidth = max(2, p.r * .22 * (1 - k)); g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.stroke();
+        const lw = p.r * 1.9, lh = lw * 2 / 3; g.drawImage(OB.lbl[p.n - 1], p.x - lw / 2, p.y - p.r * 1.7 - lh / 2 - k * p.r * 3, lw, lh);
+      }
+      else if (p.k === 'dust') { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r * (1 + k), 0, TAU); g.fill(); }
       else if (p.k === 'spark') { g.fillStyle = p.col; const r = p.r * (1 - k * .5); g.beginPath(); g.moveTo(p.x, p.y - r); g.lineTo(p.x + r * .3, p.y); g.lineTo(p.x, p.y + r); g.lineTo(p.x - r * .3, p.y); g.closePath(); g.fill(); g.beginPath(); g.moveTo(p.x - r, p.y); g.lineTo(p.x, p.y + r * .3); g.lineTo(p.x + r, p.y); g.lineTo(p.x, p.y - r * .3); g.closePath(); g.fill(); }
       else { g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.col; g.fillRect(-p.r / 2, -1.5, p.r, 3); g.restore(); }
     }
@@ -745,16 +877,24 @@
     camY = CAMH + camLift + (shake > 0 ? sin(t * 70) * shake * .12 : 0);
     const sxk = shake > 0 ? sin(t * 53) * shake * 8 : 0;
     g.translate(sxk, 0);
+    I2 = ceil((dist + Q.band2) / SEG / 4) * 4; I4 = ceil((dist + Q.band4) / SEG / 4) * 4;
     drawSky();
     drawGround();
+    drawHaze();
     // everything that stands up, far to near
     dl.length = 0; glows.length = 0;
     const i0 = floor((dist - ZC + .5) / SEG), i1 = floor((dist + FAR) / SEG);
     for (let i = i0; i <= i1; i++) {
-      const zN = max(i * SEG - dist, -ZC + .45), zF = i * SEG + SEG - dist; if (zF < -ZC + .5) continue;
+      const n = bandN(i); if (i % n) continue;
+      const zN = max(i * SEG - dist, -ZC + .45), zF = i * SEG + SEG * n - dist; if (zF < -ZC + .5) continue;
       for (const side of [-1, 1]) dl.push({ z: zN + .01, t: hedgeOn(i, side) ? 1 : 2, i, side, zN, zF });
     }
-    for (const o of scen) { const z = o.s - dist; if (z > -ZC + .3 && z < FAR) dl.push({ z, t: 3, o }); }
+    // the small stuff by the verge only while it is more than a few pixels; the trees out in the fields as far as the level allows
+    for (const o of scen) {
+      const z = o.s - dist; if (z <= -ZC + .3) continue;
+      const lim = o.k === 'tuft' ? Q.tuft : o.k === 'flowers' ? Q.flower : o.far ? (Q.farScen || (o.lo ? FAR : 0)) : FAR;
+      if (z < lim) dl.push({ z, t: 3, o });
+    }
     for (const o of obs) {
       if (o.dead) continue;
       const z = o.s - dist; if (z + o.d < -ZC + .3 || z > FAR) continue;
@@ -788,8 +928,8 @@
         const z = f.s - dist; if (z < -ZC + .5 || z > 70) continue;
         proj(f.x + sin(t * f.w + f.p) * .4, f.y + sin(t * f.w * 1.3 + f.p) * .25, z);
         const a = P.night * (.4 + .6 * (.5 + .5 * sin(t * 3 + f.p))) * (1 - fogAt(z)), r = max(2, .22 * qs);
-        const gr = g.createRadialGradient(qx, qy, 0, qx, qy, r); gr.addColorStop(0, `rgba(240,255,150,${a})`); gr.addColorStop(1, 'rgba(200,255,100,0)');
-        g.fillStyle = gr; g.fillRect(qx - r, qy - r, r * 2, r * 2);
+        if (Q.parts === 2) { const gr = g.createRadialGradient(qx, qy, 0, qx, qy, r); gr.addColorStop(0, `rgba(240,255,150,${a})`); gr.addColorStop(1, 'rgba(200,255,100,0)'); g.fillStyle = gr; g.fillRect(qx - r, qy - r, r * 2, r * 2); }
+        else { g.fillStyle = `rgba(240,255,150,${a * .8})`; g.beginPath(); g.arc(qx, qy, r * .55, 0, TAU); g.fill(); } // a plain dot on the lighter levels
       }
       g.globalCompositeOperation = 'source-over';
     }
@@ -816,8 +956,9 @@
         const r = random();
         if (r < .5) scen.push({ s: s + rnd(0, 2), x: side * rnd(5.7, 9.5), k: random() < .72 ? 'oak' : 'poplar', v: floor(random() * 2), sc: rnd(.85, 1.2) });
         else if (r < .62) scen.push({ s: s + rnd(0, 2), x: side * rnd(5.3, 6.4), k: 'bush', sc: rnd(.8, 1.2) });
-        if (random() < .3) scen.push({ s: s + rnd(0, 3), x: side * rnd(11, 22), k: random() < .8 ? 'oak' : 'poplar', v: floor(random() * 2), sc: rnd(.9, 1.4) });
+        if (random() < .3) scen.push({ s: s + rnd(0, 3), x: side * rnd(11, 22), k: random() < .8 ? 'oak' : 'poplar', v: floor(random() * 2), sc: rnd(.9, 1.4), far: true, lo: random() < .5 });
         if (random() < .55) scen.push({ s: s + rnd(0, 3), x: side * rnd(3.25, 3.75), k: 'flowers', v: floor(random() * 3), sc: rnd(.8, 1.2) });
+        if (random() < .7) scen.push({ s: s + rnd(0, 3), x: side * rnd(3.12, 3.6), k: 'tuft', v: floor(random() * 3), sc: rnd(.8, 1.3), flip: random() < .5 });
       }
       if (random() < .028) { const side = random() < .5 ? -1 : 1; scen.push({ s: s + 4, x: side * rnd(10, 13), k: 'cottage', sc: rnd(.9, 1.1) }); }
       if (random() < .03) { const side = random() < .5 ? -1 : 1; scen.push({ s: s + 4, x: side * rnd(13, 22), k: 'stack', sc: rnd(.8, 1.2) }); }
@@ -931,7 +1072,7 @@
     zoneA = zi % 3; zoneB = (zi + 1) % 3; zoneT = smooth(clamp((into - (ZONE_LEN - 90)) / 90, 0, 1));
     setPalette(ZONES[zoneA], ZONES[zoneB], zoneT);
     if (state === 'play' && zi !== zoneIdx) {
-      zoneIdx = zi; R.zone = zi; const Z = ZONES[zi % 3]; popUp(`${Z.name}<small>${Z.tag}</small>`, 'zone'); sfx.zone(); $('zoneName').textContent = Z.name;
+      zoneIdx = zi; R.zone = zi; const Z = ZONES[zi % 3]; popUp(`${Z.name}<small>${Z.tag}</small>`, 'zone'); sfx.zone(); zonePill(Z);
       bonus += 100; Snd.music('play', zi % 3);
     }
 
@@ -966,7 +1107,7 @@
     if (scen.length && scen[0].s - dist < -ZC - 2) scen = scen.filter((o) => o.s - dist > -ZC - 1);
     // fireflies drift along in the evening
     if (P.night > .05) {
-      while (flies.length < 36) flies.push({ s: dist + rnd(-2, 70), x: pick([-1, 1]) * rnd(3.2, 9), y: rnd(.4, 2.6), w: rnd(1, 2.4), p: rnd(0, TAU) });
+      while (flies.length < Q.flies) flies.push({ s: dist + rnd(-2, 70), x: pick([-1, 1]) * rnd(3.2, 9), y: rnd(.4, 2.6), w: rnd(1, 2.4), p: rnd(0, TAU) });
       for (const f of flies) if (f.s - dist < -ZC) { f.s = dist + rnd(50, 70); f.x = pick([-1, 1]) * rnd(3.2, 9); }
     } else flies.length = 0;
   }
@@ -1003,6 +1144,7 @@
         c.got = true; proj(c.x, c.y, z);
         if (c.k === 'coin') {
           coins += doubleT > 0 ? 2 : 1; coinStreak = t - lastCoinT < .6 ? coinStreak + 1 : 0; lastCoinT = t; sfx.coin(coinStreak); sparkle(qx, qy, 5);
+          if (Q.parts) parts.push({ x: qx, y: qy, vx: 0, vy: 0, life: 0, max: .42, r: COIN_R * qs, n: doubleT > 0 ? 2 : 1, k: 'pop' });
           const pill = $('coins').parentElement; pill.classList.remove('hit'); void pill.offsetWidth; pill.classList.add('hit');
         } else {
           R.powers++; sfx.power(); sparkle(qx, qy, 12, '#fff');
@@ -1076,7 +1218,12 @@
   addEventListener('keydown', (e) => {
     if (e.code === 'Escape' || e.code === 'KeyP') { if (state === 'play') pause(); else if (state === 'paused') resume(); return; }
     if (e.code === 'KeyM') { toggleMute(); return; }
-    if ((e.code === 'Enter' || e.code === 'Space') && ((state === 'title' && shownScreen() === 'title') || (state === 'dead' && shownScreen() === 'over'))) { e.preventDefault(); start(); return; }
+    if (e.target.dataset?.q !== undefined && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+      e.preventDefault(); const q = clamp(gfx.q + (e.code === 'ArrowLeft' ? -1 : 1), 0, 2); if (q === gfx.q) return;
+      setGfx(q, true); sfx.tick(); e.target.parentElement.querySelector(`[data-q="${q}"]`)?.focus(); return;
+    }
+    const onBtn = e.target.tagName === 'BUTTON' && e.target.id !== 'playBtn' && e.target.id !== 'againBtn';
+    if ((e.code === 'Enter' || e.code === 'Space') && !onBtn && ((state === 'title' && shownScreen() === 'title') || (state === 'dead' && shownScreen() === 'over'))) { e.preventDefault(); start(); return; }
     const d = KEYS[e.code]; if (!d) return; e.preventDefault(); if (!e.repeat) act(d);
   });
   let touch = null;
@@ -1107,7 +1254,7 @@
     startDist = dist - SKIP; nextRow = dist + 48; nextPower = 220 + rnd(0, 120);
     if (state !== 'title') speed = 8;
     state = 'play'; stage.dataset.mode = 'play'; show(null);
-    $('zoneName').textContent = ZONES[0].name; $('powers').innerHTML = ''; powEls = {}; $('mult').textContent = 'x' + mult;
+    zonePill(ZONES[0]); $('powers').innerHTML = ''; powEls = {}; $('mult').textContent = 'x' + mult;
     $('hint').hidden = Meta.runs() >= 3; if (!$('hint').hidden) { const h = $('hint'); h.style.animation = 'none'; void h.offsetWidth; h.style.animation = ''; }
     Snd.music('play', 0); window.GS?.level(1);
     hud(true); document.activeElement?.blur?.();
@@ -1168,6 +1315,8 @@
   // ------------------------------------------------------------------ the heads-up display
   let shown = {}, powEls = {};
   const PAINT = { magnet: paintMagnet, shield: paintShield, boots: paintBoots, double: paintDouble };
+  /** The zone's name in its pill, with a dot in the colour of the hour. */
+  function zonePill(Z) { $('zoneName').textContent = Z.name; $('zone').style.setProperty('--zc', Z.pip); }
   function hud(force) {
     const set = (id, v) => { if (force || shown[id] !== v) { shown[id] = v; $(id).textContent = v; } };
     const best = Meta.save.best;
@@ -1289,6 +1438,7 @@
   }
   function toggleMute() { audio(); Snd.mute(!Snd.muted); icons(); }
   $('muteBtn').onclick = toggleMute;
+  for (const b of document.querySelectorAll('[data-q]')) b.onclick = () => { audio(); sfx.tick(); setGfx(+b.dataset.q, true); };
   $('musicBtn').onclick = () => { audio(); Snd.setMusic(!Snd.musicOn, state === 'play' ? 'play' : 'title'); Meta.save.music = Snd.musicOn; Meta.keep(); icons(); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
   addEventListener('resize', resize);
@@ -1296,7 +1446,7 @@
 
   // ------------------------------------------------------------------ the loop
   function frame(now) {
-    const dt = min(.05, (now - last) / 1000 || 0); last = now;
+    const dt = min(.05, (now - last) / 1000 || 0); watchFrames(now - last || 0); last = now;
     if (state !== 'paused') update(dt);
     render(state === 'paused' ? 0 : dt);
     if (state === 'play') hud(false);
@@ -1307,7 +1457,8 @@
   // ?debug: a handle for testing in a browser whose frames do not run (a hidden tab): step the game by hand and read its state
   if (/[?&]debug/.test(location.search)) window.HR = {
     tick(sec, inputs = {}) { for (let i = 0; i < sec * 60; i++) { const k = inputs[i]; if (k) act(k); update(1 / 60); } render(1 / 60); if (state === 'play') hud(false); if (shownScreen() === 'shop') drawPreview(1 / 60); },
-    act, start, openShop, openMissions,
+    act, start, openShop, openMissions, setGfx,
+    get gfx() { return { ...gfx, slowT, slowAcc, slowN, gfxCool }; },
     get s() { return { state, dist: runDist(), speed, px, py, groundY, lane, score, coins, R: { ...R }, obs: obs.map((o) => [o.k, o.l, +(o.s - dist).toFixed(1)]), bootsT, magnetT, doubleT, shieldOn, mult }; },
     set(o) { if ('bootsT' in o) bootsT = o.bootsT; if ('shieldOn' in o) shieldOn = o.shieldOn; if ('runT' in o) runT = o.runT; },
     spawn(kind, l, ahead) { const o = make(kind, l, dist + ahead); if (kind === 'goose') o.vx = 1.4; if (kind === 'tractor' || kind === 'roll') o.v = 6; obs.push(o); return o; },
@@ -1317,7 +1468,7 @@
   // ------------------------------------------------------------------ loading
   const step = (p, txt) => new Promise((r) => { $('loadBar').style.setProperty('--p', p); $('loadTxt').textContent = txt; setTimeout(r, 40); });
   (async () => {
-    resize(); Snd.setMusic(Meta.save.music !== false, 'title'); icons();
+    setGfx(gfx.q); Snd.setMusic(Meta.save.music !== false, 'title'); icons();
     for (const c of document.querySelectorAll('.coinPic')) paintCoin(c.getContext('2d'), 30, 30, 26);
     await step(.15, 'Lacing up');
     try { await Promise.race([document.fonts.load('400 40px "Lilita One"'), new Promise((r) => setTimeout(r, 2500))]); } catch { /* no font, no matter */ }

@@ -1,4 +1,4 @@
-/* Coil Clash: an endless snake arena. Steer a glowing snake around a huge round arena, swallow pellets to grow,
+/* Coil Clash: an endless snake arena. Steer a cartoon snake around a huge round garden lawn, swallow pellets to grow,
    boost to cut others off, and turn every snake that crashes into you into a feast. The arena is shared with bots
    that have six different brains, from sleepy Noodles that bump into things to Apex predators that predict your
    path, cut you off and coil around you. Canvas 2D with pre-rendered sprites, path-following bodies, a spatial grid
@@ -23,7 +23,7 @@
   /* ---------- saved progress ---------- */
   const prog = {
     name: '', skin: 0, mode: 1, best: 0, bestKills: 0, topLevel: 1, games: 0, totalKills: 0,
-    sound: true, music: true, names: true, played: false,
+    sound: true, music: true, names: true, played: false, theme: 0,
   };
   try { Object.assign(prog, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* storage blocked */ }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(prog)); } catch (e) { /* ignore */ } };
@@ -109,6 +109,18 @@
   const levelOf = (sc) => { let L = 1; while (lvlAt(L + 1) <= sc) L++; return L; };
   const rankName = (L) => (L <= RANKS.length ? RANKS[L - 1] : `Eternal ${roman(Math.min(39, L - RANKS.length + 1))}`);
 
+  /* ---------- themes ---------- */
+  // Garden (the default) is a sunny mown lawn by a pond; Abyss is a dark sea floor under drifting light, with
+  // glowing pearls and bioluminescent snakes; Neon is a dark grid arena of glowing tubes and gems. A theme repaints
+  // the floor, border, food, snake trim and overlays here, and the HUD through data-theme in the CSS.
+  const THEMES = [
+    { id: 'garden', meta: '#8fcc5f', clear: '#58b9df', dark: false, foodK: 1.5, foodAdd: 2.5 },
+    { id: 'abyss', meta: '#06202c', clear: '#020b12', dark: true, foodK: 1.35, foodAdd: 2 },
+    { id: 'neon', meta: '#05070f', clear: '#05070f', dark: true, foodK: 1.7, foodAdd: 3 },
+  ];
+  if (!(prog.theme >= 0 && prog.theme < THEMES.length)) prog.theme = 0;
+  let TH = THEMES[prog.theme];
+
   /* ---------- colours and sprites ---------- */
   const hexRgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
   const shade = (h, t) => {
@@ -118,74 +130,211 @@
   const rgba = (h, a) => { const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; };
   const mk = (size, draw) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); return c; };
   const SPR = new Map();
+  // a round berry with a cream outline, a dark rim, a shine, a little leaf and a drop shadow, so it pops off the lawn
+  const berrySpr = (col) => mk(72, (g, n) => {
+    const h = n / 2, R = n * 0.33, cy = h + n * 0.03;
+    g.fillStyle = 'rgba(20,50,15,0.32)'; g.beginPath(); g.ellipse(h + n * 0.03, cy + n * 0.07, R + n * 0.07, (R + n * 0.07) * 0.9, 0, 0, TAU); g.fill();
+    g.fillStyle = '#fffdf2'; g.beginPath(); g.arc(h, cy, R + n * 0.065, 0, TAU); g.fill();
+    g.fillStyle = shade(col, -0.5); g.beginPath(); g.arc(h, cy, R, 0, TAU); g.fill();
+    const gr = g.createRadialGradient(h - R * 0.35, cy - R * 0.4, 1, h, cy, R);
+    gr.addColorStop(0, shade(col, 0.55)); gr.addColorStop(0.45, col); gr.addColorStop(1, shade(col, -0.12));
+    g.fillStyle = gr; g.beginPath(); g.arc(h, cy, R - n * 0.04, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.ellipse(h - R * 0.36, cy - R * 0.38, R * 0.24, R * 0.15, -0.6, 0, TAU); g.fill();
+    g.fillStyle = '#4caf3f'; g.strokeStyle = '#1f5a20'; g.lineWidth = n * 0.03;
+    g.beginPath(); g.ellipse(h + R * 0.35, cy - R * 1.02, R * 0.42, R * 0.18, -0.5, 0, TAU); g.fill(); g.stroke();
+  });
+  // a pearl of light: a soft halo, a pale core and a bright pinpoint, like plankton glowing in deep water
+  const pearlSpr = (col) => mk(64, (g, n) => {
+    const h = n / 2;
+    let gr = g.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, rgba(col, 0.5)); gr.addColorStop(0.5, rgba(col, 0.16)); gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, n, n);
+    const R = n * 0.27;
+    gr = g.createRadialGradient(h - R * 0.35, h - R * 0.35, 0, h, h, R);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.4, shade(col, 0.55)); gr.addColorStop(1, shade(col, 0.1));
+    g.fillStyle = gr; g.beginPath(); g.arc(h, h, R, 0, TAU); g.fill();
+  });
+  // a glowing gem: a coloured halo around a pale diamond with a white edge
+  const gemSpr = (col) => mk(64, (g, n) => {
+    const h = n / 2;
+    const gr = g.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, rgba(col, 0.75)); gr.addColorStop(0.4, rgba(col, 0.25)); gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, n, n);
+    const R = n * 0.27;
+    g.beginPath(); g.moveTo(h, h - R); g.lineTo(h + R * 0.78, h); g.lineTo(h, h + R); g.lineTo(h - R * 0.78, h); g.closePath();
+    g.fillStyle = shade(col, 0.4); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = n * 0.035; g.lineJoin = 'round'; g.stroke();
+  });
+  // a flat chip with a pale rim (daylight confetti) or a soft glowing spark (dark themes)
+  const chipSpr = (col) => mk(32, (g, n) => {
+    const h = n / 2;
+    g.fillStyle = col; g.beginPath(); g.arc(h, h, h - 2, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = 2.5; g.stroke();
+  });
+  const sparkSpr = (col) => mk(32, (g, n) => {
+    const h = n / 2; const gr = g.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.25, col); gr.addColorStop(0.6, rgba(col, 0.35)); gr.addColorStop(1, rgba(col, 0));
+    g.fillStyle = gr; g.fillRect(0, 0, n, n);
+  });
+  const FOOD_SPR = { garden: berrySpr, abyss: pearlSpr, neon: gemSpr };
   function sprites(col) {
-    let s = SPR.get(col);
+    const key = TH.id + col;
+    let s = SPR.get(key);
     if (s) return s;
-    s = {
-      // a glossy ball: the body is many of these overlapping, which reads as shiny scales
-      ball: mk(72, (g, n) => {
-        const h = n / 2;
-        const gr = g.createRadialGradient(h * 0.72, h * 0.62, 1, h, h, h);
-        gr.addColorStop(0, shade(col, 0.6));
-        gr.addColorStop(0.28, shade(col, 0.18));
-        gr.addColorStop(0.72, col);
-        gr.addColorStop(1, shade(col, -0.5));
-        g.fillStyle = gr; g.beginPath(); g.arc(h, h, h - 0.5, 0, TAU); g.fill();
-      }),
-      glow: mk(64, (g, n) => {
-        const h = n / 2; const gr = g.createRadialGradient(h, h, 0, h, h, h);
-        gr.addColorStop(0, rgba(col, 0.95)); gr.addColorStop(0.25, rgba(col, 0.45)); gr.addColorStop(1, rgba(col, 0));
-        g.fillStyle = gr; g.fillRect(0, 0, n, n);
-      }),
-      core: mk(40, (g, n) => {
-        const h = n / 2; const gr = g.createRadialGradient(h * 0.8, h * 0.75, 0, h, h, h);
-        gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.3, shade(col, 0.45)); gr.addColorStop(0.75, col); gr.addColorStop(1, rgba(col, 0));
-        g.fillStyle = gr; g.fillRect(0, 0, n, n);
-      }),
-    };
-    SPR.set(col, s);
+    s = { food: FOOD_SPR[TH.id](col), dot: (TH.dark ? sparkSpr : chipSpr)(col) };
+    SPR.set(key, s);
     return s;
   }
   const SHADOW = mk(64, (g, n) => {
     const h = n / 2; const gr = g.createRadialGradient(h, h, 0, h, h, h);
-    gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,0.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    gr.addColorStop(0, 'rgba(20,50,15,0.5)'); gr.addColorStop(0.6, 'rgba(20,50,15,0.25)'); gr.addColorStop(1, 'rgba(20,50,15,0)');
     g.fillStyle = gr; g.fillRect(0, 0, n, n);
   });
-  const WHITE = sprites('#ffffff');
+  // a soft blot of shade: three of these make a passing cloud's shadow on the lawn
+  // a pool of pale light that drifts over the sea floor (Abyss)
+  const SHINE = mk(128, (g, n) => {
+    const h = n / 2; const gr = g.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, 'rgba(120,225,255,0.09)'); gr.addColorStop(0.6, 'rgba(120,225,255,0.04)'); gr.addColorStop(1, 'rgba(120,225,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, n, n);
+  });
+  const CLOUD = mk(128, (g, n) => {
+    const h = n / 2; const gr = g.createRadialGradient(h, h, 0, h, h, h);
+    gr.addColorStop(0, 'rgba(18,48,12,0.11)'); gr.addColorStop(0.55, 'rgba(18,48,12,0.07)'); gr.addColorStop(1, 'rgba(18,48,12,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, n, n);
+  });
 
   /* ---------- canvas ---------- */
   const cv = $('view');
-  const ctx = cv.getContext('2d', { alpha: false });
+  const ctx = cv.getContext('2d', { alpha: false, desynchronized: true });
   let W = 1, H = 1, DPR = 1, minDim = 1;
-  let quality = 2; // 2 full, 1 no shadows, 0 lean (drops automatically on slow devices)
-  let hexPat = null;
+  // 2 full, 1 no shadows, 0 lean. Small, low-core devices start one notch down; every device steps down
+  // automatically if it can't keep up.
+  let quality = (navigator.hardwareConcurrency || 8) <= 4 && Math.min(screen.width, screen.height) < 700 ? 1 : 2;
+  let groundPat = null;
   function resize() {
     W = Math.max(1, cv.clientWidth); H = Math.max(1, cv.clientHeight);
     DPR = Math.min(window.devicePixelRatio || 1, quality === 2 ? 2 : quality === 1 ? 1.5 : 1);
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     minDim = Math.min(W, H);
-    buildHex();
+    buildGround();
     sizeMini();
   }
-  function buildHex() {
-    // a seamless tile of flat-topped hexagons, in world units, scaled down by k when used as a pattern
-    const s = 30, h = Math.sqrt(3) * s, tw = 3 * s, th = h, k = 2;
-    const c = document.createElement('canvas'); c.width = Math.round(tw * k); c.height = Math.round(th * k);
+  function buildGround() {
+    // each theme paints one seamless tile; every detail is drawn again one tile over when it crosses an edge
+    const T = 480, k = 1.5;
+    const c = document.createElement('canvas'); c.width = c.height = Math.round(T * k);
     const g = c.getContext('2d'); g.scale(k, k);
-    g.fillStyle = '#0a0e1f'; g.fillRect(0, 0, tw, th);
-    const hex = (cx, cy) => {
-      g.beginPath();
-      for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3; const x = cx + Math.cos(a) * (s - 1.6), y = cy + Math.sin(a) * (s - 1.6); if (i) g.lineTo(x, y); else g.moveTo(x, y); }
-      g.closePath();
-      const gr = g.createRadialGradient(cx - s * 0.2, cy - s * 0.35, 1, cx, cy, s);
-      gr.addColorStop(0, '#18204a'); gr.addColorStop(1, '#0f1431');
-      g.fillStyle = gr; g.fill();
-      g.strokeStyle = 'rgba(0,0,0,0.6)'; g.lineWidth = 2.4; g.stroke();
-      g.strokeStyle = 'rgba(130,150,255,0.07)'; g.lineWidth = 1; g.stroke();
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const wrap = (x, y, m, fn) => {
+      for (const dx of [-T, 0, T]) for (const dy of [-T, 0, T]) {
+        const X = x + dx, Y = y + dy;
+        if (X > -m && X < T + m && Y > -m && Y < T + m) fn(X, Y);
+      }
     };
-    for (const [x, y] of [[0, 0], [tw, 0], [0, th], [tw, th], [1.5 * s, th / 2], [1.5 * s, -th / 2], [1.5 * s, 1.5 * th]]) hex(x, y);
-    hexPat = ctx.createPattern(c, 'repeat');
-    if (hexPat.setTransform) hexPat.setTransform(new DOMMatrix().scale(1 / k));
+    const blob = (x, y, r, col) => wrap(x, y, r, (X, Y) => {
+      const gr = g.createRadialGradient(X, Y, 0, X, Y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(X - r, Y - r, r * 2, r * 2);
+    });
+    if (TH.id === 'garden') groundGarden(g, T, rnd, wrap);
+    else if (TH.id === 'abyss') groundAbyss(g, T, rnd, wrap, blob);
+    else groundNeon(g, T, rnd, wrap, blob);
+    groundPat = ctx.createPattern(c, 'repeat');
+    if (groundPat.setTransform) groundPat.setTransform(new DOMMatrix().scale(1 / k));
+  }
+  function groundAbyss(g, T, rnd, wrap, blob) {
+    // a dark sea floor: deep teal sand, rippled by the current, with pebbles, sea grass and the odd starfish
+    g.fillStyle = '#0b2a37'; g.fillRect(0, 0, T, T);
+    for (let i = 0; i < 16; i++) blob(rnd() * T, rnd() * T, 50 + rnd() * 90, rnd() < 0.5 ? 'rgba(40,140,150,0.10)' : 'rgba(0,10,18,0.22)');
+    g.lineCap = 'round';
+    for (let i = 0; i < 22; i++) {
+      const y0 = rnd() * T, amp = 4 + rnd() * 6, m = 2 + ((rnd() * 3) | 0), ph = rnd() * TAU;
+      g.strokeStyle = i % 2 ? 'rgba(130,210,220,0.07)' : 'rgba(0,0,0,0.16)'; g.lineWidth = 2;
+      for (const dy of [-T, 0, T]) {
+        g.beginPath();
+        for (let x = 0; x <= T; x += 8) { const y = y0 + dy + Math.sin((x / T) * TAU * m + ph) * amp; if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+        g.stroke();
+      }
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = rnd() * T, y = rnd() * T, r = 2 + rnd() * 5, a = rnd() * TAU;
+      wrap(x, y, 10, (X, Y) => {
+        g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(X + 1, Y + 1.5, r, r * 0.7, a, 0, TAU); g.fill();
+        g.fillStyle = '#28505d'; g.beginPath(); g.ellipse(X, Y, r, r * 0.7, a, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(160,220,230,0.18)'; g.beginPath(); g.ellipse(X - r * 0.25, Y - r * 0.25, r * 0.4, r * 0.25, a, 0, TAU); g.fill();
+      });
+    }
+    for (let i = 0; i < 12; i++) {
+      const x = rnd() * T, y = rnd() * T, blades = 3 + ((rnd() * 3) | 0);
+      g.strokeStyle = 'rgba(40,150,120,0.38)'; g.lineWidth = 2.4;
+      wrap(x, y, 30, (X, Y) => {
+        g.beginPath();
+        for (let b = 0; b < blades; b++) { const s = (b - blades / 2) * 3, h = 14 + b * 4; g.moveTo(X + s, Y); g.bezierCurveTo(X + s + 6, Y - h * 0.4, X + s - 6, Y - h * 0.7, X + s + 2, Y - h); }
+        g.stroke();
+      });
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = rnd() * T, y = rnd() * T, rot = rnd() * TAU;
+      wrap(x, y, 12, (X, Y) => {
+        g.fillStyle = 'rgba(255,120,95,0.55)'; g.beginPath();
+        for (let p = 0; p < 10; p++) { const a = rot + (p * Math.PI) / 5, r = p % 2 ? 2.4 : 7; const px = X + Math.cos(a) * r, py = Y + Math.sin(a) * r; if (p) g.lineTo(px, py); else g.moveTo(px, py); }
+        g.closePath(); g.fill();
+      });
+    }
+  }
+  function groundNeon(g, T, rnd, wrap, blob) {
+    // a dark arena floor ruled in faint blue squares, brighter every fourth line, with soft violet haze
+    g.fillStyle = '#070a18'; g.fillRect(0, 0, T, T);
+    for (let i = 0; i < 10; i++) blob(rnd() * T, rnd() * T, 70 + rnd() * 110, rnd() < 0.5 ? 'rgba(110,60,255,0.07)' : 'rgba(40,180,255,0.05)');
+    const S = 60;
+    for (let i = 0; i < T / S; i++) {
+      const p = i * S, major = i % 4 === 0;
+      g.strokeStyle = major ? 'rgba(120,140,255,0.17)' : 'rgba(90,110,255,0.09)'; g.lineWidth = major ? 1.6 : 1;
+      g.beginPath(); g.moveTo(p, 0); g.lineTo(p, T); g.moveTo(0, p); g.lineTo(T, p); g.stroke();
+    }
+    g.fillStyle = 'rgba(170,190,255,0.35)';
+    for (let i = 0; i < T / S; i++) for (let j = 0; j < T / S; j++) { g.beginPath(); g.arc(i * S, j * S, 1.4, 0, TAU); g.fill(); }
+    for (let i = 0; i < 40; i++) {
+      const x = rnd() * T, y = rnd() * T, r = 0.5 + rnd() * 1.1;
+      g.fillStyle = `rgba(200,210,255,${0.15 + rnd() * 0.3})`;
+      wrap(x, y, 3, (X, Y) => { g.beginPath(); g.arc(X, Y, r, 0, TAU); g.fill(); });
+    }
+  }
+  function groundGarden(g, T, rnd, wrap) {
+    // a seamless tile of mown lawn: two stripe shades, soft patches, grass tufts, clover and the odd flower
+    g.fillStyle = '#8fcc5f'; g.fillRect(0, 0, T, T);
+    g.fillStyle = '#84c255'; g.fillRect(0, 0, T / 2, T);
+    for (let i = 0; i < 14; i++) {
+      const x = rnd() * T, y = rnd() * T, r = 40 + rnd() * 70, light = rnd() < 0.5;
+      wrap(x, y, r, (X, Y) => {
+        const gr = g.createRadialGradient(X, Y, 0, X, Y, r);
+        gr.addColorStop(0, light ? 'rgba(255,255,190,0.09)' : 'rgba(40,95,20,0.08)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.fillRect(X - r, Y - r, r * 2, r * 2);
+      });
+    }
+    g.lineCap = 'round';
+    for (let i = 0; i < 170; i++) {
+      const x = rnd() * T, y = rnd() * T, h = 5 + rnd() * 7, dark = rnd() < 0.6;
+      g.strokeStyle = dark ? 'rgba(62,128,38,0.55)' : 'rgba(190,235,140,0.5)'; g.lineWidth = 1.5;
+      wrap(x, y, 14, (X, Y) => {
+        g.beginPath();
+        for (const b of [-1, 0, 1]) { g.moveTo(X + b * 2, Y); g.quadraticCurveTo(X + b * 2.5, Y - h * 0.6, X + b * 4.5, Y - h * (b ? 0.8 : 1)); }
+        g.stroke();
+      });
+    }
+    for (let i = 0; i < 26; i++) {
+      const x = rnd() * T, y = rnd() * T;
+      g.fillStyle = 'rgba(70,140,45,0.5)';
+      wrap(x, y, 8, (X, Y) => { g.beginPath(); for (let p = 0; p < 3; p++) { const a = p * 2.094 - 1.57; g.moveTo(X, Y); g.arc(X + Math.cos(a) * 2.6, Y + Math.sin(a) * 2.6, 2.6, 0, TAU); } g.fill(); });
+    }
+    const PETALS = ['#ffffff', '#fff3a6', '#ffc4d6', '#d9ccff'];
+    for (let i = 0; i < 9; i++) {
+      const x = rnd() * T, y = rnd() * T, pc = PETALS[(rnd() * PETALS.length) | 0], rot = rnd() * TAU;
+      wrap(x, y, 10, (X, Y) => {
+        g.fillStyle = pc;
+        for (let p = 0; p < 5; p++) { const a = rot + (p * TAU) / 5; g.beginPath(); g.arc(X + Math.cos(a) * 3, Y + Math.sin(a) * 3, 2.4, 0, TAU); g.fill(); }
+        g.fillStyle = '#ffc23d'; g.beginPath(); g.arc(X, Y, 1.9, 0, TAU); g.fill();
+      });
+    }
   }
 
   /* ---------- audio ---------- */
@@ -343,33 +492,48 @@
   // spatial grid for body segments (collisions, bot vision) and pellets (eating, bot appetite)
   const CELL = 160, GOFF = WR + 320, GN = Math.ceil((GOFF * 2) / CELL);
   const gi = (v) => { const g = ((v + GOFF) / CELL) | 0; return g < 0 ? 0 : g >= GN ? GN - 1 : g; };
-  const sCells = [], fCells = [];
-  for (let i = 0; i < GN * GN; i++) { sCells.push([]); fCells.push([]); }
-  const sUsed = [], fUsed = [];
+  // Both grids are rebuilt every step as a counting sort into flat typed arrays: cell c holds entries
+  // xIdx[xStart[c] .. xStart[c + 1]), so a rebuild allocates nothing and leaves no garbage behind.
+  const NC = GN * GN;
   const MAXS = 120000;
   const SX = new Float32Array(MAXS), SY = new Float32Array(MAXS), SR = new Float32Array(MAXS), SO = new Int32Array(MAXS), SI = new Int32Array(MAXS);
+  const sCellOf = new Int32Array(MAXS), sIdx = new Int32Array(MAXS), sStart = new Int32Array(NC + 1), sCur = new Int32Array(NC);
   let SN = 0;
-
+  let MAXF = 8192;
+  let fCellOf = new Int32Array(MAXF), fIdx = new Int32Array(MAXF);
+  const fStart = new Int32Array(NC + 1), fCur = new Int32Array(NC), fSum = new Float32Array(NC);
+  const fRef = [];
+  let FN = 0;
+  function countSort(cellOf, n, start, cur, idx) {
+    cur.fill(0);
+    for (let j = 0; j < n; j++) cur[cellOf[j]]++;
+    let acc = 0;
+    for (let c = 0; c < NC; c++) { start[c] = acc; acc += cur[c]; cur[c] = start[c]; }
+    start[NC] = acc;
+    for (let j = 0; j < n; j++) idx[cur[cellOf[j]]++] = j;
+  }
   function buildGrids() {
-    for (const c of sUsed) sCells[c].length = 0;
-    sUsed.length = 0; SN = 0;
+    SN = 0;
     for (let si = 0; si < snakes.length; si++) {
       const s = snakes[si]; s.idx = si;
       if (!s.alive || s.spawn < 0.5) continue;
+      const sx = s.sx, sy = s.sy, sr = s.sr;
       for (let i = 0; i < s.n && SN < MAXS; i++) {
-        const c = gi(s.sy[i]) * GN + gi(s.sx[i]);
-        const cell = sCells[c]; if (!cell.length) sUsed.push(c);
-        cell.push(SN); SX[SN] = s.sx[i]; SY[SN] = s.sy[i]; SR[SN] = s.sr[i]; SO[SN] = si; SI[SN] = i; SN++;
+        sCellOf[SN] = gi(sy[i]) * GN + gi(sx[i]);
+        SX[SN] = sx[i]; SY[SN] = sy[i]; SR[SN] = sr[i]; SO[SN] = si; SI[SN] = i; SN++;
       }
     }
-    for (const c of fUsed) fCells[c].length = 0;
-    fUsed.length = 0;
-    for (const f of foods) {
+    countSort(sCellOf, SN, sStart, sCur, sIdx);
+    if (foods.length > MAXF) { MAXF = foods.length * 2; fCellOf = new Int32Array(MAXF); fIdx = new Int32Array(MAXF); }
+    FN = 0; fSum.fill(0);
+    for (let i = 0; i < foods.length; i++) {
+      const f = foods[i];
       if (f.gone || f.eat) continue;
       const c = gi(f.y) * GN + gi(f.x);
-      const cell = fCells[c]; if (!cell.length) fUsed.push(c);
-      cell.push(f);
+      fRef[FN] = f; fCellOf[FN] = c; fSum[c] += f.v; FN++;
     }
+    fRef.length = FN;
+    countSort(fCellOf, FN, fStart, fCur, fIdx);
   }
 
   /* ---------- snakes ---------- */
@@ -510,7 +674,7 @@
       respawnQ.push(time + rand(1.2, 4.5));
       if (see && player) { const d = Math.hypot(s.x - player.x, s.y - player.y); AU.pop(clamp(1 - d / 1600, 0.15, 1)); }
       if (state === 'play' && !(killer && killer.player)) {
-        if (s.score > 700 && killer) feed(`<b style="color:${killer.player ? '#fff' : killer.tier.col}">${esc(killer.name)}</b> took down <b style="color:${s.tier.col}">${esc(s.name)}</b> <i>${fmt(s.score)}</i>`);
+        if (s.score > 700 && killer) feed(`<b${killer.player ? ' class="you"' : ` style="color:${killer.tier.col}"`}>${esc(killer.name)}</b> took down <b style="color:${s.tier.col}">${esc(s.name)}</b> <i>${fmt(s.score)}</i>`);
         else if (s.score > 1500) feed(`<b style="color:${s.tier.col}">${esc(s.name)}</b> crashed. Feast at large!`);
       }
     }
@@ -561,9 +725,9 @@
       const x0 = gi(mx - suck), x1 = gi(mx + suck), y0 = gi(my - suck), y1 = gi(my + suck);
       const s2 = suck * suck;
       for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
-        const cell = fCells[gy * GN + gx];
-        for (let k = 0; k < cell.length; k++) {
-          const f = cell[k];
+        const c = gy * GN + gx;
+        for (let k = fStart[c], ke = fStart[c + 1]; k < ke; k++) {
+          const f = fRef[fIdx[k]];
           if (f.eat || f.gone || f.grow < 0.4) continue;
           const dx = mx - f.x, dy = my - f.y, d2 = dx * dx + dy * dy;
           if (d2 > s2) continue;
@@ -602,7 +766,12 @@
       } else if (f.age > f.life) { f.gone = true; removed++; continue; }
       if (f.nat) natCount++;
     }
-    if (removed) foods = foods.filter((f) => !f.gone);
+    if (removed) {
+      // compact in place rather than allocating a new array every frame
+      let w = 0;
+      for (let i = 0; i < foods.length; i++) { const f = foods[i]; if (!f.gone) foods[w++] = f; }
+      foods.length = w;
+    }
     const need = NAT_FOOD - natCount;
     for (let i = 0; i < Math.min(need, 25); i++) spawnNat();
   }
@@ -668,7 +837,7 @@
   function spark(x, y, col, spd, size, life) {
     if (parts.length > 800) return;
     const a = rand(0, TAU);
-    parts.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life, max: life, sz: size, spr: sprites(col).glow });
+    parts.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life, max: life, sz: size, spr: sprites(col).dot });
   }
   function ring(x, y, r0, r1, col, life) { rings.push({ x, y, r0, r1, col, life, max: life }); }
   function wtext(x, y, txt, col, size) { texts.push({ x, y, txt, col, sz: size || 18, life: 1.1, max: 1.1 }); }
@@ -692,9 +861,9 @@
     const x0 = gi(b.x - rad), x1 = gi(b.x + rad), y0 = gi(b.y - rad), y1 = gi(b.y + rad);
     const r2 = rad * rad, me = b.idx;
     for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
-      const cell = sCells[gy * GN + gx];
-      for (let k = 0; k < cell.length; k++) {
-        const j = cell[k];
+      const c = gy * GN + gx;
+      for (let k = sStart[c], ke = sStart[c + 1]; k < ke; k++) {
+        const j = sIdx[k];
         if (SO[j] === me) continue;
         const dx = SX[j] - b.x, dy = SY[j] - b.y;
         if (dx * dx + dy * dy > r2) continue;
@@ -791,12 +960,11 @@
     const x0 = gi(b.x - sense), x1 = gi(b.x + sense), y0 = gi(b.y - sense), y1 = gi(b.y + sense);
     let best = null, bs = 0, bv = 0, bd = 0;
     for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
-      const cell = fCells[gy * GN + gx];
-      if (!cell.length) continue;
-      let sum = 0;
-      if (T.cluster) for (let k = 0; k < cell.length; k++) sum += cell[k].v;
-      for (let k = 0; k < cell.length; k++) {
-        const f = cell[k];
+      const c = gy * GN + gx, ks = fStart[c], ke = fStart[c + 1];
+      if (ks === ke) continue;
+      const sum = T.cluster ? fSum[c] : 0;
+      for (let k = ks; k < ke; k++) {
+        const f = fRef[fIdx[k]];
         const dx = f.x - b.x, dy = f.y - b.y, d2 = dx * dx + dy * dy;
         if (d2 > s2) continue;
         const d = Math.sqrt(d2);
@@ -938,8 +1106,8 @@
       let md = clearance;
       const x0 = gi(x - clearance), x1 = gi(x + clearance), y0 = gi(y - clearance), y1 = gi(y + clearance);
       for (let gy = y0; gy <= y1; gy++) for (let gx = x0; gx <= x1; gx++) {
-        const cell = sCells[gy * GN + gx];
-        for (let k = 0; k < cell.length; k++) { const j = cell[k]; const d = Math.hypot(SX[j] - x, SY[j] - y); if (d < md) md = d; }
+        const c = gy * GN + gx;
+        for (let k = sStart[c], ke = sStart[c + 1]; k < ke; k++) { const j = sIdx[k]; const d = Math.hypot(SX[j] - x, SY[j] - y); if (d < md) md = d; }
       }
       for (const s of snakes) if (s.alive) { const d = Math.hypot(s.x - x, s.y - y) - 200; if (d < md) md = Math.max(0, d); }
       if (md > bd) { bd = md; best = { x, y }; }
@@ -1156,12 +1324,13 @@
     updateFood(dt);
     updatePows(dt);
     // the arena never empties: fallen bots come back as new ones
+    let bots = 0, aliveBots = 0;
+    for (let i = 0; i < snakes.length; i++) { const s = snakes[i]; if (!s.player) { bots++; if (s.alive) aliveBots++; } }
     if (respawnQ.length) {
-      const alive = snakes.filter((s) => s.alive && !s.player).length;
-      respawnQ.sort((a, b) => a - b);
-      while (respawnQ.length && respawnQ[0] <= time) { respawnQ.shift(); if (alive < worldMode.bots) spawnBot(false); }
+      if (respawnQ.length > 1) respawnQ.sort((a, b) => a - b);
+      while (respawnQ.length && respawnQ[0] <= time) { respawnQ.shift(); if (aliveBots < worldMode.bots) { spawnBot(false); aliveBots++; bots++; } }
     }
-    if (snakes.filter((s) => !s.player).length < worldMode.bots - respawnQ.length) respawnQ.push(time + rand(1, 3));
+    if (bots < worldMode.bots - respawnQ.length) respawnQ.push(time + rand(1, 3));
   }
   function collideAll() {
     for (const s of snakes) {
@@ -1175,9 +1344,9 @@
         if (y < 0 || y >= GN) continue;
         for (let x = gx - 1; x <= gx + 1 && hit < 0; x++) {
           if (x < 0 || x >= GN) continue;
-          const cell = sCells[y * GN + x];
-          for (let k = 0; k < cell.length; k++) {
-            const j = cell[k];
+          const c = y * GN + x;
+          for (let k = sStart[c], ke = sStart[c + 1]; k < ke; k++) {
+            const j = sIdx[k];
             if (SO[j] === s.idx) continue;
             const o = snakes[SO[j]];
             if (!o || !o.alive) continue;
@@ -1195,224 +1364,417 @@
   }
 
   /* ---------- rendering ---------- */
-  const motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), z: rand(0.15, 0.6), r: rand(0.6, 2), a: rand(0.15, 0.5), ph: rand(0, TAU) }));
+  // cloud shadows drift across the lawn in world space, so they slide over snakes and grass alike
+  const clouds = Array.from({ length: 6 }, () => ({ x: rand(0, 3600), y: rand(0, 3600), s: rand(380, 760) }));
   function render() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = '#05070f'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = TH.clear; ctx.fillRect(0, 0, W, H);
     const s = cam.s;
     const ox = W / 2 - cam.x * s + cam.sx, oy = H / 2 - cam.y * s + cam.sy;
     ctx.setTransform(DPR * s, 0, 0, DPR * s, DPR * ox, DPR * oy);
     const vb = { x0: -ox / s, y0: -oy / s, x1: (W - ox) / s, y1: (H - oy) / s };
 
-    ctx.fillStyle = hexPat; ctx.fillRect(vb.x0, vb.y0, vb.x1 - vb.x0, vb.y1 - vb.y0);
+    ctx.fillStyle = groundPat; ctx.fillRect(vb.x0, vb.y0, vb.x1 - vb.x0, vb.y1 - vb.y0);
     drawBorder(vb);
     drawFood(vb);
     drawPows(vb);
     for (const o of snakes) if (o !== player) drawSnake(o, vb);
     if (player && snakes.includes(player)) drawSnake(player, vb);
+    drawClouds();
     drawNames(vb);
     drawFx(vb);
-
-    // screen space: drifting motes give the arena a sense of depth
+    drawMotes();
+  }
+  // screen space: bubbles rise through the Abyss, and faint motes twinkle over the Neon arena
+  const motes = Array.from({ length: 46 }, () => ({ x: Math.random(), y: Math.random(), z: rand(0.15, 0.6), r: rand(0.6, 2), a: rand(0.15, 0.5), ph: rand(0, TAU) }));
+  function drawMotes() {
+    if (quality < 1 || !TH.dark) return;
+    const s = cam.s;
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (quality > 0) {
-      ctx.globalCompositeOperation = 'lighter';
-      const wx = W + 40, hy = H + 40;
-      for (const m of motes) {
-        let x = (m.x * wx - cam.x * m.z * s * 0.35) % wx; if (x < 0) x += wx;
-        let y = (m.y * hy - cam.y * m.z * s * 0.35) % hy; if (y < 0) y += hy;
-        ctx.globalAlpha = m.a * (0.6 + 0.4 * Math.sin(time * 0.8 + m.ph));
-        ctx.fillStyle = '#9fb4ff';
-        ctx.beginPath(); ctx.arc(x - 20, y - 20, m.r, 0, TAU); ctx.fill();
-      }
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    const wx = W + 40, hy = H + 40, abyss = TH.id === 'abyss';
+    if (abyss) { ctx.strokeStyle = 'rgba(190,240,255,0.5)'; ctx.lineWidth = 1; } else { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = '#9fb4ff'; }
+    for (const m of motes) {
+      let x = (m.x * wx - cam.x * m.z * s * 0.35 + (abyss ? Math.sin(time * 0.7 + m.ph) * 8 : 0)) % wx; if (x < 0) x += wx;
+      let y = (m.y * hy - cam.y * m.z * s * 0.35 - (abyss ? time * (14 + m.z * 40) : 0)) % hy; if (y < 0) y += hy;
+      ctx.globalAlpha = m.a * (0.6 + 0.4 * Math.sin(time * 0.8 + m.ph));
+      ctx.beginPath(); ctx.arc(x - 20, y - 20, abyss ? m.r * 1.8 : m.r, 0, TAU);
+      if (abyss) ctx.stroke(); else ctx.fill();
     }
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  }
+  const PUFF = [0, 0, 1, 0.5, 0.1, 0.72, -0.45, 0.16, 0.66];
+  function drawClouds() {
+    if (quality < 1 || TH.id === 'neon') return;
+    const spr = TH.id === 'abyss' ? SHINE : CLOUD;
+    if (TH.id === 'abyss') ctx.globalCompositeOperation = 'lighter';
+    const P = 3600;
+    ctx.globalAlpha = 1;
+    for (const k of clouds) {
+      const x = (((k.x + time * 14 - cam.x) % P) + P) % P - P / 2 + cam.x;
+      const y = (((k.y + time * 5 - cam.y) % P) + P) % P - P / 2 + cam.y;
+      for (let p = 0; p < 9; p += 3) {
+        const R = k.s * PUFF[p + 2]; ctx.drawImage(spr, x + PUFF[p] * k.s - R, y + PUFF[p + 1] * k.s - R, R * 2, R * 2);
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
   }
   function drawBorder(vb) {
     const vr = Math.hypot(vb.x1 - vb.x0, vb.y1 - vb.y0) / 2;
     if (Math.hypot(cam.x, cam.y) + vr < WR - 40) return;
+    if (TH.id !== 'garden') { drawGlowBorder(vb); return; }
+    // the lawn ends at a sandy shore, and past it lies the pond
+    ctx.beginPath();
+    ctx.rect(vb.x0, vb.y0, vb.x1 - vb.x0, vb.y1 - vb.y0);
+    ctx.arc(0, 0, WR + 26, 0, TAU, true);
+    ctx.fillStyle = '#58b9df'; ctx.fill('evenodd');
+    ctx.lineCap = 'round';
+    ctx.setLineDash([30, 46]);
+    for (let k = 0; k < 4; k++) {
+      ctx.strokeStyle = `rgba(255,255,255,${0.32 - k * 0.06})`; ctx.lineWidth = 5 - k;
+      ctx.lineDashOffset = time * (20 + k * 8) * (k % 2 ? -1 : 1);
+      ctx.beginPath(); ctx.arc(0, 0, WR + 80 + k * 75, 0, TAU); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.strokeStyle = '#f2d898'; ctx.lineWidth = 36;
+    ctx.beginPath(); ctx.arc(0, 0, WR + 10, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, WR + 29 + Math.sin(time * 1.6) * 3, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = '#5c9b3a'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, WR - 6, 0, TAU); ctx.stroke();
+    const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+    ctx.strokeStyle = `rgba(255,96,80,${0.18 + 0.2 * pulse})`; ctx.lineWidth = 10;
+    ctx.beginPath(); ctx.arc(0, 0, WR - 14, 0, TAU); ctx.stroke();
+  }
+  // dark themes: the floor drops away past a glowing rim (cyan over the Abyss trench, magenta around the Neon arena)
+  function drawGlowBorder(vb) {
+    const abyss = TH.id === 'abyss';
     ctx.beginPath();
     ctx.rect(vb.x0, vb.y0, vb.x1 - vb.x0, vb.y1 - vb.y0);
     ctx.arc(0, 0, WR, 0, TAU, true);
-    ctx.fillStyle = 'rgba(70,0,22,0.62)';
+    ctx.fillStyle = abyss ? 'rgba(1,6,12,0.82)' : 'rgba(70,0,22,0.62)';
     ctx.fill('evenodd');
     const pulse = 0.6 + 0.4 * Math.sin(time * 3);
+    const [r, g, b] = abyss ? [70, 215, 255] : [255, 50, 110];
     ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = `rgba(255,40,90,${0.12 * pulse})`; ctx.lineWidth = 60;
+    ctx.strokeStyle = `rgba(${r},${g},${b},${0.12 * pulse})`; ctx.lineWidth = 60;
     ctx.beginPath(); ctx.arc(0, 0, WR + 10, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = `rgba(255,60,110,${0.25 + 0.2 * pulse})`; ctx.lineWidth = 16;
+    ctx.strokeStyle = `rgba(${r},${g},${b},${0.25 + 0.2 * pulse})`; ctx.lineWidth = 16;
     ctx.beginPath(); ctx.arc(0, 0, WR, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,190,210,0.85)'; ctx.lineWidth = 3;
+    if (abyss) {
+      ctx.setLineDash([18, 30]); ctx.lineDashOffset = -time * 30;
+      ctx.strokeStyle = 'rgba(160,240,255,0.5)'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, WR + 34, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.strokeStyle = abyss ? 'rgba(200,245,255,0.85)' : 'rgba(255,190,210,0.85)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, 0, WR, 0, TAU); ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
   }
   function drawFood(vb) {
-    ctx.globalCompositeOperation = 'lighter';
-    const t = time, glow = quality > 0;
+    const t = time;
     const x0 = vb.x0 - 40, x1 = vb.x1 + 40, y0 = vb.y0 - 40, y1 = vb.y1 + 40;
+    ctx.globalAlpha = 1;
     for (const f of foods) {
       let x = f.x, y = f.y;
       if (x < x0 || x > x1 || y < y0 || y > y1) continue;
       let k = f.grow < 1 ? easeOutBack(f.grow) : 1;
       if (f.eat) k *= 1 - Math.min(1, f.et) * 0.65;
       if (f.life !== Infinity) { const left = f.life - f.age; if (left < 1.5) k *= Math.max(0, left / 1.5); }
-      if (f.nat && !f.eat) { x += Math.cos(t * 0.9 + f.ph) * 2.2; y += Math.sin(t * 1.1 + f.ph) * 2.2; }
-      const r = f.r * k * (1 + 0.16 * Math.sin(t * 3.4 + f.ph));
+      if (f.nat && !f.eat) { x += Math.cos(t * 0.9 + f.ph) * 1.6; y += Math.sin(t * 1.1 + f.ph) * 1.6; }
+      const r = (f.r * TH.foodK + TH.foodAdd) * k * (1 + 0.08 * Math.sin(t * 3.4 + f.ph));
       if (r < 0.4) continue;
-      if (glow) { ctx.globalAlpha = 0.38 + 0.18 * Math.sin(t * 2.3 + f.ph); const g = r * 3.4; ctx.drawImage(f.spr.glow, x - g, y - g, g * 2, g * 2); }
-      ctx.globalAlpha = 1;
-      ctx.drawImage(f.spr.core, x - r * 1.15, y - r * 1.15, r * 2.3, r * 2.3);
+      ctx.drawImage(f.spr.food, x - r * 1.25, y - r * 1.25, r * 2.5, r * 2.5);
     }
-    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
   }
   function drawPows(vb) {
     for (const p of pows) {
       if (p.x < vb.x0 - 80 || p.x > vb.x1 + 80 || p.y < vb.y0 - 80 || p.y > vb.y1 + 80) continue;
       const P = POW[p.type];
       const k = Math.min(1, p.age * 2.5) * (p.age > 36 ? (Math.sin(p.age * 18) > 0 ? 1 : 0.35) : 1);
-      const y = p.y + Math.sin(time * 3 + p.ph) * 5, r = 22 * easeOutBack(Math.min(1, p.age * 2.5));
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = 0.65 * k; const g = r * 4; ctx.drawImage(sprites(P.col).glow, p.x - g, y - g, g * 2, g * 2);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = k;
+      const bob = Math.sin(time * 3 + p.ph), y = p.y + bob * 5 - 6, r = 22 * easeOutBack(Math.min(1, p.age * 2.5));
+      // a shadow on the lawn that shrinks as the badge bobs up
+      ctx.globalAlpha = k * (0.55 - bob * 0.12);
+      ctx.drawImage(SHADOW, p.x - r * 1.1, p.y + r * 0.55, r * 2.2, r * 0.8);
+      ctx.globalAlpha = k;
       ctx.save(); ctx.translate(p.x, y);
+      ctx.strokeStyle = P.col; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.setLineDash([5, 8]); ctx.lineDashOffset = -time * 24;
+      ctx.beginPath(); ctx.arc(0, 0, r + 9, 0, TAU); ctx.stroke(); ctx.setLineDash([]);
       ctx.rotate(Math.sin(time * 1.5 + p.ph) * 0.25);
-      ctx.beginPath();
-      for (let i = 0; i < 6; i++) { const a = (i * Math.PI) / 3 + Math.PI / 6; if (i) ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(10,14,34,0.9)'; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = P.col; ctx.stroke();
-      ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.fillStyle = shade(P.col, -0.45); ctx.beginPath(); ctx.arc(0, 2, r + 3.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#fffaee'; ctx.beginPath(); ctx.arc(0, 0, r + 3, 0, TAU); ctx.fill();
+      ctx.fillStyle = P.col; ctx.beginPath(); ctx.arc(0, 0, r - 1.5, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.3)'; ctx.beginPath(); ctx.ellipse(-r * 0.3, -r * 0.4, r * 0.4, r * 0.22, -0.5, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 2.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       const u = r / 22;
       ctx.scale(u, u);
       if (p.type === 'magnet') {
         ctx.beginPath(); ctx.moveTo(-8, -9); ctx.lineTo(-8, 1); ctx.arc(0, 1, 8, Math.PI, 0, true); ctx.lineTo(8, -9); ctx.stroke();
-        ctx.strokeStyle = P.col; ctx.beginPath(); ctx.moveTo(-8, -9); ctx.lineTo(-8, -4); ctx.moveTo(8, -9); ctx.lineTo(8, -4); ctx.stroke();
+        ctx.strokeStyle = shade(P.col, -0.5); ctx.beginPath(); ctx.moveTo(-8, -9); ctx.lineTo(-8, -4); ctx.moveTo(8, -9); ctx.lineTo(8, -4); ctx.stroke();
       } else if (p.type === 'turbo') {
         ctx.beginPath(); ctx.moveTo(2, -11); ctx.lineTo(-7, 2); ctx.lineTo(0, 2); ctx.lineTo(-2, 11); ctx.lineTo(7, -2); ctx.lineTo(0, -2); ctx.closePath(); ctx.fill();
       } else {
-        ctx.font = '700 15px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('×2', 0, 1);
+        ctx.font = '700 16px Fredoka, system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('×2', 0, 1);
       }
       ctx.restore();
     }
     ctx.globalAlpha = 1;
   }
+
+  // Snakes are drawn flat, like a cartoon: a soft shadow, a dark rim, the base colour, crisp bands of the other skin
+  // colours and a sheen along the back, with an oval head on top. One stroked path covers the even part of the body;
+  // the tapering tail and swallowed bulges are circles, so even a very long snake costs only a few draw calls.
+  function bodyPass(c, sx, sy, sr, from, T, n, r, pad, col, circles) {
+    c.strokeStyle = col; c.fillStyle = col;
+    if (T > from) {
+      c.lineWidth = (r + pad) * 2;
+      c.beginPath(); c.moveTo(sx[from], sy[from]);
+      for (let i = from + 1; i <= T; i++) c.lineTo(sx[i], sy[i]);
+      c.stroke();
+    }
+    if (!circles) return;
+    c.beginPath();
+    for (let i = from; i < n; i++) {
+      const q = sr[i];
+      if (i < T && q <= r + 0.3) continue;
+      c.moveTo(sx[i] + q + pad, sy[i]); c.arc(sx[i], sy[i], q + pad, 0, TAU);
+    }
+    c.fill();
+  }
+  // Bands of the same colour along the even part of the body go into one path, so a long snake costs one stroke
+  // per skin colour; only the few bands on the tapering tail are stroked one by one at their own width.
+  function stripePass(c, sx, sy, sr, from, n, T, r, cols, st) {
+    const cl = cols.length;
+    if (cl < 2) return;
+    c.lineCap = 'butt';
+    const i0 = Math.max(from, 1);
+    for (let b = 1; b < cl; b++) {
+      c.strokeStyle = cols[b];
+      c.lineWidth = r * 1.86;
+      c.beginPath();
+      let any = false;
+      // first index of a band of colour b at or after i0
+      let i = i0 - (i0 % st);
+      while (((i / st) | 0) % cl !== b) i += st;
+      for (; i < n - 1; i += st * cl) {
+        const s0 = Math.max(i, i0), e = Math.min(i + st, n - 1);
+        if (e <= s0) continue;
+        let thin = false;
+        for (let k = s0; k <= e; k++) if (sr[k] < r - 0.05) { thin = true; break; }
+        if (thin) {
+          let w = Infinity;
+          for (let k = s0; k <= e; k++) if (sr[k] < w) w = sr[k];
+          if (any) { c.stroke(); any = false; }
+          c.lineWidth = w * 1.86; c.beginPath(); c.moveTo(sx[s0], sy[s0]);
+          for (let k = s0 + 1; k <= e; k++) c.lineTo(sx[k], sy[k]);
+          c.stroke(); c.lineWidth = r * 1.86; c.beginPath();
+          continue;
+        }
+        c.moveTo(sx[s0], sy[s0]);
+        for (let k = s0 + 1; k <= e; k++) c.lineTo(sx[k], sy[k]);
+        any = true;
+      }
+      if (any) c.stroke();
+    }
+    c.lineCap = 'round';
+  }
+  function headPath(c, h, pad) {
+    c.beginPath();
+    c.ellipse(h.x + Math.cos(h.ang) * h.r * 0.14, h.y + Math.sin(h.ang) * h.r * 0.14, h.r * 1.2 + pad, h.r * 1.04 + pad, h.ang, 0, TAU);
+  }
+  let SPOTS = new Float32Array(1024);
+  function drawBody(c, sx, sy, sr, n, from, r, sk, o) {
+    const cols = sk.c, st = sk.st || 3, rk = 'rim' + TH.id;
+    const rim = sk[rk] || (sk[rk] = shade(cols[0], TH.id === 'abyss' ? -0.62 : TH.id === 'neon' ? -0.55 : -0.5));
+    const neon = TH.id === 'neon', abyss = TH.id === 'abyss';
+    let T = n - 1;
+    while (T > from && sr[T] < r - 0.05) T--;
+    const h = o.head, ow = Math.max(1.4, r * 0.15);
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    c.globalAlpha = o.a;
+    if (o.shadow && !neon) {
+      const dx = r * 0.2 + 3, dy = r * 0.42 + 5;
+      c.translate(dx, dy);
+      bodyPass(c, sx, sy, sr, from, T, n, r, 0, abyss ? 'rgba(0,0,0,0.4)' : 'rgba(28,66,22,0.22)', false);
+      c.translate(-dx, -dy);
+    }
+    if (neon) {
+      // a neon tube: a wide soft aura of its own colour, brighter while boosting
+      c.globalCompositeOperation = 'lighter';
+      const k = o.boost ? 0.32 + 0.12 * Math.sin(time * 16) : 0.16;
+      bodyPass(c, sx, sy, sr, from, T, n, r, r * 0.9, rgba(cols[0], k * 0.6), false);
+      bodyPass(c, sx, sy, sr, from, T, n, r, r * 0.4, rgba(cols[0], k), false);
+      c.globalCompositeOperation = 'source-over';
+    }
+    let pad = ow, rc = rim;
+    if (o.boost) { pad = ow * (1.8 + 0.6 * Math.sin(time * 16)); rc = abyss ? '#9ff3ff' : neon ? '#ffffff' : '#fff3b8'; }
+    bodyPass(c, sx, sy, sr, from, T, n, r, pad, rc, true);
+    if (o.boost) bodyPass(c, sx, sy, sr, from, T, n, r, ow * 0.7, rim, true);
+    bodyPass(c, sx, sy, sr, from, T, n, r, 0, cols[0], true);
+    stripePass(c, sx, sy, sr, from, n, T, r, cols, st);
+    if (T > from + 1) {
+      const dx = -r * 0.16, dy = -r * 0.3;
+      c.translate(dx, dy);
+      c.strokeStyle = neon ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.24)'; c.lineWidth = r * 0.5;
+      c.beginPath(); c.moveTo(sx[from + 1], sy[from + 1]);
+      for (let i = from + 2; i <= T; i++) c.lineTo(sx[i], sy[i]);
+      c.stroke();
+      c.translate(-dx, -dy);
+    }
+    if (abyss && n - from > 6) {
+      // bioluminescent spots run down both flanks
+      let m = 0;
+      if (SPOTS.length < n) SPOTS = new Float32Array(n * 2);
+      for (let i = from + 3; i < n - 2; i += 3) {
+        const dx = sx[i + 1] - sx[i - 1], dy = sy[i + 1] - sy[i - 1], L = Math.hypot(dx, dy) || 1, q = sr[i];
+        const sd = ((i / 3) | 0) % 2 ? 1 : -1;
+        SPOTS[m++] = sx[i] - (dy / L) * q * 0.52 * sd; SPOTS[m++] = sy[i] + (dx / L) * q * 0.52 * sd; SPOTS[m++] = q;
+      }
+      c.globalCompositeOperation = 'lighter';
+      c.fillStyle = 'rgba(110,230,255,0.28)'; c.beginPath();
+      for (let i = 0; i < m; i += 3) { const q = SPOTS[i + 2] * 0.24; c.moveTo(SPOTS[i] + q, SPOTS[i + 1]); c.arc(SPOTS[i], SPOTS[i + 1], q, 0, TAU); }
+      c.fill();
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = '#e4fdff'; c.beginPath();
+      for (let i = 0; i < m; i += 3) { const q = SPOTS[i + 2] * 0.1; c.moveTo(SPOTS[i] + q, SPOTS[i + 1]); c.arc(SPOTS[i], SPOTS[i + 1], q, 0, TAU); }
+      c.fill();
+    }
+    if (h) {
+      const ca = Math.cos(h.ang), sa = Math.sin(h.ang), hr = h.r;
+      if (h.tongue > 0) {
+        const L = hr * (0.5 + 0.9 * h.tongue), bx = h.x + ca * hr * 0.9, by = h.y + sa * hr * 0.9, ex = bx + ca * L, ey = by + sa * L;
+        c.strokeStyle = '#e8304f'; c.lineWidth = Math.max(1, hr * 0.13); c.lineCap = 'round';
+        c.beginPath(); c.moveTo(bx, by); c.lineTo(ex, ey);
+        c.lineTo(ex + Math.cos(h.ang + 0.6) * hr * 0.32, ey + Math.sin(h.ang + 0.6) * hr * 0.32);
+        c.moveTo(ex, ey); c.lineTo(ex + Math.cos(h.ang - 0.6) * hr * 0.32, ey + Math.sin(h.ang - 0.6) * hr * 0.32);
+        c.stroke();
+      }
+      if (neon) { c.globalCompositeOperation = 'lighter'; headPath(c, h, hr * 0.6); c.fillStyle = rgba(cols[0], o.boost ? 0.3 : 0.16); c.fill(); c.globalCompositeOperation = 'source-over'; }
+      headPath(c, h, o.boost ? pad : ow); c.fillStyle = rc; c.fill();
+      if (o.boost) { headPath(c, h, ow * 0.7); c.fillStyle = rim; c.fill(); }
+      headPath(c, h, 0); c.fillStyle = cols[0]; c.fill();
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.beginPath(); c.ellipse(h.x - ca * hr * 0.15 - hr * 0.12, h.y - sa * hr * 0.15 - hr * 0.22, hr * 0.62, hr * 0.42, h.ang, 0, TAU); c.fill();
+      if (h.fx > 0.05) { const a = c.globalAlpha; c.globalAlpha = a * h.fx * 0.45; headPath(c, h, 0); c.fillStyle = '#fff'; c.fill(); c.globalAlpha = a; }
+      drawEyes(c, h.x, h.y, hr, h.ang, h.look, h.open);
+    }
+    c.globalAlpha = 1;
+  }
   function drawSnake(s, vb) {
     const n = s.n;
     if (n < 2) return;
-    const pad = s.r * 3;
-    let vis = false;
-    for (let i = 0; i < n; i += 4) {
-      const x = s.sx[i], y = s.sy[i];
-      if (x > vb.x0 - pad && x < vb.x1 + pad && y > vb.y0 - pad && y < vb.y1 + pad) { vis = true; break; }
+    // find the stretch of the body that is near the screen; a long snake that only crosses the edge of the view
+    // is drawn just there instead of along its whole length
+    const pad = s.r * 3 + 8;
+    const X0 = vb.x0 - pad, X1 = vb.x1 + pad, Y0 = vb.y0 - pad, Y1 = vb.y1 + pad, sxs = s.sx, sys = s.sy;
+    let lo = -1, hi = -1;
+    for (let i = 0; i < n; i += 2) {
+      const x = sxs[i], y = sys[i];
+      if (x > X0 && x < X1 && y > Y0 && y < Y1) { if (lo < 0) lo = i; hi = i; }
     }
-    if (!vis) return;
-    const spr = s.spr, cl = spr.length, st = s.skin.st || 3, sx = s.sx, sy = s.sy, sr = s.sr;
-    const from = s.alive ? 0 : s.pop;
-    if (from >= n) return;
-    const a0 = s.alive ? Math.min(1, s.spawn * 1.25) : 1;
-    if (quality > 1) {
-      ctx.globalAlpha = a0 * 0.6;
-      const ox = s.r * 0.18, oy = s.r * 0.38;
-      for (let i = n - 1; i >= from; i -= 2) { const r = sr[i] * 1.4; ctx.drawImage(SHADOW, sx[i] - r + ox, sy[i] - r + oy, r * 2, r * 2); }
+    if (lo < 0) return;
+    const from = Math.max(s.alive ? 0 : s.pop, lo - 3);
+    const end = Math.min(n, hi + 4);
+    if (from >= end) return;
+    const a0 = s.alive ? Math.min(1, s.spawn * 1.25) : Math.max(0, 1 - (s.dead / s.deadDur) * 0.7);
+    let head = null;
+    if (s.alive && from === 0) {
+      head = {
+        x: s.sx[0], y: s.sy[0], r: s.sr[0] * (1.07 + s.gulp * 0.1), ang: s.ang,
+        look: s.player ? s.want : s.ai ? s.ai.want : s.ang, open: s.blinkT > 0 ? 0.12 : 1,
+        tongue: s.tongueT > 0 ? Math.sin((1 - s.tongueT / 0.35) * Math.PI) : 0, fx: s.fx,
+      };
     }
-    if (s.alive && s.boost) {
-      // a wave of light runs along a boosting body
-      ctx.globalCompositeOperation = 'lighter';
-      for (let i = n - 1; i >= 0; i -= 2) {
-        ctx.globalAlpha = a0 * (0.28 + 0.28 * Math.sin(time * 18 - i * 0.5));
-        const r = sr[i] * 2.6;
-        ctx.drawImage(spr[((i / st) | 0) % cl].glow, sx[i] - r, sy[i] - r, r * 2, r * 2);
-      }
-      ctx.globalCompositeOperation = 'source-over';
-    }
-    ctx.globalAlpha = a0;
-    for (let i = n - 1; i >= Math.max(from, 1); i--) { const r = sr[i]; ctx.drawImage(spr[((i / st) | 0) % cl].ball, sx[i] - r, sy[i] - r, r * 2, r * 2); }
-    if (!s.alive) {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = Math.max(0, 1 - s.dead / s.deadDur) * 0.7;
-      for (let i = n - 1; i >= from; i -= 2) { const r = sr[i] * 1.8; ctx.drawImage(WHITE.glow, sx[i] - r, sy[i] - r, r * 2, r * 2); }
-      ctx.globalCompositeOperation = 'source-over';
-    } else drawHead(s);
-    ctx.globalAlpha = 1;
-  }
-  function drawHead(s) {
-    const x = s.sx[0], y = s.sy[0], r = s.sr[0] * (1.07 + s.gulp * 0.1);
-    const ca = Math.cos(s.ang), sa = Math.sin(s.ang);
-    if (s.tongueT > 0) {
-      const k = Math.sin((1 - s.tongueT / 0.35) * Math.PI);
-      const L = r * (0.5 + 0.9 * k), bx = x + ca * r * 0.8, by = y + sa * r * 0.8, ex = bx + ca * L, ey = by + sa * L;
-      ctx.strokeStyle = '#ff3b6b'; ctx.lineWidth = Math.max(1, r * 0.13); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey);
-      ctx.lineTo(ex + Math.cos(s.ang + 0.6) * r * 0.32, ey + Math.sin(s.ang + 0.6) * r * 0.32);
-      ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(s.ang - 0.6) * r * 0.32, ey + Math.sin(s.ang - 0.6) * r * 0.32);
-      ctx.stroke();
-    }
-    ctx.drawImage(s.spr[0].ball, x - r, y - r, r * 2, r * 2);
-    if (s.fx > 0.05) {
-      ctx.globalCompositeOperation = 'lighter'; const a = ctx.globalAlpha; ctx.globalAlpha = a * s.fx * 0.8;
-      const g = r * 4; ctx.drawImage(s.spr[0].glow, x - g, y - g, g * 2, g * 2);
-      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
-    }
-    const look = s.player ? s.want : s.ai ? s.ai.want : s.ang;
-    drawEyes(ctx, x, y, r, s.ang, look, s.blinkT > 0 ? 0.12 : 1);
+    drawBody(ctx, s.sx, s.sy, s.sr, end, from, s.r, s.skin, { a: a0, boost: s.alive && s.boost, shadow: quality > 1, head });
   }
   function drawEyes(c, x, y, r, a, look, open) {
     const ca = Math.cos(a), sa = Math.sin(a);
-    const er = r * 0.39, fwd = r * 0.3, side = r * 0.47;
+    // rosy cheeks, big round eyes set wide on top of the head, and two nostrils at the snout
+    c.fillStyle = 'rgba(255,105,130,0.4)';
+    for (let sd = -1; sd <= 1; sd += 2) {
+      const cx = x + ca * r * 0.05 - sa * r * 0.7 * sd, cy = y + sa * r * 0.05 + ca * r * 0.7 * sd;
+      c.beginPath(); c.ellipse(cx, cy, r * 0.2, r * 0.13, a, 0, TAU); c.fill();
+    }
+    c.fillStyle = 'rgba(30,45,30,0.45)';
+    for (let sd = -1; sd <= 1; sd += 2) {
+      c.beginPath(); c.arc(x + ca * r * 1.06 - sa * r * 0.2 * sd, y + sa * r * 1.06 + ca * r * 0.2 * sd, r * 0.065, 0, TAU); c.fill();
+    }
+    const er = r * 0.33, fwd = r * 0.34, side = r * 0.42;
     for (let sd = -1; sd <= 1; sd += 2) {
       const ex = x + ca * fwd - sa * side * sd, ey = y + sa * fwd + ca * side * sd;
+      c.fillStyle = '#1e2b1f';
+      c.beginPath(); c.ellipse(ex, ey, (er + r * 0.07) * Math.max(open, 0.3), er + r * 0.07, a, 0, TAU); c.fill();
       c.fillStyle = '#fff';
-      c.beginPath(); c.ellipse(ex, ey, er, er * open, a, 0, TAU); c.fill();
+      c.beginPath(); c.ellipse(ex, ey, er * open, er, a, 0, TAU); c.fill();
       if (open > 0.5) {
-        const px = ex + Math.cos(look) * er * 0.38, py = ey + Math.sin(look) * er * 0.38;
-        c.fillStyle = '#131528'; c.beginPath(); c.arc(px, py, er * 0.56, 0, TAU); c.fill();
-        c.fillStyle = 'rgba(255,255,255,0.95)'; c.beginPath(); c.arc(px - er * 0.17, py - er * 0.2, er * 0.17, 0, TAU); c.fill();
+        const px = ex + Math.cos(look) * er * 0.36, py = ey + Math.sin(look) * er * 0.36;
+        c.fillStyle = '#1e2b1f'; c.beginPath(); c.arc(px, py, er * 0.58, 0, TAU); c.fill();
+        c.fillStyle = '#fff'; c.beginPath(); c.arc(px - er * 0.2, py - er * 0.22, er * 0.2, 0, TAU); c.fill();
       }
     }
   }
+  // Name tags are rendered once into small bitmaps (name, outline and brain dots) and then just blitted: drawing
+  // outlined text for every snake on every frame was one of the costliest things on the canvas.
+  const LBL = new Map();
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => LBL.clear());
+  function nameTag(o) {
+    const key = `${TH.id}|${DPR}|${o.player ? 1 : 0}|${o.tier ? o.tier.lv : 0}|${o.name}`;
+    let t = LBL.get(key);
+    if (t) return t;
+    if (LBL.size > 300) LBL.clear();
+    const FS = 13.5, PAD = 4, font = `700 ${FS}px Fredoka, system-ui, sans-serif`;
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    g.font = font;
+    const w = Math.ceil(Math.max(g.measureText(o.name).width, 36)) + PAD * 2, h = Math.ceil(FS * 1.3 + (o.tier ? 9 : 0)) + PAD * 2;
+    c.width = Math.ceil(w * DPR); c.height = Math.ceil(h * DPR);
+    g.scale(DPR, DPR);
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
+    g.lineWidth = 4.5; g.strokeStyle = TH.dark ? 'rgba(0,4,12,0.8)' : 'rgba(22,44,20,0.85)'; g.strokeText(o.name, w / 2, PAD);
+    g.fillStyle = o.player ? '#ffffff' : o.tier.col; g.fillText(o.name, w / 2, PAD);
+    if (o.tier) {
+      const py = PAD + FS * 1.4;
+      for (let i = 0; i < 6; i++) {
+        g.fillStyle = i < o.tier.lv ? o.tier.col : TH.dark ? 'rgba(255,255,255,0.2)' : 'rgba(22,44,20,0.3)';
+        g.beginPath(); g.arc(w / 2 + (i - 2.5) * 5.5, py, 2, 0, TAU); g.fill();
+      }
+    }
+    t = { c, w, h, pad: PAD };
+    LBL.set(key, t);
+    return t;
+  }
   function drawNames(vb) {
     if (!prog.names) return;
-    const s = cam.s, fs = 12 / s;
-    ctx.font = `600 ${fs}px Fredoka, system-ui, sans-serif`;
-    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    const s = cam.s;
     for (const o of snakes) {
       if (!o.alive || o.spawn < 0.4) continue;
       if (o.x < vb.x0 - 100 || o.x > vb.x1 + 100 || o.y < vb.y0 - 100 || o.y > vb.y1 + 100) continue;
-      const y = o.y + o.r * 1.35 + 5 / s;
-      ctx.globalAlpha = 0.9 * Math.min(1, o.spawn);
-      ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillText(o.name, o.x + 1 / s, y + 1.2 / s);
-      ctx.fillStyle = o.player ? '#ffffff' : o.tier.col; ctx.fillText(o.name, o.x, y);
-      if (o.tier) {
-        const py = y + fs * 1.35, gap = 5.5 / s, pr = 1.9 / s;
-        for (let i = 0; i < 6; i++) {
-          ctx.fillStyle = i < o.tier.lv ? o.tier.col : 'rgba(255,255,255,0.18)';
-          ctx.beginPath(); ctx.arc(o.x + (i - 2.5) * gap, py, pr, 0, TAU); ctx.fill();
-        }
-      }
+      const t = nameTag(o);
+      ctx.globalAlpha = Math.min(1, o.spawn);
+      ctx.drawImage(t.c, o.x - t.w / 2 / s, o.y + o.r * 1.4 + (6 - t.pad) / s, t.w / s, t.h / s);
     }
     ctx.globalAlpha = 1;
   }
   function drawFx() {
-    ctx.globalCompositeOperation = 'lighter';
+    if (TH.dark) ctx.globalCompositeOperation = 'lighter';
     for (const p of parts) {
-      const k = p.life / p.max; ctx.globalAlpha = k;
-      const r = p.sz * (0.5 + 0.8 * k) * 2;
+      const k = p.life / p.max; ctx.globalAlpha = Math.min(1, k * 1.6);
+      const r = p.sz * (0.45 + 0.6 * k);
       ctx.drawImage(p.spr, p.x - r, p.y - r, r * 2, r * 2);
     }
+    ctx.globalCompositeOperation = 'source-over';
     for (const g of rings) {
       const k = 1 - g.life / g.max, e = 1 - Math.pow(1 - k, 3);
-      ctx.globalAlpha = (1 - k) * 0.9;
-      ctx.strokeStyle = g.col; ctx.lineWidth = 2 + 10 * (1 - k);
+      ctx.globalAlpha = (1 - k) * 0.85;
+      ctx.strokeStyle = TH.dark ? 'rgba(255,255,255,0.5)' : '#fffaee'; ctx.lineWidth = 3 + 9 * (1 - k);
       ctx.beginPath(); ctx.arc(g.x, g.y, g.r0 + (g.r1 - g.r0) * e, 0, TAU); ctx.stroke();
+      ctx.strokeStyle = g.col; ctx.lineWidth = 1.5 + 5 * (1 - k);
+      ctx.stroke();
     }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const t of texts) {
       const k = t.life / t.max, pop = k > 0.85 ? easeOutBack((1 - k) / 0.15) : 1;
       ctx.globalAlpha = Math.min(1, k * 2);
       ctx.font = `700 ${(t.sz * pop) / cam.s}px Fredoka, system-ui, sans-serif`;
-      ctx.lineWidth = 4 / cam.s; ctx.strokeStyle = 'rgba(5,7,20,0.85)'; ctx.strokeText(t.txt, t.x, t.y);
+      ctx.lineWidth = 5 / cam.s; ctx.strokeStyle = TH.dark ? 'rgba(0,4,12,0.9)' : 'rgba(22,44,20,0.9)'; ctx.strokeText(t.txt, t.x, t.y);
       ctx.fillStyle = t.col; ctx.fillText(t.txt, t.x, t.y);
     }
     ctx.globalAlpha = 1;
@@ -1428,30 +1790,34 @@
     mctx.setTransform(d, 0, 0, d, 0, 0);
   }
   function drawMini() {
-    const S = miniS, c = S / 2, k = (c - 5) / WR;
+    const S = miniS, c = S / 2, k = (c - 9) / WR;
     mctx.clearRect(0, 0, S, S);
-    mctx.fillStyle = 'rgba(8,11,28,0.72)'; mctx.beginPath(); mctx.arc(c, c, c - 1, 0, TAU); mctx.fill();
-    mctx.strokeStyle = 'rgba(255,255,255,0.06)'; mctx.lineWidth = 1;
-    mctx.beginPath(); mctx.moveTo(c, 4); mctx.lineTo(c, S - 4); mctx.moveTo(4, c); mctx.lineTo(S - 4, c); mctx.stroke();
-    mctx.beginPath(); mctx.arc(c, c, (c - 5) * 0.5, 0, TAU); mctx.stroke();
-    mctx.strokeStyle = 'rgba(255,70,120,0.7)'; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(c, c, c - 3, 0, TAU); mctx.stroke();
+    // a little park map: pond, shore, lawn, with the arena's centre lines pencilled in
+    const MC = { garden: ['#8fd0ea', '#9fd477', '#f2d898', 'rgba(30,70,20,0.16)'], abyss: ['#020b12', '#0e3343', '#46d7ff', 'rgba(150,230,255,0.12)'], neon: ['#05070f', '#0d1230', '#ff3d7f', 'rgba(255,255,255,0.08)'] }[TH.id];
+    mctx.fillStyle = MC[0]; mctx.fillRect(0, 0, S, S);
+    mctx.fillStyle = MC[1]; mctx.beginPath(); mctx.arc(c, c, c - 9, 0, TAU); mctx.fill();
+    mctx.strokeStyle = MC[2]; mctx.lineWidth = 3; mctx.stroke();
+    mctx.strokeStyle = MC[3]; mctx.lineWidth = 1;
+    mctx.beginPath(); mctx.moveTo(c, 10); mctx.lineTo(c, S - 10); mctx.moveTo(10, c); mctx.lineTo(S - 10, c); mctx.stroke();
+    mctx.beginPath(); mctx.arc(c, c, (c - 9) * 0.5, 0, TAU); mctx.stroke();
     // the biggest snakes are visible from anywhere
     const big = snakes.filter((o) => o.alive && !o.player).sort((a, b) => b.score - a.score).slice(0, 6);
     mctx.lineCap = 'round'; mctx.lineJoin = 'round';
     for (const o of big) {
-      mctx.strokeStyle = rgba(o.tier.col, 0.75); mctx.lineWidth = 1.5 + o.r * 0.05;
+      mctx.strokeStyle = TH.dark ? o.tier.col : shade(o.tier.col, -0.35); mctx.lineWidth = 2 + o.r * 0.05;
       mctx.beginPath();
       for (let i = 0; i < o.n; i += 8) { const x = c + o.sx[i] * k, y = c + o.sy[i] * k; if (i) mctx.lineTo(x, y); else mctx.moveTo(x, y); }
       mctx.stroke();
     }
     if (player && player.alive) {
-      mctx.strokeStyle = '#fff'; mctx.lineWidth = 2;
+      mctx.strokeStyle = TH.dark ? '#ffffff' : '#1e2b1f'; mctx.lineWidth = 2.4;
       mctx.beginPath();
       for (let i = 0; i < player.n; i += 6) { const x = c + player.sx[i] * k, y = c + player.sy[i] * k; if (i) mctx.lineTo(x, y); else mctx.moveTo(x, y); }
       mctx.stroke();
       const px = c + player.x * k, py = c + player.y * k;
-      mctx.fillStyle = rgba(player.skin.c[0], 0.35); mctx.beginPath(); mctx.arc(px, py, 6 + 2 * Math.sin(time * 5), 0, TAU); mctx.fill();
-      mctx.fillStyle = '#fff'; mctx.beginPath(); mctx.arc(px, py, 3, 0, TAU); mctx.fill();
+      mctx.fillStyle = 'rgba(255,255,255,0.55)'; mctx.beginPath(); mctx.arc(px, py, 6 + 2 * Math.sin(time * 5), 0, TAU); mctx.fill();
+      mctx.fillStyle = player.skin.c[0]; mctx.strokeStyle = '#1e2b1f'; mctx.lineWidth = 1.6;
+      mctx.beginPath(); mctx.arc(px, py, 3.6, 0, TAU); mctx.fill(); mctx.stroke();
     }
   }
 
@@ -1467,6 +1833,7 @@
   }
   let lbT = 0, miniT = 0, lastLen = -1, lastKills = -1;
   const pwEls = {};
+  let hudLv = -1, hudXp = -1, hudEdge = '', hudDim = null;
   function hud(rdt) {
     lbT -= rdt; miniT -= rdt;
     if (miniT <= 0) { miniT = 0.12; drawMini(); }
@@ -1483,10 +1850,10 @@
       ring(player.x, player.y, player.r, player.r * 9, player.skin.c[0], 0.7);
       for (let i = 0; i < 24; i++) spark(player.x, player.y, player.skin.c[i % player.skin.c.length], rand(100, 320), rand(3, 6), rand(0.5, 0.9));
     }
-    lvChip.textContent = `Lv ${curLevel}`;
-    rankN.textContent = rankName(curLevel);
+    if (curLevel !== hudLv) { hudLv = curLevel; lvChip.textContent = `Lv ${curLevel}`; rankN.textContent = rankName(curLevel); }
     const a = lvlAt(curLevel), b = lvlAt(curLevel + 1);
-    xpBar.style.transform = `scaleX(${clamp((player.peak - a) / (b - a), 0, 1)})`;
+    const xp = Math.round(clamp((player.peak - a) / (b - a), 0, 1) * 200) / 200;
+    if (xp !== hudXp) { hudXp = xp; xpBar.style.transform = `scaleX(${xp})`; }
     // floating "+N" after a feeding run
     if (gainT > 0) { gainT -= rdt; if (gainT <= 0) { if (gainAcc >= 8 && player.alive) wtext(player.x, player.y - player.r * 2.4, `+${fmt(gainAcc)}`, '#fff', 17); gainAcc = 0; } }
     for (const k in POW) {
@@ -1501,11 +1868,10 @@
         el.classList.toggle('low', pw[k] < 2.5);
       } else if (el) { el.remove(); delete pwEls[k]; }
     }
-    if (player.alive) {
-      const d = Math.hypot(player.x, player.y);
-      edge.style.opacity = clamp((d - (WR - 650)) / 500, 0, 1).toFixed(2);
-    } else edge.style.opacity = 0;
-    bBoost.classList.toggle('dim', player.score <= MIN_BOOST + 1 && pw.turbo <= 0);
+    const eo = player.alive ? clamp((Math.hypot(player.x, player.y) - (WR - 650)) / 500, 0, 1).toFixed(2) : '0.00';
+    if (eo !== hudEdge) { hudEdge = eo; edge.style.opacity = eo; }
+    const dim = player.score <= MIN_BOOST + 1 && pw.turbo <= 0;
+    if (dim !== hudDim) { hudDim = dim; bBoost.classList.toggle('dim', dim); }
   }
   function updateLB() {
     const list = snakes.filter((s) => s.alive).sort((a, b) => b.score - a.score);
@@ -1575,6 +1941,7 @@
   $('sPrev').addEventListener('click', () => { viewSkin = (viewSkin + SKINS.length - 1) % SKINS.length; showSkin(); AU.init(); AU.click(); });
   $('sNext').addEventListener('click', () => { viewSkin = (viewSkin + 1) % SKINS.length; showSkin(); AU.init(); AU.click(); });
   const skinCv = $('skinCv'), sctx = skinCv.getContext('2d');
+  const PV = { x: new Float32Array(28), y: new Float32Array(28), r: new Float32Array(28) };
   function drawSkinPreview() {
     const w = skinCv.clientWidth, h = skinCv.clientHeight;
     if (!w) return;
@@ -1582,20 +1949,19 @@
     if (skinCv.width !== Math.round(w * d)) { skinCv.width = Math.round(w * d); skinCv.height = Math.round(h * d); }
     sctx.setTransform(d, 0, 0, d, 0, 0);
     sctx.clearRect(0, 0, w, h);
-    const sk = SKINS[viewSkin], spr = sk.c.map(sprites), st = sk.st || 3;
-    const t = performance.now() / 1000, n = 28, r = Math.min(15, h * 0.2), sp = Math.min(r * 0.6, (w - r * 4) / n);
-    const ok = unlocked(sk);
-    sctx.globalAlpha = ok ? 1 : 0.35;
-    const pts = [];
-    for (let i = 0; i < n; i++) { const x = w * 0.5 + (n / 2 - i) * sp; const y = h / 2 + Math.sin(t * 3.2 - i * 0.32) * h * 0.13 * (0.3 + i / n); pts.push([x, y]); }
-    for (let i = n - 1; i >= 1; i--) {
-      const tl = n - 1 - i, rr = r * (tl < 10 ? 0.45 + 0.55 * (tl / 10) : 1);
-      sctx.drawImage(spr[((i / st) | 0) % spr.length].ball, pts[i][0] - rr, pts[i][1] - rr, rr * 2, rr * 2);
+    const sk = SKINS[viewSkin];
+    const t = performance.now() / 1000, n = 28, r = Math.min(14, h * 0.18), sp = Math.min(r * 0.6, (w - r * 4) / n);
+    const xs = PV.x, ys = PV.y, rs = PV.r;
+    for (let i = 0; i < n; i++) {
+      xs[i] = w * 0.5 + (n / 2 - i) * sp;
+      ys[i] = h / 2 - 3 + Math.sin(t * 3.2 - i * 0.32) * h * 0.13 * (0.3 + i / n);
+      const tl = n - 1 - i; rs[i] = r * (tl < 10 ? 0.45 + 0.55 * (tl / 10) : 1);
     }
-    const a = Math.atan2(pts[0][1] - pts[1][1], pts[0][0] - pts[1][0]);
-    sctx.drawImage(spr[0].ball, pts[0][0] - r * 1.08, pts[0][1] - r * 1.08, r * 2.16, r * 2.16);
-    drawEyes(sctx, pts[0][0], pts[0][1], r * 1.08, a, a, (t % 4) < 0.14 ? 0.12 : 1);
-    sctx.globalAlpha = 1;
+    const a = Math.atan2(ys[0] - ys[1], xs[0] - xs[1]);
+    drawBody(sctx, xs, ys, rs, n, 0, r, sk, {
+      a: unlocked(sk) ? 1 : 0.35, boost: false, shadow: true,
+      head: { x: xs[0], y: ys[0], r: r * 1.08, ang: a, look: a, open: (t % 4) < 0.14 ? 0.12 : 1, tongue: 0, fx: 0 },
+    });
   }
   const modeBtns = [...document.querySelectorAll('#modes button')];
   function showMode() {
@@ -1622,6 +1988,19 @@
     $('stLvl').textContent = prog.topLevel;
   }
   // settings toggles (menu and pause share them)
+  const themeBtns = [...document.querySelectorAll('.themes button')];
+  function syncThemes() {
+    themeBtns.forEach((b) => { const on = +b.dataset.theme === prog.theme; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
+  }
+  function setTheme(i) {
+    prog.theme = i; save(); TH = THEMES[i];
+    document.documentElement.dataset.theme = TH.id;
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', TH.meta);
+    buildGround();
+    for (const f of foods) f.spr = sprites(f.col);
+    syncThemes();
+  }
+  themeBtns.forEach((b) => b.addEventListener('click', () => { setTheme(+b.dataset.theme); AU.init(); AU.click(); }));
   function syncToggles() { document.querySelectorAll('.tg').forEach((b) => b.setAttribute('aria-pressed', !!prog[b.dataset.set])); }
   document.querySelectorAll('.tg').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.set; prog[k] = !prog[k]; save(); syncToggles(); AU.init();
@@ -1676,7 +2055,8 @@
     save();
     const newSkins = SKINS.filter(unlocked).length - before;
     $('oCause').textContent = p.causeTxt;
-    $('oCause').style.color = p.causeCol;
+    // the killer's colour fills the pill and the text stays dark, which reads in every theme (all tier colours are light)
+    const oc = $('oCause'); oc.style.background = p.causeCol; oc.style.color = '#10180f'; oc.style.boxShadow = `0 2px 0 ${shade(p.causeCol, -0.35)}`;
     $('oTitle').textContent = isBest ? 'New record!' : pick(['Eaten!', 'Splat!', 'So close!', 'Game over']);
     $('oLen').textContent = fmt(finalLen);
     $('oNew').hidden = !isBest;
@@ -1745,7 +2125,7 @@
   addEventListener('resize', resize);
   resize();
   resetWorld();
-  showSkin(); showMode(); showStats(); syncToggles(); showTier(2);
+  setTheme(prog.theme); showSkin(); showMode(); showStats(); syncToggles(); showTier(2);
   if (matchMedia('(pointer: coarse)').matches) { $('keysTxt').textContent = 'Drag anywhere to steer · Hold the bolt to boost'; }
   // the first touch or click anywhere wakes the audio
   addEventListener('pointerdown', () => AU.init(), { once: true });

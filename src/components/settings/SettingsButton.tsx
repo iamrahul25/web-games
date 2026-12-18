@@ -8,7 +8,12 @@ import { signOut } from "@/lib/player/account";
 import { useAccount } from "@/lib/player/hooks";
 import { onThemeChange, setTheme, themeChoice, type ThemeChoice } from "@/lib/theme";
 import { currentSize, onSizeChange, setSize, UI_SIZES, type UiSize } from "@/lib/ui-size";
+import { CARD_MOTIONS, currentCardMotion, onCardMotionChange, setCardMotion, type CardMotion } from "@/lib/card-motion";
 import "./settings.css";
+
+/** Icons for the card animation choice: sparkles (live animation) and a film frame (recorded video). */
+const SPARK = "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6";
+const FILM = "M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4";
 
 const THEMES: { id: ThemeChoice; name: string; path: string }[] = [
   { id: "light", name: "Light", path: "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" },
@@ -79,6 +84,7 @@ function outside(e: React.MouseEvent, el: HTMLElement) {
 function Panel({ close }: { close: () => void }) {
   const size = useSyncExternalStore(onSizeChange, currentSize, () => "normal" as UiSize);
   const theme = useSyncExternalStore(onThemeChange, themeChoice, () => "auto" as ThemeChoice);
+  const motion = useSyncExternalStore(onCardMotionChange, currentCardMotion, () => "always" as CardMotion);
   const account = useAccount();
 
   return (
@@ -117,6 +123,20 @@ function Panel({ close }: { close: () => void }) {
             </label>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="set-k">Card animations</legend>
+        <div className="set-o">
+          {CARD_MOTIONS.map((m) => (
+            <label key={m.id}>
+              <input type="radio" name="ui-card-motion" checked={motion === m.id} onChange={() => setCardMotion(m.id)} />
+              <Line d={m.id === "animation" ? SPARK : FILM} />
+              {m.name}
+            </label>
+          ))}
+        </div>
+        <p className="set-n">Video plays a recorded clip of each card instead of drawing it live: lighter on slower devices, and saved by your browser after the first view.</p>
       </fieldset>
 
       {account.status === "signed-in" && (

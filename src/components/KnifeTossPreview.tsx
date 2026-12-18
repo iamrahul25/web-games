@@ -1,96 +1,133 @@
-/** Card scene for Knife Toss: a log turns once per loop with knives in its rim; a knife flies up from below and sticks.
-    The new knife lives in the turning group from the moment it lands (at the angle that is then at the bottom), so it
-    turns away with the log and fades just before the loop restarts. */
-const DUR = "3s";
+/** Card scene for Knife Toss: close up on the spinning log, a knife shoots up from below, splits the gem on the rim
+    and sticks with a jolt. The new knife turns away with the log and is gone before the loop starts over. */
+const DUR = "5s";
+const loop = { dur: DUR, repeatCount: "indefinite" } as const;
+
 const CX = 130;
-const CY = 84;
-const R = 40;
-const HIT = 0.32; // loop fraction when the thrown knife lands
-const LANDED = 90 - HIT * 360; // the log's own angle that is at the bottom at that moment
+const CY = 58;
+const R = 88; // the log
+const S = 0.66; // knife scale against the game's units
+const EMBED = 11;
+const READY = 164; // the tip of the waiting knife: blade up from the bottom edge, handle off the card
+const STUCK = CY + R - EMBED; // the tip once it is in the rim
+const TURN = 360; // one turn per loop: the new knife ends at the top, off the card, when it is taken away
+const HIT = 0.5; // the thrown knife lands
+const LANDED = Number((90 - HIT * TURN).toFixed(2)); // the log's own angle that is at the bottom at that moment
+const OLD = [54, 133.2, -162];
 
-function Knife({ angle }: { angle: number }) {
-  // tip at the origin pointing along +y, then turned to face out of the log at `angle`
+const BARK = "#6a4126";
+const BARK_DARK = "#3f2716";
+const RING = "#a8693a";
+const CRACK = "#5a3418";
+const OUTLINE = "#1e1a30";
+const BLADE = "M0 0L8 7L15 17V50H-15V25L-9.5 10Z";
+const GEM =["#eafff9", "#7ff2d0", "#1fae8c", "#0c7a63"];
+
+/** A knife from the game's Birch set, tip at the origin and pointing up. */
+function KnifeArt() {
   return (
-    <g transform={`translate(${CX} ${CY}) rotate(${angle - 90}) translate(0 ${R - 7})`}>
-      <Blade />
+    <g id="kt-knife" transform={`scale(${S})`}>
+      <rect x="-12" y="52" width="24" height="35" rx="7" fill="#b07a45" stroke={OUTLINE} strokeWidth="2.6" />
+      <rect x="-7.5" y="57" width="6" height="25" rx="3" fill="#e3ae74" />
+      <ellipse cy="90" rx="13" ry="6.5" fill="#4a4d5c" stroke={OUTLINE} strokeWidth="2.6" />
+      <path d={BLADE} fill="#a3adc0" />
+      <path d="M0 0L1 2V50H-15V25L-9.5 10Z" fill="#f6f8fc" />
+      <path d={BLADE} fill="none" stroke={OUTLINE} strokeWidth="2.6" strokeLinejoin="round" />
+      <rect x="-21" y="46.5" width="42" height="10" rx="4.5" fill="#4a4d5c" stroke={OUTLINE} strokeWidth="2.6" />
+      <rect x="-17" y="48.5" width="34" height="2.4" rx="1.2" fill="#fff" opacity=".45" />
     </g>
   );
 }
 
-function Blade() {
-  return (
-    <g>
-      <rect x="-1.9" y="24" width="3.8" height="15" rx="1.6" fill="#a8703f" />
-      <rect x="-4.2" y="21.6" width="8.4" height="3" rx="1.4" fill="#4e5262" />
-      <polygon points="0,0 2.4,5 2.6,22 -2.8,22 -2.8,12 -1.8,5" fill="#eef1f8" />
-      <polygon points="0.3,1 2.4,5 2.6,22 0.3,22" fill="#aab2c4" />
-    </g>
-  );
-}
-
-const STUCK = [10, 95, 160, 228, 300];
+/** A knife standing out of the rim at the log's own angle `a`. */
+const placed = (a: number) => `rotate(${a - 90}) translate(0 ${R - EMBED})`;
 
 export default function KnifeTossPreview() {
+  const gemAt = `rotate(${LANDED}) translate(${R + 16} 0) rotate(90) scale(1.55)`;
+  const rim = CY + R + 14; // where the gem is split
   return (
     <svg viewBox="0 0 260 200" className="h-full w-full" aria-hidden>
       <defs>
-        <linearGradient id="kt-sky" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#262150" />
-          <stop offset="0.6" stopColor="#6c4785" />
-          <stop offset="1" stopColor="#ec9a82" />
-        </linearGradient>
-        <radialGradient id="kt-wood" cx="0.42" cy="0.42" r="0.6">
-          <stop offset="0" stopColor="#f4c98c" />
+        <radialGradient id="kt-wood" cx=".42" cy=".4" r=".62">
+          <stop stopColor="#f4c98c" />
           <stop offset="1" stopColor="#cf9558" />
         </radialGradient>
-        <radialGradient id="kt-halo">
-          <stop offset="0" stopColor="#ffd6aa" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#ffd6aa" stopOpacity="0" />
-        </radialGradient>
+        <KnifeArt />
       </defs>
-      <rect width="260" height="200" fill="url(#kt-sky)" />
-      <g fill="#ffffff">
-        <circle cx="30" cy="30" r="1.2" opacity="0.7" />
-        <circle cx="214" cy="22" r="1" opacity="0.6" />
-        <circle cx="236" cy="64" r="1.3" opacity="0.5" />
-        <circle cx="52" cy="96" r="0.9" opacity="0.5" />
-      </g>
-      <path d="M0 176 Q 60 160 120 172 T 260 166 V200 H0 Z" fill="#30204a" opacity="0.9" />
-      <circle cx={CX} cy={CY} r="92" fill="url(#kt-halo)" />
+      <rect width="260" height="200" fill="#2a2350" />
 
+      {/* the log jolts up when a knife goes in */}
       <g>
-        <animateTransform attributeName="transform" type="rotate" from={`0 ${CX} ${CY}`} to={`360 ${CX} ${CY}`} dur={DUR} repeatCount="indefinite" />
-        {STUCK.map((a) => <Knife key={a} angle={a} />)}
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -8;0 0;0 0" keyTimes={`0;${HIT};${HIT + 0.025};${HIT + 0.12};1`} calcMode="spline" keySplines="0 0 1 1;0 .6 .4 1;.4 0 .6 1;0 0 1 1" {...loop} />
+        <circle cx={CX + 3} cy={CY + 8} r={R} fill="#191233" />
+        <g transform={`translate(${CX} ${CY})`}>
+          <g>
+            <animateTransform attributeName="transform" type="rotate" from="0" to={TURN} {...loop} />
+            {OLD.map((a) => <use key={a} href="#kt-knife" transform={placed(a)} />)}
+            <g transform={placed(LANDED)} opacity="0">
+              <animate attributeName="opacity" values="0;1" keyTimes={`0;${HIT}`} calcMode="discrete" {...loop} />
+              <g>
+                <animateTransform attributeName="transform" type="rotate" values="0;0;7;-5;3;0;0" keyTimes={`0;${HIT};${HIT + 0.03};${HIT + 0.07};${HIT + 0.11};${HIT + 0.15};1`} {...loop} />
+                <use href="#kt-knife" />
+              </g>
+            </g>
+
+            {/* the log face: wood, growth rings, a few cracks and the bark */}
+            <circle r={R} fill="url(#kt-wood)" />
+            {[0.2, 0.36, 0.5, 0.63, 0.75].map((k, i) => (
+              <circle key={k} r={Number((R * k).toFixed(2))} fill="none" stroke={RING} strokeWidth={i % 2 ? 1.4 : 2.2} opacity={i % 2 ? 0.35 : 0.5} />
+            ))}
+            <path transform="scale(.85)" d="M6 4Q30 14 52 8T88 18M-8 6Q-20 34-12 60M2-10Q10-40 4-70" fill="none" stroke={CRACK} strokeWidth="1.5" strokeLinecap="round" opacity=".45" />
+            <ellipse rx="6" ry="4.5" fill={CRACK} opacity=".6" />
+            <circle r={R * 0.935} fill="none" stroke={BARK} strokeWidth={R * 0.13} />
+            <circle r={R * 0.94} fill="none" stroke={BARK_DARK} strokeWidth={R * 0.1} strokeDasharray="3 9" opacity=".7" />
+            <circle r={R * 0.87} fill="none" stroke="#ffeed2" strokeWidth="2" opacity=".5" />
+            <circle r={R - 1} fill="none" stroke="#2a180c" strokeWidth="2" opacity=".5" />
+
+            {/* the gem waits on the rim exactly where the knife will land */}
+            <g transform={gemAt} opacity="0">
+              <animate attributeName="opacity" values="0;1;1;0;0" keyTimes={`0;0.06;${HIT - 0.005};${HIT};1`} {...loop} />
+              <path d="M0-12L8.5-2L0 11L-8.5-2Z" fill={GEM[2]} />
+              <path d="M0-12L8.5-2H0Z" fill={GEM[1]} />
+              <path d="M0-12L-8.5-2H0Z" fill={GEM[0]} />
+              <path d="M0-2H8.5L0 11Z" fill={GEM[3]} opacity=".7" />
+            </g>
+          </g>
+        </g>
+      </g>
+
+      {/* the gem splits: shards and a ring of light */}
+      <g transform={`translate(${CX} ${rim})`}>
         <g opacity="0">
-          <animate attributeName="opacity" values="0;0;1;1;0" keyTimes={`0;${HIT};${HIT + 0.001};0.9;1`} dur={DUR} repeatCount="indefinite" />
-          <Knife angle={LANDED} />
+          <animateTransform attributeName="transform" type="scale" values="0.3;0.3;1.8;1.8" keyTimes={`0;${HIT};${HIT + 0.12};1`} calcMode="spline" keySplines="0 0 1 1;.1 .7 .3 1;0 0 1 1" {...loop} />
+          <animate attributeName="opacity" values="0;0;1;0;0" keyTimes={`0;${HIT};${HIT + 0.005};${HIT + 0.1};1`} {...loop} />
+          {[200, 240, 300, 340, 20, 160].map((a, i) => (
+            <path key={a} transform={`rotate(${a}) translate(14 0) rotate(${i * 50}) scale(1.7)`} d="M0-5L4 1L-1 5L-4 0Z" fill={GEM[1 + (i % 2)]} />
+          ))}
         </g>
-        {/* the log */}
-        <circle cx={CX} cy={CY} r={R} fill="#5a3a22" />
-        <circle cx={CX} cy={CY} r={R * 0.87} fill="url(#kt-wood)" />
-        <g fill="none" stroke="#a8693a" strokeOpacity="0.45">
-          <circle cx={CX} cy={CY} r="9" />
-          <circle cx={CX} cy={CY} r="17" />
-          <circle cx={CX} cy={CY} r="25" />
-          <circle cx={CX} cy={CY} r="31" />
-        </g>
-        <path d={`M${CX + 3} ${CY - 2} L${CX + 14} ${CY - 15} L${CX + 20} ${CY - 18}`} stroke="#5a3418" strokeOpacity="0.5" strokeWidth="1.2" fill="none" />
-        <polygon points={`${CX - 4},${CY - R - 9} ${CX + 2},${CY - R - 3} ${CX - 4},${CY - R + 4} ${CX - 10},${CY - R - 3}`} fill="#4fe0b4" stroke="#ffffff" strokeOpacity="0.7" strokeWidth="0.8" />
+        <circle r="12" fill="none" stroke="#fffbe8" strokeWidth="4" opacity="0">
+          <animateTransform attributeName="transform" type="scale" values="0.4;0.4;2.4;2.4" keyTimes={`0;${HIT};${HIT + 0.1};1`} {...loop} />
+          <animate attributeName="opacity" values="0;0;1;0;0" keyTimes={`0;${HIT};${HIT + 0.005};${HIT + 0.1};1`} {...loop} />
+        </circle>
       </g>
-      {/* soft light over the log */}
-      <circle cx={CX - 12} cy={CY - 14} r={R * 0.7} fill="#ffffff" opacity="0.08" />
 
-      {/* the thrown knife */}
+      {/* the thrown knife: rises into view, waits, dips, and shoots up into the log */}
       <g>
-        <animateTransform attributeName="transform" type="translate" values={`${CX} 196;${CX} 196;${CX} ${CY + R - 7}`} keyTimes={`0;${HIT - 0.06};${HIT}`} dur={DUR} repeatCount="indefinite" />
-        <animate attributeName="opacity" values="1;1;0;0" keyTimes={`0;${HIT};${HIT + 0.001};1`} dur={DUR} repeatCount="indefinite" />
-        <Blade />
+        <animateTransform
+          attributeName="transform"
+          type="translate"
+          values={`${CX} 240;${CX} 240;${CX} ${READY};${CX} ${READY};${CX} ${READY + 8};${CX} ${STUCK};${CX} ${STUCK}`}
+          keyTimes={`0;0.28;0.34;0.44;0.47;${HIT};1`}
+          calcMode="spline"
+          keySplines="0 0 1 1;.2 .8 .3 1;0 0 1 1;.3 0 .4 1;.6 0 1 1;0 0 1 1"
+          {...loop}
+        />
+        <animate attributeName="opacity" values="1;0" keyTimes={`0;${HIT}`} calcMode="discrete" {...loop} />
+        <path d="M-17 22V72M17 30V64" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity="0">
+          <animate attributeName="opacity" values="0;.6;0" keyTimes={`0;0.47;${HIT}`} calcMode="discrete" {...loop} />
+        </path>
+        <use href="#kt-knife" />
       </g>
-      {/* impact ring */}
-      <circle cx={CX} cy={CY + R} r="6" fill="none" stroke="#fff3df" strokeWidth="2" opacity="0">
-        <animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes={`0;${HIT};${HIT + 0.01};${HIT + 0.2};1`} dur={DUR} repeatCount="indefinite" />
-        <animate attributeName="r" values="4;4;4;20;20" keyTimes={`0;${HIT};${HIT + 0.01};${HIT + 0.2};1`} dur={DUR} repeatCount="indefinite" />
-      </circle>
     </svg>
   );
 }
