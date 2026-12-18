@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d4f4d">
+<title>Patchlands</title>
+<meta name="description" content="Patchlands: a land-grab game on a cutting mat. Pull your thread in a loop to sew new land, and snip rivals' threads before they get home.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="three.min.js">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <div class="load" id="load" role="status"><i></i><p>Threading the needle</p></div>
+  <canvas id="view" aria-label="A round cutting mat covered in fabric patches. Steer your spool out of your patch and back to sew new land."></canvas>
+  <div class="vig"></div><div class="danger" id="danger"></div><div class="flash" id="flash"></div>
+
+  <div class="hud off" id="hud">
+    <div class="tl">
+      <button class="ib" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+      <div class="chip"><svg viewBox="0 0 24 24"><use href="#btn"/></svg><b id="hBtn">0</b></div>
+      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><use href="#sci"/></svg><b id="hKill">0</b></div>
+    </div>
+    <div class="tapebox"><canvas id="tape"></canvas><div class="read" id="read"><span id="pct">0.0</span><small>%</small></div></div>
+    <div class="lb"><div class="rows" id="rows"></div></div>
+    <div class="mini"><canvas id="mini"></canvas></div>
+    <div class="pws" id="pws"></div>
+    <div class="feed" id="feed" aria-live="polite"></div>
+    <div class="hint" id="hint" hidden></div>
+  </div>
+  <div id="fx"></div>
+  <div class="joy" id="joy" hidden><i id="joyK"></i></div>
+
+  <div class="menu" id="menu"><div>
+    <svg class="logo" id="logo" viewBox="0 0 440 190" role="img" aria-label="Patchlands"></svg>
+    <p class="sub">Loop your thread. Claim the quilt.</p>
+    <div class="pocket" id="pocket">
+      <div class="bg"></div><svg class="st" aria-hidden="true"><path id="st1"/><path id="st2"/></svg>
+      <i class="rivet" style="left:12px"></i><i class="rivet" style="right:12px"></i>
+      <div class="in">
+        <input class="name" id="nick" maxlength="12" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">
+        <div class="lbl"><b id="fabName">Cherry gingham</b><span><svg viewBox="0 0 24 24"><use href="#btn"/></svg><em id="purse" style="font-style:normal">0</em></span></div>
+        <div class="fabs" id="fabs" role="radiogroup" aria-label="Fabric"></div>
+        <div class="seg" id="modes" role="radiogroup" aria-label="Difficulty"></div>
+        <div class="rivals" id="rivals" aria-hidden="true"></div>
+        <p class="mdesc" id="mdesc"></p>
+        <button class="play" id="bPlay" type="button">Play</button>
+        <div class="mats" id="mats"></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="sheet" id="pause" hidden><div class="label">
+    <h2>Paused</h2><p class="why" id="pWhy"></p>
+    <div class="row2"><button class="tg" data-set="sound" type="button">Sound</button><button class="tg" data-set="music" type="button">Music</button></div>
+    <button class="play" id="bResume" type="button">Resume</button>
+    <button class="txt" id="bQuit" type="button">Leave this mat</button>
+  </div></div>
+
+  <div class="sheet" id="over" hidden><div class="label">
+    <h2 id="oTitle">Unravelled!</h2><p class="why" id="oWhy"></p>
+    <div class="quilt"><canvas id="oMap"></canvas><span class="nb" id="oBest" hidden>New best!</span></div>
+    <div class="huge"><span id="oPct">0</span><small>%</small></div><p class="of">of the mat at your biggest</p>
+    <div class="ostars" id="oStars" role="img"></div><p class="next" id="oNext"></p>
+    <div class="care">
+      <div><svg viewBox="0 0 24 24"><use href="#sci"/></svg><b id="oKill">0</b>snips</div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5"/></svg><b id="oTime">0:00</b>time</div>
+      <div><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><b id="oRank">1st</b>top rank</div>
+      <div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5h.01M14.5 9.5h.01M9.5 14.5h.01M14.5 14.5h.01" stroke-width="3"/></svg><b id="oBtn">0</b>buttons</div>
+    </div>
+    <button class="play" id="bAgain" type="button">Play again</button>
+    <button class="txt" id="bMenu" type="button">Change fabric</button>
+  </div></div>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <g id="btn"><circle cx="12" cy="12" r="10" fill="#f5b13d"/><circle cx="12" cy="12" r="7" fill="none" stroke="#c77f16" stroke-width="1.4"/><g fill="#7a4708"><circle cx="9.6" cy="9.6" r="1.5"/><circle cx="14.4" cy="9.6" r="1.5"/><circle cx="9.6" cy="14.4" r="1.5"/><circle cx="14.4" cy="14.4" r="1.5"/></g></g>
+    <g id="sci"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M7.8 15.6L17 3M16.2 15.6L7 3"/></g>
+  </defs></svg>
+</main>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

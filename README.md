@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (64): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (65): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 64 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 65 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -285,6 +285,11 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Patchlands** (`/game/patchlands`): a land-grab arena against bots on Easy, Medium, Hard, Elite and Adaptive. Standalone page in
+  `public/patchlands/` (three.js).
+  - Who owns what is a grid of cells (`claimLoop`); `outlines` and `buildPatch` in `game.js` turn it into sewn fabric.
+  - Bot levels 1 to 5 are the rows of `BOTS`, difficulties the rows of `MODES`, star goals `GOALS`, fabrics `FABRICS` (add new ones at
+    the end). `/patchlands/index.html#debug` adds `window.PL`; `PL.auto = 3` lets a level 3 bot play for you.
 - **Corner Pocket** (`/game/corner-pocket`): pool for two to four players: 8 Ball, 9 Ball and Cutthroat, bots on Easy, Medium, Hard,
   Elite and Adaptive, friends on one device. Standalone page in `public/corner-pocket/`.
   - Ball physics, rules and bots (no DOM): `physics.js`, `rules.js` and `bot.js` (runs in a worker). `npm run check:corner-pocket`

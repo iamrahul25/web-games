@@ -43,6 +43,7 @@ const EXTRA: Record<string, string> = {
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",
   "coil-clash": "worm io",
+  patchlands: "paper io paperio paper.io splix io land territory territories area grab claim capture conquer zone line trail cut fabric cloth sewing sew stitch quilt patch patchwork thread spool needle scissors arena bots bot 3d",
   "snake-fill": "worm retro",
   "knife-toss": "throw throwing target",
   "stack-tower": "block building",

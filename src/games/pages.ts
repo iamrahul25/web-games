@@ -1824,6 +1824,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free physics puzzle"
     }
   },
+  patchlands: {
+    slug: "patchlands",
+    name: "Patchlands",
+    heading: "Patchlands: the land-grab game on a cutting mat",
+    title: "Patchlands: Free Land Grab Game vs Bots",
+    description: "Play Patchlands free in your browser: loop your thread to claim land, snip rivals before they get home and cover the mat in your fabric. Easy, Medium, Hard, Elite and Adaptive bots. Works on phones. No download, no sign-up.",
+    short: "Loop your thread to claim land and snip rivals before they get home.",
+    summary: "Loop your thread to claim land on a cutting mat, and snip rivals' threads before they get home.",
+    genre: [
+      "Arcade",
+      "Action",
+      "Strategy"
+    ],
+    keywords: [
+      "patchlands",
+      "land grab game",
+      "territory game online",
+      "games like paper io",
+      "area capture game",
+      "conquer land game",
+      "io game with bots",
+      "territory io game offline",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/patchlands/index.html",
+    howTo: [
+      "Steer with the mouse, the arrow keys or WASD. On a phone, drag anywhere. Your spool never stops moving.",
+      "Leave your patch and thread trails behind you. Get back to your own land and everything inside the loop is yours.",
+      "Cross a rival's thread while they are out and they come apart. Watch your own thread: they can do the same to you.",
+      "Don't cross your own thread. Only on Easy is that safe.",
+      "Pick up Zip for speed, Waxed thread that can't be snipped and Free swatches of instant land. Buttons unlock new fabrics.",
+      "Hold 10% of the mat for one star, 20% for two and 40% for three, on each of the five difficulties."
+    ],
+    faq: [
+      {
+        q: "Is Patchlands free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. Drag anywhere on the screen to steer. It works upright or sideways."
+      },
+      {
+        q: "Am I playing against real people?",
+        a: "No. The rivals are bots, so a game starts at once and you can pause whenever you like."
+      },
+      {
+        q: "How do the difficulties differ?",
+        a: "Easy has eight slow rivals, mostly Rookies. Medium has ten and Hard twelve quicker ones. Elite has fourteen, most of them Snippers and Masters who hunt your thread. The pips under a name show that rival's level, from one to five."
+      },
+      {
+        q: "What does Adaptive mean?",
+        a: "Adaptive rivals follow how you play. They remember how well you did from run to run, and new ones come in sharper while you are doing well or gentler after a bad run."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Stars, best results, buttons and fabrics are kept in your browser, and in your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Patchlands, a land-grab game where spools of thread claim fabric on a cutting mat",
+      title: "Patchlands",
+      subtitle: "Loop your thread. Claim the quilt.",
+      badge: "Free land-grab game"
+    }
+  },
   "coil-clash": {
     slug: "coil-clash",
     name: "Coil Clash",

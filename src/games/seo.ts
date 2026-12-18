@@ -1550,6 +1550,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  patchlands: {
+    kind: "land-grab arena game",
+    intro: [
+      "Patchlands is a land-grab game set on a sewing table. You are a spool of thread with a small patch of fabric on a round cutting mat. Leave the patch and thread unwinds behind you. Get back home and everything inside the loop drops in as new fabric and stitches itself to your land.",
+      "While you are out, that thread is your weak spot. If a rival crosses it, your whole patch comes apart. The same goes for them: snip a rival's thread and their land bursts into scraps and buttons. So every trip is a choice between a safe little bite and a big greedy loop.",
+    ],
+    features: [
+      "Five difficulties: Easy, Medium, Hard, Elite and an Adaptive mode that follows how you play",
+      "Rivals at five levels, Rookie to Master, with pips on their name tags so you know who you are facing",
+      "Three stars to earn on each difficulty, for holding 10%, 20% and 40% of the mat",
+      "Three power-ups: Zip for speed, Waxed thread that can't be snipped, and a Free swatch of instant land",
+      "Sixteen fabrics, from gingham to houndstooth, unlocked with the buttons you collect, and three cutting mats",
+      "A tape measure that shows your share, your best and the rivals just ahead and behind",
+      "Mouse, keyboard or touch steering",
+    ],
+    tips: [
+      "Take small loops along your own edge until you have room to breathe.",
+      "Come home at a right angle. Running alongside your patch leaves your thread out for longer.",
+      "Check the pips before you pick a fight: one pip is a Rookie, five is a Master.",
+      "When the edges of the screen turn red, somebody is close to your thread. Turn for home.",
+      "Land you take from a rival counts for you and against them, so loop through their patch when they are away.",
+      "Thread and rim work together: hug the edge of the mat and the sliver beside it becomes yours too.",
+    ],
+    faq: [
+      { q: "What happens if two spools bump into each other?", a: "Whoever is on their own land wins. If both are out, the one with the longer thread comes apart." },
+      { q: "What is the golden thimble?", a: "The spool with the most land on the mat wears it, so you can always see who is in front." },
+    ],
+  },
+
   "coil-clash": {
     kind: "snake arena game",
     intro: [

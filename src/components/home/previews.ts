@@ -70,5 +70,6 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   "hedgerow-run": dynamic(() => import("@/components/HedgerowRunPreview")),
   "beasts-vs-aliens": dynamic(() => import("@/components/BeastsVsAliensPreview")),
   "corner-pocket": dynamic(() => import("@/components/CornerPocketPreview")),
+  patchlands: dynamic(() => import("@/components/PatchlandsPreview")),
   "snakes-and-ladders": dynamic(() => import("@/components/SnakesAndLaddersPreview")),
 };

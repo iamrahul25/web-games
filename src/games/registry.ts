@@ -17,6 +17,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "patchlands",
+    title: "Patchlands",
+    tagline: "Loop your thread. Claim the quilt.",
+    description:
+      "A land-grab game on a cutting mat. Steer a spool of thread out of your patch and loop back home to sew everything inside into your land. Cross a rival's loose thread and their whole patch comes apart, but yours can be snipped too. Eight to fourteen rivals at five levels, from sleepy Rookies to Masters, on Easy, Medium, Hard, Elite or Adaptive, with power-ups, sixteen fabrics and three mats.",
+    tags: ["Arcade", "Action", "Strategy", "Casual"],
+    status: "live",
+    accent: "from-rose-300 via-amber-300 to-teal-500",
+    levels: 5,
+  },
+  {
     slug: "broadside",
     title: "Broadside",
     tagline: "Hide your fleet. Sink theirs.",

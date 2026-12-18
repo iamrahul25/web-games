@@ -204,6 +204,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Treat the results as a snapshot, not a verdict. Sleep, practice, focus and even the device you use all change a score. The useful comparison is with yourself: take the same test on the same device over a few weeks and watch your personal best move.",
     ],
   },
+  patchlands: {
+    heading: "How to claim more land in Patchlands",
+    paragraphs: [
+      "Every trip is a bet. The longer your thread, the more land you close in, and the longer anyone can snip it. Early on, take many small bites right along your own edge: a shallow loop ten steps wide is nearly as good as a deep one and you are never far from home. Go deep only when you have looked around and nobody is near, or with waxed thread, which cannot be snipped until it wears off.",
+      "Rivals are weakest when they are greedy. The pips under a name show a rival's level. Rookies and Stitchers wander a long way out and often miss you coming, so wait at the edge of their patch and cross the thread behind them. Tailors turn for home as soon as you move in, so cut off the short way back instead of chasing. Snippers and Masters come for your thread, and the best answer is to be standing on your own land when they arrive: on home ground, a head-on bump goes your way.",
+    ],
+  },
   "coil-clash": {
     heading: "How to survive longer in Coil Clash",
     paragraphs: [

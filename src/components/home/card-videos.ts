@@ -42,6 +42,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "neon-link": "e9b91ec0c7",
   "ninefold": "5af7abb0e0",
   "oak-and-ivory": "f1c4fe766d",
+  "patchlands": "7890cd42d0",
   "picto-sums": "d0388c064a",
   "pipe-bloom": "b50ad287d2",
   "rink-rush": "8793f397f4",
