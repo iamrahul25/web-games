@@ -207,7 +207,7 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
   "coil-clash": {
     heading: "How to survive longer in Coil Clash",
     paragraphs: [
-      "Early in a run, length matters more than kills. Collect pellets away from the busiest part of the lawn until you are long enough to make a loop. Only then is it worth boosting in front of another head, because a failed cut at small size costs you the whole run.",
+      "Early in a run, length matters more than kills. Collect pellets away from the busiest part of the hexagon until you are long enough to make a loop. Only then is it worth boosting in front of another head, because a failed cut at small size costs you the whole run.",
       "Once you are large, your body is the weapon. Curl around a smaller snake and tighten the circle slowly, keeping your own head on the outside. Watch for Hunters and Elites while you do it, since they look for exactly the moment you are busy.",
     ],
   },

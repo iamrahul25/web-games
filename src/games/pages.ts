@@ -1829,9 +1829,9 @@ export const GAME_PAGES: Record<string, GamePage> = {
     name: "Coil Clash",
     heading: "Coil Clash: an endless snake arena against smart bots",
     title: "Coil Clash: Snake Arena Game Online",
-    description: "An endless snake arena in your browser. Steer a cartoon snake around a huge garden lawn, eat berries to grow longer and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of pellets. You share the arena with bots that have six different brains: Noodles barely look where they go, Wigglers chase the nearest snack, Sliders sniff out feasts, Hunters predict your path and try to cut you off, Elites boost out of trouble and coil around smaller snakes, and Apex predators hunt you first. Fallen bots keep coming back, so a run lasts as long as you survive. Level up through ranks from Hatchling to Eternal, grab Magnet, Turbo and Double power-ups, climb the live leaderboard and unlock sixteen skins. Pick Chill, Classic or Brutal to choose how sharp the bots are. Free, no download, no sign-up.",
-    short: "Grow a cartoon snake on an endless garden lawn and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
-    summary: "Grow a cartoon snake on an endless garden lawn and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
+    description: "An endless snake arena in your browser. Steer a glowing snake around a huge hexagon arena, swallow pellets to grow longer and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of pellets. You share the arena with bots that have six different brains: Noodles barely look where they go, Wigglers chase the nearest snack, Sliders sniff out feasts, Hunters predict your path and try to cut you off, Elites boost out of trouble and coil around smaller snakes, and Apex predators hunt you first. Fallen bots keep coming back, so a run lasts as long as you survive. Level up through ranks from Hatchling to Eternal, grab Magnet, Turbo and Double power-ups, climb the live leaderboard and unlock sixteen skins. Pick Chill, Classic or Brutal to choose how sharp the bots are. Free, no download, no sign-up.",
+    short: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
+    summary: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from sleepy Noodles to Apex predators.",
     genre: [
       "Arcade",
       "Action",
@@ -1840,6 +1840,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     keywords: [
       "snake io game",
       "snake arena game",
+      "slither game online",
       "worm game",
       "snake game with bots",
       "free browser game",
@@ -1848,7 +1849,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     src: "/coil-clash/index.html",
     howTo: [
       "Move your mouse to steer, or drag anywhere on a touch screen. The arrow keys or A and D also turn.",
-      "Eat berries to grow. Big berries from fallen snakes are worth much more.",
+      "Eat glowing pellets to grow. Big pellets from fallen snakes are worth much more.",
       "Hold click, Space or the bolt button to boost. Boosting burns a little length and leaves a trail of pellets.",
       "If your head touches another snake's body you crash. Make them crash into you instead and eat what they drop.",
       "In a head-on bump the bigger snake wins. Watch the dots under each bot's name: more dots means a smarter brain.",
@@ -1875,7 +1876,7 @@ export const GAME_PAGES: Record<string, GamePage> = {
     share: {
       alt: "Coil Clash: an endless snake arena against smart bots",
       title: "Coil Clash",
-      subtitle: "Grow a cartoon snake on an endless garden lawn and outsmart bots with six brains, from Noodle to Apex.",
+      subtitle: "Grow a glowing snake in an endless arena and outsmart bots with six brains, from Noodle to Apex.",
       badge: "Free arcade game"
     }
   },

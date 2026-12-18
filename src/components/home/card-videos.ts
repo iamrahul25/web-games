@@ -11,7 +11,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "buzz-off": "4acd82f98c",
   "carrom": "b31625ffd4",
   "chess": "defcd60887",
-  "coil-clash": "a263da8106",
+  "coil-clash": "79b6f0d5fc",
   "corner-pocket": "cb73a00282",
   "crater-duel": "bf34d4c9af",
   "critter-crate": "f430119747",

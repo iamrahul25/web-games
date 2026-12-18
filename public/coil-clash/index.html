@@ -3,24 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#8fcc5f">
+<meta name="theme-color" content="#05070f">
 <title>Coil Clash</title>
 <meta name="description" content="Coil Clash: an endless snake arena. Eat glowing pellets to grow, boost to cut others off and turn every snake that crashes into you into a feast. Play against bots with six brains, from sleepy Noodles to Apex predators.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- the font stylesheet loads without blocking first paint; text shows in the fallback font until Fredoka arrives -->
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet"></noscript>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<script>
-  // apply the saved theme before first paint, so a dark theme never flashes the light menu
-  try { document.documentElement.dataset.theme = ['garden', 'abyss', 'neon'][JSON.parse(localStorage.getItem('coil-clash-v1') || '{}').theme] || 'garden'; } catch (e) { document.documentElement.dataset.theme = 'garden'; }
-</script>
 </head>
 <body>
 <main class="cc" id="app">
-  <canvas id="view" role="img" aria-label="A sunny garden lawn seen from above, full of cartoon snakes and berries. Steer your snake toward pellets to grow and make other snakes crash into your body."></canvas>
+  <canvas id="view" role="img" aria-label="A glowing hexagon arena seen from above, full of snakes and pellets. Steer your snake toward pellets to grow and make other snakes crash into your body."></canvas>
   <div class="vig" aria-hidden="true"></div>
   <div class="edge" id="edge" aria-hidden="true"></div>
   <div class="flash" id="flash" aria-hidden="true"></div>
@@ -81,14 +74,6 @@
           <div><small>Top level</small><b id="stLvl">1</b></div>
         </div>
       </div>
-      <div class="tsel">
-        <div class="bh">Theme</div>
-        <div class="themes" role="radiogroup" aria-label="Theme">
-          <button type="button" role="radio" class="th-garden" data-theme="0"><i></i>Garden</button>
-          <button type="button" role="radio" class="th-abyss" data-theme="1"><i></i>Abyss</button>
-          <button type="button" role="radio" class="th-neon" data-theme="2"><i></i>Neon</button>
-        </div>
-      </div>
       <div class="bots">
         <div class="bh">Meet the bots</div>
         <div class="tiers" id="tiers"></div>
@@ -111,11 +96,6 @@
       <div class="sstats" id="pStats"></div>
       <div class="col">
         <button class="play" id="bResume" type="button"><span>Resume</span></button>
-        <div class="themes" role="radiogroup" aria-label="Theme">
-          <button type="button" role="radio" class="th-garden" data-theme="0"><i></i>Garden</button>
-          <button type="button" role="radio" class="th-abyss" data-theme="1"><i></i>Abyss</button>
-          <button type="button" role="radio" class="th-neon" data-theme="2"><i></i>Neon</button>
-        </div>
         <div class="toggles">
           <button class="tg" data-set="sound" type="button" aria-pressed="true">Sound</button>
           <button class="tg" data-set="music" type="button" aria-pressed="true">Music</button>

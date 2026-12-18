@@ -1553,7 +1553,7 @@ export const GAME_SEO: Record<string, GameSeo> = {
   "coil-clash": {
     kind: "snake arena game",
     intro: [
-      "Coil Clash is an endless snake arena. You steer a cartoon snake around a huge garden lawn, eat berries to grow and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of berries, and the same is true for you.",
+      "Coil Clash is an endless snake arena. You steer a glowing snake around a huge hexagon, swallow pellets to grow and boost to cut other snakes off. Any snake whose head touches your body bursts into a feast of pellets, and the same is true for you.",
       "Every other snake is a bot, with one of six brains. Noodles barely look where they go, while Apex predators hunt you first. That gives each run a curve: easy meals early on, then real fights as you grow long enough to coil around smaller snakes.",
     ],
     features: [
