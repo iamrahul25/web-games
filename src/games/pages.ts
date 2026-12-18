@@ -1154,6 +1154,63 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free lane defense"
     }
   },
+  "snakes-and-ladders": {
+    slug: "snakes-and-ladders",
+    name: "Snakes & Ladders",
+    heading: "Snakes & Ladders: play with friends and bots, up to five players",
+    title: "Snakes and Ladders Online: Free, vs Bots or Friends",
+    description: "Play Snakes and Ladders free in your browser for up to five players: you and friends on one device against one to four bots. Three boards, snakes and ladders of every length, saved games. No download, no sign-up.",
+    short: "The classic race to 100 for up to five players, with friends and bots.",
+    summary: "The classic race to 100 for up to five players, with friends and bots on one device.",
+    genre: [
+      "Board",
+      "Family",
+      "Classic"
+    ],
+    keywords: [
+      "snakes and ladders",
+      "snake and ladder game",
+      "snakes and ladders online",
+      "snakes and ladders vs computer",
+      "snakes and ladders multiplayer",
+      "chutes and ladders online",
+      "free board game",
+      "Oolo Games"
+    ],
+    src: "/snakes-and-ladders/index.html",
+    howTo: [
+      "Choose a board, how many people play and one to four bots. Up to five can play.",
+      "On your turn, tap the die or press Space, and your token moves that many squares.",
+      "Stop at the foot of a ladder to climb to its top.",
+      "Stop on a snake's head to slide down to its tail.",
+      "Roll a six and you roll again.",
+      "Reach square 100 first to win. Pick Exact roll or Bounce back for the finish."
+    ],
+    faq: [
+      {
+        q: "Is Snakes & Ladders free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "How many can play?",
+        a: "Up to five: one to four people on one device, and one to four bots."
+      },
+      {
+        q: "Are the dice fair?",
+        a: "Yes. People and bots roll the same random die, and each number comes up one time in six."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every turn, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Snakes & Ladders: race to 100 against bots or with friends",
+      title: "Snakes & Ladders",
+      subtitle: "Climb the ladders, dodge the snakes. Up to 5 players.",
+      badge: "Free board game"
+    }
+  },
   "corner-pocket": {
     slug: "corner-pocket",
     name: "Corner Pocket",

@@ -444,6 +444,33 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Which animals hit flying aliens?", a: "Only the snowy owl and the beehive's bees. Everything else shoots under a Saucer." },
     ],
   },
+  "snakes-and-ladders": {
+    kind: "board game for up to five players",
+    intro: [
+      "Snakes & Ladders is the race to square 100. Everyone starts off the board and takes turns rolling one die. Stop at the foot of a ladder and you climb to its top; stop on a snake's head and you slide down to its tail. The first to reach 100 wins.",
+      "Here you can play with up to five at one board: one to four people passing one phone, tablet or laptop round, and one to four bots. Choose from three boards with snakes and ladders of every length, and decide whether you need the exact number to finish or bounce back from 100.",
+    ],
+    features: [
+      "Up to five players: one to four people and one to four bots",
+      "Three boards: Meadow, Jungle and Volcano, each with its own snakes and ladders",
+      "Snakes and ladders of every length, from a hop of a row to most of the board",
+      "Exact roll or Bounce back finish",
+      "Roll again on a six",
+      "Stars for winning in few rolls on each board",
+      "A Fast button, sound effects, light and dark mode",
+      "The game is saved after every turn",
+    ],
+    tips: [
+      "Meadow is the gentlest board, Volcano the swingiest.",
+      "Bounce back keeps everyone moving near the end; Exact roll makes the last row a nail-biter.",
+      "Press Space to roll on a keyboard.",
+      "Turn on Fast to speed up the bots' turns.",
+    ],
+    faq: [
+      { q: "Are the bots' rolls the same as mine?", a: "Yes. Everyone rolls the same fair die, and a bot can't choose anything you can't. Snakes & Ladders is a game of pure luck." },
+      { q: "What happens if I roll past 100?", a: "With Exact roll you stay where you are and wait for the right number. With Bounce back you walk to 100 and back the extra steps." },
+    ],
+  },
   "corner-pocket": {
     kind: "pool game for two to four players",
     intro: [
