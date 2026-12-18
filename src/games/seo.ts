@@ -416,6 +416,34 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "What are the keyboard shortcuts?", a: "Arrow keys or WASD roll the marble. Z is undo, R restarts and H shows a hint." },
     ],
   },
+  "beasts-vs-aliens": {
+    kind: "farm lane defense game",
+    intro: [
+      "Beasts vs Aliens is a lane defense game. A five-lane field lies between a red barn and a wood full of space aliens, and the aliens walk, hop, fly and teleport towards the barn door. You stop them with farm animals: plant one on a tile and it gets to work, laying eggs, firing quills, spitting, buzzing, butting or simply standing in the way.",
+      "There are thirteen animals and fourteen kinds of alien. Each level brings in a new animal and new aliens, so the field keeps asking for a different mix. Domeheads wear glass helmets, Shieldbearers block straight shots, Cloakers hide until a Glowbug lights them up, Saucers fly over everything but owls and bees, and Gobblers swallow animals whole.",
+    ],
+    features: [
+      "Ten levels on a sunny farm, a night farm and a stormy moor",
+      "Thirteen animals: hen, cow, porcupine, snowy owl, llama, beehive, tortoise, bear, skunk, mole, rooster, goat and glowbug",
+      "Fourteen aliens, from the shaggy Blorp to the Mothership boss",
+      "Choose up to eight animals before every level",
+      "Rocks, mud, craters, lightning and fog change each field",
+      "A hay roller in every lane as a last line of defence",
+      "Up to three stars per level, and progress saved to your account when you sign in",
+    ],
+    tips: [
+      "Plant hens first. Energy early pays for everything later.",
+      "Put walls like the tortoise in front of your shooters, not behind them.",
+      "Llama spit sails over shields. Porcupine quills do not.",
+      "At night no eggs fall, so bring a cow and a few hens.",
+      "One glowbug reveals Cloakers in its own lane and the lanes next to it.",
+      "Keep an owl or a beehive ready for Saucers.",
+    ],
+    faq: [
+      { q: "What does the hay roller do?", a: "Each lane has one. The first alien to reach the left edge of a lane sets it rolling, and it flattens every alien in that lane. It only works once per level." },
+      { q: "Which animals hit flying aliens?", a: "Only the snowy owl and the beehive's bees. Everything else shoots under a Saucer." },
+    ],
+  },
   "corner-pocket": {
     kind: "pool game for two to four players",
     intro: [

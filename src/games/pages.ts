@@ -1091,6 +1091,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "60 levels"
     }
   },
+  "beasts-vs-aliens": {
+    slug: "beasts-vs-aliens",
+    name: "Beasts vs Aliens",
+    heading: "Beasts vs Aliens: the farm lane defense game",
+    title: "Beasts vs Aliens: Free Lane Defense Game",
+    description: "Play Beasts vs Aliens free in your browser: a lane defense game where farm animals guard the barn from space aliens. Pick your animals, plant them on the field and stop every wave across ten levels, night and storm included. Works on phones. No download, no sign-up.",
+    short: "Plant farm animals in five lanes and stop the space aliens before they reach the barn.",
+    summary: "A lane defense game: plant hens, porcupines, owls, bears and more in five lanes to stop space aliens reaching the barn.",
+    genre: [
+      "Strategy",
+      "Tower defense",
+      "Casual"
+    ],
+    keywords: [
+      "beasts vs aliens",
+      "lane defense game",
+      "tower defense game",
+      "farm defense game",
+      "animals vs aliens game",
+      "strategy game for kids",
+      "free tower defense online",
+      "defend the barn game",
+      "free browser strategy game",
+      "Oolo Games"
+    ],
+    src: "/beasts-vs-aliens/index.html",
+    howTo: [
+      "Before each level, choose up to eight animals for your tray.",
+      "Tap an animal card, then a tile on the field, to plant it. Each animal costs energy and needs a moment to recharge.",
+      "Tap the golden eggs and milk churns to collect energy. Hens lay eggs, cows give churns, and by day eggs fall from the sky.",
+      "Aliens walk in from the woods on the right. Shooters fire down their own lane, so cover every lane.",
+      "If an alien gets past everything, that lane's hay roller flattens it once. A second alien in that lane reaches the barn and the level is lost.",
+      "Win a level to unlock the next one and a new animal. On a computer, keys 1 to 8 pick a card and P pauses."
+    ],
+    faq: [
+      {
+        q: "Is Beasts vs Aliens free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. It is best with the phone sideways, so the field is bigger."
+      },
+      {
+        q: "How many levels are there?",
+        a: "Ten, across three places: four on a sunny farm, three on a night farm and three on a stormy moor. The last one ends with the Mothership."
+      },
+      {
+        q: "How do I get three stars?",
+        a: "Win without using any of the hay rollers. Using one or two gives two stars, and more than that gives one."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Unlocked levels, stars and your last choice of animals are kept in your browser, and with your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Beasts vs Aliens, a lane defense game with farm animals and purple space aliens",
+      title: "Beasts vs Aliens",
+      subtitle: "Plant the farm. Hold the lanes. Save the barn.",
+      badge: "Free lane defense"
+    }
+  },
   "corner-pocket": {
     slug: "corner-pocket",
     name: "Corner Pocket",

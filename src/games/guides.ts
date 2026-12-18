@@ -134,6 +134,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "From about a dozen points on, some spires move. Their gap swings slowly up and down, so do not aim at where it is now but at where it will be when you get there. If a low gap follows a high one, stop tapping as soon as your tail is clear of the first spire, because the way down takes time.",
     ],
   },
+  "beasts-vs-aliens": {
+    heading: "How to hold the lanes in Beasts vs Aliens",
+    paragraphs: [
+      "Spend the quiet start on energy. Two or three hens in the back column before the first alien arrives pay for every shooter you need later, and at night, when nothing falls from the sky, a cow is worth her price. Collect every egg as soon as it lands: energy left on the field fades away.",
+      "Then read the alien list before the level. Shields mean llamas, Saucers mean owls or bees, Cloakers mean a glowbug in the middle lanes, and a Gobbler means a bear or a lot of firepower. Put tortoises a few tiles in front of your shooters so aliens stop where every quill can reach them, and keep the hay rollers for emergencies: a level won without them is worth three stars.",
+    ],
+  },
   "corner-pocket": {
     heading: "How to run more balls in Corner Pocket",
     paragraphs: [

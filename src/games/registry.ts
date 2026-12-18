@@ -677,6 +677,17 @@ export const GAMES: GameEntry[] = [
     levels: 5,
   },
   {
+    slug: "beasts-vs-aliens",
+    title: "Beasts vs Aliens",
+    tagline: "Plant the farm. Hold the lanes. Save the barn.",
+    description:
+      "A lane defense game on a farm. Purple space aliens march out of the woods towards the barn, and you plant farm animals on a five-lane field to stop them: hens and cows for energy, porcupines, owls and llamas that shoot, bees that hunt, tortoises and bears that hold the line, and skunks, moles, goats, roosters and glowbugs with tricks of their own. Ten levels on a sunny farm, a night farm and a stormy moor, with rocks, mud, lightning, fog and a Mothership at the end.",
+    tags: ["Strategy", "Action", "Casual"],
+    status: "live",
+    accent: "from-lime-300 via-green-500 to-violet-700",
+    levels: 10,
+  },
+  {
     slug: "coming-soon-2",
     title: "Coming soon",
     tagline: "More games every month.",

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Beasts vs Aliens</title>
+<meta name="description" content="Beasts vs Aliens, a lane defense game. Pick your farm animals, plant them on the field and keep the space aliens out of the barn across ten levels.">
+<meta name="theme-color" content="#7cc9ec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" data-mode="title">
+  <canvas id="cv" aria-label="Beasts vs Aliens game board"></canvas>
+
+  <!-- while playing -->
+  <div id="hud">
+    <div id="tray">
+      <div id="energy" role="img" aria-label="Energy"><canvas id="eggPic" width="72" height="84"></canvas><b id="energyNum">150</b></div>
+    </div>
+    <div id="wave"><span id="waveTxt">Aliens</span><div class="meter"><i id="waveBar"></i><span id="waveFlags"></span></div><canvas id="alienPic" width="80" height="80"></canvas></div>
+    <div id="pops" aria-live="polite"></div>
+  </div>
+  <div class="tools">
+    <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13"/></svg></button>
+    <button id="muteBtn" aria-label="Mute sound"><svg viewBox="0 0 24 24" id="muteIcon"></svg></button>
+  </div>
+
+  <section id="title" class="screen show" aria-label="Title">
+    <h1><span class="b">Beasts</span><span class="vs">vs</span><span class="a">Aliens</span></h1>
+    <div class="start">
+      <button class="go" id="playBtn"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg>Play</button>
+      <a class="plain guide" href="roster.html">Field Guide</a>
+      <p class="hint">Pick an animal, then a tile. Tap the golden eggs for energy.</p>
+      <p class="turn">Best played with your phone sideways.</p>
+    </div>
+  </section>
+
+  <section id="levels" class="screen menu" aria-label="Choose a level">
+    <div class="sheet wide">
+      <div class="head"><h2>Choose a level</h2><button class="plain slim" id="levelsBack">Home</button></div>
+      <div id="levelList"></div>
+    </div>
+  </section>
+
+  <section id="pick" class="screen menu" aria-label="Choose your animals">
+    <div class="sheet wide">
+      <p class="kicker" id="pickSet">Level 1</p>
+      <h2 id="pickTitle">Morning Chores</h2>
+      <p class="note" id="pickTip"></p>
+      <div class="foes"><span>Coming:</span><div id="pickFoes"></div></div>
+      <h3>Choose your animals <b id="pickCount">0/8</b></h3>
+      <div id="pickGrid"></div>
+      <p class="pickInfo" id="pickInfo">Tap an animal to add or remove it.</p>
+      <div class="row"><button class="plain" id="pickBack">Levels</button><button class="go" id="pickGo"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg>Start</button></div>
+    </div>
+  </section>
+
+  <section id="paused" class="screen" aria-label="Paused">
+    <div class="sheet small"><h2>Paused</h2><button class="go" id="resumeBtn"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg>Resume</button><div class="row"><button class="plain" id="restartBtn">Restart</button><button class="plain" id="quitBtn">Levels</button></div></div>
+  </section>
+
+  <section id="over" class="screen" aria-label="Level over">
+    <div class="sheet">
+      <p class="kicker" id="overLevel">Level 1</p>
+      <h2 id="overTitle">The barn is safe!</h2>
+      <p class="stars" id="overStars" role="img"></p>
+      <p class="note" id="overNote"></p>
+      <div id="overUnlock" hidden><canvas width="140" height="120"></canvas><div><small>Joins your farm</small><b id="overUnlockName">Cow</b></div></div>
+      <dl>
+        <div><dt>Aliens stopped</dt><dd id="statKills">0</dd></div>
+        <div><dt>Energy gathered</dt><dd id="statEggs">0</dd></div>
+        <div><dt>Animals placed</dt><dd id="statPlaced">0</dd></div>
+      </dl>
+      <div class="row"><button class="go" id="nextBtn"><svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg>Next level</button><button class="go" id="againBtn"><svg viewBox="0 0 24 24"><path class="ln" d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.800 3.600v4.200h-4.200"/></svg>Try again</button></div>
+      <div class="row two"><button class="plain" id="homeBtn">Levels</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="/shared/gshell.js"></script>
+<script src="characters.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
