@@ -77,7 +77,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: PWA_INIT }} />
         <script dangerouslySetInnerHTML={{ __html: NO_STRAY_CARET }} />
       </head>
-      <body className="min-h-full bg-[#0c0818] text-white">
+      {/* browser extensions such as Grammarly add attributes to <body> before React hydrates; this only silences
+          attribute mismatches on this one element, not in its children */}
+      <body className="min-h-full bg-[#0c0818] text-white" suppressHydrationWarning>
         {children}
         <PwaShell />
         <Suspense fallback={null}>
