@@ -1,0 +1,7 @@
+# generated while building the reel (re-creatable from the scripts)
+node_modules/
+clips/
+*_frames/
+music.wav
+filter.txt
+chk*.png
