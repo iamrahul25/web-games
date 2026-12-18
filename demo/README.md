@@ -10,29 +10,44 @@
 
 Everything in the video is recorded from the real games: each game is played automatically in headless Chrome and recorded with its own sound.
 
-## Rebuild it
+## Watch it
 
-Needs Node 20+, Google Chrome, and the site running locally (`npm run dev` in the repo root, http://localhost:3000).
+Open `oolo-reel.mp4` in Chrome (drag the file into a tab) or any video player.
+
+To preview just the animated ending, open `outro.html` in Chrome while the site is running (`npm run dev` in the repo root); it plays by itself, and a click replays it.
+
+## Rebuild it (one command)
+
+Needs Node 20+, Google Chrome, and the site running locally (`npm run dev` in the repo root, http://localhost:3000). In a second terminal:
 
 ```sh
 cd demo
-npm install                       # playwright-core + ffmpeg-static
-node music.mjs                    # → music.wav (original 120 BPM track, drop at 36 s)
-for d in drivers/*.mjs; do node "$d"; done   # → clips/<game>.mp4, one per game
-node render.mjs outro             # → clips/outro.mp4
-node make-overlay-cfg.mjs         # → overlay.json (captions, name tags, cut flashes)
-node render.mjs overlay overlay.json   # → overlay_frames/ (transparent PNGs)
-node compose.mjs                  # → oolo-reel.mp4
+node build.mjs                 # everything: music, record all games, captions, outro, final mix (~15 min)
+node build.mjs --skip-record   # reuse recorded clips; re-cut, re-caption and re-mix only (~5 min)
+node build.mjs --only=carrom,tiltwood   # re-record just these games
 ```
 
-If Chrome is installed somewhere else, set `CHROME=/path/to/chrome`. Set `BASE` to record from another URL.
+The first run installs its two packages (playwright-core, ffmpeg-static) automatically. The result is written to `oolo-reel.mp4` (set `OUT=path.mp4` to write elsewhere). If Chrome is installed somewhere else, set `CHROME=/path/to/chrome`; set `BASE` to record from another URL.
 
-To change the order, which part of each clip is used or the name tags, edit `timeline.mjs`, then re-run the last three steps.
+Bots play differently every time, so each full rebuild gives slightly different moments. To change the order, which part of each clip is used, or the name tags, edit `timeline.mjs` and run `node build.mjs --skip-record`.
+
+<details><summary>Individual steps (what build.mjs runs)</summary>
+
+```sh
+node music.mjs                         # → music.wav
+node drivers/<game>.mjs                # → clips/<game>.mp4, one per game
+node render.mjs outro                  # → clips/outro.mp4
+node make-overlay-cfg.mjs              # → overlay.json
+node render.mjs overlay overlay.json   # → overlay_frames/
+node compose.mjs                       # → oolo-reel.mp4
+```
+</details>
 
 ## Files
 
 | File | Role |
 |---|---|
+| `build.mjs` | **Start here.** Runs every step below in order |
 | `rec.mjs` | Recorder: runs a game at 360×640 ×3 in headless Chrome, captures frames and taps the game's Web Audio |
 | `drivers/<game>.mjs` | One autopilot per game: sets up a good moment through the game's saves or debug hooks, then plays it while recording |
 | `timeline.mjs` | The cut: clip, entry point, duration, optional crop, name tag |

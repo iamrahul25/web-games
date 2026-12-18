@@ -33,7 +33,7 @@ const f = [
   `[game][mus]amix=inputs=2:normalize=0:duration=longest,atrim=duration=${TOTAL},loudnorm=I=-14:TP=-1.2:LRA=11,aresample=48000[aout]`,
 ];
 writeFileSync(here("./filter.txt"), f.join(";\n"));
-const out = here("./oolo-reel.mp4");
+const out = process.env.OUT ?? here("./oolo-reel.mp4");
 const args = ["-y", ...inputs, "-filter_complex_script", here("./filter.txt"), "-map", "[vout]", "-map", "[aout]", "-t", String(TOTAL),
   "-c:v", "libx264", "-preset", "slow", "-crf", "17", "-profile:v", "high", "-level", "4.2", "-pix_fmt", "yuv420p", "-r", "30", "-movflags", "+faststart",
   "-c:a", "aac", "-b:a", "256k", "-ar", "48000", out];

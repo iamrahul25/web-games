@@ -80,5 +80,7 @@
     wall.appendChild(col);
   }
   window.go = () => { document.getAnimations().forEach((a) => (a.currentTime = 0)); document.body.classList.remove("paused"); };
+  // opened directly in a browser (not by the renderer): play on its own, and replay on click
+  if (!navigator.webdriver) { addEventListener("load", () => setTimeout(window.go, 400)); addEventListener("click", () => window.go()); }
 </script>
 </body></html>
