@@ -1,63 +1,25 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { canFullscreen, enterFullscreen, exitFullscreen, isFullscreen, onFullscreenChange } from "@/lib/fullscreen";
 
 /**
  * Full-screen switch. Puts the whole page in full screen; because the site moves between pages without a reload,
  * it stays in full screen when a game is opened. Hidden where the browser has no full-screen support (iPhone
  * Safari), so it never shows a button that does nothing.
  */
-type Doc = Document & { webkitFullscreenElement?: Element | null; webkitFullscreenEnabled?: boolean; webkitExitFullscreen?: () => Promise<void> };
-type El = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
-
-/**
- * The document to put in full screen: this page's, or, when this page is the game inside the developer recording
- * frame (RatioFrame), the outer page's, so the whole black frame fills the screen and keeps its shape.
- */
-function doc(): Doc {
-  try {
-    const top = window.parent !== window ? window.parent.document : null;
-    if (top?.documentElement.hasAttribute("data-oolo-frame")) return top as Doc;
-  } catch {
-    /* parent not same-origin */
-  }
-  return document as Doc;
-}
-const supported = () => !!(doc().fullscreenEnabled || doc().webkitFullscreenEnabled);
-const active = () => !!(doc().fullscreenElement || doc().webkitFullscreenElement);
-
-function subscribe(cb: () => void) {
-  const d = doc();
-  d.addEventListener("fullscreenchange", cb);
-  d.addEventListener("webkitfullscreenchange", cb);
-  return () => {
-    d.removeEventListener("fullscreenchange", cb);
-    d.removeEventListener("webkitfullscreenchange", cb);
-  };
-}
-
-function toggle() {
-  const d = doc();
-  if (active()) {
-    (d.exitFullscreen ?? d.webkitExitFullscreen)?.call(d)?.catch?.(() => {});
-  } else {
-    const el = d.documentElement as El;
-    (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
-  }
-}
-
 export default function FullscreenToggle({ className = "", size = 20 }: { className?: string; size?: number }) {
   // "unsupported" on the server and before hydration, so the first render matches.
   const state = useSyncExternalStore(
-    subscribe,
-    () => (supported() ? (active() ? "on" : "off") : "unsupported"),
+    onFullscreenChange,
+    () => (canFullscreen() ? (isFullscreen() ? "on" : "off") : "unsupported"),
     () => "unsupported",
   );
   if (state === "unsupported") return null;
   const on = state === "on";
   const label = on ? "Exit full screen" : "Full screen";
   return (
-    <button type="button" onClick={toggle} aria-label={label} aria-pressed={on} title={label} className={`grid cursor-pointer place-items-center ${className}`}>
+    <button type="button" onClick={on ? exitFullscreen : enterFullscreen} aria-label={label} aria-pressed={on} title={label} className={`grid cursor-pointer place-items-center ${className}`}>
       <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         {on ? (
           // Corners pointing in: leave full screen.

@@ -942,7 +942,6 @@ html:has(.gbar) body {
  * on its side, phone on its side) the board sits left and an info panel sits right, top-aligned with the board.
  * --g-aspect is the board's width / height, set by the game.
  */
-.gshell { --gbar-h: 3.5rem; }
 .gshell-screen { height: calc(100dvh - var(--gbar-h)); }
 .gshell-layout {
   --g-pad: 16px;
@@ -1050,6 +1049,34 @@ html:has(.gbar) body {
 .gbar { background: var(--s-bg); border-color: var(--s-line); color: var(--s-text); --gbar-sub: var(--s-sub); --gbar-hover: var(--s-surface); }
 .gbar-btn { color: var(--gbar-sub); transition: background-color 0.15s, color 0.15s; }
 .gbar-btn:hover { background: var(--gbar-hover); color: inherit; }
+
+/*
+ * Immersive mode (lib/fullscreen.ts): the game gets the bar's room too, and nothing is left to scroll to. A small tab
+ * on the top edge brings the bar back. It says so at first, then shrinks to a faint arrow out of the game's way.
+ */
+:root { --gbar-h: 3.5rem; }
+html[data-immersive] { --gbar-h: 0rem; }
+html[data-immersive] .gbar,
+html[data-immersive] .play-more { display: none; }
+/* The button is taller than the tab it shows (::before), so it is easy to tap without covering a game's top line. */
+.immersive-exit {
+  position: fixed; top: 0; left: 50%; z-index: 40; translate: -50% 0;
+  display: flex; justify-content: center; min-width: 52px; height: 24px; padding: 0 12px; color: #fff;
+  font-size: 12px; line-height: 22px; font-weight: 600; white-space: nowrap; cursor: pointer; opacity: 0.5; transition: opacity 0.15s;
+  animation: immersive-exit 3.5s;
+}
+.immersive-exit::before {
+  content: ""; position: absolute; inset: 0 0 auto; z-index: -1; height: 11px; border-radius: 0 0 10px 10px;
+  background: rgba(12, 12, 16, 0.78); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18); transition: height 0.2s; animation: immersive-exit-tab 3.5s;
+}
+.immersive-exit svg { width: 12px; height: 11px; transition: height 0.2s; animation: immersive-exit-tab 3.5s; }
+.immersive-exit-label { max-width: 0; overflow: hidden; transition: max-width 0.2s, margin 0.2s; animation: immersive-exit-label 3.5s; }
+.immersive-exit:hover, .immersive-exit:focus-visible { opacity: 1; }
+.immersive-exit:is(:hover, :focus-visible)::before, .immersive-exit:is(:hover, :focus-visible) svg { height: 22px; }
+.immersive-exit:is(:hover, :focus-visible) .immersive-exit-label { max-width: 120px; margin-right: 6px; }
+@keyframes immersive-exit { 0%, 90% { opacity: 1; } }
+@keyframes immersive-exit-tab { 0%, 90% { height: 22px; } }
+@keyframes immersive-exit-label { 0%, 90% { max-width: 120px; margin-right: 6px; } }
 
 /* Oolo logo that swaps with the theme, anywhere on the site. */
 .site-logo-dark { display: none; }

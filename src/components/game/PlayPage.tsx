@@ -4,6 +4,7 @@ import GameIcon from "@/components/GameIcon";
 import { gamePath, relatedGames } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
 import GameTopBar from "./GameTopBar";
+import { ImmersiveExit } from "./Immersive";
 import RatioFrame from "./RatioFrame";
 import RememberGame from "./RememberGame";
 
@@ -12,7 +13,7 @@ import RememberGame from "./RememberGame";
  * other games underneath. It can be shown in the developer recording frame (see /developer).
  *
  * The game bar is drawn here, outside the game, so it is the same on every game. Only the part under it scrolls: the
- * bar stays where it is, with no scrollbar beside it.
+ * bar stays where it is, with no scrollbar beside it. Immersive mode hides the bar and the links under the game.
  */
 export default function PlayPage({ slug, children }: { slug: string; children: ReactNode }) {
   const page = GAME_PAGES[slug];
@@ -23,7 +24,7 @@ export default function PlayPage({ slug, children }: { slug: string; children: R
         <GameTopBar slug={slug} name={page.name} howTo={page.howTo} />
         <div className="relative min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-width:none]">
           {children}
-          <section aria-labelledby="more-heading" className="ui-zoom border-t border-(--s-line) bg-(--s-bg) px-5 py-10 text-(--s-text)">
+          <section aria-labelledby="more-heading" className="play-more ui-zoom border-t border-(--s-line) bg-(--s-bg) px-5 py-10 text-(--s-text)">
             <div className="mx-auto max-w-2xl">
               <h2 id="more-heading" className="font-display text-2xl font-bold tracking-tight">
                 More about {page.name}
@@ -49,6 +50,7 @@ export default function PlayPage({ slug, children }: { slug: string; children: R
             </div>
           </section>
         </div>
+        <ImmersiveExit />
         <RememberGame slug={slug} />
       </main>
     </RatioFrame>

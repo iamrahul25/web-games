@@ -4,6 +4,7 @@ import FullscreenToggle from "@/components/FullscreenToggle";
 import SettingsButton from "@/components/settings/SettingsButton";
 import { gamePath } from "@/games/links";
 import HowToPlayButton from "./HowToPlayButton";
+import { ImmersiveButton } from "./Immersive";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import { SITE } from "@/lib/site";
 import ProfileButton from "@/components/player/ProfileButton";
@@ -15,7 +16,7 @@ const HOWTO_BTN = "gbar-btn flex h-10 w-8 cursor-pointer items-center justify-ce
 /**
  * The bar above every game, the same on each one but for the game's icon, name and rules. PlayPage draws it: the Oolo
  * logo (home) and a "Games › <game>" trail back to the home page's game list and the game's guide page, then this game's
- * leaderboard, how-to, install, settings and full screen as same-size buttons.
+ * leaderboard, how-to, install, settings, full screen and immersive mode as same-size buttons.
  */
 export default function GameTopBar({ slug, name, howTo }: { slug: string; name: string; /** The rules, shown in a popup by the "How to play" button. */ howTo: string[] }) {
   return (
@@ -47,7 +48,9 @@ export default function GameTopBar({ slug, name, howTo }: { slug: string; name: 
         <HowToPlayButton slug={slug} name={name} steps={howTo} className={HOWTO_BTN} />
         <InstallAppButton size={18} labelClassName="sr-only" className={ICON_BTN} />
         <SettingsButton size={18} className={ICON_BTN} />
-        <FullscreenToggle size={18} className={ICON_BTN} />
+        {/* Phones have room for one of the two: immersive mode, which is full screen as well. */}
+        <FullscreenToggle size={18} className={`${ICON_BTN} max-sm:hidden!`} />
+        <ImmersiveButton size={18} className={ICON_BTN} />
         <ProfileButton className="gbar-btn ml-0.5 rounded-lg" />
       </nav>
     </header>
