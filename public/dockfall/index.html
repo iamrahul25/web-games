@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101a22">
+<title>Dockfall</title>
+<meta name="description" content="Dockfall: a falling-block puzzle at a container port. Turn and drop the cargo, fill whole rows, load the ship and send it to sea.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23101a22'/%3E%3Cpath d='M4 18h8v-8h8v8h8v8H4z' fill='%23f0b429'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;600;700&family=Saira+Stencil+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="safe"></div>
+<canvas id="sea" aria-hidden="true"></canvas>
+<main id="play" hidden>
+  <section class="plate" id="left" aria-label="Held piece and score">
+    <button class="slot" id="hold" type="button" aria-label="Hold this piece for later"><span class="lab">Hold</span><canvas id="holdC"></canvas></button>
+    <div id="stats"></div>
+  </section>
+  <div id="rig">
+    <div id="lip"></div>
+    <canvas id="well" role="img" aria-label="The ship's hold, 10 cells wide and 20 high. Cargo falls from the top."></canvas>
+    <div id="count" aria-live="assertive"></div>
+  </div>
+  <section class="plate" id="right" aria-label="Next pieces"><div><span class="lab">Next</span><canvas id="nextC"></canvas></div></section>
+  <div id="pops" aria-live="polite"></div>
+  <button class="ib" id="bPause" type="button" aria-label="Pause"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <div id="pad" hidden>
+    <button type="button" data-k="left" aria-label="Move left"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button type="button" data-k="right" aria-label="Move right"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    <button type="button" data-k="soft" aria-label="Lower faster"><svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button type="button" data-k="hard" aria-label="Drop"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M5 21h14"/></svg></button>
+    <button type="button" data-k="rot" aria-label="Turn"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M18 2.5v4.8h-4.8"/></svg></button>
+  </div>
+</main>
+<section id="menu">
+  <div class="crate"><div class="box"><h1>Dockfall</h1><p>Stack the cargo. Send the ship.</p></div></div>
+  <div class="menu-in">
+    <div class="modes" id="conts"></div>
+    <div class="modes">
+      <button class="box-btn" type="button" data-mode="endless" style="--bg:var(--teal)"><b>Endless</b><span>Faster with every ship</span><em></em></button>
+      <button class="box-btn" type="button" data-mode="rush" style="--bg:var(--orange)"><b>Rush order</b><span>40 rows against the clock</span><em></em></button>
+      <button class="box-btn" type="button" data-mode="tide" style="--bg:var(--blue)"><b>High tide</b><span>Best score in 2 minutes</span><em></em></button>
+      <button class="box-btn" type="button" data-mode="calm" style="--bg:#5b4a86"><b>Calm water</b><span>No speeding up, no losing</span><em></em></button>
+    </div>
+    <div class="row bar"><span>Endless starts at level</span><div class="step"><button type="button" id="lvDown" aria-label="Lower start level">−</button><b id="lv">1</b><button type="button" id="lvUp" aria-label="Higher start level">+</button></div></div>
+    <div class="row"><button class="btn" type="button" data-open="help">How to play</button><button class="btn" type="button" data-open="settings">Settings</button></div>
+  </div>
+</section>
+<div class="sheet" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pauseT"><div class="card">
+  <h2 id="pauseT">Paused</h2>
+  <div class="col">
+    <button class="btn go" id="bResume" type="button">Resume</button>
+    <button class="btn" id="bRestart" type="button">Restart</button>
+    <button class="btn" type="button" data-open="settings">Settings</button>
+    <button class="btn" type="button" data-open="help">How to play</button>
+    <button class="btn" id="bQuit" type="button">Main menu</button>
+  </div></div></div>
+<div class="sheet" id="over" hidden role="dialog" aria-modal="true" aria-labelledby="overT"><div class="card">
+  <h2 id="overT"></h2>
+  <div><div class="score" id="overN"></div><p id="overS"></p></div>
+  <table class="tbl"><tbody id="overTbl"></tbody></table>
+  <div class="row"><button class="btn" id="bMenu" type="button">Main menu</button><button class="btn go" id="bAgain" type="button">Play again</button></div>
+</div></div>
+<div class="sheet" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="card">
+  <h2 id="setT">Settings</h2>
+  <div>
+    <label class="set">Sound<input type="range" min="0" max="100" step="5" data-set="sound"></label>
+    <label class="set">Music<input type="range" min="0" max="100" step="5" data-set="music"></label>
+    <label class="set">Show where the piece will land<input type="checkbox" data-set="ghost"></label>
+    <div class="set">Touch controls<div class="seg" id="segTouch"><button type="button" data-v="swipe">Swipe</button><button type="button" data-v="buttons">Buttons</button></div></div>
+    <label class="set">Vibration<input type="checkbox" data-set="buzz"></label>
+    <label class="set keyset">Key repeat delay<input type="range" min="80" max="300" step="10" data-set="das"></label>
+    <label class="set keyset">Key repeat speed<input type="range" min="0" max="80" step="5" data-set="arr" style="direction:rtl"></label>
+  </div>
+  <button class="btn go" type="button" data-close>Done</button>
+</div></div>
+<div class="sheet" id="help" hidden role="dialog" aria-modal="true" aria-labelledby="helpT"><div class="card wide">
+  <h2 id="helpT">How to play</h2>
+  <p>Turn and drop the cargo so it fills whole rows from wall to wall. Each full row is lifted onto the ship. Ten rows fill a ship, it sails, and the next one is faster. The run ends when the cargo piles up over the top.</p>
+  <table class="tbl keys"><tbody id="helpKeys"></tbody></table>
+  <p>Clear more rows at once for far more points: one row 100, two 300, three 500, four 800, times your level. Clearing rows with piece after piece adds a combo, and two big clears in a row score half as much again.</p>
+  <button class="btn go" type="button" data-close>Got it</button>
+</div></div>
+<div class="sheet" id="coach" hidden role="dialog" aria-modal="true" aria-labelledby="coachT"><div class="card">
+  <h2 id="coachT">Your fingers are the crane</h2>
+  <ul>
+    <li><b>Slide left or right</b>to move the piece</li>
+    <li><b>Tap</b>to turn it</li>
+    <li><b>Slide down</b>to lower it faster</li>
+    <li><b>Flick down</b>to drop it</li>
+    <li><b>Flick up</b>to hold it for later</li>
+  </ul>
+  <div class="col"><button class="btn go" id="coachGo" type="button">Start</button><button class="btn" id="coachPad" type="button">Use buttons instead</button></div>
+</div></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

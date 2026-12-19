@@ -18,6 +18,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "critter-crate": "f430119747",
   "crowd-surge": "6dc93c2f67",
   "deedhaven": "a5dc504581",
+  "dockfall": "d1fb31ac9c",
   "dots-and-boxes": "2b6d02f79f",
   "double-take": "db5ae741af",
   "fair-slice": "564bb58234",

@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (68): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (69): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 68 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 69 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -290,6 +290,11 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Dockfall** (`/game/dockfall`): a falling-block puzzle at a container port: Endless, a 40-row race, two minutes for a score, and a calm
+  mode that can't be lost. Standalone page in `public/dockfall/`.
+  - `engine.js` has the rules (no DOM), checked by `npm run check:dockfall`. `scene.js` draws containers, skies and ships, `sound.js` makes
+    every sound and the tune, and `game.js` has the hold, controls, screens and saves. Only Endless scores go to the site.
+  - `/dockfall/index.html#test` adds `window.DF`. `design/dockfall.html` is the first cut, in one file.
 - **Knuckle Riot** (`/game/knuckle-riot`): a 3D one-on-one fighting game: four fighters, three computer levels, two players on one keyboard and
   training. Standalone page in `public/knuckle-riot/`, with its own WebGL 2 engine and no libraries.
   - `moves.js` holds the fighters, poses, moves and supers as data. `engine.js` has the rules and the computer player (no DOM), checked by

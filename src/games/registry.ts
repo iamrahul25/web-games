@@ -17,6 +17,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "dockfall",
+    title: "Dockfall",
+    tagline: "Stack the cargo. Send the ship.",
+    description:
+      "A falling-block puzzle at a container port. The crane lowers cargo into the hold: turn it, slide it and drop it so whole rows fill up. Every full row is lifted onto the ship, ten rows send it to sea, and the next one is faster. Play Endless, race through 40 rows, score all you can in two minutes, or stack in Calm water, where nothing speeds up and you can't lose.",
+    tags: ["Puzzle", "Block", "Arcade", "Classic"],
+    status: "live",
+    accent: "from-amber-300 via-rose-500 to-indigo-700",
+  },
+  {
     slug: "knuckle-riot",
     title: "Knuckle Riot",
     tagline: "One rooftop. Four fighters. No mercy.",

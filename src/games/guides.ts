@@ -225,6 +225,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Use the arena. In Copper Canyon the ball always rolls home to the middle, so wait on the slope above it. On Frost Fair you slide for a long way, so turn early and let the hill do the braking. In Moon Park the ball stays up for ages: get on the wall, jump off and fly. Everywhere, come back through the boost pads on your own side, because a defender with a full tank can reach nearly anything.",
     ],
   },
+  dockfall: {
+    heading: "How to stack longer in Dockfall",
+    paragraphs: [
+      "Keep the top of the stack flat. A flat top takes almost any piece, while towers and deep gaps wait for one that may be a while coming. Leave one column open at the side, usually the right, and build the other nine up four rows high. Then stand a long container in the gap and all four rows go at once, for eight times the points of a single row.",
+      "Most runs end because of holes, not speed. Before you drop a piece, look at what it covers: an empty cell under a container can't be filled until everything above it is gone. If nothing fits well, put the piece in Hold and take the next one, and read the Next list so you always know where the piece after this one will go. When the stack gets high, forget the big clears and take any row you can.",
+    ],
+  },
   patchlands: {
     heading: "How to claim more land in Patchlands",
     paragraphs: [

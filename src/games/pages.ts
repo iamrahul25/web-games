@@ -2021,6 +2021,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free car football game"
     }
   },
+  dockfall: {
+    slug: "dockfall",
+    name: "Dockfall",
+    heading: "Dockfall: the falling-block puzzle at the docks",
+    title: "Dockfall: Free Falling Block Puzzle Online",
+    description: "Play Dockfall free in your browser: turn and drop falling cargo, fill whole rows and load the ship. Endless, a 40-row race, a two-minute score run and a calm mode you can't lose. Works on phones with swipes or buttons. No download, no sign-up.",
+    short: "Turn and drop falling cargo, fill whole rows and load the ship.",
+    summary: "Turn and drop falling cargo to fill whole rows. Every row is lifted onto the ship, and ten rows send it to sea.",
+    genre: [
+      "Puzzle",
+      "Block puzzle",
+      "Arcade"
+    ],
+    keywords: [
+      "dockfall",
+      "falling block game",
+      "falling block puzzle",
+      "block stacking game",
+      "line clearing game",
+      "classic block game online",
+      "40 line sprint",
+      "relaxing block puzzle",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/dockfall/index.html",
+    howTo: [
+      "Move the falling piece with the left and right arrow keys. On a phone, slide your finger left or right.",
+      "Press the up arrow or X to turn it right, and Z to turn it left. On a phone, tap.",
+      "Hold the down arrow to lower it faster, or press Space to drop it at once. On a phone, slide down or flick down.",
+      "Press C or Shift to put a piece in Hold and take it back later. On a phone, flick up.",
+      "Fill a row from wall to wall and it is lifted onto the ship. Fill up to four at once for far more points.",
+      "Ten rows fill a ship and take you to the next level. The run ends when the cargo piles up over the top."
+    ],
+    faq: [
+      {
+        q: "Is Dockfall free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes, upright or sideways. Play with swipes, or switch to on-screen buttons in Settings."
+      },
+      {
+        q: "What modes are there?",
+        a: "Endless gets faster with every ship. Rush order is a race through 40 rows. High tide gives you two minutes for your best score. Calm water never speeds up, and when the hold is full it makes room instead of ending the run."
+      },
+      {
+        q: "Can I stop and carry on later?",
+        a: "Yes. Endless and Calm water runs are saved in your browser after every piece. Choose Continue on the title screen."
+      },
+      {
+        q: "Which score counts on my profile?",
+        a: "Your best Endless score. Rush order, High tide and Calm water keep their own bests on the title screen."
+      },
+      {
+        q: "The keys feel too slow or too fast. Can I change that?",
+        a: "Yes. Settings has the delay before a held key repeats and how fast it repeats after that."
+      }
+    ],
+    share: {
+      alt: "Dockfall, a falling-block puzzle where cargo containers fill the hold of a ship at sunset",
+      title: "Dockfall",
+      subtitle: "Stack the cargo. Send the ship.",
+      badge: "Free falling-block puzzle"
+    }
+  },
   patchlands: {
     slug: "patchlands",
     name: "Patchlands",

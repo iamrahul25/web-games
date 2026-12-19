@@ -1643,6 +1643,36 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  dockfall: {
+    kind: "falling-block puzzle",
+    intro: [
+      "Dockfall is a falling-block puzzle set in a container port. A crane lowers cargo into the hold of a ship, one piece at a time. You turn it, slide it sideways and drop it, and whenever a row is filled from wall to wall it is lifted out and flies onto the deck.",
+      "Ten rows fill a ship. She sounds her horn and sails, the light over the harbour changes, and the next ship wants loading a little faster. The run ends when the cargo piles up over the top.",
+    ],
+    features: [
+      "Endless play that speeds up with every ship, from any starting level up to 15",
+      "Rush order: clear 40 rows against the clock",
+      "High tide: the best score you can make in two minutes",
+      "Calm water: a slow mode that never speeds up and can't be lost",
+      "A Hold slot, a list of the next pieces and an outline that shows where a piece will land",
+      "Eight skies over the harbour, from first light to the northern lights",
+      "Swipe controls or on-screen buttons on phones, and full keyboard controls on a computer",
+      "A mark on every piece, so colour is never the only clue",
+    ],
+    tips: [
+      "Keep the stack flat. It leaves a place for every piece.",
+      "Leave one side column open and save a long container for it: four rows at once is worth 800, a single row 100.",
+      "Don't cover empty cells. A hole can't be filled until the rows above it are gone.",
+      "Use Hold for a long container you don't need yet, or a piece that would spoil your stack.",
+      "A piece that has landed can still be slid and turned for a moment. Use it to tuck pieces under an edge.",
+      "Two four-row clears in a row score half as much again, so finish one and start the next.",
+    ],
+    faq: [
+      { q: "How is the score counted in Dockfall?", a: "One row is worth 100, two at once 300, three 500 and four 800, times your level in Endless. Clearing rows with piece after piece adds a growing combo bonus, dropping pieces earns a little more, and emptying the whole hold earns a big bonus." },
+      { q: "When does Dockfall get faster?", a: "In Endless, every ten rows. The ship is full, sails away, and you go up a level. The other modes keep one speed." },
+    ],
+  },
+
   patchlands: {
     kind: "land-grab arena game",
     intro: [
