@@ -1,0 +1,47 @@
+/* Knuckle Riot: every sound is made here: cracks, thumps, whooshes, the crowd, and a riff that drives the fight. KR.Sound */
+(() => {
+  'use strict';
+  const KR = globalThis.KR, { clamp } = KR; let C = null, fx, music, crowd, verb, noise, on = { sound: true, music: true }, beat = 0, next = 0, hype = 0, mode = 'title', timer = 0, crowdF;
+  const gain = (v, to) => { const g = C.createGain(); g.gain.value = v; g.connect(to); return g; }, filt = (t, f, q, to) => { const b = C.createBiquadFilter(); b.type = t; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; }, drive = (k, to) => { const s = C.createWaveShaper(), c = new Float32Array(513); for (let i = 0; i < 513; i++) c[i] = Math.tanh((i / 256 - 1) * k); s.curve = c; s.connect(to); return s; }, hz = (m) => 440 * 2 ** ((m - 69) / 12);
+  const start = () => {
+    if (C) { if (C.state === 'suspended') C.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; C = new A(); const lim = C.createDynamicsCompressor(); lim.threshold.value = -10; lim.ratio.value = 7; lim.attack.value = .002; lim.release.value = .12; lim.connect(C.destination); const out = gain(.8, lim); fx = gain(on.sound ? 1 : 0, out); music = gain(on.music ? .34 : 0, out); crowd = gain(0, fx);
+    noise = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    verb = C.createConvolver(); const n = C.sampleRate * 1.6, ir = C.createBuffer(2, n, C.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < n; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.4; } verb.buffer = ir; verb.connect(gain(.22, fx));
+    crowdF = filt('bandpass', 720, .7, crowd); const s = C.createBufferSource(); s.buffer = noise; s.loop = true; s.connect(crowdF); s.start(); const l = C.createOscillator(), lg = gain(160, crowdF.frequency); l.frequency.value = .37; l.connect(lg); l.start(); next = C.currentTime + .1; if (!timer) timer = setInterval(tick, 60);
+  };
+  const env = (g, t, v, a, d) => { g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); };
+  const tone = (f0, f1, d, v, type = 'sine', o = {}) => { if (!C) return; const t = (o.at || C.currentTime) + (o.t || 0), g = gain(0, o.to || fx), q = C.createOscillator(); q.type = type; q.frequency.setValueAtTime(f0, t); q.frequency.exponentialRampToValueAtTime(Math.max(f1, 1), t + d * (o.drop || 1)); q.connect(g); env(g, t, v, o.a || .002, d); if (o.wet) g.connect(verb); q.start(t); q.stop(t + d + .08); };
+  const hiss = (f0, f1, q, d, v, o = {}) => { if (!C) return; const t = (o.at || C.currentTime) + (o.t || 0), g = gain(0, o.to || fx), b = filt(o.type || 'bandpass', f0, q, g), s = C.createBufferSource(); s.buffer = noise; b.frequency.setValueAtTime(f0, t); b.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + d); s.connect(b); env(g, t, v, o.a || .002, d); if (o.wet) g.connect(verb); s.start(t, Math.random()); s.stop(t + d + .08); };
+  const r = (a, b) => a + Math.random() * (b - a);
+  const P = {
+    swing: (w = 0) => hiss(r(700, 1000) - w * 150, r(260, 380), 1.2, .13 + w * .05, .13 + w * .07, { a: .03 }),
+    hit: (w = 0, kick) => { const p = r(.92, 1.08); hiss(r(2400, 3200) * p, 700, .8, .05 + w * .02, .55 + w * .1, { wet: w > 1 }); tone((kick ? 150 : 210) * p, 46, .12 + w * .06, .65 + w * .15, 'sine', { drop: .7 }); hiss(900 * p, 180, .7, .10 + w * .05, .5, { type: 'lowpass' }); if (w > 0) tone(95 * p, 38, .2 + w * .07, .5, 'triangle', { wet: true }); if (w > 1) { hiss(5200, 1500, .6, .09, .5, { wet: true }); tone(62, 28, .5, .7, 'sine', { wet: true }); } if (w > 2) { tone(48, 22, .9, .9, 'sine', { wet: true }); hiss(420, 60, .5, .7, .7, { type: 'lowpass', wet: true }); } },
+    block: (w = 0) => { hiss(1800, 900, 2, .06, .4); tone(320, 180, .09, .3, 'square'); tone(1150 + w * 60, 1000, .10, .10, 'triangle', { wet: true }); },
+    perfect: () => { [1318, 1976, 2637].forEach((f, i) => tone(f, f, .5 - i * .1, .20, 'sine', { wet: true, t: i * .012 })); hiss(6000, 3000, 1, .12, .3, { wet: true }); },
+    armor: () => { tone(520, 260, .18, .3, 'square', { wet: true }); tone(130, 60, .2, .5); }, tech: () => { hiss(2500, 900, 1, .1, .5); tone(700, 400, .12, .25, 'square', { wet: true }); },
+    jump: () => hiss(420, 900, 1, .12, .10, { a: .03 }), land: () => { tone(90, 45, .09, .35); hiss(300, 120, .7, .09, .25, { type: 'lowpass' }); },
+    ground: (hard) => { tone(hard ? 80 : 100, 34, hard ? .4 : .22, hard ? .9 : .6, 'sine', { wet: true }); hiss(500, 90, .6, hard ? .35 : .18, .6, { type: 'lowpass', wet: true }); },
+    wall: () => { P.ground(true); hiss(1600, 200, .6, .4, .5, { wet: true }); }, grab: () => { hiss(900, 400, 1.4, .09, .4); tone(160, 110, .1, .4, 'triangle'); },
+    shot: (k) => { if (k === 'fire') { hiss(300, 1400, .7, .45, .55, { a: .05, wet: true }); tone(120, 60, .35, .4); } else if (k === 'arc') { zap(.28); hiss(2200, 5200, 1.4, .18, .25); } else if (k === 'quake') { P.hit(3); } else { hiss(900, 3000, .9, .4, .5, { a: .02, wet: true }); tone(240, 70, .22, .5, 'sawtooth'); } },
+    element: (k, w = 1) => { if (k === 'fire') hiss(500, 140, .6, .3 + w * .08, .3, { wet: true }); else if (k === 'bolt') zap(.12 + w * .05); else if (k === 'rock') hiss(240, 70, .7, .35, .5, { type: 'lowpass' }); else hiss(3800, 1800, .8, .2, .16); },
+    clash: () => { P.perfect(); P.hit(2); }, charge: () => { tone(70, 420, .72, .28, 'sawtooth', { a: .3 }); hiss(200, 4200, 1.4, .74, .5, { a: .5 }); tone(880, 1760, .7, .10, 'sine', { a: .4, wet: true }); tone(55, 40, .9, .8, 'sine', { t: .02 }); },
+    ko: () => { P.hit(3); tone(220, 30, 1.6, .7, 'sawtooth', { wet: true }); hiss(8000, 200, .5, 1.6, .6, { wet: true }); }, gong: () => { [98, 147, 196.5, 263, 331].forEach((f, i) => tone(f, f * .995, 2.2 - i * .3, .22, i ? 'sine' : 'triangle', { wet: true })); hiss(3000, 600, .5, .5, .25, { wet: true }); },
+    tick: () => tone(660, 880, .05, .16, 'square'), pick: () => { tone(330, 330, .08, .2, 'square'); tone(660, 660, .16, .2, 'square', { t: .06, wet: true }); P.hit(1); }, call: () => { tone(98, 49, .5, .6, 'sawtooth', { wet: true }); hiss(1400, 300, .6, .3, .4, { wet: true }); },
+  };
+  const zap = (d) => { if (!C) return; const t = C.currentTime, g = gain(0, fx), f = filt('bandpass', 1900, .8, g); env(g, t, .34, .002, d); g.connect(verb); for (const k of [1, 1.51]) { const o = C.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(140 * k, t); for (let i = 0; i < d * 60; i++) o.frequency.setValueAtTime(r(80, 900) * k, t + i / 60); o.connect(f); o.start(t); o.stop(t + d + .05); } hiss(5200, 2400, .8, d, .35); };
+
+  // ---------- music: sixteen steps a bar, a four-bar riff ----------
+  let dist = null; const E = 28, RIFF = [[0, 0, 12, 0, 0, 10, 0, 7, 0, 0, 12, 0, 3, 5, 6, 5], [0, 0, 12, 0, 0, 10, 0, 7, 0, 0, 3, 0, 5, 3, 1, 1], [0, 0, 12, 0, 0, 10, 0, 7, 0, 0, 12, 0, 3, 5, 6, 5], [-4, -4, 8, -4, -4, 6, -4, 3, -2, -2, 10, -2, 8, 7, 5, 3]], HITS = [1, 0, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1], LEAD = [[0, 24], [6, 27], [12, 31], [16, 30], [22, 27], [28, 25], [32, 24], [38, 27], [44, 34], [48, 32], [54, 31], [60, 27]];
+  const tick = () => {
+    if (!C || C.state !== 'running') return; const S = mode === 'fight' ? 60 / 152 / 4 : 60 / 118 / 4; if (next < C.currentTime - .3) next = C.currentTime + .05; if (!dist) { const post = filt('lowpass', 2300, .6, music); dist = drive(5, gain(.34, post)); }
+    while (next < C.currentTime + .16) {
+      const s = beat % 16, bar = Math.floor(beat / 16) % 4, t = next, hot = mode === 'fight' ? .4 + hype * .6 : .2, M = { at: t, to: music }; if (on.music && mode !== 'quiet') {
+        const full = mode === 'fight'; if (full ? s % 4 === 0 || s === 10 && bar % 2 || s === 14 : s % 8 === 0) { tone(150, 42, .16, .95, 'sine', { ...M, drop: .5 }); hiss(3500, 900, .7, .015, .3, M); } if (s === 4 || s === 12) { hiss(1900, 1100, .6, .14, full ? .75 : .4, M); tone(210, 150, .09, .5, 'triangle', M); } if (full && s % 2 === 0 || !full && s % 4 === 2) hiss(9000, 8000, 1.2, s % 4 === 2 ? .07 : .03, .22 + hot * .12, { ...M, type: 'highpass' });
+        if (HITS[s] || !full && s % 8 === 0) { const n = E + RIFF[bar][s], len = full ? S * .92 : S * 3; for (const [k, v] of [[0, .5], [12, .22]]) tone(hz(n + k), hz(n + k), len, v, 'sawtooth', { at: t, to: dist, a: .004 }); } if (full && (s === 0 || s === 12 || s === 6 && bar === 3)) for (const k of [24, 31, 36]) tone(hz(E + RIFF[bar][s] + k), hz(E + RIFF[bar][s] + k), S * 2.4, .13, 'sawtooth', { at: t, to: dist }); if (full && hype > .45 && Math.floor(beat / 64) % 2) for (const [at, n] of LEAD) if (at === bar * 16 + s) tone(hz(E + n + 12), hz(E + n + 12), S * 4.6, .10 * hot, 'square', { at: t, to: music, a: .02, wet: true });
+      } beat++; next += S;
+    }
+    if (crowd) crowd.gain.setTargetAtTime(mode === 'fight' ? .035 + hype * .16 : .02, C.currentTime, .25);
+  };
+  const play = (n, ...a) => { if (C && on.sound) P[n](...a); };
+  KR.Sound = { start, play, set hype(v) { hype = clamp(v); }, mode: (m) => { if (m !== mode) { mode = m; if (m === 'fight') beat = 0; } }, roar: () => { if (C) hiss(600, 1100, .6, 1.8, .3, { a: .3 }); }, toggle: (k, v) => { on[k] = v; if (C) (k === 'sound' ? fx : music).gain.setTargetAtTime(v ? k === 'sound' ? 1 : .34 : 0, C.currentTime, .03); }, sleep: (v) => { if (C) { if (v) C.suspend(); else C.resume(); } } };
+})();

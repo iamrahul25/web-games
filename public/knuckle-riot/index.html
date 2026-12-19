@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Knuckle Riot</title>
+<meta name="description" content="Knuckle Riot, a rooftop fighting game. Four fighters, chain combos, juggles, wall splats and cinematic supers, against the computer or a friend.">
+<meta name="theme-color" content="#150c10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" data-mode="load">
+  <canvas id="cv" aria-label="Knuckle Riot, the fight"></canvas>
+
+  <div id="hud" aria-hidden="true">
+    <div class="side a"><div class="top"><b class="nm"></b><span class="pips"><i></i><i></i></span></div><div class="hp"><i class="lag"></i><i class="now"></i></div></div>
+    <div id="clock">60</div>
+    <div class="side b"><div class="top"><b class="nm"></b><span class="pips"><i></i><i></i></span></div><div class="hp"><i class="lag"></i><i class="now"></i></div></div>
+    <div class="combo a"><b></b><span>hits</span><em></em></div><div class="combo b"><b></b><span>hits</span><em></em></div>
+    <div class="note a"></div><div class="note b"></div>
+    <div class="meter a"><i></i><span>Super</span></div><div class="meter b"><i></i><span>Super</span></div>
+  </div>
+  <div id="cut" aria-hidden="true"><b></b><span></span></div>
+  <div id="call" aria-live="polite"></div>
+  <div id="moves" hidden></div>
+
+  <div id="touch" aria-hidden="true">
+    <div id="stick"><i></i></div>
+    <div id="pad"><button data-k="p" class="k-p">Punch</button><button data-k="k" class="k-k">Kick</button><button data-k="s" class="k-s">Smash</button><button data-k="x" class="k-x">Special</button><button data-k="g" class="k-g">Throw</button><button data-k="v" class="k-v">Super</button></div>
+  </div>
+
+  <div class="tools">
+    <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.500 5.500v13M15.500 5.500v13"/></svg></button>
+    <button id="musicBtn" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 17.500V6l10-2v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/><path class="x" d="M4 4l16 16"/></svg></button>
+    <button id="muteBtn" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  </div>
+
+  <section id="title" class="screen" aria-label="Title">
+    <h1 class="logo"><span>Knuckle</span><span>Riot</span></h1>
+    <p class="tag">One rooftop. Four fighters. No mercy.</p>
+    <nav><button class="btn big" id="goFight">Fight</button><button class="btn" id="goDuo">2 players</button><button class="btn" id="goTrain">Training</button><button class="btn" id="goHow">Controls</button></nav>
+    <p class="demo">Demo build</p>
+  </section>
+
+  <section id="select" class="screen" aria-label="Choose your fighter">
+    <header><button class="back" id="selBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4.500 7 12l8 7.500"/></svg></button><h2 id="selTitle">Choose your fighter</h2></header>
+    <div class="bio"><h3 id="bioName"></h3><p id="bioStyle"></p><p id="bioLine"></p><dl id="bioStats"></dl><ul id="bioMoves"></ul></div>
+    <div class="foot"><div class="cards" id="cards" role="radiogroup" aria-label="Fighters"></div><div class="go"><div class="seg" id="level" role="radiogroup" aria-label="How hard"><button data-v="0">Easy</button><button data-v="1">Normal</button><button data-v="2">Crazy</button></div><button class="btn big" id="selGo">Lock in</button></div></div>
+  </section>
+
+  <section id="versus" class="screen" aria-label="Next fight"><div class="vs a"><canvas width="520" height="640"></canvas><b></b></div><div class="vs b"><canvas width="520" height="640"></canvas><b></b></div><strong>VS</strong></section>
+
+  <section id="paused" class="screen box" aria-label="Paused"><div><h2>Paused</h2><button class="btn big" id="resume">Resume</button><button class="btn" id="pHow">Moves and controls</button><button class="btn" id="pFlash">Flashes: on</button><button class="btn" id="quit">Leave the fight</button></div></section>
+
+  <section id="result" class="screen" aria-label="Result"><div><h2 id="resTitle"></h2><p id="resLine"></p><ul id="resStats"></ul><nav><button class="btn big" id="resNext">Next fight</button><button class="btn" id="resAgain">Rematch</button><button class="btn" id="resHome">Home</button></nav></div></section>
+
+  <section id="how" class="screen box" aria-label="Controls"><div class="wide"><h2>Controls</h2>
+    <div class="cols"><div><h3>Moving</h3><ul class="keys"><li><span><kbd>A</kbd><kbd>D</kbd></span>Walk. Tap twice to dash.</li><li><span><kbd>W</kbd></span>Jump</li><li><span><kbd>S</kbd></span>Crouch</li><li><span>Hold away</span>Block. Crouch too for low kicks. Block at the last moment for a perfect guard.</li></ul><p class="also">Arrow keys and gamepads work too.</p></div>
+    <div><h3>Hitting</h3><ul class="keys"><li><span><kbd>J</kbd></span>Punch. Tap J J J for a chain.</li><li><span><kbd>K</kbd></span>Kick. Mix with punches.</li><li><span><kbd>L</kbd></span>Smash. Slow, huge, goes through a light hit.</li><li><span><kbd>U</kbd></span>Special. Try it forward and down too.</li><li><span><kbd>I</kbd></span>Throw. Beats blocking.</li><li><span><kbd>O</kbd></span>Super, when the meter is full.</li></ul></div></div>
+    <p class="tipline"><b>Try this:</b> <kbd>J</kbd> <kbd>J</kbd> then <kbd>S</kbd>+<kbd>L</kbd> to launch, hold <kbd>W</kbd> to follow, then <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> in the air to spike them down.</p>
+    <p class="duo"><b>Two players.</b> Left: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> with <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd> and <kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd>. Right: arrow keys with <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> and <kbd>U</kbd><kbd>I</kbd><kbd>O</kbd>.</p>
+    <button class="btn big" id="howDone">Got it</button></div></section>
+
+  <div id="loading" role="status"><h1 class="logo"><span>Knuckle</span><span>Riot</span></h1><div class="bar"><i id="bar"></i></div><p id="loadTxt">Wrapping fists</p></div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script src="core.js"></script>
+<script src="rig.js"></script>
+<script src="sculpt.js"></script>
+<script src="looks.js"></script>
+<script src="moves.js"></script>
+<script src="engine.js"></script>
+<script src="anim.js"></script>
+<script src="fx.js"></script>
+<script src="gl.js"></script>
+<script src="stage.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
