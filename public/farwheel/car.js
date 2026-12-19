@@ -7,7 +7,7 @@
 
   class Car {
     constructor() { this.wheels = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([x, z]) => ({ x: x * WX, z: z * WZ, front: z > 0, side: x, comp: 0, hub: HUB, spin: 0, on: false, wet: false, m: null, gp: [0, 0, 0] })); this.up = { engine: 0, tank: 0, charge: 0, wings: 0, grip: 0 }; this.ev = []; this.place(0, 5, 0, 0); this.fuel = 1; this.charge = 1; }
-    place(x, y, z, yaw) { this.p = [x, y, z]; this.v = [0, 0, 0]; this.w = [0, 0, 0]; this.q = Q.axis([0, 1, 0], yaw); this.steer = 0; this.wing = 0; this.flying = false; this.boost = false; this.air = 0; this.ground = 0; this.slip = 0; this.drift = false; this.stuck = 0; this.hold = 0; this.gone = 0; this.launch = null; this.rest = 0; this.wet = 0; this.n = [0, 1, 0]; this.level = 0; this.axes(); for (const w of this.wheels) { w.spin = 0; w.on = false; } }
+    place(x, y, z, yaw) { this.p = [x, y, z]; this.v = [0, 0, 0]; this.w = [0, 0, 0]; this.q = Q.axis([0, 1, 0], yaw); this.steer = 0; this.wing = 0; this.flying = false; this.boost = false; this.air = 0; this.ground = 0; this.slip = 0; this.drift = false; this.stuck = 0; this.hold = 0; this.gone = 0; this.launch = null; this.rest = 0; this.wet = 0; this.n = [0, 1, 0]; this.level = 0; this.spent = false; this.shut = false; this.climb = 0; this.axes(); this.p0 = [...this.p]; this.q0 = this.q; for (const w of this.wheels) { w.spin = 0; w.on = false; w.hub0 = w.hub; } }
     axes() { this.R = Q.rot(this.q, [1, 0, 0]); this.U = Q.rot(this.q, [0, 1, 0]); this.F = Q.rot(this.q, [0, 0, 1]); }
     get speed() { return V.len(this.v); }
     get yaw() { return atan2(this.F[0], this.F[2]); }
@@ -17,7 +17,7 @@
 
     /** i: throttle -1..1, steer -1..1 (+ turns towards +x, which is the driver's left), drift, boost, hop (held), hopped (just pressed). */
     step(dt, i, env) {
-      const g = G * env.world.grav, up = this.up, v = this.v, p = this.p; this.axes(); const { R, U, F } = this;
+      const g = G * env.world.grav, up = this.up, v = this.v, p = this.p; this.p0 = [...p]; this.q0 = this.q; for (const w of this.wheels) w.hub0 = w.hub; this.axes(); const { R, U, F } = this;
       // ---------- springs ----------
       let on = 0, wet = 0; const f = [0, -g * (this.wing > .05 ? lerp(1, this.charge > 0 ? .02 : .34, this.wing) : 1), 0], t = [0, 0, 0], n = [0, 0, 0], k = g / (4 * .25), c = 1.85;
       for (const w of this.wheels) {
@@ -29,13 +29,13 @@
       }
       const gf = on / 4; this.ground = gf; this.wet = on ? wet / on : 0; const wasAir = this.air;
       // ---------- in the air or not ----------
-      if (on >= 2) { if (wasAir > .35) { const hit = -this.vyWas; this.event('land', { time: wasAir, hit, dist: this.launch ? hypot(p[0] - this.launch[0], p[2] - this.launch[2]) : 0, flew: this.flew, from: this.launch }); } this.air = 0; this.flew = false; this.launch = null; this.flying = false; this.n = V.norm(n); } else { if (!this.launch) this.launch = [...p]; this.air += dt; } this.vyWas = v[1];
+      if (on >= 2) { if (wasAir > .35) { const hit = -this.vyWas; this.event('land', { time: wasAir, hit, dist: this.launch ? hypot(p[0] - this.launch[0], p[2] - this.launch[2]) : 0, flew: this.flew, from: this.launch }); if (this.charge < .08) this.shut = true; } this.air = 0; this.flew = false; this.launch = null; this.flying = false; this.n = V.norm(n); } else { if (!this.launch) this.launch = [...p]; this.air += dt; } this.vyWas = v[1];
       const o = env.world.at(p[0], p[2], this.info || (this.info = { w: [0, 0, 0, 0] })); this.onRoad = gf > 0 && (abs(o.d1) < ROAD + 1 || o.pad > .6 || abs(o.d2) < 3); this.d1 = o.d1;
       // ---------- boost, hop and wings ----------
-      const dry = this.fuel <= 0, wasBoost = this.boost; this.boost = i.boost && !dry && this.charge > (wasBoost ? 0 : .06); const cells = 1 + up.charge * .28; if (this.boost) this.charge = max(0, this.charge - dt / (4.6 * cells));
+      const dry = this.fuel <= 0, wasBoost = this.boost; if (!i.boost || this.charge > .35) this.spent = false; this.boost = i.boost && !dry && !this.spent && this.charge > (wasBoost ? 0 : .06); const cells = 1 + up.charge * .28; if (this.boost) { this.charge = max(0, this.charge - dt / (4.6 * cells)); if (!this.charge) this.spent = true; /* an empty cell has to fill up a little first, or the boost stutters */ }
       if (this.boost && !wasBoost) this.event('boost');
       if (i.hopped && on >= 2) { const j = 7.6 * Math.sqrt(env.world.grav); v[0] += U[0] * j * .5; v[1] = max(v[1], 0) + j; v[2] += U[2] * j * .5; this.event('hop'); this.hold = 0; }
-      this.hold = i.hop ? this.hold + dt : 0; const wing = i.hop && on < 2 && this.air > .16 && this.hold > .16; if (wing && !this.flying) { this.flying = true; this.flew = true; this.event('wings'); } if (!wing) this.flying = false; this.wing = damp(this.wing, wing ? 1 : 0, wing ? 9 : 6, dt); if (this.wing < .01) this.wing = 0;
+      this.hold = i.hop ? this.hold + dt : 0; if (!i.hop) this.shut = false; const wing = i.hop && !this.shut && on < 2 && this.air > .16 && this.hold > .16; if (wing && !this.flying) { this.flying = true; if (this.wing < .05) this.climb = Math.asin(clamp(this.F[1], -.9, .9)); this.flew = true; this.event('wings'); } if (!wing) this.flying = false; this.wing = damp(this.wing, wing ? 1 : 0, wing ? 9 : 6, dt); if (this.wing < .01) this.wing = 0;
       if (wing) this.charge = max(0, this.charge - dt / ((6.8 + up.wings * 2.4) * cells)); else if (!this.boost) this.charge = min(1, this.charge + dt * (on ? this.drift ? .3 : .105 : .03));
       // ---------- grip and drive ----------
       const steer = clamp(i.steer, -1, 1); this.steer = damp(this.steer, steer, abs(steer) > abs(this.steer) ? 7 : 10, dt); const spd = V.len(v);
@@ -51,7 +51,7 @@
       } else { this.drift = false; this.braking = false; this.vf = V.dot(v, F); this.slip = 0; if (this.boost && !wing) { const s = spd < boostTop ? 22 : 0; for (let j = 0; j < 3; j++) v[j] += F[j] * s * dt; } }
       // ---------- flight ----------
       if (this.wing > .05) {
-        const gl = this.charge <= 0 || dry, up1 = clamp(i.pitch || 0, -1, 1), lift = gl || up1 < -.1 ? -1 : this.clear(env), climb = gl ? -.15 + up1 * .12 : max(.15 + up1 * (up1 > 0 ? .4 : .6), lift), bank = this.steer * .72, yaw = this.yaw + this.steer * .32 * this.wing, d = [sin(yaw) * cos(climb), sin(climb), cos(yaw) * cos(climb)], r0 = V.norm(V.cross([0, 1, 0], d)), u0 = V.cross(d, r0), r1 = V.add(V.mul(r0, cos(bank)), u0, -sin(bank)), u1 = V.cross(d, r1);
+        const gl = this.charge <= 0 || dry, up1 = clamp(i.pitch || 0, -1, 1), lift = gl || up1 < -.1 ? -1 : this.clear(env), climb = this.climb = damp(this.climb, gl ? -.15 + up1 * .12 : max(.15 + up1 * (up1 > 0 ? .4 : .6), lift), 8, dt), bank = this.steer * .72, yaw = this.yaw + this.steer * .32 * this.wing, d = [sin(yaw) * cos(climb), sin(climb), cos(yaw) * cos(climb)], r0 = V.norm(V.cross([0, 1, 0], d)), u0 = V.cross(d, r0), r1 = V.add(V.mul(r0, cos(bank)), u0, -sin(bank)), u1 = V.cross(d, r1);
         this.q = Q.slerp(this.q, Q.basis(r1, u1, d), 1 - exp(-4.4 * this.wing * dt)); this.w = V.mul(this.w, exp(-9 * this.wing * dt)); this.axes(); const go = gl ? 30 : this.boost ? boostTop * .92 : 50 + up.wings * 3, sp = damp(spd, max(go, spd > go ? lerp(go, spd, .9) : go), gl ? .35 : this.boost ? 1.6 : .9, dt), kk = (1 - exp(-3.1 * dt)) * this.wing, l = this.F; for (let j = 0; j < 3; j++) v[j] = lerp(v[j], l[j] * sp, kk);
       } else if (on === 0) { // falling: ease level, let the driver lean
         const ax = V.cross(U, [0, 1, 0]), near = p[1] - env.land.height(p[0], p[2]), flip = U[1] < .1 ? 7 : 3.2; this.w = V.mul(this.w, exp(-1.6 * dt)); for (let j = 0; j < 3; j++) this.w[j] += (ax[j] * flip + R[j] * i.throttle * (near > 2 ? 1.5 : .3) + [0, 1, 0][j] * this.steer * 1.5) * dt;
@@ -85,8 +85,8 @@
         p[0] = s.x + nx * r; p[2] = s.z + nz * r; if (vn < 0) { v[0] -= nx * vn * 1.35; v[2] -= nz * vn * 1.35; if (vn < -5) this.event('crash', { hit: -vn, at: [s.x + nx * s.r, p[1], s.z + nz * s.r] }); }
       }
     }
-    /** Wheel placements in the car's own space, for drawing. */
-    pose() { for (const w of this.wheels) { const st = w.front ? clamp(this.steer * .52 / (1 + abs(this.vf || 0) / 60), -.6, .6) : 0; let q = Q.mul(Q.axis([0, 1, 0], st), Q.axis([1, 0, 0], w.spin)); if (w.side < 0) q = Q.mul(q, Q.axis([0, 1, 0], PI)); w.m = FW.M.trs([w.x, w.hub, w.z], q); } }
+    /** The car as it looks between its last two steps (k 0 to 1), written into `out`. A screen never refreshes in time with the steps, so drawing the last step as it is makes the car shake. */
+    between(k, out, dt = 1 / 120) { out.p = V.lerp(this.p0, this.p, k); out.q = Q.slerp(this.q0, this.q, k); out.axes(); for (const w of this.wheels) { const st = w.front ? clamp(this.steer * .52 / (1 + abs(this.vf || 0) / 60), -.6, .6) : 0; let q = Q.mul(Q.axis([0, 1, 0], st), Q.axis([1, 0, 0], w.spin + (w.rate || 0) * (k - 1) * dt / RAD)); if (w.side < 0) q = Q.mul(q, Q.axis([0, 1, 0], PI)); w.m = FW.M.trs([w.x, lerp(w.hub0, w.hub, k), w.z], q); } }
   }
   /** Steers along the highway: for the title picture and for testing. */
   FW.pilot = (car, world, pace = 34) => { const a = world.toRoad(car.p[0], car.p[2]); if (!a) return { throttle: .6, steer: 0 }; let [x, z, tx, tz] = a; if (tx * car.F[0] + tz * car.F[2] < 0) { tx = -tx; tz = -tz; } const far = 9 + car.speed * .55, b = world.toRoad(x + tx * far, z + tz * far) || [x + tx * far, z + tz * far], yaw = atan2(b[0] - car.p[0], b[1] - car.p[2]), e = wrapPi(yaw - car.yaw), want = pace * (1 - min(.6, abs(e) * .8)); return { throttle: clamp((want - car.speed) * .25, -1, 1), steer: clamp(e * 2.6, -1, 1) }; };
