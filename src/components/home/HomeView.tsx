@@ -14,8 +14,10 @@ import { playPath } from "@/games/links";
 import { homeOrder } from "@/games/home-order";
 import { GAMES, type GameEntry } from "@/games/registry";
 import { sortGames, type GameSort } from "@/games/sort";
+import { trendingGames } from "@/games/trending";
 import { useRatings } from "@/lib/player/ratings";
 import { FAQ, SITE } from "@/lib/site";
+import { useTrending } from "@/lib/trending";
 
 
 /** Category chips: each matches games that carry any of its tags. The icons are SVGs that animate themselves (still with reduced motion). */
@@ -51,9 +53,6 @@ function CardArt({ slug, eager }: { slug: string; eager?: boolean }) {
   return <CardPreview slug={slug} eager={eager} className="absolute inset-0 block transition duration-500 group-hover:scale-[1.06]" />;
 }
 
-/** "Trending games": hand-picked, shown in this order on one line. */
-const TRENDING = ["coil-clash", "lumen-board", "critter-crate", "dig-drop", "pipe-bloom"];
-
 /** Hero parallax: the tiles drift a little toward the pointer (mouse only). */
 function moveParallax(e: React.PointerEvent<HTMLElement>) {
   if (e.pointerType !== "mouse") return;
@@ -68,7 +67,8 @@ function resetParallax(e: React.PointerEvent<HTMLElement>) {
 
 export default function HomeView({ fontClass, children }: { fontClass: string; children?: React.ReactNode }) {
   const live = useMemo(() => GAMES.filter((g) => g.status === "live"), []);
-  const trending = useMemo(() => TRENDING.map((slug) => live.find((g) => g.slug === slug)).filter((g): g is GameEntry => !!g), [live]);
+  const trendingSlugs = useTrending();
+  const trending = useMemo(() => trendingGames(trendingSlugs), [trendingSlugs]);
   const [category, setCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<GameSort>("default");
   const { games: ratings, status: ratingsStatus } = useRatings();

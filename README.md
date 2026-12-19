@@ -53,6 +53,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   ├── #players/<id> [admin, view]  Players, then one player's history.
 │   │   ├── #live [admin, view]  Who is playing right now.
 │   │   ├── #health [admin, view]  Database size and data checks.
+│   │   ├── #trending [admin, view]  Pick and order the home page's trending games.
 │   │   ├── #feedback [admin, view]  Approve, answer and delete feedback.
 │   │   ├── #tools [admin, view]  Testing switches for this browser.
 │   │   └── #site [admin, view]  This site map.
@@ -94,6 +95,10 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
     ├── /api/ratings  Game star ratings.
     │   ├── GET /api/ratings  Average ratings (and yours).
     │   └── PUT /api/ratings/:game [signed-in]  Rate a game.
+    ├── /api/trending  The home page's trending games.
+    │   ├── GET /api/trending  The list, in order.
+    │   ├── PUT /api/trending [admin]  Set the list.
+    │   └── DELETE /api/trending [admin]  Back to the list in the code.
     ├── /api/feedback  The feedback page.
     │   ├── GET /api/feedback  Approved messages and replies.
     │   ├── POST /api/feedback  Send a message.
@@ -144,7 +149,7 @@ flowchart TD
   end
 
   subgraph backend["Express API · oolo.cloud"]
-    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · feedback · bench · admin"]
+    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · trending · feedback · bench · admin"]
     db[("MongoDB Atlas")]
   end
 
