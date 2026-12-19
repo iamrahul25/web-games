@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (67): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (68): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 67 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 68 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -285,6 +285,12 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Knuckle Riot** (`/game/knuckle-riot`): a 3D one-on-one fighting game: four fighters, three computer levels, two players on one keyboard and
+  training. Standalone page in `public/knuckle-riot/`, with its own WebGL 2 engine and no libraries.
+  - `moves.js` holds the fighters, poses, moves and supers as data. `engine.js` has the rules and the computer player (no DOM), checked by
+    `npm run check:knuckle-riot`. `rig.js`, `sculpt.js` and `looks.js` build the bodies (in `worker.js`), and `anim.js` moves them.
+  - `gl.js` has the shaders, `stage.js` the rooftop, `fx.js` the sparks, `sound.js` every sound, and `game.js` the loop, camera and menus.
+  - `?test` exposes a test hook as `KR.test`; `KR.test.still(n)` steps n pictures.
 - **Farwheel** (`/game/farwheel`): an endless open-world drive in 3D, scored by points. Standalone page in `public/farwheel/`, with its own
   WebGL 2 engine and no libraries.
   - `world.js` works out the land, roads, places and plants of a world from its seed (no DOM; `npm run check:farwheel` tests it and lets

@@ -33,6 +33,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "jigsaw": "650df10d65",
   "kettle-corps": "682973a03d",
   "knife-toss": "54b07df657",
+  "knuckle-riot": "ebe331d576",
   "loop-line": "051fada4d5",
   "loot-lasso": "cfd30f9811",
   "ludo": "ac2ba00a56",

@@ -47,7 +47,7 @@
         case 'splat': copy(P.flung); out[A.LH] = -.12; out[A.LH + 1] = .16; out[A.LH + 2] = -.62; out[A.RH] = -.12; out[A.RH + 1] = .10; out[A.RH + 2] = .62; out[A.sp] = -6; out[A.hd] = t < 6 ? -30 : 26; out[A.LF] = .10; out[A.LF + 1] = .16; out[A.RF] = .0; out[A.RF + 1] = .10; out[A.tum] = -8; out[A.prot + 1] = 6; break;
         case 'down': copy(P.down); if (f.ko) out[A.hd + 1] = 34; break;
         case 'up': if (t < 9) mixPose(P.down, P.sit, smooth(t / 9), out); else if (t < 17) mixPose(P.sit, P.squat, smooth((t - 9) / 8), out); else mixPose(P.squat, P.stand, smooth((t - 17) / 9), out); break;
-        case 'script': { const s = S.scr; if (!s) { copy(P.stand); break; } if (s.f === f) track(s.d.atk, t, out); else track(KR.victim(this.id, s.key === 'super' ? s.f.id : s.key, s.d.vic), t, out); break; }
+        case 'script': { const s = S.scr; if (!s) { copy(P.stand); break; } if (s.f === (f.self || f)) track(s.d.atk, t, out); else track(KR.victim(this.id, s.key === 'super' ? s.f.id : s.key, s.d.vic), t, out); break; }
         case 'win': track(this.D.winKeys, t, out); out[A.pel + 1] += Math.sin(T * 2.2) * .006; out[A.sp] += Math.sin(T * 2.2) * 1.2; break;
         case 'lose': copy(P.knees); out[A.sp] += Math.sin(T * 3) * 3; break;
         default: copy(P.stand);

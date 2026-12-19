@@ -42,7 +42,6 @@
     <h1 class="logo"><span>Knuckle</span><span>Riot</span></h1>
     <p class="tag">One rooftop. Four fighters. No mercy.</p>
     <nav><button class="btn big" id="goFight">Fight</button><button class="btn" id="goDuo">2 players</button><button class="btn" id="goTrain">Training</button><button class="btn" id="goHow">Controls</button></nav>
-    <p class="demo">Demo build</p>
   </section>
 
   <section id="select" class="screen" aria-label="Choose your fighter">
@@ -58,10 +57,12 @@
   <section id="result" class="screen" aria-label="Result"><div><h2 id="resTitle"></h2><p id="resLine"></p><ul id="resStats"></ul><nav><button class="btn big" id="resNext">Next fight</button><button class="btn" id="resAgain">Rematch</button><button class="btn" id="resHome">Home</button></nav></div></section>
 
   <section id="how" class="screen box" aria-label="Controls"><div class="wide"><h2>Controls</h2>
-    <div class="cols"><div><h3>Moving</h3><ul class="keys"><li><span><kbd>A</kbd><kbd>D</kbd></span>Walk. Tap twice to dash.</li><li><span><kbd>W</kbd></span>Jump</li><li><span><kbd>S</kbd></span>Crouch</li><li><span>Hold away</span>Block. Crouch too for low kicks. Block at the last moment for a perfect guard.</li></ul><p class="also">Arrow keys and gamepads work too.</p></div>
+    <div class="cols onTouch"><div><h3>Stick</h3><ul class="keys"><li><span>Sideways</span>Walk. Flick twice to dash.</li><li><span>Up, down</span>Jump and crouch.</li><li><span>Hold away</span>Block. Crouch too for low kicks.</li></ul></div>
+    <div><h3>Buttons</h3><ul class="keys"><li><span>Punch, kick</span>Tap in a row for a chain.</li><li><span>Smash</span>Slow and huge. Hold down to launch.</li><li><span>Special</span>Try it forward and down too.</li><li><span>Throw</span>Beats blocking.</li><li><span>Super</span>When the button lights up.</li></ul></div></div>
+    <div class="cols onKeys"><div><h3>Moving</h3><ul class="keys"><li><span><kbd>A</kbd><kbd>D</kbd></span>Walk. Tap twice to dash.</li><li><span><kbd>W</kbd></span>Jump</li><li><span><kbd>S</kbd></span>Crouch</li><li><span>Hold away</span>Block. Crouch too for low kicks. Block at the last moment for a perfect guard.</li></ul><p class="also">Arrow keys and gamepads work too.</p></div>
     <div><h3>Hitting</h3><ul class="keys"><li><span><kbd>J</kbd></span>Punch. Tap J J J for a chain.</li><li><span><kbd>K</kbd></span>Kick. Mix with punches.</li><li><span><kbd>L</kbd></span>Smash. Slow, huge, goes through a light hit.</li><li><span><kbd>U</kbd></span>Special. Try it forward and down too.</li><li><span><kbd>I</kbd></span>Throw. Beats blocking.</li><li><span><kbd>O</kbd></span>Super, when the meter is full.</li></ul></div></div>
-    <p class="tipline"><b>Try this:</b> <kbd>J</kbd> <kbd>J</kbd> then <kbd>S</kbd>+<kbd>L</kbd> to launch, hold <kbd>W</kbd> to follow, then <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> in the air to spike them down.</p>
-    <p class="duo"><b>Two players.</b> Left: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> with <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd> and <kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd>. Right: arrow keys with <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> and <kbd>U</kbd><kbd>I</kbd><kbd>O</kbd>.</p>
+    <p class="tipline onKeys"><b>Try this:</b> <kbd>J</kbd> <kbd>J</kbd> then <kbd>S</kbd>+<kbd>L</kbd> to launch, hold <kbd>W</kbd> to follow, then <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> in the air to spike them down.</p>
+    <p class="duo onKeys"><b>Two players.</b> Left: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> with <kbd>F</kbd><kbd>G</kbd><kbd>H</kbd> and <kbd>R</kbd><kbd>T</kbd><kbd>Y</kbd>. Right: arrow keys with <kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> and <kbd>U</kbd><kbd>I</kbd><kbd>O</kbd>.</p>
     <button class="btn big" id="howDone">Got it</button></div></section>
 
   <div id="loading" role="status"><h1 class="logo"><span>Knuckle</span><span>Riot</span></h1><div class="bar"><i id="bar"></i></div><p id="loadTxt">Wrapping fists</p></div>
