@@ -17,6 +17,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "solitaire",
+    title: "Solitaire",
+    tagline: "Every deal can be won. Can you win it?",
+    description:
+      "Classic Klondike Solitaire with one promise: every deal is checked before you get it, so each one can be won. Draw one or draw three, tap or drag the cards, and take back as many moves as you like. Hints follow a line that wins, and if you have lost your way the game offers to take you back to where it could still be won. There is a new daily deal for everyone, four tables, large print cards and four suit colours.",
+    tags: ["Cards", "Classic", "Relaxing", "Brain"],
+    status: "live",
+    accent: "from-emerald-400 via-emerald-700 to-rose-600",
+  },
+  {
     slug: "dockfall",
     title: "Dockfall",
     tagline: "Stack the cargo. Send the ship.",

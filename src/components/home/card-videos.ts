@@ -54,6 +54,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "skyfin": "20f4c6f2bc",
   "snake-fill": "59ee92ce4e",
   "snapfit": "637afebb33",
+  "solitaire": "60a65b9d92",
   "sprout-splash": "6f994ffaab",
   "stack-tower": "a0742889d4",
   "sticker-slide": "81f85e7142",

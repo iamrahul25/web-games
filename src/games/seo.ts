@@ -1643,6 +1643,34 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  solitaire: {
+    kind: "card game",
+    intro: [
+      "Solitaire, also called Klondike or Patience, is the card game most people mean when they say solitaire. Seven columns are dealt with most of the cards face down, and you sort the whole deck into four suits from ace to king by building the columns down in red and black.",
+      "In most versions some deals can't be won however well you play. Here a solver plays every deal to the end first, and you only get the ones with a winning line. The same solver gives the hints, so a hint is the next step of a way to win. When a wrong turn has made the deal unwinnable, the game says so and offers to take you back.",
+    ],
+    features: [
+      "Every deal is checked and can be won",
+      "Draw one or draw three, with as many trips through the stock as you like",
+      "A daily deal with the same cards for everyone, and a streak for playing every day",
+      "Hints that follow a winning line, and a way back to the last position that could be won",
+      "Unlimited undo, and a button that finishes the game once no card is hidden",
+      "Tap to move or drag, and full keyboard control",
+      "Large print cards, four suit colours and the stock on the left or right",
+      "Four tables, your own statistics, and games that are saved after every move",
+    ],
+    tips: [
+      "Uncover the face-down cards in the longest columns first.",
+      "Keep an empty column for a king you can use right away.",
+      "Don't hurry cards above the two up to the suits: you may need them to hold other cards.",
+      "In draw three, taking one card from the stock changes which cards you can reach on the next trip.",
+      "Finish within 15 minutes for a speed bonus.",
+    ],
+    faq: [
+      { q: "How is the score counted?", a: "You get 10 points for a card sent up to its suit, 5 for a card played from the waste and 5 for a card turned over. Taking a card back down costs 15. A win within 15 minutes adds a point for every second left." },
+      { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
+    ],
+  },
   dockfall: {
     kind: "falling-block puzzle",
     intro: [

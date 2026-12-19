@@ -2021,6 +2021,65 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free car football game"
     }
   },
+  solitaire: {
+    slug: "solitaire",
+    name: "Solitaire",
+    heading: "Solitaire: classic Klondike where every deal can be won",
+    title: "Solitaire: Free Online Klondike, Every Deal Winnable",
+    description: "Play classic Klondike Solitaire free in your browser. Every deal can be won. Draw one or draw three, a new daily deal, unlimited undo and hints that show a winning line. Works on phones. No download, no sign-up.",
+    short: "Classic Klondike Solitaire where every deal can be won.",
+    summary: "Classic Klondike Solitaire. Every deal is checked so it can be won, with draw one or draw three and a new daily deal.",
+    genre: [
+      "Card",
+      "Solitaire",
+      "Classic"
+    ],
+    keywords: [
+      "solitaire",
+      "klondike solitaire",
+      "free solitaire",
+      "solitaire online",
+      "winnable solitaire",
+      "draw three solitaire",
+      "daily solitaire",
+      "patience card game",
+      "free card game",
+      "Oolo Games"
+    ],
+    src: "/solitaire/index.html",
+    howTo: [
+      "Build each suit from ace to king on the four places at the top. Move all 52 cards there to win.",
+      "In the columns, build down in turns of red and black: a red 6 goes on a black 7.",
+      "Tap a card to send it to the best place, or drag it where you want it. Cards in order move together.",
+      "Tap the stock to draw one or three cards. When it runs out, tap the empty place to go through it again.",
+      "Only a king, with any cards on it, can start an empty column.",
+      "Stuck? Undo as far as you like, or ask for a hint."
+    ],
+    faq: [
+      {
+        q: "Is Solitaire free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can every deal really be won?",
+        a: "Yes. A solver plays each deal to the end before you get it, and only deals with a winning line are dealt. A wrong move can still lose one, and then you can undo."
+      },
+      {
+        q: "What is the difference between draw one and draw three?",
+        a: "Draw one turns over one stock card at a time, so you can reach them all. Draw three turns over three and you can only play the top one, which takes more planning."
+      },
+      {
+        q: "Is my game saved if I leave?",
+        a: "Yes. The game is saved in your browser after every move, and you carry on where you stopped."
+      }
+    ],
+    share: {
+      alt: "Solitaire: classic Klondike where every deal can be won",
+      title: "Solitaire",
+      subtitle: "Every deal can be won. Can you win it?",
+      badge: "Free card game"
+    }
+  },
   dockfall: {
     slug: "dockfall",
     name: "Dockfall",

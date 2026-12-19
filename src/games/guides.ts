@@ -225,6 +225,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Use the arena. In Copper Canyon the ball always rolls home to the middle, so wait on the slope above it. On Frost Fair you slide for a long way, so turn early and let the hill do the braking. In Moon Park the ball stays up for ages: get on the wall, jump off and fly. Everywhere, come back through the boost pads on your own side, because a defender with a full tank can reach nearly anything.",
     ],
   },
+  solitaire: {
+    heading: "How to win more games of Solitaire",
+    paragraphs: [
+      "Turn over the face-down cards first. They are what stands between you and the win, so when two moves are possible, take the one that uncovers a card, and begin with the columns that hide the most. Don't empty a column until you have a king to put there, because nothing else can go in it. If you have a choice of kings, pick the colour that gives your loose queens and jacks a home.",
+      "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
+    ],
+  },
   dockfall: {
     heading: "How to stack longer in Dockfall",
     paragraphs: [

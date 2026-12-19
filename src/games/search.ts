@@ -18,6 +18,7 @@ const EXTRA: Record<string, string> = {
   chess: "checkmate king queen knight bishop rook pawn computer bot elo rating opponent classic",
   snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
+  solitaire: "klondike patience cards card deck draw one three stock waste foundation tableau king queen jack ace suits hearts spades clubs diamonds windows classic solitare soliter daily winnable single player",
   dockfall: "tetris tetromino falling fall drop brick bricks row rows line lines stack stacking container containers cargo crate crane harbour harbor port dock ship retro endless high score sprint timed relaxing",
   "last-card": "uno cards colour number wild skip reverse draw stack four five player bots family party",
   "crater-duel": "tank tanks artillery cannon shoot shooter war battle bots angle power wind weapons bomb crater two player multiplayer friends",
