@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Gulpington</title>
+<meta name="description" content="Gulpington: you are a hole in a model village. Swallow cones, then cars, then whole buildings, and end up the biggest hole in town.">
+<meta name="theme-color" content="#00694a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="modulepreload" href="three.min.js">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-at="load">
+<canvas id="cv" aria-label="A model village seen from above. You steer the hole."></canvas>
+<div id="edge" aria-hidden="true"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="stick" aria-hidden="true"><i></i></div>
+<div id="point" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M20 4 36 30H4z"/></svg></div>
+
+<div id="hud">
+  <ol id="board" class="plate green" aria-label="Scores"></ol>
+  <div id="town" class="plate sign" hidden><b id="townName"></b><div class="bar"><i id="townBar"></i></div><span id="townPct"></span></div>
+  <div id="clock"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="w" cx="50" cy="50" r="48"/><circle class="k" cx="50" cy="50" r="41" pathLength="100"/><circle class="r" id="clockRing" cx="50" cy="50" r="41" pathLength="100"/></svg><b id="time">2:00</b></div>
+  <div id="say" role="status"></div>
+  <div id="fits" class="plate sign" aria-live="polite"><img id="fitsPic" alt=""><span>Now you can swallow</span><b id="fitsName"></b></div>
+  <div id="foot">
+    <div id="pows"></div>
+    <div id="next" class="plate yellow"><img id="nextPic" alt=""><div><span id="nextLead">Next bite</span><b id="nextName"></b><div class="bar"><i id="nextBar"></i></div><em id="nextSize"></em></div></div>
+  </div>
+</div>
+<div class="tools">
+  <button id="pauseBtn" class="disc" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+  <button id="musicBtn" class="disc" aria-label="Turn music off"><svg viewBox="0 0 24 24"><path d="M9 17V6.500l9-1.800V15"/><circle cx="6.700" cy="17" r="2.300"/><circle cx="15.700" cy="15" r="2.300"/><path class="x" d="M4 4l16 16"/></svg></button>
+  <button id="muteBtn" class="disc" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4.500 10v4h3l4 3.500v-11L7.500 10z"/><path class="w" d="M15 9.500a3.500 3.500 0 0 1 0 5M17.500 7.500a6.500 6.500 0 0 1 0 9"/><path class="x" d="M4 4l16 16"/></svg></button>
+</div>
+
+<div id="gone" class="plate sign" role="status"><b id="goneBy"></b><span id="goneIn"></span></div>
+
+<main id="menu" class="sheet">
+  <h1 class="plate sign logo" aria-label="Gulpington"><span class="nm" aria-hidden="true">GULPINGT<i></i><u>N</u></span><small>Please mind the hole</small></h1>
+  <div class="panel">
+    <div class="modes" id="modes" role="radiogroup" aria-label="Game">
+      <button role="radio" data-v="rush"><b>Town rush</b><span>Two minutes, seven rival holes. Be the biggest.</span></button>
+      <button role="radio" data-v="sweep"><b>Clean sweep</b><span>Just you. Swallow the whole village, fast.</span></button>
+    </div>
+    <h2>Village</h2>
+    <div class="towns" id="towns" role="radiogroup" aria-label="Village"></div>
+    <div id="skillRow"><h2>Rivals</h2><div class="seg" id="skills" role="radiogroup" aria-label="Rivals"><button role="radio" data-v="easy">Easy</button><button role="radio" data-v="normal">Normal</button><button role="radio" data-v="hard">Hard</button></div></div>
+    <h2>Your hole <span id="skinNote"></span></h2>
+    <div class="skins" id="skins" role="radiogroup" aria-label="Your hole"></div>
+    <button class="go" id="goBtn">Play</button>
+    <p class="best" id="bestNote"></p>
+  </div>
+</main>
+
+<section id="pause" class="veil" aria-label="Paused"><div class="card"><h2>Paused</h2><button class="go" id="resumeBtn">Carry on</button><div class="row"><button class="alt" id="restartBtn">Start again</button><button class="alt" id="quitBtn">Menu</button></div>
+  <dl><dt>Mouse</dt><dd>The hole follows the pointer</dd><dt>Keys</dt><dd>Arrow keys or WASD, Esc to pause</dd><dt>Touch</dt><dd>Drag anywhere</dd></dl></div></section>
+<section id="over" class="veil" aria-label="Result"><div class="card wide">
+  <div class="top"><h2 id="ovTitle"></h2><div class="stars" id="ovStars" role="img"></div><p id="ovWhy"></p></div>
+  <div class="cols"><ol id="ovBoard" class="plate green"></ol><div class="ate"><h3 id="ovAteTitle"></h3><ul id="ovAte"></ul></div></div>
+  <p id="ovNew" hidden></p>
+  <div class="row"><button class="go" id="againBtn">Play again</button><button class="alt" id="homeBtn">Menu</button></div></div></section>
+<p id="fail" hidden>This game needs WebGL 2. Try another browser, or turn on hardware acceleration in its settings.</p>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

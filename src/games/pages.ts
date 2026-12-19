@@ -2021,6 +2021,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free car football game"
     }
   },
+  gulpington: {
+    slug: "gulpington",
+    name: "Gulpington",
+    heading: "Gulpington: the hole game in a model village",
+    title: "Gulpington: Free Hole Game, Swallow the Town",
+    description: "Play Gulpington free in your browser: move a hole around a model village, swallow cones, then cars, then whole buildings, and outgrow seven rival holes in two minutes. Works on phones. No download, no sign-up.",
+    short: "Move a hole around a village and swallow cones, cars and buildings.",
+    summary: "Move a hole around a model village. Swallow cones, then cars, then buildings, and outgrow seven rival holes.",
+    genre: [
+      "Arcade",
+      "Action",
+      "Casual"
+    ],
+    keywords: [
+      "gulpington",
+      "hole game",
+      "hole game online",
+      "black hole game",
+      "swallow the city game",
+      "eat everything game",
+      "grow bigger game",
+      "hole game with bots",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/gulpington/index.html",
+    howTo: [
+      "Move with the mouse, the arrow keys or WASD. On a phone, drag anywhere.",
+      "Slide under anything narrower than you and it drops in. Every bite makes you wider.",
+      "Follow the dotted ring: it marks your next bite and fills as you grow. The yellow sign shows how wide you need to be.",
+      "Pick up the blue signs: Magnet pulls things in, Speed makes you faster and Big mouth makes you a size bigger for a few seconds.",
+      "Swallow rival holes that are clearly smaller than you, and keep away from bigger ones. If you are swallowed, you are back in three seconds, a bit smaller.",
+      "In Town rush, finish in the top five for one star, the top three for two and first for three. In Clean sweep, empty the village: the faster, the more stars."
+    ],
+    faq: [
+      {
+        q: "Is Gulpington free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. Drag anywhere on the screen to steer. It works upright or sideways."
+      },
+      {
+        q: "Am I playing against real people?",
+        a: "No. The seven rivals are bots, so a round starts at once and you can pause whenever you like."
+      },
+      {
+        q: "Can I play without rivals?",
+        a: "Yes. Clean sweep gives you the whole village to yourself. There is no time limit, but a faster sweep earns more stars."
+      },
+      {
+        q: "Why won't something fall in?",
+        a: "You are still too narrow for it. It shakes and leans when you are under it, so come back a size bigger."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Stars, best results and the holes you unlock are kept in your browser, and in your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Gulpington, a game where a hole swallows a model village",
+      title: "Gulpington",
+      subtitle: "Cones first. Then cars. Then the town hall.",
+      badge: "Free hole game"
+    }
+  },
   solitaire: {
     slug: "solitaire",
     name: "Solitaire",

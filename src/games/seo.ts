@@ -1643,6 +1643,36 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  gulpington: {
+    kind: "hole game",
+    intro: [
+      "Gulpington is a hole game set in a model village on a tabletop. You are the hole. Slide under a traffic cone and it drops in, and you come out a little wider. Soon postboxes fit, then park benches, then cars, and by the end of a good round you are taking houses off their street.",
+      "The fun of it is always having something just out of reach. The game watches what is on your screen and marks one thing you are almost big enough to swallow, with a ring that fills as you grow. If there is nothing like that around, something the right size comes down by parachute, now and then a giant rubber duck.",
+    ],
+    features: [
+      "More than fifty things to swallow, from flower pots and pigeons to cinemas, office towers and the town hall",
+      "Town rush: two minutes against seven rival holes on Easy, Normal or Hard",
+      "Clean sweep: just you and the whole village, against the clock",
+      "Three villages, in spring, at harvest and in deep snow, each with its own landmark",
+      "Three power-ups: Magnet, Speed and Big mouth",
+      "Three stars to earn on each of the twelve rounds",
+      "Eight holes to unlock by swallowing more things",
+      "Mouse, keyboard, touch or gamepad",
+    ],
+    tips: [
+      "Streets are full of small things. Sweep along one instead of crossing empty grass.",
+      "Go for the marked bite as soon as its ring is full. Bigger things are worth far more growth.",
+      "Save Big mouth for something a size too large, such as the first house.",
+      "Rivals with a red name are bigger than you. Turn away early, because bigger holes are also faster.",
+      "Use Magnet in a crowded spot: things near your edge slide in by themselves.",
+      "In Clean sweep, finish one corner of the village at a time, so you don't have to come back for a single flower pot.",
+    ],
+    faq: [
+      { q: "How do I swallow a rival?", a: "Be clearly wider than they are and slide right over them. You get part of their points and some of their size, and they are back three seconds later." },
+      { q: "Do I lose my points when I am swallowed?", a: "No, you keep them. You come back smaller, so you have to grow again before the big things fit." },
+    ],
+  },
+
   solitaire: {
     kind: "card game",
     intro: [

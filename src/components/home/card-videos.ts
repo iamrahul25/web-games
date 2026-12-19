@@ -26,6 +26,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "fickle-floor": "305f33134f",
   "glaze": "7aa1242160",
   "guesswork": "33c168eda9",
+  "gulpington": "d9c9756953",
   "hangman": "c02555a788",
   "hedgerow-run": "06f9863bc3",
   "helix-drop": "418ce7ddb8",

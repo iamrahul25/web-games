@@ -17,6 +17,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "gulpington",
+    title: "Gulpington",
+    tagline: "Please mind the hole.",
+    description:
+      "You are a hole in a model village, and everything above you is dinner. Start with traffic cones and flower pots, grow with every bite, and work up to cars, buses, houses and the town hall. Something you are almost big enough to swallow is always in sight, with a ring that fills as you get closer. Race seven rival holes for two minutes or clear a whole village on your own, in three villages, with power-ups and eight holes to unlock.",
+    tags: ["Arcade", "Action", "Casual", "3D"],
+    status: "live",
+    accent: "from-violet-400 via-emerald-500 to-amber-300",
+    levels: 12,
+  },
+  {
     slug: "solitaire",
     title: "Solitaire",
     tagline: "Every deal can be won. Can you win it?",

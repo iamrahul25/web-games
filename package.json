@@ -62,6 +62,7 @@
     "check:bumper-cup": "node scripts/check-bumper-cup.mjs",
     "check:dockfall": "node scripts/check-dockfall.mjs",
     "check:solitaire": "node scripts/check-solitaire.mjs",
+    "check:gulpington": "node scripts/check-gulpington.mjs",
     "check:farwheel": "node scripts/check-farwheel.mjs",
     "check:knuckle-riot": "node scripts/check-knuckle-riot.mjs"
   },

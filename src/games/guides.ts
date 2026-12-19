@@ -225,6 +225,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Use the arena. In Copper Canyon the ball always rolls home to the middle, so wait on the slope above it. On Frost Fair you slide for a long way, so turn early and let the hill do the braking. In Moon Park the ball stays up for ages: get on the wall, jump off and fly. Everywhere, come back through the boost pads on your own side, because a defender with a full tank can reach nearly anything.",
     ],
   },
+  gulpington: {
+    heading: "How to grow faster in Gulpington",
+    paragraphs: [
+      "The first twenty seconds are about numbers. Cones, flower pots and pigeons are tiny bites, but there are rows of them along the pavements, so steer down a street and take a whole line in one pass. Keep moving: a hole that stops to wait for one thing loses to a hole that eats ten small ones on the way past.",
+      "After that, always eat near the top of your size. One car grows you more than a street of cones, and one house more than a car park. The dotted ring shows what is almost in reach, so eat small things around it until the ring is full, then take it. Look at the names over the rivals too. Red ones are bigger and will swallow you, green ones are smaller and worth chasing when they are close. In the last twenty seconds, forget the small things and go from building to building.",
+    ],
+  },
   solitaire: {
     heading: "How to win more games of Solitaire",
     paragraphs: [
