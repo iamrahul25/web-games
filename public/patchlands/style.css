@@ -55,6 +55,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .feed div{padding:4px 12px;border-radius:14px;background:rgba(17,27,54,.6);font-size:15px;animation:slide .25s ease-out;transition:opacity .4s}
 .feed b{font-weight:800}
 @keyframes slide{from{transform:translateX(30px);opacity:0}}
+.seen-tag{width:max-content;margin:7px auto 0;padding:4px 13px;border-radius:14px;background:rgba(17,27,54,.72);font-size:16px;font-weight:700}
+.hud.seen .chip:nth-child(2){display:none}
 .pws{position:absolute;left:50%;bottom:calc(26px + var(--sb));transform:translateX(-50%);display:flex;gap:10px}
 .pw{display:flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 6px;border-radius:21px;background:rgba(17,27,54,.72);font-weight:700;font-size:17px;animation:pop .35s}
 .pw i{width:32px;height:32px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--k)*360deg),rgba(255,255,255,.18) 0)}
@@ -118,6 +120,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .play::after{content:"";position:absolute;inset:5px;border:2px dashed rgba(255,255,255,.75);border-radius:27px}
 .play:hover{filter:brightness(1.08)}
 .play:active{transform:translateY(5px);box-shadow:0 1px 0 var(--cherry-d)}
+.go{display:flex;gap:10px}
+.go .play{flex:1;width:auto;min-width:0}
+.wbtn{flex:none;width:82px;height:62px;border-radius:22px;background:var(--denim-d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:16px;font-weight:700;line-height:1.1;box-shadow:0 6px 0 rgba(0,0,0,.28);transition:transform .08s,filter .15s}
+.wbtn:hover{filter:brightness(1.25)}
+.wbtn:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.wbtn svg{width:28px;height:28px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round}
 .play:disabled{background:#68759c;box-shadow:0 6px 0 #46517a;cursor:default;filter:none}
 .mats{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:17px}
 .mats button.m{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.45);background-image:linear-gradient(rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.4) 1px,transparent 1px);background-size:7px 7px}
@@ -155,6 +163,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .care svg{display:block;width:30px;height:30px;margin:0 auto 3px;fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .care b{display:block;font-size:21px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
 .label .play{color:#fff}
+.label h3{font-size:17px;font-weight:700;margin:16px 0 6px}
+.label .seg{margin-top:0;color:#fff}
+.label .seg button{height:40px}
+.wdesc{font-size:16px;color:#4b5579;margin-top:7px;min-height:21px}
+.wnote{font-size:16px;color:#4b5579;margin:16px 0 12px}
+#over.seen .ostars,#over.seen .care div:last-child{display:none}
+#over.seen .care{grid-template-columns:repeat(3,1fr)}
+#over.seen .next{margin-top:8px}
 .txt{margin-top:13px;height:38px;padding:0 18px;font-size:18px;font-weight:700;color:var(--ink);text-decoration:underline;text-decoration-style:dashed;text-underline-offset:5px;text-decoration-thickness:1.5px}
 .row2{display:flex;justify-content:center;gap:8px;margin:18px 0}
 .row2 .tg{height:40px;padding:0 18px;border-radius:20px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}
@@ -193,7 +209,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   .label{zoom:.72}
 }
 @media (max-width:820px) and (max-height:740px) and (min-height:561px){
-  .pocket{padding:15px 24px 46px}.seg{margin-top:11px}.lbl{margin:8px 0 6px}.mdesc{margin:5px 0 8px}.play{height:52px}.mats{margin-top:12px}.rivals{margin-top:8px}.name{height:38px}
+  .pocket{padding:15px 24px 46px}.seg{margin-top:11px}.lbl{margin:8px 0 6px}.mdesc{margin:5px 0 8px}.play,.wbtn{height:52px}.mats{margin-top:12px}.rivals{margin-top:8px}.name{height:38px}
   .logo{width:min(230px,62%)}.sub{font-size:16px;margin-top:0}
 }
 @media (prefers-reduced-motion:reduce){.toast,.label,.read.pop{animation-duration:.01s}.toast{animation:none}}

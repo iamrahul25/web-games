@@ -17,16 +17,16 @@
   // quits and play time. Opened on its own (not in the site's frame), these calls do nothing.
   const GAME = location.pathname.split('/')[1] || '';
   const framed = window.parent !== window;
-  let current = 0;
+  let current = 0, watching = false;
   const post = (type, data) => {
     if (!framed) return;
     try { window.parent.postMessage(Object.assign({ oolo: 't', type, game: GAME, level: current }, data), location.origin); } catch (e) { /* never break the game */ }
   };
   let lastAct = 0;
-  const act = () => { const now = Date.now(); if (now - lastAct > 2000) { lastAct = now; post('act'); } };
+  const act = () => { if (watching) return; const now = Date.now(); if (now - lastAct > 2000) { lastAct = now; post('act'); } };
   for (const type of ['pointerdown', 'keydown', 'wheel']) addEventListener(type, act, { capture: true, passive: true });
   // The frame can load before the page's tracker listens; when it starts it asks for the current level again.
-  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.oolo === 't-ready' && current) post('level'); });
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.oolo === 't-ready') { if (watching) post('watch', { on: true }); else if (current) post('level'); } });
 
   // ---------- a game's own progress, synced with the player's account ----------
   // The form and its merge rules are described in src/lib/player/game-save.ts (the site) and backend/src/lib/game-save.js.
@@ -60,7 +60,9 @@
       };
     },
     /** A level (1-based) starts or restarts. Call at the top of the game's level-loading function. */
-    level(n) { current = n; post('level'); },
+    level(n) { watching = false; current = n; post('level'); },
+    /** The player only watches a bot play (true) or is back (false). While it is on, nothing counts as their play. */
+    watch(on) { if (!on && !watching) return; watching = !!on; current = 0; post('watch', { on: watching }); },
     /** The current level is solved. extra: { moves, ms } when the game counts them. */
     win(stars, extra) { post('win', Object.assign({ stars }, extra || {})); },
     /** The game ended the try without a win (time up, out of moves, ...). */

@@ -55,6 +55,8 @@ interface Attempt {
   inputs: number;
   hints: number;
   replay: boolean;
+  /** Opened by the tracker after a fail: the player has not started it themselves yet. */
+  afterFail?: boolean;
 }
 
 const randomId = () =>
@@ -81,6 +83,8 @@ let lastTick = 0;
 let heartbeatMs = 0;
 let heartbeatGame: string | undefined;
 let started = false;
+/** A bot is playing and the player only watches: nothing counts as play until they start a run or go to the menu. */
+let watching = false;
 
 function identity(): { anonId: string; since: number } {
   try {
@@ -165,6 +169,7 @@ function openAttempt(game: string, level: number) {
 
 /** A level (or, for endless games, a run: level 0) begins. Call it again on restart. */
 export const levelStart = safe((game: string, level: number) => {
+  watching = false;
   const a = attempt;
   if (a && a.game === game && a.level === level) {
     if (a.inputs === 0) return; // a reload of the same level before any play: still the same attempt
@@ -207,6 +212,7 @@ export const levelFail = safe((game: string, level: number, reason: string = "fa
   retries.set(key, (retries.get(key) ?? 0) + 1);
   track("level_failed", { game, level, reason });
   openAttempt(game, level);
+  attempt!.afterFail = true;
   // The fresh attempt continues the same play: let a following levelStart count as a restart only after new input.
 });
 
@@ -234,11 +240,22 @@ export const gameOpen = safe((game: string, from: string) => {
 
 /** The player left the game page (or the site): an unsolved attempt counts as a quit. */
 export const leave = safe((reason: "leave" | "exit") => {
+  watching = false;
   if (attempt) closeAttempt("level_quit", reason);
+});
+
+/** The player starts or stops watching a bot play (GS.watch). A run of their own that was still open ends here. */
+export const watchOnly = safe((on: boolean) => {
+  if (on && attempt) {
+    if (attempt.afterFail) attempt = null;
+    else closeAttempt("level_quit", "watch");
+  }
+  watching = on;
 });
 
 /** Any input: pointer, key, or an activity ping from a game frame. */
 export function noteActivity() {
+  if (watching) return;
   lastInput = Date.now();
   if (attempt) attempt.inputs++;
 }
@@ -247,7 +264,7 @@ function tick() {
   const now = Date.now();
   const dt = Math.min(now - lastTick, 5000); // a sleeping laptop does not count
   lastTick = now;
-  if (document.visibilityState !== "visible") return;
+  if (watching || document.visibilityState !== "visible") return;
   if (attempt) attempt.visibleMs += dt;
   if (now - lastInput > ACTIVE_WINDOW) return;
   if (attempt) attempt.activeMs += dt;
@@ -279,6 +296,7 @@ function bridgeMessage(e: MessageEvent) {
   const level = endless ? 0 : Number.isInteger(d.level) && d.level >= 0 && d.level <= 1000 ? (d.level as number) : null;
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : undefined);
   if (d.type === "act") noteActivity();
+  else if (d.type === "watch") watchOnly(d.on === true);
   else if (level === null) return;
   else if (d.type === "level") levelStart(d.game, level);
   else if (d.type === "win") levelWin(d.game, level, { stars: num(d.stars) ?? 0, ms: num(d.ms), moves: num(d.moves) });

@@ -13,15 +13,15 @@ const angd = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -P
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* =====================================================================  saved choices  */
-const KEY = 'patchlands-v1', GS = window.GS || { level() {}, win() {}, fail() {} };
+const KEY = 'patchlands-v1', GS = window.GS || { level() {}, watch() {}, win() {}, fail() {} };
 // stars: best stars per difficulty (1 Easy to 5 Adaptive). bests: biggest share per difficulty, in %. skill: how strong the
 // Adaptive rivals are, 0 to 1. Buttons are kept per copy of the save (purse.l[copy] = { c: earned, cs: spent }), so play
 // on two devices adds up instead of overwriting.
-const S = Object.assign({ name: '', fabric: 0, owned: [0, 1, 2, 3], stars: {}, bests: [0, 0, 0, 0, 0], skill: .35, mode: 0, mat: 0, sound: true, music: true, runs: 0, at: 0 },
+const S = Object.assign({ name: '', fabric: 0, owned: [0, 1, 2, 3], stars: {}, bests: [0, 0, 0, 0, 0], skill: .35, mode: 0, bot: 2, mat: 0, sound: true, music: true, runs: 0, at: 0 },
   (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 if (!S.stars || typeof S.stars !== 'object') S.stars = {};
 if (!Array.isArray(S.bests) || S.bests.length !== 5) S.bests = [0, 0, 0, 0, 0];
-S.skill = clamp(Number(S.skill) || .35, .02, .98); S.mode = clamp(S.mode | 0, 0, 4); S.mat = clamp(S.mat | 0, 0, 2);
+S.skill = clamp(Number(S.skill) || .35, .02, .98); S.mode = clamp(S.mode | 0, 0, 4); S.mat = clamp(S.mat | 0, 0, 2); S.bot = clamp(S.bot | 0, 0, 4);
 if (!S.purse?.me) S.purse = { me: (crypto.randomUUID?.() || random().toString(36).slice(2) + Date.now().toString(36)).replace(/[^A-Za-z0-9]/g, '').slice(0, 24), l: {} };
 const purse = () => (S.purse.l[S.purse.me] ||= { c: 0, cs: 0 });
 const buttons = () => max(0, Object.values(S.purse.l).reduce((n, x) => n + (x.c || 0) - (x.cs || 0), 0));
@@ -138,6 +138,23 @@ const adaptiveLevel = () => clamp(round(1.2 + skillNow() * 3.6 + (random() + ran
 function drawLevel(i = S.mode) { // a rival coming in: its level follows the difficulty's mix
   if (i === ADAPT) return adaptiveLevel();
   const m = MODES[i].mix; let r = random() * m.reduce((a, b) => a + b); for (let l = 0; l < 5; l++) if ((r -= m[l]) < 0) return l + 1; return 3;
+}
+
+/* ---------- watching ----------
+   A bot can play in your place, at one of the same five difficulties. Nothing from a watched run is kept or reported. */
+const PILOTS = [
+  { lv: 1, desc: 'A Rookie. Slow to think and easy to snip.' },
+  { lv: 3, desc: 'A Tailor. Steady, and careful with its thread.' },
+  { lv: 4, desc: 'A Snipper. Bold loops and quick scissors.' },
+  { lv: 5, desc: 'A Master. Sees everything and hunts everyone.' },
+  { lv: 0, desc: 'Matches its rivals, and tries harder when it falls behind.' },
+];
+let watch = -1; // the bot playing for you, as an index into PILOTS. -1: you play
+function pilotLevel() {
+  if (PILOTS[watch].lv) return PILOTS[watch].lv;
+  const L = players.filter((p) => p !== me && p.alive); if (!L.length) return 3;
+  const mine = count[1], top = max(...L.map((p) => count[p.id])), avg = L.reduce((n, p) => n + p.brain.lv, 0) / L.length;
+  return clamp(round(avg) + (mine < top * .6 ? 1 : mine > top * 1.5 ? -1 : 0), 1, 5);
 }
 
 const NAMES = ['Bobbin', 'Moss', 'Tweed', 'Pippa', 'Nettle', 'Corduroy', 'Selvedge', 'Juno', 'Velcro', 'Biscuit', 'Felix', 'Paisley', 'Otto', 'Mango', 'Ribbon', 'Hemlock', 'Dot', 'Tassel', 'Waffle', 'Kiki', 'Bramble', 'Seamus', 'Frankie', 'Olive', 'Needles', 'Pom Pom', 'Zigzag', 'Yarnold'];
@@ -533,7 +550,7 @@ function tick(dt) {
   for (const p of players) {
     if (!p.alive) { if (p !== me && T > p.back && !(me && pctOf(me.id) > 78)) { if (!spawn(p)) p.back = T + 2; else setLevel(p, drawLevel()); } continue; }
     if (p === me && (menu || T < run.go)) { p.a += angd(p.a, p.ta) * min(1, dt * 7); continue; }
-    if (T > p.think && (p !== me || auto)) { p.brain ||= brainOf(auto, STYLES[1]); think(p); }
+    if (T > p.think && (p !== me || auto || watch >= 0)) { p.brain ||= brainOf(auto, STYLES[1]); think(p); }
     if (p.brain && T > (p.look || 0)) reflex(p);
     const d = angd(p.a, p.ta), step = clamp(d, -7.2 * dt, 7.2 * dt); p.a += step; p.lean = lerp(p.lean, clamp(step / dt / 7.2, -1, 1), dt * 9);
     const v = SPEED * (p === me ? 1 : mode.sp * p.brain.sp) * (p.zip > T ? 1.42 : 1), ox = p.x, oz = p.z; p.x += cos(p.a) * v * dt; p.z += sin(p.a) * v * dt;
@@ -560,10 +577,11 @@ function tick(dt) {
   if (random() < dt * 3 && coins.length < 60) { const a = random() * TAU, r = random() ** .5 * (R - 3); addCoin(cos(a) * r, sin(a) * r); }
   if (random() < dt * .16 && drops.length < 4) addDrop();
   let l = 0; for (const p of players) if (p.alive && count[p.id] > (l ? count[l] : 0)) l = p.id;
-  if (l !== leader) { const was = leader; leader = l; if (me && isLive() && T > run.go + 6) { if (l === me.id) { toast('Golden thimble!', 'You hold the most land', '#ffd23e'); sfx.lead(); } else if (was === me.id) feed(`<b style="color:${tint(players[l - 1].F)}">${esc(players[l - 1].name)}</b> took your thimble`); } }
+  if (l !== leader) { const was = leader; leader = l; if (me && isLive() && T > run.go + 6) { if (l === me.id) { toast('Golden thimble!', watch >= 0 ? 'Your bot holds the most land' : 'You hold the most land', '#ffd23e'); sfx.lead(); } else if (was === me.id) feed(`<b style="color:${tint(players[l - 1].F)}">${esc(players[l - 1].name)}</b> took ${watch >= 0 ? "your bot's" : 'your'} thimble`); } }
   if (isLive() && me.alive) {
     const v = pctOf(me.id); run.peak = max(run.peak, v);
     if (run.stars < 3 && v >= GOALS[run.stars]) { run.stars++; S.stars[S.mode + 1] = max(S.stars[S.mode + 1] || 0, run.stars); save(); toast(['One star!', 'Two stars!', 'Three stars!'][run.stars - 1], run.stars < 3 ? `Next star at ${GOALS[run.stars]}%` : `${MODES[S.mode].name} mastered`, '#ffd23e'); sfx.lead(); }
+    if (watch === ADAPT && T > run.tuneMe) { run.tuneMe = T + 5; setLevel(me, me.brain.lv + Math.sign(pilotLevel() - me.brain.lv), me.brain.st); }
     if (v > 96) gameOver(null, 'won');
     else if (S.mode === ADAPT && T > run.tune) { // Adaptive: one rival out of sight at a time gets sharper or gentler
       run.tune = T + 7; mode = modeNow(); const want = adaptiveLevel(), far = players.filter((p) => p !== me && p.alive && !near(p.x, p.z)).sort((a, b) => abs(b.brain.lv - want) - abs(a.brain.lv - want))[0];
@@ -584,31 +602,36 @@ function newWorld() {
   for (const a of anims) scene.remove(a.m); anims.length = 0;
   for (let i = 0; i < owner.length; i++) if (owner[i] !== OUT) owner[i] = 0; count.fill(0); dirty.fill(0); due.fill(0); leader = 0;
   mode = modeNow();
-  me = makePlayer(1, S.fabric, S.name || 'You', null); players.push(me); spawn(me, 0, 0); me.a = me.ta = PI * .3; me.think = 0;
+  me = makePlayer(1, S.fabric, watch >= 0 ? 'Your bot' : S.name || 'You', watch >= 0 ? brainOf(PILOTS[watch].lv || 3) : null); players.push(me); spawn(me, 0, 0); me.a = me.ta = PI * .3; me.think = 0;
   const fabs = FABRICS.map((_, i) => i).filter((i) => i !== S.fabric).sort(() => random() - .5), names = NAMES.filter((n) => n !== S.name).sort(() => random() - .5), bag = mode.mix ? mode.mix.flatMap((n, i) => Array(n).fill(i + 1)).sort(() => random() - .5) : Array.from({ length: mode.bots }, adaptiveLevel);
   for (let i = 0; i < mode.bots; i++) { const p = makePlayer(i + 2, fabs[i], names[i], brainOf(bag[i], STYLES[i % 4])); players.push(p); spawn(p); p.think = T + random() * .5; }
   for (let i = 0; i < 45; i++) { const a = random() * TAU, r = random() ** .5 * (R - 3); addCoin(cos(a) * r, sin(a) * r); } addDrop(); addDrop();
+  if (watch === ADAPT) setLevel(me, pilotLevel(), me.brain.st);
 }
 function dressMe() { const keep = [me.a, me.ta]; killMesh(me); const c = count[1]; const p = makePlayer(1, S.fabric, S.name || 'You', null); Object.assign(p, { x: me.x, z: me.z, alive: true }); [p.a, p.ta] = keep; p.g.visible = true; p.pop = .55; players[0] = me = p; if (c) { dirty[1] = 1; due[1] = 0; p.tag2 = 0; for (let y = bb[1][1]; y <= bb[1][3]; y++) for (let x = bb[1][0]; x <= bb[1][2]; x++) sewn[y * W + x] = seq; p.tag2 = seq; }
   // nobody else wears what you picked
   for (const q of players) if (q !== me && q.fab === S.fabric) { const used = new Set(players.map((x) => x.fab)), f = FABRICS.findIndex((_, i) => !used.has(i)); if (f >= 0) { q.fab = f; const F = q.F = FABRICS[f]; q.mat.map = F.map; q.th.mesh.material.color.set(F.t); q.core.material.color.set(F.t); q.core.material.emissive.set(F.t); if (q.tag) { const v = q.tag.visible; retag(q, v); } } } }
 
-function play() {
-  S.name = $('nick').value.trim(); S.runs++; save(); audio(); document.activeElement?.blur?.();
-  const a = me.ta; newWorld(); me.a = me.ta = a; state = 'play'; run = { go: T + .85, t0: T + .85, peak: 0, topRank: 99, best: S.bests[S.mode], beat: false, cells: [], stars: 0, tune: T + 12, snips: 0 }; chain = 0; GS.level(S.mode + 1);
-  menuK = 1; $('menu').classList.add('off'); setTimeout(() => { if (state !== 'menu') $('menu').hidden = true; }, 420); $('over').hidden = true; $('hud').classList.remove('off'); $('hBtn').textContent = $('hKill').textContent = 0; rowEls.clear(); $('rows').innerHTML = ''; tapeV = 0;
-  const h = $('hint'); h.textContent = touch ? 'Drag anywhere to steer. Leave your patch, then loop back to claim land.' : 'Steer with the mouse or arrow keys. Leave your patch, then loop back to claim land.'; h.hidden = false; h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 6000); sfx.start();
+/** bot: who plays, as an index into PILOTS. Left out, you do. */
+function play(bot = -1) {
+  watch = bot; const seen = watch >= 0; keepAwake(seen); if (!seen) S.runs++;
+  S.name = $('nick').value.trim(); save(); audio(); document.activeElement?.blur?.();
+  const a = me.ta; newWorld(); me.a = me.ta = a; state = 'play'; run = { go: T + .85, t0: T + .85, peak: 0, topRank: 99, best: seen ? 0 : S.bests[S.mode], beat: false, cells: [], stars: seen ? 3 : 0, tune: T + 12, tuneMe: T + 5, snips: 0 }; chain = 0; if (seen) GS.watch?.(true); else GS.level(S.mode + 1);
+  menuK = 1; $('menu').classList.add('off'); setTimeout(() => { if (state !== 'menu') $('menu').hidden = true; }, 420); $('over').hidden = $('watch').hidden = true; $('hud').classList.remove('off'); $('hud').classList.toggle('seen', seen); $('seen').hidden = !seen; if (seen) $('seen').textContent = `Watching · ${MODES[watch].name} bot`; $('hBtn').textContent = $('hKill').textContent = 0; rowEls.clear(); $('rows').innerHTML = ''; tapeV = 0;
+  const h = $('hint'); h.textContent = seen ? 'Sit back and watch. Pause when you want to stop.' : touch ? 'Drag anywhere to steer. Leave your patch, then loop back to claim land.' : 'Steer with the mouse or arrow keys. Leave your patch, then loop back to claim land.'; h.hidden = false; h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 6000); sfx.start();
 }
-function toMenu() { if (!S.owned.includes(S.fabric)) S.fabric = 0; state = 'menu'; paused = false; $('over').hidden = $('pause').hidden = true; $('hud').classList.add('off'); $('menu').hidden = false; void $('menu').offsetWidth; $('menu').classList.remove('off'); pocketStitch(); newWorld(); drawMenu(); snap = true; $('danger').style.opacity = 0; }
+function toMenu() { if (!S.owned.includes(S.fabric)) S.fabric = 0; state = 'menu'; paused = false; watch = -1; keepAwake(false); GS.watch?.(false); $('over').hidden = $('pause').hidden = true; $('hud').classList.add('off'); $('menu').hidden = false; void $('menu').offsetWidth; $('menu').classList.remove('off'); pocketStitch(); newWorld(); drawMenu(); snap = true; $('danger').style.opacity = 0; }
 function gameOver(by, how) {
   const won = how === 'won'; state = 'over'; slow = .22; shake = 1; if (!won) { flash(.5); sfx.dead(); } else sfx.lead(); $('danger').style.opacity = 0; $('joy').hidden = true;
-  const best = run.peak > S.bests[S.mode] && S.bests[S.mode] > 0, t = floor(T - run.t0), was = skillName(S.skill); bank(how);
+  const best = run.peak > S.bests[S.mode] && S.bests[S.mode] > 0, t = floor(T - run.t0), was = skillName(S.skill), seen = watch >= 0; if (seen) keepAwake(false); else bank(how);
   if (won) { run.cells = []; for (let y = 0; y < W; y += 2) for (let x = 0; x < W; x += 2) if (owner[y * W + x] === 1) run.cells.push(x, y); }
   $('oTitle').textContent = won ? 'Quilt finished!' : how === 'self' ? 'Tangled!' : 'Unravelled!';
-  $('oWhy').textContent = won ? 'The whole mat is yours.' : how === 'self' ? 'You crossed your own thread.' : how === 'swallowed' ? `${by.name} sewed over all your land.` : how === 'bump' ? (by.th.x.length && !by.th.held ? `You ran into ${by.name}, and your thread was longer.` : `You ran into ${by.name} on their own land.`) : `${by.name} snipped your thread.`;
-  $('oPct').textContent = run.peak.toFixed(1); $('oKill').textContent = me.kills; $('oTime').textContent = `${floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('oRank').textContent = ord(run.topRank); $('oBtn').textContent = me.btn; $('oBest').hidden = !best; quiltPic();
+  if (seen) $('oWhy').textContent = won ? 'Your bot took the whole mat.' : how === 'self' ? 'Your bot crossed its own thread.' : how === 'swallowed' ? `${by.name} sewed over all your bot's land.` : how === 'bump' ? `Your bot ran into ${by.name}.` : `${by.name} snipped your bot's thread.`;
+  else $('oWhy').textContent = won ? 'The whole mat is yours.' : how === 'self' ? 'You crossed your own thread.' : how === 'swallowed' ? `${by.name} sewed over all your land.` : how === 'bump' ? (by.th.x.length && !by.th.held ? `You ran into ${by.name}, and your thread was longer.` : `You ran into ${by.name} on their own land.`) : `${by.name} snipped your thread.`;
+  $('oPct').textContent = run.peak.toFixed(1); $('oKill').textContent = me.kills; $('oTime').textContent = `${floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('oRank').textContent = ord(run.topRank); $('oBtn').textContent = me.btn; $('oBest').hidden = !best || seen; quiltPic();
   $('oStars').innerHTML = starRow(run.stars, true); $('oStars').setAttribute('aria-label', `${run.stars} of 3 stars`);
-  const nowS = skillName(S.skill); $('oNext').textContent = S.mode === ADAPT && nowS !== was ? `Adaptive rivals are now ${nowS}.` : run.stars < 3 ? `${MODES[S.mode].name}: ${run.stars ? 'next' : 'first'} star at ${GOALS[run.stars]}%` : `${MODES[S.mode].name} mastered`;
+  $('over').classList.toggle('seen', seen); $('oOf').textContent = `of the mat at ${seen ? 'its' : 'your'} biggest`; $('bAgain').textContent = seen ? 'Watch again' : 'Play again'; $('bMenu').textContent = seen ? 'Back to menu' : 'Change fabric';
+  const nowS = skillName(S.skill); $('oNext').textContent = seen ? `${MODES[watch].name} bot against ${MODES[S.mode].name} rivals` : S.mode === ADAPT && nowS !== was ? `Adaptive rivals are now ${nowS}.` : run.stars < 3 ? `${MODES[S.mode].name}: ${run.stars ? 'next' : 'first'} star at ${GOALS[run.stars]}%` : `${MODES[S.mode].name} mastered`;
   setTimeout(() => { if (state === 'over') { $('hud').classList.add('off'); $('over').hidden = false; $('bAgain').focus({ preventScroll: true }); } }, 1150);
 }
 /** The run is over, or was left: keep its best, its buttons and its stars, and teach the Adaptive rivals. */
@@ -690,43 +713,50 @@ let tickD = 0;
 
 /* =====================================================================  input  */
 let touch = matchMedia('(pointer:coarse)').matches, mouse = null, joy = null; const keys = new Set();
-view.addEventListener('pointerdown', (e) => { audio(); if (e.pointerType === 'mouse') return; touch = true; if (state !== 'play') return; joy = { id: e.pointerId, x: e.clientX, y: e.clientY }; const j = $('joy'); j.hidden = false; j.style.left = joy.x + 'px'; j.style.top = joy.y + 'px'; $('joyK').style.transform = ''; try { view.setPointerCapture(e.pointerId); } catch { /* synthetic */ } });
+view.addEventListener('pointerdown', (e) => { audio(); if (e.pointerType === 'mouse') return; touch = true; if (state !== 'play' || watch >= 0) return; joy = { id: e.pointerId, x: e.clientX, y: e.clientY }; const j = $('joy'); j.hidden = false; j.style.left = joy.x + 'px'; j.style.top = joy.y + 'px'; $('joyK').style.transform = ''; try { view.setPointerCapture(e.pointerId); } catch { /* synthetic */ } });
 addEventListener('pointermove', (e) => {
   if (e.pointerType === 'mouse') { mouse = [e.clientX, e.clientY]; return; }
   if (!joy || e.pointerId !== joy.id) return; let dx = e.clientX - joy.x, dy = e.clientY - joy.y; const l = hypot(dx, dy), M = 46; if (l > M) { joy.x += dx * (1 - M / l); joy.y += dy * (1 - M / l); dx *= M / l; dy *= M / l; $('joy').style.left = joy.x + 'px'; $('joy').style.top = joy.y + 'px'; } $('joyK').style.transform = `translate(${dx}px,${dy}px)`; if (l > 9) me.ta = atan2(dy, dx);
 });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (joy && e.pointerId === joy.id) { joy = null; $('joy').hidden = true; } });
 const KD = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
-addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') $('bPlay').click(); return; } if (KD[e.code]) { keys.add(e.code); mouse = null; e.preventDefault(); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (state === 'play') setPause(!paused); } });
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') $('bPlay').click(); return; } if (KD[e.code]) { keys.add(e.code); mouse = null; e.preventDefault(); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (e.code === 'Escape' && !$('watch').hidden) openWatch(false); else if (state === 'play') setPause(!paused); } });
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 function aim() {
-  if (!me.alive || auto) return; let x = 0, y = 0; for (const k of keys) { x += KD[k][0]; y += KD[k][1]; }
+  if (!me.alive || auto || watch >= 0) return; let x = 0, y = 0; for (const k of keys) { x += KD[k][0]; y += KD[k][1]; }
   if (state === 'play' && (x || y)) { me.ta = atan2(y, x); return; }
   if (mouse && !touch) { const [u, v] = toScreen(me.x, 1, me.z), dx = mouse[0] - u, dy = mouse[1] - v; if (hypot(dx, dy) > 14) me.ta = atan2(dy, dx); } else if (state === 'menu') me.ta = PI * .5 + sin(T * .9) * .7;
 }
 let paused = false, auto = 0; // auto: the game plays itself as a rival of this level (testing, promo clips)
-function setPause(v) { paused = v; $('pause').hidden = !v; if (v) { $('pWhy').textContent = `${MODES[S.mode].name} · you hold ${pctOf(1).toFixed(1)}% of the mat.`; $('bResume').focus({ preventScroll: true }); } }
+let awake = null; // a phone would dim and lock while you only watch
+function keepAwake(on) { awake?.then((l) => l?.release()).catch(() => {}); awake = on ? navigator.wakeLock?.request('screen').catch(() => null) : null; }
+function setPause(v) { paused = v; keepAwake(!v && watch >= 0); $('pause').hidden = !v; if (v) { $('pWhy').textContent = `${MODES[S.mode].name} · ${watch >= 0 ? 'your bot holds' : 'you hold'} ${pctOf(1).toFixed(1)}% of the mat.`; $('bResume').focus({ preventScroll: true }); } }
 document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') setPause(true); });
 
 /* =====================================================================  menu  */
 function drawMenu() {
   const cur = S.fabric, F = FABRICS[cur], own = S.owned.includes(cur); $('purse').textContent = buttons(); $('fabName').textContent = F.name;
-  const b = $('bPlay'); b.textContent = own ? 'Play' : buttons() >= F.p ? `Unlock for ${F.p}` : `Needs ${F.p} buttons`; b.disabled = !own && buttons() < F.p;
+  const b = $('bPlay'); b.textContent = own ? 'Play' : buttons() >= F.p ? `Unlock for ${F.p}` : `Needs ${F.p} buttons`; b.disabled = !own && buttons() < F.p; $('bWatch').hidden = !own;
   [...$('fabs').children].forEach((e, i) => { e.classList.toggle('on', i === cur); e.classList.toggle('lock', !S.owned.includes(i)); e.firstChild.setAttribute('aria-checked', i === cur); });
   [...$('modes').children].forEach((e, i) => { e.setAttribute('aria-checked', i === S.mode); const n = S.stars[i + 1] || 0; e.lastChild.innerHTML = starRow(n); e.setAttribute('aria-label', `${MODES[i].name}, ${n} of 3 stars`); });
+  [...$('wModes').children].forEach((e, i) => e.setAttribute('aria-checked', i === S.mode)); [...$('wBots').children].forEach((e, i) => e.setAttribute('aria-checked', i === S.bot)); $('wDesc').textContent = PILOTS[S.bot].desc;
   // who you'll meet: one spool per rival level, with how many of them
   const ad = S.mode === ADAPT, now = 1.2 + S.skill * 3.6; $('mdesc').textContent = MODES[S.mode].desc + (ad ? ` Now: ${skillName(S.skill)}.` : '');
   [...$('rivals').children].forEach((e, i) => { const n = ad ? max(0, 1 - abs(now - 1 - i) / 1.6) : MODES[S.mode].mix[i]; e.classList.toggle('off', !(n > .05)); e.lastChild.textContent = ad ? '' : n ? `×${n}` : ''; e.style.setProperty('--o', ad ? .25 + n * .75 : 1); e.title = `${BOTS[i].name}${ad || !n ? '' : `: ${n}`}`; });
   document.querySelectorAll('.m').forEach((e, i) => e.setAttribute('aria-checked', i === S.mat)); document.querySelectorAll('[data-set]').forEach((e) => e.setAttribute('aria-pressed', S[e.dataset.set]));
 }
 FABRICS.forEach((F, i) => { const w = document.createElement('div'); w.className = 'fabw'; w.innerHTML = `<button class="fab" type="button" role="radio" aria-label="${F.name}${F.p ? `, ${F.p} buttons` : ''}" style="background-image:${F.url}"></button>`; w.firstChild.onclick = () => { audio(); sfx.ui(); S.fabric = i; dressMe(); drawMenu(); if (S.owned.includes(i)) save(true); }; $('fabs').append(w); });
-MODES.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.innerHTML = `<b>${m.name}</b><span></span>`; b.onclick = () => { audio(); sfx.ui(); S.mode = i; save(); drawMenu(); newWorld(); }; $('modes').append(b); });
+MODES.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.innerHTML = `<b>${m.name}</b><span></span>`; b.onclick = () => setMode(i); $('modes').append(b); });
+function setMode(i) { audio(); sfx.ui(); S.mode = i; save(); drawMenu(); newWorld(); }
+function openWatch(v) { $('watch').hidden = !v; $(v ? 'bGo' : 'bWatch').focus({ preventScroll: true }); }
+MODES.forEach((m, i) => { for (const [id, f] of [['wBots', () => { audio(); sfx.ui(); S.bot = i; save(); drawMenu(); }], ['wModes', () => setMode(i)]]) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('role', 'radio'); b.innerHTML = `<b>${m.name}</b>`; b.onclick = f; $(id).append(b); } });
+$('bWatch').onclick = () => { audio(); sfx.ui(); openWatch(true); }; $('bGo').onclick = () => play(S.bot); $('bNoGo').onclick = () => openWatch(false);
 BOTS.forEach((b, i) => { const e = document.createElement('div'); e.style.setProperty('--c', b.c); e.innerHTML = `<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="4" rx="1.6" fill="#e8b878"/><rect x="6" y="7" width="12" height="10" fill="var(--c)"/><path d="M6 10h12M6 13.5h12" stroke="#0004" stroke-width="1.2"/><rect x="4" y="17" width="16" height="4" rx="1.6" fill="#d19c5e"/></svg><em>${b.name}</em><b></b>`; $('rivals').append(e); });
 MATS.forEach((m, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'm'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', m.name); b.title = m.name; b.style.backgroundColor = m.c; b.onclick = () => { audio(); sfx.ui(); S.mat = i; save(true); setMat(i); drawMenu(); }; $('mats').append(b); });
 for (const k of ['sound', 'music']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tg'; b.dataset.set = k; b.textContent = k === 'sound' ? 'Sound' : 'Music'; $('mats').append(b); }
 document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { audio(); const k = b.dataset.set; S[k] = !S[k]; save(); if (AC) { master.gain.value = S.sound ? .5 : 0; musicBus.gain.value = S.music ? .3 : 0; } sfx.ui(); drawMenu(); }; });
 $('bPlay').onclick = () => { const F = FABRICS[S.fabric]; if (!S.owned.includes(S.fabric)) { if (buttons() < F.p) return; purse().cs += F.p; S.owned.push(S.fabric); save(true); audio(); sfx.power(); drawMenu(); for (let i = 0; i < 40; i++) { const a = random() * TAU, v = rnd(3, 9); puff(0, 1.5, 0, { vx: cos(a) * v, vz: sin(a) * v, vy: rnd(5, 11), c: pick([F.t, '#fff', '#ffd23e']) }); } return; } play(); };
-$('bAgain').onclick = () => play(); $('bMenu').onclick = toMenu; $('bQuit').onclick = () => { bank('left'); toMenu(); }; $('bResume').onclick = () => setPause(false); $('bPause').onclick = () => setPause(true);
+$('bAgain').onclick = () => play(watch); $('bMenu').onclick = toMenu; $('bQuit').onclick = () => { if (watch < 0) bank('left'); toMenu(); }; $('bResume').onclick = () => setPause(false); $('bPause').onclick = () => setPause(true);
 $('nick').value = S.name; if (!S.owned.includes(S.fabric)) S.fabric = 0;
 function drawLogo() { // each letter is cut from a different fabric and whip-stitched on
   const NS = 'http://www.w3.org/2000/svg', svg = $('logo'); svg.innerHTML = ''; const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; }, defs = el('defs', {}, svg), m = document.createElement('canvas').getContext('2d'); m.font = '104px "Bagel Fat One","Arial Rounded MT Bold",sans-serif'; let n = 0;

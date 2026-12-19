@@ -314,6 +314,8 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   - Who owns what is a grid of cells (`claimLoop`); `outlines` and `buildPatch` in `game.js` turn it into sewn fabric.
   - Bot levels 1 to 5 are the rows of `BOTS`, difficulties the rows of `MODES`, star goals `GOALS`, fabrics `FABRICS` (add new ones at
     the end). `/patchlands/index.html#debug` adds `window.PL`; `PL.auto = 3` lets a level 3 bot play for you.
+  - Watch (next to Play) puts a bot from `PILOTS` in the player's place. `GS.watch(true)` tells the site, so a watched run leaves no
+    score, stars, buttons, attempts or play time.
 - **Corner Pocket** (`/game/corner-pocket`): pool for two to four players: 8 Ball, 9 Ball and Cutthroat, bots on Easy, Medium, Hard,
   Elite and Adaptive, friends on one device. Standalone page in `public/corner-pocket/`.
   - Ball physics, rules and bots (no DOM): `physics.js`, `rules.js` and `bot.js` (runs in a worker). `npm run check:corner-pocket`

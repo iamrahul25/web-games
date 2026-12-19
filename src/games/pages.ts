@@ -2077,6 +2077,10 @@ export const GAME_PAGES: Record<string, GamePage> = {
         a: "Adaptive rivals follow how you play. They remember how well you did from run to run, and new ones come in sharper while you are doing well or gentler after a bad run."
       },
       {
+        q: "Can I just watch the bots play?",
+        a: "Yes. Press Watch next to Play, pick how good your bot is and who it faces, and it plays in your place. Watched runs are only for fun: they earn no stars or buttons and don't count in your scores or stats."
+      },
+      {
         q: "Is my progress saved?",
         a: "Yes. Stars, best results, buttons and fabrics are kept in your browser, and in your account when you sign in."
       }

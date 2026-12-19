@@ -24,7 +24,7 @@
       <div class="chip"><svg viewBox="0 0 24 24"><use href="#btn"/></svg><b id="hBtn">0</b></div>
       <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><use href="#sci"/></svg><b id="hKill">0</b></div>
     </div>
-    <div class="tapebox"><canvas id="tape"></canvas><div class="read" id="read"><span id="pct">0.0</span><small>%</small></div></div>
+    <div class="tapebox"><canvas id="tape"></canvas><div class="read" id="read"><span id="pct">0.0</span><small>%</small></div><div class="seen-tag" id="seen" hidden></div></div>
     <div class="lb"><div class="rows" id="rows"></div></div>
     <div class="mini"><canvas id="mini"></canvas></div>
     <div class="pws" id="pws"></div>
@@ -47,10 +47,22 @@
         <div class="seg" id="modes" role="radiogroup" aria-label="Difficulty"></div>
         <div class="rivals" id="rivals" aria-hidden="true"></div>
         <p class="mdesc" id="mdesc"></p>
-        <button class="play" id="bPlay" type="button">Play</button>
+        <div class="go">
+          <button class="play" id="bPlay" type="button">Play</button>
+          <button class="wbtn" id="bWatch" type="button" aria-label="Watch a bot play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Watch</button>
+        </div>
         <div class="mats" id="mats"></div>
       </div>
     </div>
+  </div></div>
+
+  <div class="sheet" id="watch" role="dialog" aria-labelledby="wTitle" hidden><div class="label">
+    <h2 id="wTitle">Watch a bot play</h2><p class="why">It takes your place on the mat until it unravels.</p>
+    <h3 id="wL1">Your bot</h3><div class="seg" id="wBots" role="radiogroup" aria-labelledby="wL1"></div><p class="wdesc" id="wDesc"></p>
+    <h3 id="wL2">Its rivals</h3><div class="seg" id="wModes" role="radiogroup" aria-labelledby="wL2"></div>
+    <p class="wnote">Just for fun: it doesn't count as your play.</p>
+    <button class="play" id="bGo" type="button">Watch</button>
+    <button class="txt" id="bNoGo" type="button">Cancel</button>
   </div></div>
 
   <div class="sheet" id="pause" hidden><div class="label">
@@ -63,7 +75,7 @@
   <div class="sheet" id="over" hidden><div class="label">
     <h2 id="oTitle">Unravelled!</h2><p class="why" id="oWhy"></p>
     <div class="quilt"><canvas id="oMap"></canvas><span class="nb" id="oBest" hidden>New best!</span></div>
-    <div class="huge"><span id="oPct">0</span><small>%</small></div><p class="of">of the mat at your biggest</p>
+    <div class="huge"><span id="oPct">0</span><small>%</small></div><p class="of" id="oOf">of the mat at your biggest</p>
     <div class="ostars" id="oStars" role="img"></div><p class="next" id="oNext"></p>
     <div class="care">
       <div><svg viewBox="0 0 24 24"><use href="#sci"/></svg><b id="oKill">0</b>snips</div>
