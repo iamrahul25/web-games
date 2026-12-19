@@ -13,6 +13,7 @@
     "check:sitemap": "tsx scripts/gen-site-map.ts --check",
     "icons": "node scripts/generate-icons.mjs",
     "gen:card-videos": "tsx scripts/gen-card-videos.mts",
+    "gen:hero-clips": "node scripts/gen-hero-clips.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "gen:trail": "tsx scripts/gen-trail-levels.ts",
     "check:trail": "tsx scripts/check-trail-levels.ts",

@@ -41,6 +41,11 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
       {
+        // The same for the hero's gameplay clips (scripts/gen-hero-clips.mjs).
+        source: "/hero/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+      },
+      {
         // The service worker must never be served stale, or installed apps keep an old copy.
         source: "/sw.js",
         headers: [

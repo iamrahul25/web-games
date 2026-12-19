@@ -344,7 +344,6 @@ html[data-size="xlarge"] { --ui: 1.2; }
   --h-field-line: #d4d4da;
   --h-card: #ffffff;
   --h-chip: #f1f2f5;
-  --h-hero: linear-gradient(90deg, #fbfbfb 0%, #f8f8fa 50%, #f1f4f9 100%);
   --h-link-hover: #1072ed;
   background: var(--h-bg);
   color: var(--h-text);
@@ -361,7 +360,6 @@ html[data-size="xlarge"] { --ui: 1.2; }
     --h-field-line: #2a2a31;
     --h-card: #111114;
     --h-chip: #1c1c21;
-    --h-hero: linear-gradient(90deg, #0a0a0b, #101013 55%, #141418);
     --h-link-hover: #7db4ff;
   }
 }
@@ -376,7 +374,6 @@ html[data-theme="dark"] .home {
   --h-field-line: #2a2a31;
   --h-card: #111114;
   --h-chip: #1c1c21;
-  --h-hero: linear-gradient(90deg, #0a0a0b, #101013 55%, #141418);
   --h-link-hover: #7db4ff;
 }
 .home .home-line { border-color: var(--h-line); }
@@ -384,7 +381,30 @@ html[data-theme="dark"] .home {
 .home .home-card { background: var(--h-card); border-color: var(--h-line); }
 .home .home-chip { background: var(--h-chip); color: var(--h-sub); }
 .home .home-sub { color: var(--h-sub); }
-.home .home-hero { background: var(--h-hero); }
+/* The hero is dark in both themes: gameplay clips run behind its text. */
+.home .home-hero {
+  --h-text: #ffffff;
+  --h-sub: rgba(255, 255, 255, 0.84);
+  --h-field: rgba(10, 12, 18, 0.4);
+  --h-field-line: rgba(255, 255, 255, 0.28);
+  background: #0a0c12;
+  color: var(--h-text);
+}
+.home .home-hero .home-marker::before { background: #fdd535; bottom: 0.04em; height: 0.28em; }
+.home .home-hero .home-click { color: #5b9bff; }
+/* The name of the game on show. */
+.home .home-hero-game { background: rgba(10, 12, 18, 0.62); color: #ffffff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); backdrop-filter: blur(6px); }
+.home .home-hero-game:hover { background: rgba(10, 12, 18, 0.82); }
+.home .home-hero-game:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
+/* The dark layer over the clip: deep behind the text, light where the game is. */
+.home .home-hero-shade {
+  background: linear-gradient(180deg, rgba(10, 12, 18, 0.04) 0, rgba(10, 12, 18, 0.08) 150px, rgba(10, 12, 18, 0.72) 228px, #0a0c12 288px);
+}
+@media (min-width: 768px) {
+  .home .home-hero-shade {
+    background: linear-gradient(90deg, rgba(10, 12, 18, 0.92) 0%, rgba(10, 12, 18, 0.8) 28%, rgba(10, 12, 18, 0.38) 54%, rgba(10, 12, 18, 0.08) 78%, rgba(10, 12, 18, 0.16) 100%);
+  }
+}
 .home .home-outline { border-color: var(--h-text); color: var(--h-text); background: var(--h-field); }
 .home .home-link:hover, .home .home-cat:hover { color: var(--h-link-hover); }
 .home .home-cat[aria-pressed="true"] { color: var(--h-link-hover); }

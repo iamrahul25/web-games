@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import GameRating from "@/components/GameRating";
 import SortSelect from "@/components/SortSelect";
+import HeroClip from "@/components/home/HeroClip";
 import HeroHeadline from "@/components/home/HeroHeadline";
 import CardPreview from "@/components/home/CardPreview";
 import HomeHeader, { RECENT_KEY } from "@/components/home/HomeHeader";
@@ -32,37 +33,11 @@ const CATEGORIES: { label: string; icon: string; tags: string[] }[] = [
   { label: "Relaxing", icon: "/home/cat-relaxing.svg", tags: ["Relaxing", "Satisfying", "Casual"] },
 ];
 
-/**
- * Hero art: four HD tiles laid out like the design's single hero picture. width is the tile's share of the art box, in %.
- * Each tile also comes 240 and 360 pixels wide (public/home/<name>-240.webp), so phones fetch a size that fits.
- */
-const HERO_TILES = [
-  { name: "tile-red-kart", w: 480, h: 479, left: "3%", top: "28%", width: 28, delay: "0s", depth: 22 },
-  { name: "tile-blue-plus", w: 480, h: 439, left: "33%", top: "3%", width: 25, delay: "-1.2s", depth: 12 },
-  { name: "tile-green-character", w: 480, h: 492, left: "70%", top: "5%", width: 23, delay: "-2.4s", depth: 16 },
-  { name: "tile-yellow-kid", w: 480, h: 440, left: "46%", top: "44%", width: 26, delay: "-3.6s", depth: 28 },
-];
-
-/** The art box is up to 420px wide on phones (full width less padding) and about half the screen from md up. */
-const tileSizes = (pct: number) => `(min-width: 768px) ${Math.round(pct * 0.47)}vw, min(${pct}vw, ${Math.round(pct * 4.2)}px)`;
-
 const noopSubscribe = () => () => {};
 
 /** A game's card art. Every box that holds it has the scene's own 13:10 shape, so it fills the box edge to edge. */
 function CardArt({ slug, eager }: { slug: string; eager?: boolean }) {
   return <CardPreview slug={slug} eager={eager} className="absolute inset-0 block transition duration-500 group-hover:scale-[1.06]" />;
-}
-
-/** Hero parallax: the tiles drift a little toward the pointer (mouse only). */
-function moveParallax(e: React.PointerEvent<HTMLElement>) {
-  if (e.pointerType !== "mouse") return;
-  const r = e.currentTarget.getBoundingClientRect();
-  e.currentTarget.style.setProperty("--mx", (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-  e.currentTarget.style.setProperty("--my", (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
-}
-function resetParallax(e: React.PointerEvent<HTMLElement>) {
-  e.currentTarget.style.setProperty("--mx", "0");
-  e.currentTarget.style.setProperty("--my", "0");
 }
 
 export default function HomeView({ fontClass, children }: { fontClass: string; children?: React.ReactNode }) {
@@ -118,10 +93,9 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
       <InstallBanner className="sm:hidden" />
 
       <main>
-        <section
-          onPointerMove={moveParallax}
-          onPointerLeave={resetParallax}
-          className="home-hero relative grid overflow-hidden items-center gap-3 px-4 pt-7 pb-8 sm:px-8 sm:py-10 md:grid-cols-2 md:gap-6 lg:px-[60px] lg:py-4">
+        {/* Always dark, in both themes: gameplay clips run behind the text. Phones show the clip above the text. */}
+        <section className="home-hero relative isolate flex items-end overflow-hidden px-4 pt-[224px] pb-8 sm:px-8 sm:pb-10 md:min-h-[440px] md:items-center md:py-10 lg:min-h-[480px] lg:px-[60px]">
+          <HeroClip />
           <div className="flex flex-col gap-[18px]">
             <HeroHeadline />
             <p style={{ "--d": "620ms" } as React.CSSProperties} className="home-rise home-sub max-w-[30rem] text-base leading-snug sm:text-xl">
@@ -145,24 +119,6 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
                 Browse Categories
               </a>
             </div>
-          </div>
-          <div aria-hidden className="relative order-first mx-auto aspect-[570/271] w-full max-w-[420px] md:order-none md:max-w-none">
-            <div className="home-glow" />
-            {HERO_TILES.map((t, i) => (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                key={t.name}
-                src={`/home/${t.name}.webp`}
-                srcSet={`/home/${t.name}-240.webp 240w, /home/${t.name}-360.webp 360w, /home/${t.name}.webp 480w`}
-                sizes={tileSizes(t.width)}
-                fetchPriority={i === 0 ? "high" : undefined}
-                alt=""
-                width={t.w}
-                height={t.h}
-                className="home-tile absolute h-auto"
-                style={{ left: t.left, top: t.top, width: `${t.width}%`, "--i": i, "--fd": t.delay, "--depth": t.depth } as React.CSSProperties}
-              />
-            ))}
           </div>
         </section>
 
