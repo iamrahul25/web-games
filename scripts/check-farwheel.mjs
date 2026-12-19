@@ -52,4 +52,23 @@ for (let n = 0; n < COUNT; n++) {
   assert.ok(off < 12, `${at}: off the road for ${off / 2} s`);
   km += far / 1000;
 }
+// flying on a 144 Hz screen: the car as it is drawn moves the same way every frame (its own steps are 120 a second)
+{
+  const w = new FW.World(1, true), normal = () => [0, 1, 0], env = { land: { height: (x, z) => w.height(x, z), normal }, world: w, time: 0, lava: false, solid: () => [] };
+  const car = new FW.Car(), seen = Object.create(car), path = [];
+  car.place(360, w.height(360, 360) + 60, 360, 0);
+  car.v = [0, 0, 45];
+  for (let i = 0, acc = 0; i < 144 * 6; i++) {
+    for (acc += 1 / 144; acc >= 1 / 120; acc -= 1 / 120) {
+      car.charge = 1;
+      car.step(1 / 120, { throttle: 1, steer: 0, pitch: 0, boost: false, hop: true, drift: false, hopped: false }, env);
+    }
+    car.between(acc * 120, seen);
+    path.push([...seen.p]);
+  }
+  assert.ok(car.flying, "the wings did not open");
+  const steps = path.slice(144 * 3).map((p, i, a) => (i ? Math.hypot(...p.map((v, k) => v - a[i - 1][k])) : 0)).slice(1);
+  const jump = Math.max(...steps.slice(1).map((v, i) => Math.abs(v / steps[i] - 1)));
+  assert.ok(jump < 0.03, `the car shakes in the air: one frame moves it ${(jump * 100).toFixed(0)}% more or less than the one before`);
+}
 console.log(`ok   ${COUNT} worlds, ${km.toFixed(1)} km driven`);
