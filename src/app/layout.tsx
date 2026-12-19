@@ -66,8 +66,10 @@ const THEME_INIT = `try{var t=localStorage.getItem("oolo:theme");if(t==="light"|
 /**
  * No stray text caret: a click (or an in-page jump like "#trending") outside a text field must not leave a blinking
  * text cursor in the page, which Chrome does when caret browsing (F7) is on. Real selections and text fields are left alone.
+ * The focused element has to be checked too: for a caret inside an input, Chrome gives the input's parent as the anchor.
+ * Clearing that caret after each key leaves the field focused but no longer editable.
  */
-const NO_STRAY_CARET = `(function(){function c(){var s=getSelection();if(!s||s.type!=="Caret")return;var n=s.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement);if(e&&e.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;s.removeAllRanges()}function l(){setTimeout(c,0)}document.addEventListener("pointerup",l,true);document.addEventListener("click",l,true);document.addEventListener("keyup",l,true);addEventListener("hashchange",l);addEventListener("focus",l)})();`;
+const NO_STRAY_CARET = `(function(){function c(){var s=getSelection();if(!s||s.type!=="Caret")return;var a=document.activeElement;if(a&&a.matches("input,textarea"))return;var n=s.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement);if(e&&e.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])'))return;s.removeAllRanges()}function l(){setTimeout(c,0)}document.addEventListener("pointerup",l,true);document.addEventListener("click",l,true);document.addEventListener("keyup",l,true);addEventListener("hashchange",l);addEventListener("focus",l)})();`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
