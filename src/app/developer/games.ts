@@ -70,6 +70,7 @@ export const GAMES: DevGame[] = [
   { slug: "hedgerow-run", title: "Hedgerow Run", key: "hedgerow-run-v1" },
   { slug: "beasts-vs-aliens", title: "Beasts vs Aliens", key: "beasts-vs-aliens-v1" },
   { slug: "corner-pocket", title: "Corner Pocket", key: "corner-pocket-v1" },
+  { slug: "bumper-cup", title: "Bumper Cup", key: "bumper-cup-v1" },
   { slug: "patchlands", title: "Patchlands", key: "patchlands-v1" },
   { slug: "snakes-and-ladders", title: "Snakes & Ladders", key: "snakes-and-ladders-v1" },
 ];

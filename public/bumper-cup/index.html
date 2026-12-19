@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Bumper Cup</title>
+<meta name="description" content="Bumper Cup, football with dodgem cars. Drive up the walls, flip into the ball, fill the hype meter and beat twelve rivals to the cup.">
+<meta name="theme-color" content="#2a1238">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="fonts" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage" data-mode="title" class="loading">
+  <canvas id="cv" aria-label="Bumper Cup game"></canvas>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="letter" aria-hidden="true"><i></i><i></i></div>
+
+  <!-- during a match -->
+  <div id="hud">
+    <div id="board">
+      <div class="side a"><span class="nm" id="nmA"></span><b id="scA">0</b><div class="pips" id="pipA"></div></div>
+      <div class="clock"><b id="time">2:00</b><span id="timeNote"></span></div>
+      <div class="side b"><b id="scB">0</b><span class="nm" id="nmB"></span><div class="pips" id="pipB"></div></div>
+    </div>
+    <div class="gauge g1" id="g1"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bk" cx="60" cy="60" r="44" pathLength="100"/><circle class="bo" cx="60" cy="60" r="44" pathLength="100"/><circle class="hk" cx="60" cy="60" r="56" pathLength="100"/><circle class="hy" cx="60" cy="60" r="56" pathLength="100"/></svg><div><b>40</b><span>Boost</span></div><em>Screamer ready</em></div>
+    <div class="gauge g2" id="g2" hidden><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bk" cx="60" cy="60" r="44" pathLength="100"/><circle class="bo" cx="60" cy="60" r="44" pathLength="100"/><circle class="hk" cx="60" cy="60" r="56" pathLength="100"/><circle class="hy" cx="60" cy="60" r="56" pathLength="100"/></svg><div><b>40</b><span>Boost</span></div><em>Screamer ready</em></div>
+    <p id="hint" hidden></p>
+  </div>
+  <div id="touch" aria-hidden="true">
+    <div id="stick"><i></i></div>
+    <div class="tbtn" id="tJump"><span>Jump</span></div>
+    <div class="tbtn" id="tBoost"><svg viewBox="0 0 120 120"><circle class="bk" cx="60" cy="60" r="54" pathLength="100"/><circle class="bo" cx="60" cy="60" r="54" pathLength="100"/></svg><span>Boost</span></div>
+  </div>
+  <div id="call" aria-live="polite"></div>
+  <div id="feed" aria-live="polite"></div>
+  <div id="rep" hidden><b>Replay</b><span>Tap or jump to skip</span></div>
+  <div id="toast" role="status"></div>
+
+  <div class="tools">
+    <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+    <button id="musicBtn" aria-label="Music off"><svg viewBox="0 0 24 24"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/><path class="x" d="M4 4l16 16"/></svg></button>
+    <button id="muteBtn" aria-label="Mute sound"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+  </div>
+
+  <section id="title" class="screen show" aria-label="Title">
+    <h1 class="logo"><span>Bumper</span><span>Cup</span><i aria-hidden="true"></i></h1>
+    <div class="menu">
+      <button class="sign big" id="cupBtn"><canvas id="cupCar" width="220" height="150" aria-hidden="true"></canvas><span><b id="cupLabel">Play the cup</b><i id="cupNote"></i></span></button>
+      <div class="row"><button class="sign teal" id="quickBtn">Quick match</button><button class="sign pink" id="duoBtn">2 players</button></div>
+      <div class="row"><button class="sign plain" id="garageBtn">Garage</button><button class="sign plain" id="howBtn">Controls</button></div>
+      <div class="xp"><b id="lvl">Level 1</b><div class="bar"><i id="xpBar"></i></div><span id="xpNote"></span></div>
+    </div>
+  </section>
+
+  <section id="cup" class="screen" aria-label="The cup">
+    <header><button class="back" data-go="title" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4.500 7 12l8 7.500"/></svg></button><h2>The cup</h2><p id="cupStars"></p></header>
+    <div class="posters" id="posters"></div>
+  </section>
+
+  <section id="quick" class="screen" aria-label="Match set-up">
+    <header><button class="back" data-go="title" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4.500 7 12l8 7.500"/></svg></button><h2 id="quickTitle">Quick match</h2></header>
+    <div class="sheet">
+      <div class="arenas" id="arenas" role="radiogroup" aria-label="Arena"></div>
+      <div class="opts">
+        <div class="opt" id="optBot"><h3>Rivals</h3><div class="seg" id="segBot" role="radiogroup" aria-label="Rivals"></div></div>
+        <div class="opt" id="optTeam"><h3>Teams</h3><div class="seg" id="segTeam" role="radiogroup" aria-label="Teams"></div></div>
+        <div class="opt"><h3>First to</h3><div class="seg" id="segFirst" role="radiogroup" aria-label="Goals to win"></div></div>
+      </div>
+      <p class="duo" id="duoKeys"><span><b>Left player</b> <kbd>A</kbd><kbd>D</kbd> drive, <kbd>Space</kbd> jump, <kbd>Left Shift</kbd> boost</span><span><b>Right player</b> <kbd>←</kbd><kbd>→</kbd> drive, <kbd>Enter</kbd> jump, <kbd>Right Shift</kbd> boost</span></p>
+      <button class="sign big go" id="quickGo">Kick off</button>
+    </div>
+  </section>
+
+  <section id="garage" class="screen" aria-label="Garage">
+    <header><button class="back" data-go="title" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4.500 7 12l8 7.500"/></svg></button><h2>Garage</h2><p id="gLevel"></p></header>
+    <div class="shop">
+      <div class="turn"><canvas id="show" aria-hidden="true"></canvas><div><b id="itemName"></b><span id="itemNote"></span></div></div>
+      <div class="rack"><div class="seg" id="tabs" role="radiogroup" aria-label="Parts"></div><div class="grid" id="items"></div></div>
+    </div>
+  </section>
+
+  <section id="versus" class="screen" aria-label="Next match">
+    <div class="half l"><canvas id="vsA" width="560" height="400"></canvas><b id="vsNA"></b></div>
+    <div class="half r"><canvas id="vsB" width="560" height="400"></canvas><b id="vsNB"></b><q id="vsLine"></q></div>
+    <strong aria-hidden="true">VS</strong><p id="vsPlace"></p>
+  </section>
+
+  <section id="over" class="screen" aria-label="Full time">
+    <div class="res">
+      <h2 id="ovTitle">You win!</h2>
+      <div class="final"><span id="ovNA"></span><b id="ovScore">0 - 0</b><span id="ovNB"></span></div>
+      <div class="stars" id="ovStars"><i></i><i></i><i></i></div>
+      <p class="why" id="ovWhy"></p>
+      <table id="ovStats"></table>
+      <div class="xp"><b id="ovLvl"></b><div class="bar"><i id="ovBar"></i></div><span id="ovXp"></span></div>
+      <p class="new" id="ovNew" hidden></p>
+      <div class="row"><button class="sign big go" id="nextBtn">Next rival</button></div>
+      <div class="row"><button class="sign plain" id="againBtn">Play again</button><button class="sign plain" id="homeBtn">Home</button></div>
+    </div>
+  </section>
+
+  <section id="paused" class="screen" aria-label="Paused">
+    <div class="res small"><h2>Paused</h2><button class="sign big go" id="resumeBtn">Resume</button><div class="row"><button class="sign plain" id="restartBtn">Restart</button><button class="sign plain" id="quitBtn">Home</button></div><button class="sign plain" id="pHowBtn">Controls and settings</button></div>
+  </section>
+
+  <section id="how" class="screen" aria-label="Controls and settings">
+    <div class="res wide"><h2>Controls</h2>
+      <ul class="keys">
+        <li><span><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd></span>Drive. Hold one way to drive up the wall and over the ceiling.</li>
+        <li><span><kbd>Space</kbd></span>Jump. Press again in the air with a direction to flip into the ball, or without one to jump higher.</li>
+        <li><span><kbd>Shift</kbd></span>Boost. In the air, all four arrows point the nose, so you can fly.</li>
+        <li><span><kbd>Esc</kbd></span>Pause. A gamepad works too: stick, A to jump, B to boost.</li>
+      </ul>
+      <ul class="taps"><li><span>Left thumb</span>Drive, and point the nose in the air.</li><li><span>Jump</span>Tap to jump. Tap again while steering to flip into the ball.</li><li><span>Boost</span>Hold for speed, or to fly.</li></ul>
+      <p class="tipline"><b>Screamer.</b> Touches, shots and saves fill the hype ring. When it is full, your next flip into the ball is a shot nobody forgets.</p>
+      <div class="sets">
+        <div class="opt"><h3>Graphics</h3><div class="seg" id="segGfx" role="radiogroup" aria-label="Graphics"></div></div>
+        <div class="opt"><h3>Flashes and shake</h3><div class="seg" id="segFlash" role="radiogroup" aria-label="Flashes and shake"></div></div>
+      </div>
+      <button class="sign big go" id="howDone">Done</button>
+    </div>
+  </section>
+
+  <div id="loading" role="status"><p class="logo" aria-hidden="true"><span>Bumper</span><span>Cup</span></p><p id="loadTxt">Switching on the lights</p></div>
+</div>
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="art.js"></script>
+<script src="fx.js"></script>
+<script src="sound.js"></script>
+<script src="save.js"></script>
+<script src="view.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

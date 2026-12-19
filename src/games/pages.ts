@@ -1824,6 +1824,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free physics puzzle"
     }
   },
+  "bumper-cup": {
+    slug: "bumper-cup",
+    name: "Bumper Cup",
+    heading: "Bumper Cup: football with dodgem cars",
+    title: "Bumper Cup: Free Car Football Game, 1 or 2 Players",
+    description: "Play Bumper Cup free in your browser: car football with dodgems. Boost, drive up the walls, flip into the ball and beat twelve rivals to the cup. Quick matches, 2 v 2 and two players on one keyboard. Works on phones. No download, no sign-up.",
+    short: "Football with dodgem cars: boost, flip and drive up the walls.",
+    summary: "Boost, flip and drive up the walls to score with a dodgem car, in four funfair arenas and a twelve-match cup.",
+    genre: [
+      "Sports",
+      "Arcade",
+      "Action"
+    ],
+    keywords: [
+      "bumper cup",
+      "car football game",
+      "car soccer game",
+      "rocket car football",
+      "2 player car football",
+      "2d car soccer",
+      "dodgem car game",
+      "bumper car game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/bumper-cup/index.html",
+    howTo: [
+      "Drive with the left and right arrow keys, or A and D. Keep holding one way to drive up the wall and across the ceiling. On a phone, steer with your left thumb.",
+      "Press Space to jump. Press it again in the air while steering to flip, which hits the ball about twice as hard as driving into it.",
+      "Hold Shift to boost. In the air, all four arrows point the car's nose, so boosting lets you fly. Yellow pads refill your boost.",
+      "Touches, shots and saves fill the pink hype ring. When it is full, your next flip into the ball is a Screamer.",
+      "Score more than your rival in two minutes, or be first to five goals. A draw goes to a golden goal.",
+      "Win a cup match by one goal for one star, by two for two stars and by four for three."
+    ],
+    faq: [
+      {
+        q: "Is Bumper Cup free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can two people play?",
+        a: "Yes, on one keyboard. The left player uses A and D to drive, Space to jump and Left Shift to boost. The right player uses the arrow keys, Enter and Right Shift. Two gamepads work too."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. Steer with your left thumb and use the Jump and Boost buttons on the right. Turn the phone sideways to see more of the pitch. The two-player mode needs a keyboard or gamepads."
+      },
+      {
+        q: "Do some cars drive better than others?",
+        a: "No. Cars, paints, boost trails and goal explosions only change how you look and what happens when you score. Every car has the same speed, jump and boost."
+      },
+      {
+        q: "How hard are the rivals?",
+        a: "The twelve cup rivals start gentle and get better one by one. In a quick match you choose Easy, Medium, Hard, Elite or Adaptive, which follows your results."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Stars, your level and everything you unlock are kept in your browser, and in your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Bumper Cup, a car football game with dodgem cars at a night funfair",
+      title: "Bumper Cup",
+      subtitle: "Dodgem cars. One ball. No brakes.",
+      badge: "Free car football game"
+    }
+  },
   patchlands: {
     slug: "patchlands",
     name: "Patchlands",

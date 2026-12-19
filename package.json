@@ -57,7 +57,8 @@
     "check:guesswork": "node scripts/check-guesswork.mjs",
     "check:marble-mosaic": "node scripts/check-marble-mosaic.mjs",
     "check:skyfin": "node scripts/check-skyfin.mjs",
-    "check:corner-pocket": "node scripts/check-corner-pocket.mjs"
+    "check:corner-pocket": "node scripts/check-corner-pocket.mjs",
+    "check:bumper-cup": "node scripts/check-bumper-cup.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

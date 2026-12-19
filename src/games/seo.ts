@@ -1550,6 +1550,37 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "bumper-cup": {
+    kind: "car football game",
+    intro: [
+      "Bumper Cup is football for dodgem cars, seen from the side. The pitch is a closed room with a goal at each end, and the whole room is road: hold one direction and your car climbs the wall, crosses the ceiling and comes down the other side. Jump, flip and boost to get to the ball first and hit it hard.",
+      "Every match is at a travelling funfair. Pier Nine is flat and fair, Copper Canyon is a bowl that rolls the ball back to the middle, Frost Fair has a hill and hardly any grip, and Moon Park has half the gravity. Good play fills a hype ring around your boost meter. Once it is full, your next flip into the ball is a Screamer: a burning shot far faster than any other.",
+    ],
+    features: [
+      "A cup of twelve rivals, each a little better than the last, with three stars to earn in every match",
+      "Quick matches against Easy, Medium, Hard, Elite or Adaptive rivals, 1 v 1 or 2 v 2",
+      "Two players on one keyboard or with two gamepads",
+      "Four arenas with their own ground, grip and gravity",
+      "Walls and ceilings you can drive on, double jumps, flips and flying with boost",
+      "Cars at top speed wreck the rival they hit, who comes back a moment later",
+      "A slow-motion replay after every goal, which you can skip",
+      "Six cars, ten paints, seven boost trails and six goal explosions to unlock by playing",
+      "Keyboard, gamepad and touch controls, with settings for graphics and for gentler flashes",
+    ],
+    tips: [
+      "Flip into the ball instead of driving into it. The shot is about twice as fast.",
+      "Stay between the ball and your own goal. Chasing it from the wrong side ends in own goals.",
+      "Tap boost. Long holds empty the tank, and an empty tank means you are late to the next ball.",
+      "Drive over the yellow pads on your way back to goal. The big orange ones higher up fill most of the tank.",
+      "When the ball is high, take the wall: drive up it and jump off towards the ball.",
+      "Save a full hype ring for a clear sight of goal. A Screamer is very hard to stop.",
+    ],
+    faq: [
+      { q: "How long is a match?", a: "Two minutes, or until somebody has five goals. In a quick match you can play to three, five or seven. If the scores are level at the end, the next goal wins." },
+      { q: "What is a Screamer?", a: "A super shot. Touches, shots and saves fill the pink ring around the boost meter, and with a full ring your next flip into the ball sends it off burning." },
+    ],
+  },
+
   patchlands: {
     kind: "land-grab arena game",
     intro: [

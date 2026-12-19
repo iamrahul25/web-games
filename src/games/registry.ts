@@ -17,6 +17,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "bumper-cup",
+    title: "Bumper Cup",
+    tagline: "Dodgem cars. One ball. No brakes.",
+    description:
+      "Football with dodgem cars at a night funfair. Drive up the walls and over the ceiling, boost, jump and flip into the ball. Good play fills a hype ring, and a full ring turns your next flip into a burning Screamer. Beat twelve rivals to win the cup, or play quick matches, 2 v 2 and two players on one keyboard, in four arenas with their own ground and gravity.",
+    tags: ["Sports", "Arcade", "Action", "Physics", "Multiplayer"],
+    status: "live",
+    accent: "from-red-400 via-amber-300 to-sky-500",
+    levels: 12,
+  },
+  {
     slug: "patchlands",
     title: "Patchlands",
     tagline: "Loop your thread. Claim the quilt.",

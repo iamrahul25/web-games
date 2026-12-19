@@ -204,6 +204,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Treat the results as a snapshot, not a verdict. Sleep, practice, focus and even the device you use all change a score. The useful comparison is with yourself: take the same test on the same device over a few weeks and watch your personal best move.",
     ],
   },
+  "bumper-cup": {
+    heading: "How to score more goals in Bumper Cup",
+    paragraphs: [
+      "Most goals come from the second touch, not the first. At the kick-off a spring throws the ball up, and both cars race for it. If you are sure to be second, don't go: hang back a car length or two and meet the ball where it comes down. When you do go, aim to hit the side of the ball that faces away from their goal, and flip as you arrive. A jump, then a second press while steering at the ball, turns a soft bump into a shot.",
+      "Use the arena. In Copper Canyon the ball always rolls home to the middle, so wait on the slope above it. On Frost Fair you slide for a long way, so turn early and let the hill do the braking. In Moon Park the ball stays up for ages: get on the wall, jump off and fly. Everywhere, come back through the boost pads on your own side, because a defender with a full tank can reach nearly anything.",
+    ],
+  },
   patchlands: {
     heading: "How to claim more land in Patchlands",
     paragraphs: [

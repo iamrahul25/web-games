@@ -7,6 +7,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "beasts-vs-aliens": "bbdd8f4edd",
   "brick-breach": "3e0f4e0c4c",
   "broadside": "1d55eb7ebc",
+  "bumper-cup": "423df76b3a",
   "business-tycoon": "67d8c953d5",
   "buzz-off": "4acd82f98c",
   "carrom": "b31625ffd4",
