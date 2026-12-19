@@ -21,7 +21,7 @@
   };
 
   // ---------- save ----------
-  const blank = () => ({ v: 1, seed: 1, first: true, p: null, t: .32, shards: 0, relics: 0, pts: 0, best: 0, fuel: 1, up: { engine: 0, tank: 0, charge: 0, wings: 0, grip: 0, scan: 0 }, paint: 'ember', glow: 'sky', own: ['paint:ember', 'paint:lagoon', 'glow:sky'], worlds: {}, camps: [], goal: 0, from: {}, n: {}, set: { q: 2, sound: true, music: true, auto: true, mini: true, side: false } });
+  const blank = () => ({ v: 1, seed: 1, first: true, p: null, t: .32, shards: 0, relics: 0, pts: 0, best: 0, fuel: 1, up: { engine: 0, tank: 0, charge: 0, wings: 0, grip: 0, scan: 0 }, paint: 'ember', glow: 'sky', own: ['paint:ember', 'paint:lagoon', 'glow:sky'], worlds: {}, camps: [], goal: 0, from: {}, n: {}, set: { q: 2, sound: true, music: true, auto: true, mini: true, side: false, perf: false, perfAt: null } });
   const read = () => { try { const r = JSON.parse(localStorage.getItem(KEY)); if (!r || r.v !== 1) return null; const b = blank(); return { ...b, ...r, up: { ...b.up, ...r.up }, set: { ...b.set, ...r.set } }; } catch { return null; } };
   let save = read() || blank(), world, view, land, UI; const had = !!save.p;
   // car is where the rules and the physics have it, seen is the same car as it is drawn, moving evenly from frame to frame

@@ -45,7 +45,7 @@
 
 <div id="touch">
   <div id="pad"><i></i></div>
-  <button id="tFly">Hop<br>and fly</button><button id="tBoost">Boost</button><button id="tDrift">Drift</button><button id="tScan">Scan</button>
+  <button id="tBoost">Boost</button><button id="tFly">Hop<br>and fly</button><i id="tBoth" aria-hidden="true">+</i><button id="tDrift">Drift</button><button id="tScan">Scan</button>
 </div>
 
 <button id="mini" aria-label="Open the map"><canvas></canvas></button>
@@ -81,7 +81,7 @@
 
 <section id="pause" class="panel" aria-label="Menu"><header><h2>Paused</h2><p>Your journey saves itself</p><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
   <div class="cols"><div><div class="stack"><button id="backBtn" class="big">Keep driving</button><button id="campBtn" class="line">Make camp here</button><button id="resetBtn" class="line">Back to the road</button><button id="homeBtn" class="line">Title screen</button></div>
-    <h3>Settings</h3><div class="row set"><span>Graphics</span><small id="segNote">Ultra needs a strong graphics card</small><div class="seg" id="segQ"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button><button data-v="3">Ultra</button></div></div><div class="row"><span>Lower it when the game runs slow</span><button class="tog" data-k="auto" aria-label="Lower it when the game runs slow"></button></div><div class="row" id="sideRow" hidden><span>Play sideways</span><button class="tog" data-k="side" aria-label="Play sideways"></button></div><div class="row"><span>Small map</span><button class="tog" data-k="mini" aria-label="Small map"></button></div><div class="row"><span>Sound</span><button class="tog" data-k="sound" aria-label="Sound"></button></div><div class="row"><span>Music</span><button class="tog" data-k="music" aria-label="Music"></button></div></div>
+    <h3>Settings</h3><div class="row set"><span>Graphics</span><small id="segNote">Ultra needs a strong graphics card</small><div class="seg" id="segQ"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button><button data-v="3">Ultra</button></div></div><div class="row"><span>Lower it when the game runs slow</span><button class="tog" data-k="auto" aria-label="Lower it when the game runs slow"></button></div><div class="row" id="sideRow" hidden><span>Play sideways</span><button class="tog" data-k="side" aria-label="Play sideways"></button></div><div class="row"><span>Small map</span><button class="tog" data-k="mini" aria-label="Small map"></button></div><div class="row"><span>Performance monitor<small>Frame rate and memory while you drive. Tap it for graphs, drag it anywhere</small></span><button class="tog" data-k="perf" aria-label="Performance monitor"></button></div><div class="row"><span>Sound</span><button class="tog" data-k="sound" aria-label="Sound"></button></div><div class="row"><span>Music</span><button class="tog" data-k="music" aria-label="Music"></button></div></div>
     <div><h3>Controls</h3><dl id="keys"></dl></div></div></section>
 
 <div id="photo" hidden><p>Drag to look, scroll to move closer or away</p><label>Time of day<input id="hour" type="range" min="0" max="1" step=".002"></label><button id="snap" class="small">Save picture</button><button id="photoX" class="small line">Back to driving</button></div>
@@ -99,6 +99,7 @@
 <script src="car.js"></script>
 <script src="audio.js"></script>
 <script src="game.js"></script>
+<script src="perf.js"></script>
 <script src="ui.js"></script>
 </body>
 </html>
