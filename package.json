@@ -58,7 +58,8 @@
     "check:marble-mosaic": "node scripts/check-marble-mosaic.mjs",
     "check:skyfin": "node scripts/check-skyfin.mjs",
     "check:corner-pocket": "node scripts/check-corner-pocket.mjs",
-    "check:bumper-cup": "node scripts/check-bumper-cup.mjs"
+    "check:bumper-cup": "node scripts/check-bumper-cup.mjs",
+    "check:farwheel": "node scripts/check-farwheel.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

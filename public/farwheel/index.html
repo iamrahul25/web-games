@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Farwheel</title>
+<meta name="description" content="An endless drive across worlds that never run out: boost, glide, collect, find landmarks and cross star gates.">
+<meta name="theme-color" content="#0c3b45">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="style.css">
+<script>
+/* The loading screen must never just sit there: a file that did not arrive, or a start that takes very long, shows a way to try again. */
+(function () {
+  var at = Date.now(), was = '', say = function (text) { var n = document.getElementById('travNote'), b = document.getElementById('travAgain'); if (n && text) n.textContent = text; if (b) b.hidden = false; };
+  addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT' && t.src.indexOf('/shared/') < 0) say('A part of the game did not arrive. Check your connection.'); }, true);
+  setInterval(function () { var t = document.getElementById('travel'), b = document.getElementById('travBar'), v = b ? b.style.transform : ''; if (!t || !t.classList.contains('show') || v !== was) { was = v; at = Date.now(); } else if (Date.now() - at > 40000) say(); }, 1000);
+})();
+</script>
+</head>
+<body data-mode="load">
+<div id="stage">
+<canvas id="cv" aria-label="Farwheel, the world you drive in"></canvas>
+
+<div id="hud" aria-hidden="true">
+  <div id="marks"></div>
+  <canvas id="compass"></canvas>
+  <div id="place"><b id="landName"></b><span id="worldName"></span></div>
+  <div id="purse"><span class="shards"><svg viewBox="0 0 24 24"><path d="M12 2l6 8-6 12L6 10z"/></svg><b id="shards">0</b></span><span class="relics"><svg viewBox="0 0 24 24"><path d="M12 2l5 10-5 10-5-10z"/><path d="M3 12h18"/></svg><b id="relics">0</b></span></div>
+  <div id="goal"><span id="goalText"></span><i><u id="goalBar"></u></i></div>
+  <div id="dash">
+    <svg viewBox="0 0 220 170"><path class="bk" d="M38 138a84 84 0 1 1 144 0" pathLength="100"/><path class="spd" id="arcSpd" d="M38 138a84 84 0 1 1 144 0" pathLength="100"/><path class="bk thin" d="M54 129a66 66 0 1 1 112 0" pathLength="100"/><path class="chg" id="arcChg" d="M54 129a66 66 0 1 1 112 0" pathLength="100"/></svg>
+    <div class="num"><b id="speed">0</b><span>km/h</span></div>
+    <div id="fuel"><svg viewBox="0 0 24 24"><path d="M5 21V4h9v17M3.500 21h12M8 8h3M14 9h2.500l2.500 3v6a1.600 1.600 0 0 1-3 0v-3h-2"/></svg><i><u id="fuelBar"></u></i></div>
+  </div>
+  <div id="sky" hidden><b id="skyTime"></b><span id="skyText"></span></div>
+</div>
+
+<div id="pops" aria-live="polite"></div>
+<div id="banner" aria-live="polite"><span></span><b></b><i></i></div>
+<div id="card" aria-live="polite"><canvas width="220" height="220"></canvas><div><span></span><b></b><i></i></div></div>
+<p id="tip" aria-live="polite"></p>
+<button id="prompt" hidden><kbd>E</kbd><span></span></button>
+
+<div id="touch">
+  <div id="pad"><i></i></div>
+  <button id="tFly">Hop<br>and fly</button><button id="tBoost">Boost</button><button id="tDrift">Drift</button><button id="tScan">Scan</button>
+</div>
+
+<button id="mini" aria-label="Open the map"><canvas></canvas></button>
+
+<nav id="tools">
+  <button data-open="map" title="Map (M)" aria-label="Map"><svg viewBox="0 0 24 24"><path d="M3 6l6-2.500 6 2.500 6-2.500v15L15 21l-6-2.500L3 21zM9 3.500v15M15 6v15"/></svg></button>
+  <button data-open="log" title="Journal (J)" aria-label="Journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></button>
+  <button id="photoBtn" title="Photo (P)" aria-label="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 7.500h4l2-3h6l2 3h4V19H3z"/><circle cx="12" cy="13" r="3.600"/></svg></button>
+  <button data-open="pause" title="Menu (Esc)" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</nav>
+
+<main id="title">
+  <div class="lock">
+    <h1>Farwheel</h1>
+    <p>A car, a tank of fuel and worlds that never end. Pick a direction.</p>
+  </div>
+  <div class="go">
+    <button id="playBtn" class="big" disabled>Drive</button>
+    <button id="freshBtn" class="line" hidden>New journey</button>
+    <button id="sideBtn" class="line" hidden>Play sideways</button>
+    <button id="howBtn" class="line">Settings</button>
+  </div>
+</main>
+
+<section id="garage" class="panel" aria-label="Garage"><header><h2>Garage</h2><p id="garNote"></p><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="cols"><div><h3>Parts</h3><div id="parts"></div></div><div><h3>Paint</h3><div id="paints" class="sw"></div><h3>Boost colour</h3><div id="glows" class="sw"></div></div></div></section>
+
+<section id="map" class="panel wide" aria-label="Map"><canvas id="mapCv"></canvas><header><h2>Map</h2><p id="mapNote"></p><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div id="mapCard" hidden><b></b><span></span><div><button id="mapGo" class="small">Travel here</button><button id="mapPin" class="small line">Set as target</button></div></div><div id="mapZoom"><button data-z=".7" aria-label="Closer"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button data-z="1.430" aria-label="Further"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="mapMe" aria-label="My car"><svg viewBox="0 0 24 24"><path d="M12 3l6 18-6-4-6 4z"/></svg></button></div></section>
+
+<section id="log" class="panel" aria-label="Journal"><header><h2>Journal</h2><p id="rankNote"></p><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="cols"><div><h3 id="lifeHead">Life</h3><div id="life"></div></div><div><h3>Your journey</h3><dl id="stats"></dl><h3>Worlds</h3><div id="worlds"></div></div></div></section>
+
+<section id="pause" class="panel" aria-label="Menu"><header><h2>Paused</h2><p>Your journey saves itself</p><button class="x" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header>
+  <div class="cols"><div><div class="stack"><button id="backBtn" class="big">Keep driving</button><button id="campBtn" class="line">Make camp here</button><button id="resetBtn" class="line">Back to the road</button><button id="homeBtn" class="line">Title screen</button></div>
+    <h3>Settings</h3><div class="row set"><span>Graphics</span><small id="segNote">Ultra needs a strong graphics card</small><div class="seg" id="segQ"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button><button data-v="3">Ultra</button></div></div><div class="row"><span>Lower it when the game runs slow</span><button class="tog" data-k="auto" aria-label="Lower it when the game runs slow"></button></div><div class="row" id="sideRow" hidden><span>Play sideways</span><button class="tog" data-k="side" aria-label="Play sideways"></button></div><div class="row"><span>Small map</span><button class="tog" data-k="mini" aria-label="Small map"></button></div><div class="row"><span>Sound</span><button class="tog" data-k="sound" aria-label="Sound"></button></div><div class="row"><span>Music</span><button class="tog" data-k="music" aria-label="Music"></button></div></div>
+    <div><h3>Controls</h3><dl id="keys"></dl></div></div></section>
+
+<div id="photo" hidden><p>Drag to look, scroll to move closer or away</p><label>Time of day<input id="hour" type="range" min="0" max="1" step=".002"></label><button id="snap" class="small">Save picture</button><button id="photoX" class="small line">Back to driving</button></div>
+<div id="travel" class="show"><div><b id="travName">Farwheel</b><span id="travNote">Loading</span><i><u id="travBar"></u></i><button id="travAgain" class="big" hidden onclick="location.reload()">Try again</button></div></div>
+</div>
+
+<script src="/shared/gshell.js"></script>
+<script src="core.js"></script>
+<script src="stage.js"></script>
+<script src="world.js"></script>
+<script src="models.js"></script>
+<script src="gl.js"></script>
+<script src="land.js"></script>
+<script src="view.js"></script>
+<script src="car.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

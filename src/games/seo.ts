@@ -1550,6 +1550,37 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  farwheel: {
+    kind: "open-world driving game",
+    intro: [
+      "Farwheel is a driving game without a finish line. The land is made as you drive, so it goes on for as long as you do: highways that wind past lakes and canyons, dirt tracks, dunes, mushroom forests, snowfields and seas. Point the rover at anything on the horizon and you can get there.",
+      "There is always something to find on the way. Waystations fill the tank and sell parts, lost freighters still have cargo, monoliths hold relics, and sky runs are trails of hoops that you fly through on fold-out wings. Three relics wake a star gate, and behind each gate is another world with its own colours, plants, animals, gravity and planets in the sky.",
+    ],
+    features: [
+      "Endless land with hills, canyons, dunes, forests, snow and sea, and roads that never stop",
+      "Boost, drift, hop and glide: the car has rockets at the back and wings that fold out",
+      "Seven kinds of place to find, from big jump ramps to star gates",
+      "A scanner that finds places and names every plant and animal for your journal",
+      "Parts, paints and boost colours to buy with the shards you collect",
+      "Camps and checkpoints you can travel back to from the map, and a small round map while you drive",
+      "Day, sunset and night, with weather that fits the land",
+      "Four graphics levels, from Low for phones to Ultra",
+      "Keyboard, gamepad and touch, upright or sideways on a phone, and a photo mode",
+    ],
+    tips: [
+      "Scan often. The button is ready again after a few seconds, and it shows you where to go next.",
+      "Drift through bends to refill the blue charge ring, then boost out of them.",
+      "Fly from high ground. Hop off a ridge, open the wings and glide over whatever is below.",
+      "When the tank runs low, scan: the nearest waystation shows up on the map.",
+      "Make a camp before you explore somewhere rough. You can travel back to it in a second.",
+      "Off the road the car is slower and slides more. Better tyres help a lot on sand and snow.",
+    ],
+    faq: [
+      { q: "Is there really no end?", a: "Yes. The land is worked out from numbers as you drive, so there is no edge to reach. The same world is always the same, so a place you found is still there when you come back." },
+      { q: "What happens when the fuel runs out?", a: "You don't lose anything. The car keeps crawling on sunlight, and you can look for orange fuel pods or travel back to a camp from the map." },
+    ],
+  },
+
   "bumper-cup": {
     kind: "car football game",
     intro: [

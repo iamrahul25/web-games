@@ -43,6 +43,7 @@ const EXTRA: Record<string, string> = {
   broadside: "battleship warship ship war board two player",
   "mind-meter": "reflex speed",
   "coil-clash": "worm io",
+  farwheel: "car cars driving drive driver open world openworld explore exploration explorer adventure planet planets space sci fi alien no mans sky infinite endless procedural road trip roadtrip highway rover buggy boost jump fly flying glide wings checkpoint camp map 3d sandbox free roam scenery relaxing slow roads",
   "bumper-cup": "football soccer car cars rocket league dodgem bumper cars vehicle driving goal ball turbo boost sport match two player 2 player 2v2 tournament cup neon funfair fairground carnival",
   patchlands: "paper io paperio paper.io splix io land territory territories area grab claim capture conquer zone line trail cut fabric cloth sewing sew stitch quilt patch patchwork thread spool needle scissors arena bots bot 3d",
   "snake-fill": "worm retro",

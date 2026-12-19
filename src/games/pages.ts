@@ -1824,6 +1824,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free physics puzzle"
     }
   },
+  farwheel: {
+    slug: "farwheel",
+    name: "Farwheel",
+    heading: "Farwheel: an endless open-world drive",
+    title: "Farwheel: Free Endless Open-World Driving Game in 3D",
+    description: "Play Farwheel free in your browser: drive anywhere on worlds that never end. Boost, glide on fold-out wings, find landmarks, scan strange life and cross star gates. Works on phones, upright or sideways. No download, no sign-up.",
+    short: "Drive anywhere on worlds that never end. Boost, glide, explore.",
+    summary: "Drive a small rover anywhere on worlds that never end: boost, glide on fold-out wings, find landmarks and cross star gates.",
+    genre: [
+      "Racing",
+      "Adventure",
+      "Simulation"
+    ],
+    keywords: [
+      "farwheel",
+      "open world driving game",
+      "endless driving game",
+      "exploration game",
+      "car exploration game",
+      "3d driving game online",
+      "browser driving game",
+      "space driving game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/farwheel/index.html",
+    howTo: [
+      "Drive with W, A, S and D or the arrow keys. On a phone, use the stick on the left.",
+      "Hold Shift to boost. The blue ring is your charge: drifting with X refills it.",
+      "Press Space to hop, then hold it in the air to open the wings and glide. S climbs and X dives.",
+      "Press F to scan. Places near you show up on the map, and new plants and animals go in your journal.",
+      "Stop at waystations to fill the tank, save a checkpoint and buy parts. Press B to make a camp anywhere.",
+      "Find three relics at monoliths and sky runs, then drive through a star gate to reach another world."
+    ],
+    faq: [
+      {
+        q: "Is Farwheel free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes, upright or sideways. Turn the phone, or tap Play sideways on the title screen if its screen is locked upright. Phones start on Low graphics, which you can change in Settings."
+      },
+      {
+        q: "It runs slowly. What can I do?",
+        a: "Open Settings and pick a lower graphics level. Low is made for phones and older computers, and Ultra needs a strong graphics card. The game also lowers the level by itself when it runs slow, unless you turn that off."
+      },
+      {
+        q: "Is my journey saved?",
+        a: "Yes. Your place, parts, camps and finds are saved in your browser every few seconds. Your best points are also kept in your account when you sign in."
+      },
+      {
+        q: "Is there a goal?",
+        a: "Only if you want one. A small goal in the corner always suggests something to do next, and points move you up nine ranks. You can also ignore all of it and drive."
+      },
+      {
+        q: "How do I reach another world?",
+        a: "Carry three relics to a star gate. It wakes up, and driving through it takes you to a new world. You can return to worlds you know from the journal."
+      }
+    ],
+    share: {
+      alt: "Farwheel, an endless open-world driving game with a rover under a ringed planet",
+      title: "Farwheel",
+      subtitle: "A car, a full tank and worlds that never end.",
+      badge: "Free open-world driving"
+    }
+  },
   "bumper-cup": {
     slug: "bumper-cup",
     name: "Bumper Cup",
