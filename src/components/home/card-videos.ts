@@ -21,6 +21,7 @@ export const CARD_VIDEOS: Record<string, string> = {
   "dots-and-boxes": "2b6d02f79f",
   "double-take": "db5ae741af",
   "fair-slice": "564bb58234",
+  "farwheel": "6c28e174cd",
   "fickle-floor": "305f33134f",
   "glaze": "7aa1242160",
   "guesswork": "33c168eda9",

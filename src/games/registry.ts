@@ -17,6 +17,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "farwheel",
+    title: "Farwheel",
+    tagline: "A car, a full tank and worlds that never end.",
+    description:
+      "An open-world drive with no edge. Take a small rover anywhere you like: down winding highways, over dunes, through glowing forests and across the sea. Boost, hop and glide on fold-out wings, pick up shards and fuel, scan strange plants and animals, find lost freighters and old monoliths, and wake star gates that lead to new worlds under new skies.",
+    tags: ["Racing", "Adventure", "3D", "Relaxing"],
+    status: "live",
+    accent: "from-teal-400 via-amber-300 to-orange-500",
+  },
+  {
     slug: "bumper-cup",
     title: "Bumper Cup",
     tagline: "Dodgem cars. One ball. No brakes.",

@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (66): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (67): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 66 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 67 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -285,6 +285,13 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Farwheel** (`/game/farwheel`): an endless open-world drive in 3D, scored by points. Standalone page in `public/farwheel/`, with its own
+  WebGL 2 engine and no libraries.
+  - `world.js` works out the land, roads, places and plants of a world from its seed (no DOM; `npm run check:farwheel` tests it and lets
+    the autopilot drive). `land.js` turns it into squares of ground, `models.js` holds every model, `car.js` the driving.
+  - `gl.js` has the shaders and `view.js` draws a frame; the four graphics levels are `LEVELS` at its top. Low uses lighter shaders
+    (`#ifdef LITE`). `game.js` is the journey, loading and save, `ui.js` the HUD, maps and panels, `stage.js` sideways play on phones.
+  - In the console, `FW.auto = (car, world) => FW.pilot(car, world, 40)` lets the autopilot drive.
 - **Bumper Cup** (`/game/bumper-cup`): car football with dodgems, seen from the side: a twelve-match cup, quick matches, 2 v 2 and two
   players on one keyboard. Standalone page in `public/bumper-cup/`.
   - Physics, rules and bots (no DOM) are `engine.js`, checked by `npm run check:bumper-cup` (also plays the bot levels against each

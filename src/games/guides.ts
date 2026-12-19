@@ -204,6 +204,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Treat the results as a snapshot, not a verdict. Sleep, practice, focus and even the device you use all change a score. The useful comparison is with yourself: take the same test on the same device over a few weeks and watch your personal best move.",
     ],
   },
+  farwheel: {
+    heading: "How to go further in Farwheel",
+    paragraphs: [
+      "Start with the waystations. Driving up to one fills the tank and saves a checkpoint, and its garage sells the six parts. Buy a charge cell first: boosting and flying both drink from the same blue ring, and drifting through a bend on the way refills it. Scan whenever the button is ready. It puts places within a kilometre and a half on your map, and the first scan of each plant and animal is worth 25 points.",
+      "Relics are what take you to other worlds. Old monoliths give one each, and so does the first time you finish a sky run: hop off the ramp, hold the button to open the wings and follow the hoops, each of which tops up your charge. Carry three relics to a star gate and it wakes. Before you drive through, make a camp. You can travel back to camps and waystations from the map at any time, and every world you have seen stays in your journal.",
+    ],
+  },
   "bumper-cup": {
     heading: "How to score more goals in Bumper Cup",
     paragraphs: [
