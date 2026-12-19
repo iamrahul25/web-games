@@ -17,6 +17,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "knuckle-riot",
+    title: "Knuckle Riot",
+    tagline: "One rooftop. Four fighters. No mercy.",
+    description:
+      "A 3D fighting game on a rain-soaked rooftop. Pick a fire karate kid, a lightning kicker, a giant wrestler or a steel-armed boxer, and beat the other three. Chain punches and kicks, launch rivals and juggle them in the air, smash them off the wall, throw them when they block, and end it with a super move that takes over the whole screen. Three levels against the computer, two players on one keyboard, and a training mode.",
+    tags: ["Action", "Arcade", "3D", "Multiplayer"],
+    status: "live",
+    accent: "from-yellow-300 via-orange-500 to-red-600",
+    levels: 3,
+  },
+  {
     slug: "farwheel",
     title: "Farwheel",
     tagline: "A car, a full tank and worlds that never end.",

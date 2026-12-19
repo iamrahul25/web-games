@@ -1,0 +1,130 @@
+/* Knuckle Riot: the rooftop, its crowd and skyline, and the order everything is drawn in. KR.makeStage(canvas) */
+(() => {
+  'use strict';
+  const KR = globalThis.KR, { clamp, lerp, rng, m4, norm, sub, add, mad, cross, hex } = KR;
+
+  // ---------- the light: sunset, dusk, night ----------
+  const LIGHTS = [
+    { zen: [.055, .038, .19], mid: [.52, .135, .20], hor: [1.10, .40, .13], sun: [2.7, 1.15, .42], sd: [.30, .135, -1], key: [1.46, 1.27, 1.14], fill: [.16, .20, .42], at: [.34, .27, .42], ab: [.30, .15, .12], stars: 0, night: 0 },
+    { zen: [.028, .030, .135], mid: [.19, .07, .28], hor: [.70, .20, .22], sun: [2.0, .72, .62], sd: [.30, .035, -1], key: [1.22, 1.12, 1.28], fill: [.14, .20, .46], at: [.20, .19, .38], ab: [.17, .10, .15], stars: .35, night: .6 },
+    { zen: [.008, .012, .050], mid: [.030, .040, .150], hor: [.16, .11, .32], sun: [.75, .65, 1.75], sd: [.30, -.16, -1], key: [1.28, 1.34, 1.62], fill: [.36, .12, .34], at: [.13, .15, .30], ab: [.10, .07, .13], stars: 1, night: 1 },
+  ];
+  const lightAt = (t) => { t = clamp(t, 0, 2); const i = Math.min(Math.floor(t), 1), k = t - i, a = LIGHTS[i], b = LIGHTS[i + 1], o = {}; for (const n in a) o[n] = Array.isArray(a[n]) ? a[n].map((v, j) => lerp(v, b[n][j], k)) : lerp(a[n], b[n], k); o.sd = norm(o.sd); return o; };
+
+  // ---------- drawn sheets ----------
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  /** The game's mark: a fist seen from the front. */
+  const fist = (g, x, y, s, col, line) => {
+    g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = col; g.strokeStyle = line; g.lineWidth = 7; g.lineJoin = 'round';
+    for (let i = 0; i < 4; i++) { rr(g, -50 + i * 25, -46 + (i === 0 || i === 3 ? 6 : 0), 27, 50, 10); g.fill(); g.stroke(); } rr(g, -50, -6, 102, 52, 16); g.fill(); g.stroke(); rr(g, -58, -8, 76, 27, 13); g.fill(); g.stroke(); g.restore();
+  };
+  const sheet = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); return c; };
+  const FONT = 'Anton, Impact, "Arial Narrow", sans-serif';
+  const signs = () => sheet(1024, 1024, (g) => {
+    g.fillStyle = '#000'; g.fillRect(0, 0, 1024, 1024); g.textBaseline = 'middle'; g.textAlign = 'center';
+    g.fillStyle = '#e02512'; g.fillRect(0, 0, 1024, 300); g.fillStyle = '#b3160a'; for (let i = -300; i < 1100; i += 64) { g.beginPath(); g.moveTo(i, 300); g.lineTo(i + 32, 300); g.lineTo(i + 332, 0); g.lineTo(i + 300, 0); g.fill(); } g.lineWidth = 12; g.strokeStyle = '#ffd21f'; g.strokeRect(12, 12, 1000, 276);
+    fist(g, 140, 152, 1.55, '#ffd21f', '#2a0805'); g.font = '176px ' + FONT; g.lineWidth = 16; g.strokeStyle = '#2a0805'; g.lineJoin = 'round'; g.strokeText('KNUCKLE RIOT', 612, 164, 740); g.fillStyle = '#fff3d6'; g.fillText('KNUCKLE RIOT', 612, 164, 740);
+    const neon = (x, y, w, h, t, c, size, frame) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.fillStyle = '#0a0710'; g.fillRect(x, y, w, h); g.shadowColor = c; g.shadowBlur = 22; g.strokeStyle = c; g.fillStyle = c; if (frame) { g.lineWidth = 7; rr(g, x + 14, y + 14, w - 28, h - 28, 16); g.stroke(); } g.font = size + 'px ' + FONT; const L = t.split('|'); L.forEach((s, i) => { const yy = y + h / 2 + (i - (L.length - 1) / 2) * size * 1.08 + size * .05; g.fillText(s, x + w / 2, yy, w - 50); g.shadowBlur = 0; g.globalAlpha = .55; g.fillStyle = '#fff'; g.fillText(s, x + w / 2, yy, w - 50); g.globalAlpha = 1; g.fillStyle = c; g.shadowBlur = 22; }); g.restore(); };
+    neon(0, 310, 500, 200, 'HOT NOODLES', '#ff7a2e', 108, true); neon(510, 310, 514, 200, 'OPEN ALL NIGHT', '#39d7ff', 92, true); neon(0, 520, 200, 504, 'H|O|T|E|L', '#ff3d7f', 88, true); neon(210, 520, 200, 504, 'G|Y|M', '#7dff6a', 124, true); neon(420, 520, 604, 240, 'RADIO 88', '#ffd21f', 150, false); neon(420, 770, 604, 254, 'LAST TRAIN 2:15', '#ff5a4a', 96, true);
+  });
+  const paint = () => sheet(1024, 512, (g) => { // what is painted on the roof: the ring and the fist
+    g.clearRect(0, 0, 1024, 512); g.strokeStyle = '#ffc11f'; g.lineWidth = 22; g.beginPath(); g.ellipse(512, 256, 480, 228, 0, 0, 7); g.stroke(); g.lineWidth = 7; g.beginPath(); g.ellipse(512, 256, 448, 204, 0, 0, 7); g.stroke();
+    fist(g, 512, 250, 1.75, '#f2542a', '#151015'); g.fillStyle = '#f3ead8'; g.font = '150px ' + FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('RI', 268, 264); g.fillText('OT', 756, 264);
+  });
+  const noise = () => { // soft noise that repeats, four different channels
+    const n = 256, d = new Uint8Array(n * n * 4), R = rng(11), lay = [8, 16, 32, 64].map((s) => [s, Float32Array.from({ length: s * s * 4 }, R)]);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let c = 0; c < 4; c++) { let v = 0, a = .5, t = 0; for (const [s, g] of lay) { const u = x / n * s, w = y / n * s, i = Math.floor(u), j = Math.floor(w), fx = KR.smooth(u - i), fy = KR.smooth(w - j), q = (p, r) => g[((r % s) * s + p % s) * 4 + c]; v += a * lerp(lerp(q(i, j), q(i + 1, j), fx), lerp(q(i, j + 1), q(i + 1, j + 1), fx), fy); t += a; a *= .55; } d[(y * n + x) * 4 + c] = clamp((v / t - .5) * 1.5 + .5) * 255; }
+    return [n, d];
+  };
+
+  // ---------- geometry ----------
+  class Geo {
+    constructor() { this.v = []; this.i = []; }
+    quad(a, b, c, d, n, col, U) { const k = this.v.length; [a, b, c, d].forEach((p, j) => this.v.push({ p, n, col, u: U ? U[j] : [0, 0, 0] })); this.i.push(k, k + 1, k + 2, k, k + 2, k + 3); }
+    /** A box standing on y, turned by `ry`. win: window cells across a metre; kind as in the shader. */
+    box(x, y, z, w, h, d, col, o = {}) {
+      const c = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0), T = (a, b, e) => [x + a * c + e * s, y + b, z - a * s + e * c], N = (a, b, e) => [a * c + e * s, b, -a * s + e * c], X = w / 2, Z = d / 2, C = [...col, o.id || 0], k = o.kind || 0;
+      const uv = (l, q) => k === 1 ? [[0, 0, 1], [Math.round(l / 1.7), 0, 1], [Math.round(l / 1.7), Math.round(q / 2.1), 1], [0, Math.round(q / 2.1), 1]] : [0, 1, 2, 3].map(() => [0, 0, k]);
+      this.quad(T(-X, 0, Z), T(X, 0, Z), T(X, h, Z), T(-X, h, Z), N(0, 0, 1), C, uv(w, h)); this.quad(T(X, 0, Z), T(X, 0, -Z), T(X, h, -Z), T(X, h, Z), N(1, 0, 0), C, uv(d, h)); this.quad(T(-X, 0, -Z), T(-X, 0, Z), T(-X, h, Z), T(-X, h, -Z), N(-1, 0, 0), C, uv(d, h)); this.quad(T(-X, h, Z), T(X, h, Z), T(X, h, -Z), T(-X, h, -Z), [0, 1, 0], C, uv(1, 1)); if (!o.far) this.quad(T(X, 0, -Z), T(-X, 0, -Z), T(-X, h, -Z), T(X, h, -Z), N(0, 0, -1), C, uv(w, h));
+    }
+    tube(a, b, r, r2, col, o = {}) { const n = o.n || 8, f = KR.m3.frame(sub(b, a), [1, 0, .01]), P = (p, q, t) => { const c = Math.cos(t), s = Math.sin(t); return [[p[0] + (f[0] * c + f[6] * s) * q, p[1] + (f[1] * c + f[7] * s) * q, p[2] + (f[2] * c + f[8] * s) * q], [f[0] * c + f[6] * s, f[1] * c + f[7] * s, f[2] * c + f[8] * s]]; }, C = [...col, 0], U = [0, 1, 2, 3].map(() => [0, 0, o.kind || 0]); for (let i = 0; i < n; i++) { const t = i / n * 6.2832, u = (i + 1) / n * 6.2832, A = P(a, r, u), B = P(a, r, t), D = P(b, r2, t), E = P(b, r2, u); this.quad(A[0], B[0], D[0], E[0], P(a, 1, (t + u) / 2)[1], C, U); if (o.cap) this.quad(b, E[0], D[0], b, [f[3], f[4], f[5]], C, U); } }
+    sign(x, y, z, w, h, r, o = {}) { const [a, b, c, d] = r, U = [[a / 1024, 1 - (b + d) / 1024, 2], [(a + c) / 1024, 1 - (b + d) / 1024, 2], [(a + c) / 1024, 1 - b / 1024, 2], [a / 1024, 1 - b / 1024, 2]], C = [1, 1, 1, o.lit || 1], q = Math.cos(o.ry || 0), s = Math.sin(o.ry || 0), T = (i, j) => [x + i * q, y + j, z - i * s]; this.quad(T(-w / 2, 0), T(w / 2, 0), T(w / 2, h), T(-w / 2, h), [s, 0, q], C, U); }
+    pack() { const n = this.v.length, buf = new ArrayBuffer(n * 32), f = new Float32Array(buf), b = new Int8Array(buf), u = new Uint8Array(buf); this.v.forEach((v, i) => { f.set(v.p, i * 8); for (let k = 0; k < 3; k++) b[i * 32 + 12 + k] = v.n[k] * 127; for (let k = 0; k < 4; k++) u[i * 32 + 16 + k] = clamp(v.col[k]) * 255; f.set(v.u, i * 8 + 5); }); return { buf, idx: new Uint32Array(this.i) }; }
+  }
+  const SIGN = { main: [0, 0, 1024, 300], noodles: [0, 310, 500, 200], open: [510, 310, 514, 200], hotel: [0, 520, 200, 504], gym: [210, 520, 200, 504], radio: [420, 520, 604, 240], train: [420, 770, 604, 254] };
+  const rooftop = () => {
+    const G = new Geo(), R = rng(7), steel = hex('#3b3a46'), dark = hex('#1c1a24'), wall = hex('#6d4a44'), lamp = hex('#ffc878'), red = hex('#ff3020');
+    G.box(0, 0, -7.7, 30, .85, .3, wall); G.box(0, .85, -7.7, 30.2, .12, .42, hex('#8d6a5e')); for (const s of [-1, 1]) { G.box(s * 14, 0, 0, .3, .85, 16, wall); }
+    for (let x = -11.2; x < 11.3; x += 1.6) { G.box(x, 0, -4.25, .05, 1.06, .05, steel); G.box(x + .8, .08, -4.25, 1.5, .05, .03, steel); G.box(x + .8, 1.0, -4.25, 1.6, .06, .06, steel); for (let i = 1; i < 8; i++) G.box(x + i * .2, .1, -4.25, .014, .9, .014, steel); } // barrier
+    for (const x of [-10.6, -9.0, 9.0]) G.sign(x, .30, -4.2, 1.4, .41, SIGN.main, { lit: .25 });
+    G.box(-9.8, 0, -6.5, 3.2, 2.7, 2.2, wall); G.box(-9.8, 2.7, -6.5, 3.5, .15, 2.5, steel); G.box(-9.2, 0, -5.39, .95, 2.05, .04, hex('#ffb35c'), { kind: 3 }); G.sign(-9.8, 2.95, -5.5, 3.0, 1.2, SIGN.noodles); // stairs
+    { const x = 9.6, z = -6.4; for (const a of [-.8, .8]) for (const b of [-.7, .7]) G.box(x + a, 0, z + b, .1, 1.7, .1, steel); G.tube([x, 1.7, z], [x, 4.0, z], 1.15, 1.15, hex('#7a4b33'), { n: 18 }); G.tube([x, 4.0, z], [x, 4.75, z], 1.25, .05, hex('#4a3230'), { n: 18 }); for (const y of [1.95, 2.8, 3.65]) G.tube([x, y, z], [x, y + .07, z], 1.18, 1.18, dark, { n: 18 }); } // water tank
+    { const x = -4.5, y = 3.05, z = -8.3; for (const a of [-3, -1, 1, 3]) { G.box(x + a, 0, z - .25, .12, 5.4, .12, dark); G.box(x + a, .3, z - .6, .08, 4.6, .08, dark); } G.box(x, y - .12, z - .06, 7.5, 2.4, .14, dark); G.sign(x, y, z + .03, 7.3, 2.14, SIGN.main); for (const a of [-2.6, 0, 2.6]) { G.box(x + a, y - .35, z + .5, .3, .08, .18, lamp, { kind: 3 }); } } // billboard
+    for (const s of [-1, 1]) { const x = s * 6.9, z = -4.75; G.box(x, 0, z, 1.15, 1.25, .8, dark); G.box(x, 1.27, z, 1.15, 1.25, .8, dark); for (const [y, r] of [[.42, .34], [.95, .15], [1.69, .34], [2.22, .15]]) { G.tube([x, y, z + .40], [x, y, z + .43], r, r * .94, steel, { n: 16 }); G.tube([x, y, z + .425], [x, y, z + .36], r * .9, .03, hex('#2d2a38'), { n: 16 }); } } // speakers
+    for (const s of [-1, 1]) { const x = s * 7.9; G.tube([x, 0, -4.5], [x, 4.6, -4.5], .05, .05, steel); G.box(x, 4.55, -4.5, 1.1, .1, .1, steel); for (const a of [-.36, 0, .36]) { G.box(x + a, 4.2, -4.38, .28, .28, .16, dark); G.box(x + a, 4.23, -4.295, .22, .22, .02, lamp, { kind: 3 }); } } // floodlights
+    G.box(3.4, 0, -7.0, 1.5, 1.1, 1, hex('#8c8a92')); G.box(5.2, 0, -7.1, 1.2, .9, .9, hex('#77757f')); G.tube([3.4, 1.1, -7], [3.4, 1.16, -7], .45, .45, dark, { n: 14 });
+    const bulbs = [[-7.9, 4.5], [-2.6, 4.9], [2.6, 4.9], [7.9, 4.5]]; for (let i = 0; i < 3; i++) for (let k = 0; k <= 12; k++) { const t = k / 12, a = bulbs[i], b = bulbs[i + 1], x = lerp(a[0], b[0], t), y = lerp(a[1], b[1], t) - Math.sin(t * Math.PI) * .75; if (k < 12) { const t2 = (k + 1) / 12; G.tube([x, y, -4.5], [lerp(a[0], b[0], t2), lerp(a[1], b[1], t2) - Math.sin(t2 * Math.PI) * .75, -4.5], .012, .012, dark, { n: 3 }); } if (k) G.box(x, y - .12, -4.5, .075, .1, .075, k % 2 ? lamp : hex('#ff8a5c'), { kind: 3 }); } for (const x of [-2.6, 2.6]) G.tube([x, 0, -4.5], [x, 4.95, -4.5], .04, .04, steel);
+    // the city, four rows deep, lower where the sun goes down
+    for (const [z, n, lo, hi, w] of [[-34, 15, -1, 6, 8], [-62, 20, 2, 13, 10], [-105, 26, 6, 25, 14], [-170, 30, 12, 40, 20]]) for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * w * .92 + (R() - .5) * w * .5, sun = Math.exp(-(((x + z * .30) / (12 - z * .10)) ** 2)), top = lerp(lo, hi, R() ** 1.4) * (1 - sun * .72) - sun * 1.5, ww = w * (.55 + R() * .45), c = hex(['#3a2c3e', '#4a3440', '#2e2a42', '#553a3c'][Math.floor(R() * 4)]); G.box(x, -45, z - R() * 8, ww, 45 + top, w * .7, c, { kind: 1, id: R(), far: true }); if (R() < .35) { G.box(x + ww * .2, top, z, ww * .3, 1.6, 2, c, { far: true }); G.tube([x, top, z], [x, top + 3 + R() * 4, z], .12, .05, dark, { n: 4 }); } }
+    G.sign(-17, 2.6, -30, 3.0, 7.6, SIGN.hotel); G.sign(19.5, 1.2, -30, 2.6, 6.5, SIGN.gym); G.sign(-29, 6.6, -55, 12, 4.8, SIGN.radio); G.sign(2.5, 2.6, -55, 10, 3.9, SIGN.open); G.sign(39, 9, -80, 16, 6.7, SIGN.train);
+    { const x = -11, z = -120; for (const s of [-1, 1]) G.tube([x + s * 5, 0, z], [x, 44, z], .7, .3, hex('#8a3030'), { n: 4 }); for (const y of [10, 20, 30]) G.box(x, y, z, 10 * (1 - y / 46), .6, .6, hex('#8a3030')); for (const y of [20, 32, 44]) G.box(x, y, z + .6, .8, .8, .8, red, { kind: 3 }); } // radio mast
+    return G.pack();
+  };
+
+  const makeStage = (cv) => {
+    const T = KR.GL.make(cv); if (!T) return null; const { gl } = T, S = KR.GL.SRC;
+    const P = { skin: T.prog(S.SKIN_V, S.SKIN_F), ink: T.prog(S.SKIN_V, S.INK_F, '#define INK'), depth: T.prog(S.SKIN_V, S.DEPTH_F), stage: T.prog(S.STAGE_V, S.STAGE_F), crowd: T.prog(S.CROWD_V, S.STAGE_F, '#define CROWD'), floor: T.prog(S.STAGE_V, S.FLOOR_F), sky: T.prog(S.SKY_V, S.SKY_F), blast: T.prog(S.SKY_V, S.BLAST_F), fx: T.prog(S.FX_V, S.FX_F), rib: T.prog(S.RIB_V, S.RIB_F), down: T.prog(S.FULL_V, S.DOWN_F), up: T.prog(S.FULL_V, S.UP_F), post: T.prog(S.FULL_V, S.POST_F) };
+    const A8 = [gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE], [nn, nd] = noise(), noiseT = T.tex(nn, nn, A8, { data: nd, wrap: true, mip: true }); let signT = T.tex(1024, 1024, A8, { img: signs(), mip: true }), paintT = T.tex(1024, 512, A8, { img: paint(), mip: true });
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic'); const sharp = (t) => { if (aniso) { gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 8); } }; sharp(paintT); sharp(noiseT);
+    const SL = [[0, 3, gl.FLOAT, false, 0], [1, 4, gl.BYTE, true, 12], [2, 4, gl.UNSIGNED_BYTE, true, 16], [3, 3, gl.FLOAT, false, 20]], vaoOf = (g) => { const v = gl.createVertexArray(); gl.bindVertexArray(v); T.layout(T.buffer(g.buf), 32, SL); T.buffer(g.idx, gl.STATIC_DRAW, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); return { vao: v, count: g.idx.length }; };
+    const roof = vaoOf(rooftop()), floor = vaoOf((() => { const g = new Geo(); g.quad([-14, 0, 12], [14, 0, 12], [14, 0, -7.6], [-14, 0, -7.6], [0, 1, 0], [1, 1, 1, 1]); return g.pack(); })());
+    // the crowd: three figures, each drawn many times
+    const R = rng(21), crowd = [0, 1, 2].map((k) => { const m = KR.buildCrowd(k), d = [], cols = ['#b8342c', '#d8a23a', '#2f5e8c', '#e8e2d4', '#3a3346', '#4d7a55', '#8c3f6a', '#d86a2e'].map(hex), sk = ['#d9a07a', '#8a573c', '#b97a55', '#5f3a2a'].map(hex); for (let i = 0; i < 40; i++) { const row = i % 3, x = -8.6 + R() * 17, z = -4.95 - row * .72 - R() * .3; if (Math.abs(Math.abs(x) - 6.9) < .85 && row < 1 || x > 8 || x < -8.1) continue; d.push(x, row * .16, z, R(), ...cols[Math.floor(R() * 8)], 0, ...sk[Math.floor(R() * 4)], Math.atan2(-z, -x * .6)); } const v = gl.createVertexArray(); gl.bindVertexArray(v); T.layout(T.buffer(m.verts), 32, T.BODY.slice(0, 3)); T.layout(T.buffer(new Float32Array(d)), 48, [[6, 4, gl.FLOAT, false, 0], [7, 4, gl.FLOAT, false, 16], [8, 4, gl.FLOAT, false, 32]], 1); T.buffer(m.idx, gl.STATIC_DRAW, gl.ELEMENT_ARRAY_BUFFER); gl.bindVertexArray(null); return { vao: v, count: m.count, n: d.length / 12 }; });
+    // things that change every picture
+    const FXN = 2200, fxBuf = gl.createBuffer(), fxVao = gl.createVertexArray(); gl.bindVertexArray(fxVao); gl.bindBuffer(gl.ARRAY_BUFFER, fxBuf); gl.bufferData(gl.ARRAY_BUFFER, FXN * 64, gl.DYNAMIC_DRAW); T.layout(fxBuf, 64, [0, 1, 2, 3].map((i) => [i, 4, gl.FLOAT, false, i * 16]), 1);
+    const ribBuf = gl.createBuffer(), ribVao = gl.createVertexArray(); gl.bindVertexArray(ribVao); gl.bindBuffer(gl.ARRAY_BUFFER, ribBuf); T.layout(ribBuf, 36, [[0, 3, gl.FLOAT, false, 0], [1, 4, gl.FLOAT, false, 12], [2, 2, gl.FLOAT, false, 28]]);
+    const tailBuf = gl.createBuffer(), tailIdx = gl.createBuffer(), tailVao = gl.createVertexArray(); gl.bindVertexArray(tailVao); T.layout(tailBuf, 32, T.BODY); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tailIdx); gl.bindVertexArray(null);
+    const flatBones = new Float32Array(81 * 4); for (let i = 0; i < 27; i++) { flatBones[i * 12] = flatBones[i * 12 + 5] = flatBones[i * 12 + 10] = 1; }
+    // shadows
+    const SH = 2048, shT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, shT); gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, SH, SH, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(gl.TEXTURE_2D, a, b); const shF = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, shF); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, shT, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+
+    let Q = { scale: 1, ms: 4, ref: .5 }, main = null, ref = null, bl = [], W = 0, H = 0;
+    const resize = (w, h, q) => { w = Math.max(64, Math.round(w)); h = Math.max(64, Math.round(h)); if (w === W && h === H && q === Q) return; W = w; H = h; Q = q; for (const t of [main, ref, ...bl]) if (t) t.free(); const ms = Math.min(q.ms, gl.getParameter(gl.MAX_SAMPLES)); main = T.target(w, h, { depth: true, ms }); if (!main.ok) { main.free(); main = T.target(w, h, { depth: true }); } ref = q.ref ? T.target(Math.round(w * q.ref), Math.round(h * q.ref), { depth: true, mip: true }) : null; bl = []; for (let i = 1; i < 7; i++) bl.push(T.target(Math.max(2, w >> i), Math.max(2, h >> i))); };
+    const keyD = norm([-.42, .95, .72]);
+
+    /** Draws one picture. F: { cam, time, tod, hype, people, fx, ribs, points, sup, post, dim, rings } */
+    const draw = (F) => {
+      const L = lightAt(F.tod), c = F.cam, asp = W / H, view = m4.look(c.eye, c.at, [Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0]), VP = m4.mul(m4.persp(c.fov, asp, .12, 420), view), IVP = m4.inv(VP), MVP = m4.mul(VP, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])), meye = [c.eye[0], -c.eye[1], c.eye[2]];
+      const mid = F.people.length ? F.people.reduce((a, p) => a + p.x, 0) / F.people.length : 0, shE = [mid + keyD[0] * 12, keyD[1] * 12 + 1, keyD[2] * 12], shM = m4.mul(m4.ortho(-4.6, 4.6, -2.6, 3.4, 2, 24), m4.look(shE, [mid, 1, 0])), pt = new Float32Array(16), pc = new Float32Array(12); F.points.slice(0, 4).forEach((p, i) => { pt.set([...p.p, p.k], i * 4); pc.set(p.c, i * 3); });
+      const env = { uZen: L.zen, uMid: L.mid, uHor: L.hor, uSunC: L.sun, uSunD: L.sd, uStars: L.stars, uTime: F.time, uNoise: noiseT, uKeyD: keyD, uKeyC: L.key, uFillC: L.fill, uAmbT: L.at, uAmbB: L.ab, uPt: pt, uPtC: pc, uShM: shM, uSh: shT, uNight: L.night, uSigns: signT };
+      const people = (pr, vp, extra) => { for (const p of F.people) { if (p.hidden) continue; pr.set({ uBone: p.bones, uShake: p.shake || [0, 0, 0], uFlash: p.flash || [1, 1, 1, 0], uAura: p.aura || [0, 0, 0, 0], uHeat: p.heat || 0, ...extra }); gl.bindVertexArray(p.mesh.vao); gl.drawElements(gl.TRIANGLES, p.mesh.count, gl.UNSIGNED_INT, 0); if (p.tail && p.tail.n) { pr.set({ uBone: flatBones }); gl.bindVertexArray(tailVao); gl.drawElements(gl.TRIANGLES, p.tail.n, gl.UNSIGNED_INT, p.tail.at * 4); } } };
+      // tails and ponytails of everyone, in one buffer
+      { let nv = 0, ni = 0; const ts = F.people.filter((p) => p.tail && !p.hidden); for (const p of ts) { nv += p.tail.v.byteLength; ni += p.tail.i.length; } if (nv) { gl.bindVertexArray(null); gl.bindBuffer(gl.ARRAY_BUFFER, tailBuf); gl.bufferData(gl.ARRAY_BUFFER, nv, gl.DYNAMIC_DRAW); gl.bindVertexArray(tailVao); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tailIdx); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ni * 4, gl.DYNAMIC_DRAW); let a = 0, b = 0; for (const p of ts) { gl.bufferSubData(gl.ARRAY_BUFFER, a, p.tail.v); const q = new Uint32Array(p.tail.i.length), o = a / 32; for (let i = 0; i < q.length; i++) q[i] = p.tail.i[i] + o; gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER, b * 4, q); p.tail.at = b; p.tail.n = q.length; a += p.tail.v.byteLength; b += q.length; } gl.bindVertexArray(null); } }
+      gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); gl.depthMask(true); gl.frontFace(gl.CCW);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, shF); gl.viewport(0, 0, SH, SH); gl.clear(gl.DEPTH_BUFFER_BIT); P.depth.use({ uVP: shM }); gl.disable(gl.CULL_FACE); people(P.depth); gl.enable(gl.CULL_FACE);
+
+      const nfx = Math.min(F.fx.n, FXN); gl.bindBuffer(gl.ARRAY_BUFFER, fxBuf); if (nfx) gl.bufferSubData(gl.ARRAY_BUFFER, 0, F.fx.data, 0, nfx * 16); const fxAt = (a, n) => { if (n <= 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, fxBuf); gl.bindVertexArray(fxVao); for (let i = 0; i < 4; i++) gl.vertexAttribPointer(i, 4, gl.FLOAT, false, 64, a * 64 + i * 16); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); };
+      const world = (vp, eye, clip, flip) => {
+        const E = { ...env, uVP: vp, uEye: eye, uClip: clip }, dim = F.dim; gl.frontFace(flip ? gl.CW : gl.CCW);
+        if (dim > .02) { P.stage.use({ ...E, uDim: dim }); gl.bindVertexArray(roof.vao); gl.drawElements(gl.TRIANGLES, roof.count, gl.UNSIGNED_INT, 0); P.crowd.use({ ...E, uDim: dim, uHype: F.hype }); for (const m of crowd) { gl.bindVertexArray(m.vao); gl.drawElementsInstanced(gl.TRIANGLES, m.count, gl.UNSIGNED_INT, 0, m.n); } }
+        gl.disable(gl.CULL_FACE); gl.depthFunc(gl.LEQUAL); P.sky.use({ ...E, uIVP: flip ? m4.inv(vp) : IVP, uDim: dim }); gl.bindVertexArray(T.full); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.depthFunc(gl.LESS); gl.enable(gl.CULL_FACE);
+      };
+      const blast = (flip) => { if (!F.sup || F.sup.amt <= .01) return; gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); const q = m4.tf(VP, F.sup.at); P.blast.use({ uA: F.sup.a, uB: F.sup.b, uAmt: F.sup.amt * (flip ? .7 : 1), uTime: F.time, uAsp: asp, uMode: F.sup.mode || 0, uNoise: noiseT, uMid2: [q[0], q[1]] }); gl.bindVertexArray(T.full); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.disable(gl.BLEND); };
+      const sparks = (vp, eye) => { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); if (F.ribs.n) { gl.bindBuffer(gl.ARRAY_BUFFER, ribBuf); gl.bufferData(gl.ARRAY_BUFFER, F.ribs.data.subarray(0, F.ribs.n * 9), gl.DYNAMIC_DRAW); P.rib.use({ uVP: vp, uNoise: noiseT, uTime: F.time }); gl.bindVertexArray(ribVao); gl.drawArrays(gl.TRIANGLES, 0, F.ribs.n); } P.fx.use({ uVP: vp, uEye: eye, uRight: [view[0], view[4], view[8]], uUp: [view[1], view[5], view[9]], uNoise: noiseT, uTime: F.time }); fxAt(F.fx.flat, nfx - F.fx.flat); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); };
+      if (ref) { // the wet roof mirrors everything above it
+        ref.begin(); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); world(MVP, meye, .0, true); blast(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.frontFace(gl.CW); P.skin.use({ ...env, uVP: MVP, uEye: meye, uClip: .0, uDim: F.lit }); people(P.skin); gl.frontFace(gl.CCW); sparks(MVP, meye); ref.end();
+      }
+      main.begin(); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); world(VP, c.eye, -99, false);
+      const ring = new Float32Array(8); F.rings.slice(0, 2).forEach((r, i) => ring.set(r, i * 4)); P.floor.use({ ...env, uVP: VP, uEye: c.eye, uDim: F.dim, uRef: ref ? ref.tex : noiseT, uRefOn: ref ? 1 : 0, uPaint: paintT, uRes: [W, H], uRing: ring }); gl.bindVertexArray(floor.vao); gl.drawElements(gl.TRIANGLES, floor.count, gl.UNSIGNED_INT, 0);
+      if (F.fx.flat) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); P.fx.use({ uVP: VP, uEye: c.eye, uRight: [1, 0, 0], uUp: [0, 1, 0], uNoise: noiseT, uTime: F.time }); fxAt(0, Math.min(F.fx.flat, nfx)); gl.depthMask(true); gl.disable(gl.BLEND); gl.enable(gl.CULL_FACE); }
+      blast(false); if (F.sup && F.sup.amt > .5) gl.clear(gl.DEPTH_BUFFER_BIT);
+      gl.frontFace(gl.CW); P.ink.use({ uVP: VP, uClip: -99, uDim: F.lit, uInk: [Math.max(1, H / 720 * 1.5) * .9, H, asp, 0] }); people(P.ink); gl.frontFace(gl.CCW); P.skin.use({ ...env, uVP: VP, uEye: c.eye, uClip: -99, uDim: F.lit }); people(P.skin); sparks(VP, c.eye); main.end();
+
+      gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.bindVertexArray(T.full); const pass = (pr, t, u) => { t.begin(); pr.use(u); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+      for (let i = 0; i < bl.length; i++) { const s = i ? bl[i - 1] : main; pass(P.down, bl[i], { uT: s.tex, uPx: [1 / s.w, 1 / s.h], uFirst: i ? 0 : 1 }); } gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = bl.length - 1; i > 0; i--) pass(P.up, bl[i - 1], { uT: bl[i].tex, uPx: [1 / bl[i].w, 1 / bl[i].h] }); gl.disable(gl.BLEND);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); const o = F.post, q = m4.tf(VP, o.at || [0, 1, 0]); P.post.use({ uT: main.tex, uBloom: bl[0].tex, uMid: [q[0] * .5 + .5, q[1] * .5 + .5], uBlur: o.blur || 0, uCA: .0012 + (o.ca || 0), uInkF: o.ink || 0, uInkC: o.inkC || [1, 1, 1], uWhite: o.white || 0, uTime: F.time, uAsp: asp, uSat: o.sat === undefined ? 1.08 : o.sat }); gl.drawArrays(gl.TRIANGLES, 0, 3); F.VP = VP;
+    };
+    return { T, gl, draw, resize, mesh: (m) => T.bodyMesh(m), size: () => [W, H], check: () => { for (const k in P) P[k].check(); }, /** The lettering again, once the fonts are here. */ redraw: () => { gl.deleteTexture(signT); gl.deleteTexture(paintT); signT = T.tex(1024, 1024, A8, { img: signs(), mip: true }); paintT = T.tex(1024, 512, A8, { img: paint(), mip: true }); sharp(paintT); }, FXN };
+  };
+  Object.assign(KR, { makeStage, fist, STAGE_HALF: 6.2 }); void add; void mad; void cross;
+})();

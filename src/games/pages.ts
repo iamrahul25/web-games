@@ -1824,6 +1824,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free physics puzzle"
     }
   },
+  "knuckle-riot": {
+    slug: "knuckle-riot",
+    name: "Knuckle Riot",
+    heading: "Knuckle Riot: a 3D rooftop fighting game",
+    title: "Knuckle Riot: Free 3D Fighting Game Online",
+    description: "Play Knuckle Riot free in your browser: a 3D fighting game with four fighters, combos, juggles, throws and cinematic supers. Fight the computer or a friend on one keyboard. No download, no sign-up.",
+    short: "Four fighters, huge combos and supers on a rooftop.",
+    summary: "Pick one of four fighters and chain punches, kicks, throws and supers on a rooftop, against the computer or a friend.",
+    genre: [
+      "Fighting",
+      "Action",
+      "Arcade"
+    ],
+    keywords: [
+      "knuckle riot",
+      "fighting game online",
+      "free fighting game",
+      "3d fighting game",
+      "browser fighting game",
+      "2 player fighting game",
+      "combo fighting game",
+      "street fighting game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/knuckle-riot/index.html",
+    howTo: [
+      "Move with A and D or the arrow keys, jump with W and crouch with S. Tap a direction twice to dash.",
+      "Press J to punch, K to kick and L for a slow, heavy smash. Tap them in a row to chain hits.",
+      "Press U for a special. Hold forward or down for two more.",
+      "Hold away from your rival to block. Press I to throw someone who keeps blocking.",
+      "Hits fill the super meter at the bottom. When it is full, press O.",
+      "Win two rounds to win the fight, then beat all three rivals. On a phone, use the stick and the six buttons."
+    ],
+    faq: [
+      {
+        q: "Is Knuckle Riot free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can two people play?",
+        a: "Yes, on one keyboard. The left player uses W, A, S and D with F, G, H, R, T and Y. The right player uses the arrow keys with J, K, L, U, I and O. Gamepads work too."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. It works best sideways, with a stick on the left and six buttons on the right."
+      },
+      {
+        q: "Can I turn off the flashes?",
+        a: "Yes. Pause a fight and tap Flashes. They are off from the start if your device asks for less motion."
+      },
+      {
+        q: "It runs slowly. What can I do?",
+        a: "The game lowers its picture quality by itself when it runs slow. Closing other tabs and turning on hardware acceleration in the browser also help."
+      }
+    ],
+    share: {
+      alt: "Knuckle Riot, a 3D fighting game on a rooftop at sunset",
+      title: "Knuckle Riot",
+      subtitle: "One rooftop. Four fighters. No mercy.",
+      badge: "Free 3D fighting"
+    }
+  },
   farwheel: {
     slug: "farwheel",
     name: "Farwheel",

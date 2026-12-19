@@ -59,7 +59,8 @@
     "check:skyfin": "node scripts/check-skyfin.mjs",
     "check:corner-pocket": "node scripts/check-corner-pocket.mjs",
     "check:bumper-cup": "node scripts/check-bumper-cup.mjs",
-    "check:farwheel": "node scripts/check-farwheel.mjs"
+    "check:farwheel": "node scripts/check-farwheel.mjs",
+    "check:knuckle-riot": "node scripts/check-knuckle-riot.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

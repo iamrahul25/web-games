@@ -1550,6 +1550,37 @@ export const GAME_SEO: Record<string, GameSeo> = {
     ],
   },
 
+  "knuckle-riot": {
+    kind: "fighting game",
+    intro: [
+      "Knuckle Riot is a one-on-one fighting game in 3D, set on a wet rooftop above a city while the sun goes down. Four fighters, best of three rounds, and a crowd that gets louder as the hits get bigger. Raze burns, Zari kicks like lightning, Mammoth throws people over the skyline and Piston has two steel arms.",
+      "It is easy to start and has room to get good. Tapping punch gives you a chain, and every fighter has three specials, a throw and a super. Then come launchers, air combos, wall splats, overheads, low sweeps and the perfect guard.",
+    ],
+    features: [
+      "Four fighters with their own speed, reach, weight, specials and super",
+      "Chains of punches and kicks, launchers, air combos and wall splats",
+      "Blocking, perfect guards, throws and throw escapes",
+      "A cinematic super for each fighter, from a storm of fists to a slam from above the rooftops",
+      "Three levels against the computer, with three rivals to beat in a row",
+      "Two players on one keyboard, or with gamepads",
+      "Training mode with no clock and a full super meter",
+      "Every round is darker than the last: sunset, dusk, then night",
+      "Keyboard, gamepad and touch, and flashes can be turned off",
+    ],
+    tips: [
+      "Punch, punch, then down and smash. It launches, and you can follow with up held.",
+      "Throw people who block all the time.",
+      "Smash goes through one light hit, so use it when you expect a quick punch.",
+      "Crouch and block to stop low kicks. Stand and block to stop jump attacks.",
+      "Use your special from far away as a warning, and the forward special to close the gap.",
+      "Save your super for the end of a combo: it can't miss while they are still reeling.",
+    ],
+    faq: [
+      { q: "Which fighter should I start with?", a: "Raze. He is average in everything, his fire wave is easy to use and his chains are forgiving. Zari is the fastest but goes down sooner, Mammoth is slow with huge damage, and Piston is best up close." },
+      { q: "How do I win three stars?", a: "Beat all three rivals in a row on that level. One win gives one star and two wins give two. Each level keeps its own best." },
+    ],
+  },
+
   farwheel: {
     kind: "open-world driving game",
     intro: [

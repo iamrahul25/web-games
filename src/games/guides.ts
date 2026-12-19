@@ -204,6 +204,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Treat the results as a snapshot, not a verdict. Sleep, practice, focus and even the device you use all change a score. The useful comparison is with yourself: take the same test on the same device over a few weeks and watch your personal best move.",
     ],
   },
+  "knuckle-riot": {
+    heading: "How to win more fights in Knuckle Riot",
+    paragraphs: [
+      "Learn one combo and use it everywhere. Punch twice, then hold down and press smash to launch. Keep up held and you jump after them, where punch, kick and smash still connect, and the smash drives them into the floor hard enough to bounce. Later hits in a combo do less damage, so three or four good ones are often better than ten small ones.",
+      "Defence is a game of three answers. Holding away blocks, but low kicks need a crouching block and the overhead punch needs a standing one. A throw beats any block, so throw someone who won't stop guarding, and press throw yourself to escape one. Block in the last instant before a hit and you get a perfect guard: it adds a chunk of super meter and leaves them open. Near a wall, finish with a smash. They splat against it and you get another free hit.",
+    ],
+  },
   farwheel: {
     heading: "How to go further in Farwheel",
     paragraphs: [
