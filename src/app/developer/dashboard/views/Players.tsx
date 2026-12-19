@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ViewProps } from "../DeveloperApp";
 import { type PlayerDetail, type PlayerRow, type Players, useAdmin } from "../api";
 import { Card, ColumnChart, Kpi, SortTh, Skeleton } from "../charts";
-import { ago, clock, day, duration, longDay, minutes, num } from "../format";
+import { ago, clock, day, duration, guestName, longDay, minutes, num } from "../format";
 import { GameName, OUTCOMES, gameTitle, reasonLabel } from "../meta";
 import { ErrorBox } from "./common";
 
@@ -21,8 +21,6 @@ function Avatar({ p, size = 32 }: { p: { id: string; user: { name: string; pictu
     </span>
   );
 }
-
-const guestName = (id: string) => `Guest ${id.replace(/^[a-z]+-/, "").slice(0, 6)}`;
 
 export function PlayersView({ days, stamp, go, setBusy }: ViewProps) {
   const [q, setQ] = useState("");

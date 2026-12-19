@@ -75,3 +75,6 @@ export function change(now: number | null | undefined, before: number | null | u
   if (before === 0) return now === 0 ? 0 : null;
   return (now - before) / Math.abs(before);
 }
+
+/** A guest by the start of their browser id, which the Players search also finds: "Guest 3f9a1c". */
+export const guestName = (id: string) => `Guest ${id.replace(/^[a-z]+-/, "").slice(0, 6)}`;

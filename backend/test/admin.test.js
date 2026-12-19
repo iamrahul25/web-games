@@ -154,6 +154,11 @@ test("live and health", async () => {
   assert.equal(live.body.perMinute.length, 30);
   assert.ok(live.body.playersToday > 0);
   assert.ok(live.body.feed.length > 0 && live.body.feed[0].anonId && !("userId" in live.body.feed[0]));
+  const emails = new Set((await User.find({}, { email: 1 }).lean()).map((u) => u.email));
+  assert.ok(live.body.feed.every((a) => (a.signedIn ? emails.has(a.email) : a.email === null)), "accounts show their email, guests none");
+  const player = await User.findOne({ email: "someone@example.com" });
+  await T.Attempt.create({ day: new Date().toISOString().slice(0, 10), at: new Date(), anonId: "anon-live-0001", userId: player._id, sessionId: "sess-live-0001", game: "trail", level: 1, outcome: "win" });
+  assert.equal((await get("/live")).body.feed.find((a) => a.anonId === "anon-live-0001").email, "someone@example.com");
 
   const health = await get("/health");
   assert.equal(health.status, 200);

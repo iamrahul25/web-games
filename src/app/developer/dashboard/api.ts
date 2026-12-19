@@ -253,7 +253,8 @@ export interface Live {
   playersToday: number;
   perMinute: { at: string; n: number }[];
   games: { game: string; total: number; win?: number; fail?: number; restart?: number; quit?: number; end?: number }[];
-  feed: (Attempt & { anonId: string; signedIn: boolean })[];
+  /** `email` is null for guests and deleted accounts. */
+  feed: (Attempt & { anonId: string; signedIn: boolean; email: string | null })[];
 }
 
 export interface Health {

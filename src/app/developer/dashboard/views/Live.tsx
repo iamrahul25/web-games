@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import type { ViewProps } from "../DeveloperApp";
 import { type Live, useAdmin } from "../api";
 import { Card, ColumnChart, Legend, SegBar, Skeleton } from "../charts";
-import { ago, clock, duration, num } from "../format";
+import { ago, clock, duration, guestName, num } from "../format";
 import { GameName, OUTCOMES, gameTitle, reasonLabel } from "../meta";
 import { ErrorBox } from "./common";
 
@@ -73,23 +73,28 @@ export function LiveView({ stamp, go, setBusy }: ViewProps) {
             <h3 className="text-[15px] font-semibold">Latest attempts</h3>
             <p className="mt-0.5 text-xs text-(--d-sub)">Newest first, last 24 hours</p>
           </header>
-          <ul className="max-h-[560px] divide-y divide-(--d-line) overflow-auto">
+          <ul className="@container max-h-[560px] divide-y divide-(--d-line) overflow-auto">
             {data.feed.map((a, i) => (
               <li key={i}>
-                <button type="button" onClick={() => go(`players/${a.anonId}`)} className="flex w-full items-center gap-3 px-5 py-2.5 text-left text-sm hover:bg-(--d-hover)">
+                <button type="button" onClick={() => go(`players/${a.anonId}`)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 px-5 py-2.5 text-left text-sm hover:bg-(--d-hover) @lg:flex-nowrap">
                   <span className="h-2 w-2 shrink-0 rounded-[2px]" style={{ background: OUTCOMES[a.outcome].color }} aria-hidden />
-                  <span className="min-w-0 flex-1 truncate">
-                    <span className="font-medium">{gameTitle(a.game)}</span>
-                    <span className="text-(--d-sub)">{a.outcome === "end" ? ` · score ${num(a.score)}` : ` · level ${a.level}`}</span>
+                  {/* Who played, then what: side by side, or stacked in a narrow card. On phones the rest goes on a line below. */}
+                  <span className="flex min-w-0 grow basis-[80%] flex-col @lg:basis-0 @2xl:flex-row @2xl:items-center @2xl:gap-3">
+                    <span className="truncate font-medium @2xl:w-56 @2xl:shrink-0" title={a.email ?? a.anonId}>
+                      {a.email ?? (a.signedIn ? "Signed in" : guestName(a.anonId))}
+                    </span>
+                    <span className="min-w-0 truncate text-(--d-sub) @2xl:flex-1">
+                      {gameTitle(a.game)}
+                      {a.outcome === "end" ? ` · score ${num(a.score)}` : ` · level ${a.level}`}
+                    </span>
                   </span>
-                  <span className="text-xs text-(--d-sub)">
+                  <span className="mr-auto ml-5 text-xs text-(--d-sub) @lg:mx-0">
                     {OUTCOMES[a.outcome].label}
                     {a.outcome === "win" && a.stars ? ` ${"★".repeat(a.stars)}` : ""}
                     {(a.outcome === "fail" || a.outcome === "quit") && a.reason ? ` · ${reasonLabel(a.reason)}` : ""}
                   </span>
-                  <span className="w-14 text-right text-xs text-(--d-faint) tabular-nums">{duration(a.ms)}</span>
-                  <span className="w-24 truncate text-right text-xs text-(--d-faint)">{a.signedIn ? "Signed in" : "Guest"}</span>
-                  <span className="w-20 text-right text-xs text-(--d-faint)">{ago(a.at)}</span>
+                  <span className="text-right @lg:w-14 text-xs text-(--d-faint) tabular-nums">{duration(a.ms)}</span>
+                  <span className="text-right text-xs @lg:w-20 text-(--d-faint)">{ago(a.at)}</span>
                 </button>
               </li>
             ))}

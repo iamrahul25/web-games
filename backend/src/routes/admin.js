@@ -708,6 +708,8 @@ adminRouter.get("/live", async (req, res) => {
       .limit(40)
       .lean(),
   ]);
+  const users = await User.find({ _id: { $in: feed.map((a) => a.userId).filter(Boolean) } }, { email: 1 }).lean();
+  const emailBy = new Map(users.map((u) => [String(u._id), u.email]));
   const games = {};
   for (const { _id, n } of outcomes) {
     const g = (games[_id.game] ??= { game: _id.game, total: 0 });
@@ -723,7 +725,7 @@ adminRouter.get("/live", async (req, res) => {
     playersToday,
     perMinute: Array.from({ length: 30 }, (_, i) => ({ at: new Date(start + i * MINUTE), n: minuteBy.get(start + i * MINUTE) ?? 0 })),
     games: Object.values(games).sort((a, b) => b.total - a.total),
-    feed: feed.map(({ userId, ...a }) => ({ ...a, signedIn: Boolean(userId) })),
+    feed: feed.map(({ userId, ...a }) => ({ ...a, signedIn: Boolean(userId), email: emailBy.get(String(userId)) ?? null })),
   });
 });
 
