@@ -1,9 +1,11 @@
 /** Card scene for Coil Clash: a glowing mint snake slides along a curve across a dark hexagon arena, swallowing
-    the pellets in its path, while a pink bot snake idles in the corner. The body is one stroked path whose dash
-    travels along the curve; the head and the pellets are pinned to the same curve with animateMotion. */
+    the pellets in its path, while a pink bot snake circles a pellet in the corner. Each body is one stroked path whose
+    dash travels along the curve; the heads and the pellets are pinned to the same curves with animateMotion. */
 const DUR = "3.6s";
 const PATH = "M -30 160 C 30 70, 90 200, 140 118 S 220 40, 300 96";
 const BODY = 30; // visible body length, in pathLength units of 100
+const BOT_PATH = "M 206 124 C 228 114, 250 130, 246 152 C 243 172, 232 190, 210 186 C 192 183, 176 172, 173 154 C 170 136, 186 133, 206 124 Z"; // closed, so it never leaves
+const BOT_BODY = 48;
 const PELLETS = [
   { at: 0.48, col: "#ffc93d" },
   { at: 0.66, col: "#ff5ce1" },
@@ -26,6 +28,7 @@ export default function CoilClashPreview() {
           <feGaussianBlur stdDeviation="3" />
         </filter>
         <path id="cc-path" d={PATH} pathLength={100} />
+        <path id="cc-bot" d={BOT_PATH} pathLength={100} />
       </defs>
       <rect width="260" height="200" fill="url(#cc-bg)" />
       <rect width="260" height="200" fill="url(#cc-hex)" />
@@ -40,16 +43,35 @@ export default function CoilClashPreview() {
         </g>
       ))}
 
-      {/* a pink bot coiled in the corner */}
+      {/* a pink bot coiling round a pellet: the dash and the path are both 100 long, so the loop has no seam */}
+      {[
+        { w: 14, c: "#a3204d", o: 1 },
+        { w: 10.5, c: "#ff5c8a", o: 1 },
+        { w: 3.2, c: "#ffe3ec", o: 0.45 },
+      ].map((s) => (
+        <use
+          key={s.w}
+          href="#cc-bot"
+          fill="none"
+          stroke={s.c}
+          strokeWidth={s.w}
+          strokeLinecap="round"
+          opacity={s.o}
+          strokeDasharray={`${BOT_BODY} ${100 - BOT_BODY}`}
+        >
+          <animate attributeName="stroke-dashoffset" values={`${BOT_BODY};${BOT_BODY - 100}`} dur={DUR} repeatCount="indefinite" />
+        </use>
+      ))}
       <g>
-        <animateTransform attributeName="transform" type="translate" values="0 0;3 -2;0 0" dur="2.4s" repeatCount="indefinite" />
-        <path d="M 236 128 C 206 116, 196 150, 214 160 S 250 168, 244 190" fill="none" stroke="#a3204d" strokeWidth="13" strokeLinecap="round" />
-        <path d="M 236 128 C 206 116, 196 150, 214 160 S 250 168, 244 190" fill="none" stroke="#ff5c8a" strokeWidth="10" strokeLinecap="round" strokeDasharray="5 3" />
-        <circle cx="236" cy="128" r="7.5" fill="#ff5c8a" />
-        <circle cx="233" cy="125" r="2.6" fill="#fff" />
-        <circle cx="239" cy="125" r="2.6" fill="#fff" />
-        <circle cx="232.6" cy="124.6" r="1.3" fill="#131528" />
-        <circle cx="238.6" cy="124.6" r="1.3" fill="#131528" />
+        <animateMotion dur={DUR} repeatCount="indefinite" rotate="auto" keyPoints="0;1" keyTimes="0;1" calcMode="linear">
+          <mpath href="#cc-bot" />
+        </animateMotion>
+        <circle r="8" fill="#a3204d" />
+        <circle r="6.7" fill="#ff5c8a" />
+        <circle cx="2" cy="-3.2" r="2.7" fill="#fff" />
+        <circle cx="2" cy="3.2" r="2.7" fill="#fff" />
+        <circle cx="3.1" cy="-3.2" r="1.4" fill="#131528" />
+        <circle cx="3.1" cy="3.2" r="1.4" fill="#131528" />
       </g>
 
       {/* pellets on the snake's path vanish as the head reaches them */}
