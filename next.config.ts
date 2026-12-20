@@ -35,7 +35,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
       {
-        // Recorded card videos (scripts/gen-card-videos.mts). Every URL carries ?v=<content hash>, so a file never
+        // The cards' gameplay videos (scripts/gen-gameplay-videos.mjs). Every URL carries ?v=<content hash>, so a file never
         // changes under the same URL: browsers may keep it for a year without asking again.
         source: "/cards/:file*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

@@ -8,14 +8,13 @@ import { signOut } from "@/lib/player/account";
 import { useAccount } from "@/lib/player/hooks";
 import { onThemeChange, setTheme, themeChoice, type ThemeChoice } from "@/lib/theme";
 import { currentSize, onSizeChange, setSize, UI_SIZES, type UiSize } from "@/lib/ui-size";
-import { CARD_MOTIONS, currentCardMotion, onCardMotionChange, setCardMotion, type CardMotion } from "@/lib/card-motion";
+import { CARD_MOTIONS, currentCardMotion, DEFAULT_CARD_MOTION, onCardMotionChange, setCardMotion, type CardMotion } from "@/lib/card-motion";
 import "./settings.css";
 
-/** Icons for the card animation choice: sparkles (live animation), a film frame (recorded video) and a gamepad (gameplay). */
+/** Icons for the card animation choice: sparkles (live animation) and a film frame (a clip of the real game). */
 const SPARK = "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6";
 const FILM = "M4 5h16v14H4zM8 5v14M16 5v14M4 9h4M4 15h4M16 9h4M16 15h4";
-const PAD = "M7 7h10a5 5 0 0 1 5 5v2.5a2.5 2.5 0 0 1-4.6 1.4L16.5 15h-9l-.9.9A2.5 2.5 0 0 1 2 14.5V12a5 5 0 0 1 5-5zM8 9.5v3M6.5 11h3M15.5 11h.01M17.5 11h.01";
-const MOTION_ICONS: Record<CardMotion, string> = { animation: SPARK, video: FILM, gameplay: PAD };
+const MOTION_ICONS: Record<CardMotion, string> = { animation: SPARK, video: FILM };
 
 const THEMES: { id: ThemeChoice; name: string; path: string }[] = [
   { id: "light", name: "Light", path: "M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" },
@@ -86,7 +85,7 @@ function outside(e: React.MouseEvent, el: HTMLElement) {
 function Panel({ close }: { close: () => void }) {
   const size = useSyncExternalStore(onSizeChange, currentSize, () => "normal" as UiSize);
   const theme = useSyncExternalStore(onThemeChange, themeChoice, () => "auto" as ThemeChoice);
-  const motion = useSyncExternalStore(onCardMotionChange, currentCardMotion, () => "animation" as CardMotion);
+  const motion = useSyncExternalStore(onCardMotionChange, currentCardMotion, () => DEFAULT_CARD_MOTION);
   const account = useAccount();
 
   return (
@@ -138,7 +137,7 @@ function Panel({ close }: { close: () => void }) {
             </label>
           ))}
         </div>
-        <p className="set-n">Video plays a recorded clip of each card instead of drawing it live: lighter on slower devices, and saved by your browser after the first view. Gameplay video shows the real game being played, on games that have one.</p>
+        <p className="set-n">Video shows the real game being played, and is saved by your browser after the first view. Animation draws a small scene instead and downloads less.</p>
       </fieldset>
 
       {account.status === "signed-in" && (

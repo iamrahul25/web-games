@@ -12,7 +12,6 @@
     "gen:sitemap": "tsx scripts/gen-site-map.ts",
     "check:sitemap": "tsx scripts/gen-site-map.ts --check",
     "icons": "node scripts/generate-icons.mjs",
-    "gen:card-videos": "tsx scripts/gen-card-videos.mts",
     "gen:gameplay-videos": "node scripts/gen-gameplay-videos.mjs",
     "gen:hero-clips": "node scripts/gen-hero-clips.mjs",
     "indexnow": "node scripts/indexnow.mjs",

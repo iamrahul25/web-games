@@ -1,5 +1,5 @@
 /**
- * Makes the looping animated WebPs that home cards show with "Card animations: Gameplay video": the real game, in the cards'
+ * Makes the looping animated WebPs that home cards show unless "Card animations: Animation" is picked in Settings: the real game, in the cards'
  * 13:10 shape, in public/cards/gameplay/<slug>.webp. A clip comes from a recording made by hand (<slug>.mp4 in a folder
  * of your own; the recordings stay out of the repo) or is recorded here (scripts/gameplay-clips.mjs). A version map
  * (src/components/home/gameplay-videos.ts) gives each file a content hash, so browsers can cache the files forever and
