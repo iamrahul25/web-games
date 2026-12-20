@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { currentTheme, onThemeChange, type Theme } from "@/lib/theme";
+import GameFrame from "./GameFrame";
 
 /**
  * The frame for a standalone game under public/. It passes the site theme into the game page as
@@ -31,5 +32,5 @@ export default function ThemedFrame({ src, title, className }: { src: string; ti
     };
   }, []);
 
-  return <iframe ref={ref} src={src} title={title} className={className} allow="fullscreen; autoplay; accelerometer; gyroscope" />;
+  return <GameFrame ref={ref} src={src} title={title} className={className} allow="fullscreen; autoplay; accelerometer; gyroscope" />;
 }

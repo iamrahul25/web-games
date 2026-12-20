@@ -34,6 +34,7 @@ export default function DigDropApp() {
     setLevelId(start);
     /* eslint-enable react-hooks/set-state-in-effect */
     levelStart("dig-drop", start);
+    return () => sfx.sleep();
   }, []);
 
   const toggleMute = useCallback(() => {

@@ -1,7 +1,7 @@
 /**
- * Freezes a standalone game in its frame while the popup covers it, and returns the way to carry on. Its animation
- * frames are held back, which stops the action games (they all cap the time step, so nothing jumps afterwards), and
- * it is told its tab is hidden, which many games answer by pausing their timers and sound.
+ * Freezes a standalone game in its frame while a popup covers it or its page is left, and returns the way to carry on.
+ * Its animation frames are held back, which stops the action games (they all cap the time step, so nothing jumps
+ * afterwards), and it is told its tab is hidden, which many games answer by pausing their timers and sound.
  */
 export function freezeGame(frame: HTMLIFrameElement | null): () => void {
   try {
@@ -23,6 +23,7 @@ export function freezeGame(frame: HTMLIFrameElement | null): () => void {
     Object.defineProperty(doc, "hidden", { configurable: true, get: () => true });
     doc.dispatchEvent(new Event("visibilitychange"));
     return () => {
+      if (frame.contentWindow !== win) return; // the game was closed meanwhile (GameFrame)
       win.requestAnimationFrame = request;
       win.cancelAnimationFrame = cancel;
       held.forEach((cb) => request.call(win, cb));

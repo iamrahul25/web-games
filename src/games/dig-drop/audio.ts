@@ -30,6 +30,11 @@ class Sfx {
     this.ensure();
   }
 
+  /** Switches the sound engine off when the game is left. The next sound switches it on again. */
+  sleep() {
+    void this.ctx?.suspend();
+  }
+
   private tone(freq: number, dur: number, type: OscillatorType, vol: number, delay = 0, slideTo?: number) {
     const ctx = this.ensure();
     if (!ctx || !this.master || this.muted) return;

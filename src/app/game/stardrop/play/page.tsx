@@ -1,4 +1,5 @@
 import PlayPage from "@/components/game/PlayPage";
+import { ResetOnLeave } from "@/components/game/leave";
 import { playMetadata } from "@/components/game/metadata";
 import { ACCENTS } from "@/components/game/accents";
 import StardropApp from "@/games/stardrop/StardropApp";
@@ -10,7 +11,9 @@ export default function Page() {
     <PlayPage slug="stardrop">
       <div className="puzzle stardrop">
         <div className="gshell" style={ACCENTS.stardrop}>
-          <StardropApp />
+          <ResetOnLeave>
+            <StardropApp />
+          </ResetOnLeave>
         </div>
       </div>
     </PlayPage>

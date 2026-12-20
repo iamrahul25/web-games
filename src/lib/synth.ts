@@ -24,6 +24,11 @@ export class Synth {
     this.ensure();
   }
 
+  /** Switches the sound engine off when the game is left. The next sound switches it on again. */
+  sleep() {
+    void this.ctx?.suspend();
+  }
+
   /** The audio context (created on demand), for subclasses that build their own graphs. */
   protected context(): AudioContext | null {
     return this.ensure();

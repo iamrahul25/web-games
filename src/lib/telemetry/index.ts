@@ -283,8 +283,7 @@ const pageGame = () => location.pathname.match(/^\/game\/([a-z0-9-]+)\/play/)?.[
 
 /**
  * Messages from the standalone games (gshell.js). Only frames from this site are listened to, and only the game on
- * screen: the site keeps pages the player has left alive but hidden (so going back is instant), and their frames
- * keep running and would otherwise report phantom attempts for a game the player is no longer on.
+ * screen: a game is closed when its page is left (GameFrame), and what it still posts then is not play.
  */
 function bridgeMessage(e: MessageEvent) {
   if (e.origin !== location.origin) return;
@@ -309,10 +308,10 @@ function bridgeMessage(e: MessageEvent) {
 }
 
 /**
- * Asks the game frames on the page to report their current level again: when the tracker starts after a frame
- * loaded, and when the player comes back to a game page that was kept alive while they were away.
+ * Asks the game frames on the page to report their current level again, for frames that loaded before the tracker
+ * started.
  */
-export const announceFrames = safe(() => {
+const announceFrames = safe(() => {
   for (const frame of document.querySelectorAll("iframe")) {
     try {
       frame.contentWindow?.postMessage({ oolo: "t-ready" }, location.origin);

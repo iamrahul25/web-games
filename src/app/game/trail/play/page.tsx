@@ -1,4 +1,5 @@
 import PlayPage from "@/components/game/PlayPage";
+import { ResetOnLeave } from "@/components/game/leave";
 import { playMetadata } from "@/components/game/metadata";
 import { ACCENTS } from "@/components/game/accents";
 import TrailApp from "@/games/trail/TrailApp";
@@ -10,7 +11,9 @@ export default function Page() {
     <PlayPage slug="trail">
       <div className="trail">
         <div className="gshell" style={ACCENTS.trail}>
-          <TrailApp />
+          <ResetOnLeave>
+            <TrailApp />
+          </ResetOnLeave>
         </div>
       </div>
     </PlayPage>

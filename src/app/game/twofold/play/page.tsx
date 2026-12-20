@@ -1,4 +1,5 @@
 import PlayPage from "@/components/game/PlayPage";
+import { ResetOnLeave } from "@/components/game/leave";
 import { playMetadata } from "@/components/game/metadata";
 import { ACCENTS } from "@/components/game/accents";
 import TwofoldApp from "@/games/twofold/TwofoldApp";
@@ -10,7 +11,9 @@ export default function Page() {
     <PlayPage slug="twofold">
       <div className="puzzle twofold">
         <div className="gshell" style={ACCENTS.twofold}>
-          <TwofoldApp />
+          <ResetOnLeave>
+            <TwofoldApp />
+          </ResetOnLeave>
         </div>
       </div>
     </PlayPage>

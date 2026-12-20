@@ -5,6 +5,7 @@ import { gamePath, relatedGames } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
 import GameTopBar from "./GameTopBar";
 import { ImmersiveExit } from "./Immersive";
+import { ClosePopupsOnLeave } from "./leave";
 import RatioFrame from "./RatioFrame";
 import RememberGame from "./RememberGame";
 
@@ -52,6 +53,7 @@ export default function PlayPage({ slug, children }: { slug: string; children: R
         </div>
         <ImmersiveExit />
         <RememberGame slug={slug} />
+        <ClosePopupsOnLeave />
       </main>
     </RatioFrame>
   );

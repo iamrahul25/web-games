@@ -14,6 +14,7 @@ export default function StardropApp() {
     sfx.muted = m;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate from localStorage once
     setMuted(m);
+    return () => sfx.sleep();
   }, []);
 
   const toggleMute = () => {

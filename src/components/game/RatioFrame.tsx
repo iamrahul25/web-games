@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { loadFrameRatio, type FrameRatio } from "@/lib/dev-mode";
+import GameFrame from "./GameFrame";
 
 /** Set on the top page's <html> while it shows a game in the recording frame. FullscreenToggle looks for it. */
 export const FRAME_ATTR = "data-oolo-frame";
@@ -56,7 +57,7 @@ export default function RatioFrame({ children }: { children: ReactNode }) {
   const [w, h] = SIZE[ratio];
   return (
     <div className="fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-black">
-      <iframe
+      <GameFrame
         ref={ref}
         src={src}
         title="Game"

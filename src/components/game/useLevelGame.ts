@@ -9,6 +9,7 @@ import { levelStart, levelWin } from "@/lib/telemetry";
 interface Sfx {
   muted: boolean;
   unlock(): void;
+  sleep(): void;
   click(): void;
 }
 
@@ -41,6 +42,7 @@ export function useLevelGame({ game, progressKey, total, sfx }: { game: string; 
     setLevelId(start);
     /* eslint-enable react-hooks/set-state-in-effect */
     levelStart(game, start);
+    return () => sfx.sleep();
   }, [game, progressKey, total, sfx]);
 
   const toggleMute = useCallback(() => {

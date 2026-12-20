@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { announceFrames, gameOpen, leave, startTelemetry } from "@/lib/telemetry";
+import { gameOpen, leave, startTelemetry } from "@/lib/telemetry";
 
 const gameOf = (path: string | null) => path?.match(/^\/game\/([a-z0-9-]+)\/play/)?.[1] ?? null;
 
@@ -26,8 +26,6 @@ export default function Telemetry() {
     const game = gameOf(path);
     const arrived = before === undefined || (before === entry.current && before === `/game/${game}`);
     if (game) gameOpen(game, arrived ? (document.referrer ? "external" : "direct") : before === "/" ? "home" : "site");
-    // Back on a game page that was kept alive: its frame is mid-level and would not announce it again by itself.
-    if (game && before !== undefined) announceFrames();
   }, [path]);
 
   return null;
