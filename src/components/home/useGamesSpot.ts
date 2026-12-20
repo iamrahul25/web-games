@@ -54,10 +54,12 @@ interface Options {
   onRestore: (category: string | null, sort: GameSort) => void;
   /** While these load, a list sorted by them can still change its order. */
   ratingsLoading: boolean;
+  /** The page's own order (/developer#order) can still change too. */
+  orderLoading: boolean;
 }
 
 /** Returns the click handler for the element around the whole page (its header too: "Play Random" also opens a game). */
-export function useGamesSpot({ category, sort, onRestore, ratingsLoading }: Options) {
+export function useGamesSpot({ category, sort, onRestore, ratingsLoading, orderLoading }: Options) {
   /** The spot being returned to, and where that put the page. */
   const pending = useRef<{ spot: Spot; y: number | null } | null>(null);
 
@@ -79,9 +81,10 @@ export function useGamesSpot({ category, sort, onRestore, ratingsLoading }: Opti
       // Once the player has scrolled on, a late change of order must not pull them back.
       if (p.y === null || Math.abs(window.scrollY - p.y) < 2) scrollToSpot(p.spot);
       p.y = window.scrollY;
-      if (!ratingsLoading || (p.spot.sort !== "top" && p.spot.sort !== "most")) pending.current = null;
+      const sortWaits = ratingsLoading && (p.spot.sort === "top" || p.spot.sort === "most");
+      if (!sortWaits && !orderLoading) pending.current = null;
     });
-  }, [category, sort, ratingsLoading]);
+  }, [category, sort, ratingsLoading, orderLoading]);
 
   return useCallback(
     (e: MouseEvent<HTMLElement>) => {

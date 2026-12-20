@@ -12,6 +12,7 @@ import { ApiError, api } from "./api";
 import "./dashboard.css";
 import { FeedbackAdminView } from "./views/Feedback";
 import { GameDetailView } from "./views/GameDetail";
+import { GameOrderView } from "./views/GameOrder";
 import { GamesView } from "./views/Games";
 import { HealthView } from "./views/Health";
 import { LiveView } from "./views/Live";
@@ -24,7 +25,7 @@ import { TrendingView } from "./views/Trending";
 import { day as fmtDay, longDay } from "./format";
 import { gameTitle } from "./meta";
 
-type Tab = "overview" | "games" | "players" | "live" | "health" | "trending" | "feedback" | "tools" | "performance" | "site";
+type Tab = "overview" | "games" | "players" | "live" | "health" | "trending" | "order" | "feedback" | "tools" | "performance" | "site";
 export interface Route {
   tab: Tab;
   id?: string;
@@ -41,7 +42,7 @@ type Auth =
   | { state: "admin"; user: { email: string; name: string; picture: string } }
   | { state: "offline"; message: string };
 
-const TABS: Tab[] = ["overview", "games", "players", "live", "health", "trending", "feedback", "tools", "performance", "site"];
+const TABS: Tab[] = ["overview", "games", "players", "live", "health", "trending", "order", "feedback", "tools", "performance", "site"];
 const RANGES = [
   [1, "Today"],
   [7, "7 days"],
@@ -66,6 +67,7 @@ const Icon = {
   live: <path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6.3 6.3l1.4 1.4a6 6 0 0 0 0 8.6l-1.4 1.4a8 8 0 0 1 0-11.4zm11.4 0a8 8 0 0 1 0 11.4l-1.4-1.4a6 6 0 0 0 0-8.6l1.4-1.4zM3.5 3.5l1.4 1.4a10 10 0 0 0 0 14.2l-1.4 1.4a12 12 0 0 1 0-17zm17 0a12 12 0 0 1 0 17l-1.4-1.4a10 10 0 0 0 0-14.2l1.4-1.4z" />,
   health: <path d="M12 2C6.5 2 2 4 2 6.5v11C2 20 6.5 22 12 22s10-2 10-4.5v-11C22 4 17.5 2 12 2zm0 2c4.4 0 8 1.4 8 2.5S16.4 9 12 9 4 7.6 4 6.5 7.6 4 12 4zm8 13.5c0 1.1-3.6 2.5-8 2.5s-8-1.4-8-2.5v-2.3c1.8 1.1 4.7 1.8 8 1.8s6.2-.7 8-1.8v2.3zm0-5c0 1.1-3.6 2.5-8 2.5s-8-1.4-8-2.5V9.2C5.8 10.3 8.7 11 12 11s6.2-.7 8-1.8v2.3z" />,
   trending: <path d="M16 6l2.3 2.3-4.9 4.9-4-4L2 16.6 3.4 18l6-6 4 4 6.3-6.3L22 12V6h-6z" />,
+  order: <path d="M7 3 2.5 7.5 4 9l2-2v13h2V7l2 2 1.5-1.5L7 3zm7 2h8v2h-8V5zm0 6h6v2h-6v-2zm0 6h4v2h-4v-2z" />,
   feedback: <path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-4.4 3.5A1 1 0 0 1 3 20.7V5a2 2 0 0 1 1-2zm3 5v2h10V8H7zm0 4v2h7v-2H7z" />,
   site: <path d="M9 2h6v6H9zM11 8h2v3h-2zM5 11h14v2H5zM5 13h2v3H5zM17 13h2v3h-2zM3 16h6v6H3zM15 16h6v6h-6z" />,
   performance: <path d="M12 4A10 10 0 0 0 3.9 19.9l1.6-1.2A8 8 0 1 1 20 14c0 1.7-.5 3.3-1.5 4.7l1.6 1.2A10 10 0 0 0 12 4zm4.3 4.3-5.6 4.3a2 2 0 1 0 2.7 2.7l4.3-5.6-1.4-1.4z" />,
@@ -79,6 +81,7 @@ const LABEL: Record<Tab, string> = {
   live: "Live",
   health: "Data health",
   trending: "Trending games",
+  order: "All games order",
   feedback: "Feedback",
   tools: "Testing tools",
   performance: "Performance",
@@ -167,6 +170,7 @@ export default function DeveloperApp({ navFont }: { navFont: string }) {
   else if (route.tab === "live") view = <LiveView {...props} />;
   else if (route.tab === "health") view = <HealthView {...props} />;
   else if (route.tab === "trending") view = <TrendingView {...props} />;
+  else if (route.tab === "order") view = <GameOrderView {...props} />;
   else if (route.tab === "feedback") view = <FeedbackAdminView {...props} />;
   else if (route.tab === "site") view = <SiteMapView />;
   else if (route.tab === "performance") view = <PerformanceView />;
@@ -190,6 +194,7 @@ export default function DeveloperApp({ navFont }: { navFont: string }) {
             ))}
             <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">Home page</p>
             <NavItem tab="trending" active={route.tab === "trending"} />
+            <NavItem tab="order" active={route.tab === "order"} />
             <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">Community</p>
             <NavItem tab="feedback" active={route.tab === "feedback"} />
             <p className="px-3 pt-5 pb-1.5 text-[11px] font-semibold tracking-wide text-(--d-faint) uppercase">This browser</p>
@@ -255,7 +260,7 @@ export default function DeveloperApp({ navFont }: { navFont: string }) {
                 </div>
               )}
               <div className="flex shrink-0 items-center gap-2">
-                {(analytics || route.tab === "trending" || route.tab === "feedback") && (
+                {(analytics || ["trending", "order", "feedback"].includes(route.tab)) && (
                   <button
                     type="button"
                     onClick={() => setStamp((s) => s + 1)}

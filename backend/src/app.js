@@ -9,11 +9,11 @@ import { authRouter } from "./routes/auth.js";
 import { benchRouter } from "./routes/bench.js";
 import { eventsRouter } from "./routes/events.js";
 import { feedbackRouter } from "./routes/feedback.js";
+import { gameOrderRouter } from "./routes/game-order.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
 import { meRouter } from "./routes/me.js";
 import { playersRouter } from "./routes/players.js";
 import { ratingsRouter } from "./routes/ratings.js";
-import { trendingRouter } from "./routes/trending.js";
 
 export function createApp() {
   const app = express();
@@ -36,7 +36,7 @@ export function createApp() {
   app.use("/api/bench", benchRouter);
   app.use("/api/ratings", ratingsRouter);
   app.use("/api/feedback", feedbackRouter);
-  app.use("/api/trending", trendingRouter);
+  app.use("/api/game-order", gameOrderRouter);
 
   // Local-only page for trying Google sign-in without the website.
   if (!config.isProduction) {

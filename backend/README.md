@@ -32,9 +32,9 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | POST | `/api/events` | Play telemetry batch from the site (`src/lib/telemetry`); anyone, rate-limited |
 | GET | `/api/ratings` | Every game's average rating and number of ratings, plus the signed-in player's own ratings |
 | PUT | `/api/ratings/:game` | Body `{ "stars": 1-5 }`; sets the signed-in player's rating and returns the new average; 401 signed out |
-| GET | `/api/trending` | The home page's trending games, in order; `games` is null while the list in the site's code is in use |
-| PUT | `/api/trending` | Body `{ "games": [5 slugs] }`; sets the list; admins only |
-| DELETE | `/api/trending` | Back to the list in the site's code; admins only |
+| GET | `/api/game-order` | The home page's `trending` and `all` games lists, each `{ games, updatedAt }`; `games` is null while the order in the site's code is in use. Kept in memory for a day, so a change made straight in the database can take that long to show |
+| PUT | `/api/game-order/:list` | `trending` or `all`. Body `{ "games": [slugs] }` (5 for `trending`); sets the order, live straight away; admins only |
+| DELETE | `/api/game-order/:list` | Back to the order in the site's code; admins only |
 | GET | `/api/admin/me` | The signed-in admin; 401 signed out, 403 not in `ADMIN_EMAILS` |
 | GET | `/api/admin/overview?days=1\|7\|30\|90&tz=` | Headline numbers vs the period before, daily trend, play times by hour, retention |
 | GET | `/api/admin/games?days=` | One row per game: players, opens, clears, clear / quit / hint rates, return rate, liking |

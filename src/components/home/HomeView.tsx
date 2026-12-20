@@ -16,9 +16,9 @@ import { homeOrder } from "@/games/home-order";
 import { GAMES, type GameEntry } from "@/games/registry";
 import { sortGames, type GameSort } from "@/games/sort";
 import { trendingGames } from "@/games/trending";
+import { useGameOrder } from "@/lib/game-order";
 import { useRatings } from "@/lib/player/ratings";
 import { FAQ, SITE } from "@/lib/site";
-import { useTrending } from "@/lib/trending";
 
 
 /** Category chips: each matches games that carry any of its tags. The icons are SVGs that animate themselves (still with reduced motion). */
@@ -42,8 +42,8 @@ function CardArt({ slug, eager }: { slug: string; eager?: boolean }) {
 
 export default function HomeView({ fontClass, children }: { fontClass: string; children?: React.ReactNode }) {
   const live = useMemo(() => GAMES.filter((g) => g.status === "live"), []);
-  const trendingSlugs = useTrending();
-  const trending = useMemo(() => trendingGames(trendingSlugs), [trendingSlugs]);
+  const order = useGameOrder();
+  const trending = useMemo(() => trendingGames(order.trending), [order.trending]);
   const [category, setCategory] = useState<string | null>(null);
   const [sort, setSort] = useState<GameSort>("default");
   const { games: ratings, status: ratingsStatus } = useRatings();
@@ -54,7 +54,7 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
     setCategory(c);
     setSort(s);
   }, []);
-  const rememberSpot = useGamesSpot({ category, sort, onRestore: restoreList, ratingsLoading: ratingsStatus === "loading" });
+  const rememberSpot = useGamesSpot({ category, sort, onRestore: restoreList, ratingsLoading: ratingsStatus === "loading", orderLoading: !order.settled });
 
   const recentSlug = useSyncExternalStore(
     noopSubscribe,
@@ -73,9 +73,9 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
 
   const filtered = useMemo(() => {
     const cat = CATEGORIES.find((c) => c.label === category);
-    const games = homeOrder(GAMES);
+    const games = homeOrder(GAMES, order.all);
     return cat ? games.filter((g) => g.tags.some((t) => cat.tags.includes(t))) : games;
-  }, [category]);
+  }, [category, order.all]);
   const sorted = useMemo(() => sortGames(filtered, sort, ratings), [filtered, sort, ratings]);
   const liveCount = filtered.filter((g) => g.status === "live").length;
 

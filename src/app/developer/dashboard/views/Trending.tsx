@@ -3,88 +3,26 @@
 // The home page's "Trending games" line: which games, in which order. Until a list is saved here, the home page uses the
 // one in src/games/trending.ts, which is also what it shows before the saved one arrives.
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { LIVE_GAMES } from "@/games/registry";
 import { TRENDING, TRENDING_COUNT, trendingGames } from "@/games/trending";
-import { setTrending, type TrendingList } from "@/lib/trending";
 import type { ViewProps } from "../DeveloperApp";
-import { ApiError, api } from "../api";
 import { Skeleton } from "../charts";
-import { ago } from "../format";
-import { GameIcon, GameName } from "../meta";
+import { GameIcon, gameTitle } from "../meta";
 import { ErrorBox } from "./common";
+import { ChangedAt, GameTiles, IconButton, SaveBar, useSavedList } from "./order-editor";
 
 const BY_TITLE = LIVE_GAMES.toSorted((a, b) => a.title.localeCompare(b.title));
-const slugsOf = (list: string[]) => trendingGames(list).map((g) => g.slug);
+const toSlugs = (games: string[] | null) => trendingGames(games ?? TRENDING).map((g) => g.slug);
 
-export function TrendingView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "setBusy">) {
-  const [saved, setSaved] = useState<TrendingList | null>(null);
-  /** The list being changed; null while it is the saved one. The refresh button leaves it alone. */
-  const [draft, setDraft] = useState<string[] | null>(null);
-  const [loadError, setLoadError] = useState<ApiError | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [note, setNote] = useState("");
+export function TrendingView(props: Pick<ViewProps, "stamp" | "setBusy">) {
+  const editor = useSavedList("trending", toSlugs, props);
   const [q, setQ] = useState("");
+  const { saved, list, change, saving } = editor;
+  if (!saved) return editor.loadError ? <ErrorBox error={editor.loadError} retry={editor.load} /> : <Skeleton className="h-[420px]" />;
 
-  const load = useCallback(async () => {
-    setBusy(true);
-    try {
-      setSaved(await api<TrendingList>("/api/trending"));
-      setLoadError(null);
-    } catch (e) {
-      setLoadError(e instanceof ApiError ? e : new ApiError(0, String(e)));
-    } finally {
-      setBusy(false);
-    }
-  }, [setBusy]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads the list on open and when the refresh button is pressed
-    load();
-  }, [load, stamp]);
-
-  if (!saved) return loadError ? <ErrorBox error={loadError} retry={load} /> : <Skeleton className="h-[420px]" />;
-
-  const shown = slugsOf(saved.games ?? TRENDING);
-  const list = draft ?? shown;
   const full = list.length === TRENDING_COUNT;
   const missing = TRENDING_COUNT - list.length;
-
-  const change = (next: string[]) => {
-    setDraft(next.join() === shown.join() ? null : next);
-    setError("");
-    setNote("");
-  };
-  const move = (i: number, by: number) => {
-    const next = [...list];
-    [next[i], next[i + by]] = [next[i + by], next[i]];
-    change(next);
-  };
-
-  const send = async (init: RequestInit, done: string) => {
-    setSaving(true);
-    setError("");
-    setNote("");
-    try {
-      const next = await api<TrendingList>("/api/trending", init);
-      setSaved(next);
-      setDraft(null);
-      setTrending(next);
-      setNote(done);
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setSaving(false);
-    }
-  };
-  const save = () =>
-    send({ method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ games: list }) }, "Saved. The home page shows this list now.");
-  const reset = () => {
-    if (!confirm(`Go back to the original list?\n\n${trendingGames(TRENDING).map((g) => g.title).join(", ")}`)) return;
-    send({ method: "DELETE" }, "The home page shows the original list again.");
-  };
-
   const found = BY_TITLE.filter((g) => g.title.toLowerCase().includes(q.trim().toLowerCase()));
 
   return (
@@ -94,73 +32,30 @@ export function TrendingView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "setB
           <div className="min-w-0">
             <h2 className="text-[15px] font-semibold">On the home page</h2>
             <p className="mt-0.5 text-xs text-(--d-sub)">
-              {saved.games && saved.updatedAt ? (
-                <>
-                  Changed <time dateTime={saved.updatedAt} title={new Date(saved.updatedAt).toLocaleString()}>{ago(saved.updatedAt)}</time>
-                </>
-              ) : (
-                "The original list"
-              )}
+              <ChangedAt editor={editor} />
             </p>
+            <p className="mt-2 text-[13px] text-(--d-sub)">Drag a game to its new place, or type a number and press Enter.</p>
           </div>
           <Link href="/#trending" target="_blank" className="text-[13px] font-medium text-(--d-accent) hover:underline">
             Open the home page ↗
           </Link>
         </header>
 
-        <ol className="border-t border-(--d-line)">
-          {list.map((slug, i) => {
-            const title = LIVE_GAMES.find((g) => g.slug === slug)?.title ?? slug;
-            return (
-              <li key={slug} className="flex items-center gap-3 border-b border-(--d-line) px-5 py-2.5">
-                <span className="tnum w-4 shrink-0 text-sm text-(--d-faint)">{i + 1}</span>
-                <span className="flex min-w-0 flex-1">
-                  <GameName slug={slug} size={32} />
-                </span>
-                <span className="flex shrink-0 gap-1">
-                  <IconButton label={`Move ${title} up`} disabled={saving || i === 0} onClick={() => move(i, -1)} path="M12 19V5M6 11l6-6 6 6" />
-                  <IconButton label={`Move ${title} down`} disabled={saving || i === list.length - 1} onClick={() => move(i, 1)} path="M12 5v14M6 13l6 6 6-6" />
-                  <IconButton label={`Remove ${title}`} disabled={saving} onClick={() => change(list.filter((s) => s !== slug))} path="M6 6l12 12M18 6L6 18" />
-                </span>
-              </li>
-            );
-          })}
+        <GameTiles
+          editor={editor}
+          className="flex flex-col gap-2 border-t border-(--d-line) bg-(--d-hover) p-4"
+          action={(slug) => (
+            <IconButton label={`Remove ${gameTitle(slug)}`} disabled={saving} onClick={() => change(list.filter((s) => s !== slug))} path="M6 6l12 12M18 6L6 18" />
+          )}
+        >
           {Array.from({ length: missing }, (_, i) => (
-            <li key={`empty-${i}`} className="flex items-center gap-3 border-b border-(--d-line) px-5 py-2.5 text-sm text-(--d-faint)">
-              <span className="tnum w-4 shrink-0">{list.length + i + 1}</span>
-              <span className="flex h-8 items-center">Add a game</span>
+            <li key={`empty-${i}`} style={{ order: TRENDING_COUNT }} className="flex h-[50px] items-center gap-2 rounded-lg border border-dashed border-(--d-line) pl-9 text-sm text-(--d-faint)">
+              <span className="tnum w-9 text-center text-[13px]">{list.length + i + 1}</span>
+              Add a game
             </li>
           ))}
-        </ol>
-
-        <div className="flex flex-wrap items-center gap-2 px-5 py-4">
-          <button
-            type="button"
-            onClick={save}
-            disabled={saving || !draft || !full}
-            className="rounded-lg bg-[#1072ed] px-3.5 py-1.5 text-[13px] font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
-          >
-            {saving ? "Saving…" : "Save"}
-          </button>
-          {draft && (
-            <button type="button" onClick={() => change(shown)} disabled={saving} className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-(--d-sub) hover:bg-(--d-hover)">
-              Discard changes
-            </button>
-          )}
-          {saved.games && (
-            <button type="button" onClick={reset} disabled={saving} className="ml-auto rounded-lg px-3 py-1.5 text-[13px] font-medium text-(--d-sub) hover:bg-(--d-hover)">
-              Use the original list
-            </button>
-          )}
-          <p role="status" className="w-full text-[13px] text-(--d-sub) empty:hidden">
-            {missing > 0 ? `Add ${missing} more ${missing === 1 ? "game" : "games"} to save.` : note}
-          </p>
-          {error && (
-            <p role="alert" className="w-full text-sm font-medium text-(--critical)">
-              {error}
-            </p>
-          )}
-        </div>
+        </GameTiles>
+        <SaveBar editor={editor} blocked={missing > 0 ? `Add ${missing} more ${missing === 1 ? "game" : "games"} to save.` : undefined} />
       </section>
 
       <section className="dash-card min-w-0 overflow-hidden xl:col-span-7" aria-label="Add a game">
@@ -210,22 +105,5 @@ export function TrendingView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "setB
         )}
       </section>
     </div>
-  );
-}
-
-function IconButton({ label, path, onClick, disabled }: { label: string; path: string; onClick: () => void; disabled: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      title={label}
-      aria-label={label}
-      className="flex h-8 w-8 items-center justify-center rounded-md text-(--d-sub) ring-1 ring-(--d-line) hover:bg-(--d-hover) hover:text-(--d-ink) disabled:opacity-30"
-    >
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-        <path d={path} />
-      </svg>
-    </button>
   );
 }

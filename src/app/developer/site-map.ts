@@ -102,6 +102,7 @@ export const SITE_TREE: SiteNode = {
             { path: "#live", kind: "hash", href: "/developer#live", access: "admin", note: "Who is playing right now." },
             { path: "#health", kind: "hash", href: "/developer#health", access: "admin", note: "Database size and data checks." },
             { path: "#trending", kind: "hash", href: "/developer#trending", access: "admin", note: "Pick and order the home page's trending games." },
+            { path: "#order", kind: "hash", href: "/developer#order", access: "admin", note: "Order the home page's All games list." },
             { path: "#feedback", kind: "hash", href: "/developer#feedback", access: "admin", note: "Approve, answer and delete feedback." },
             { path: "#tools", kind: "hash", href: "/developer#tools", access: "admin", note: "Testing switches for this browser." },
             { path: "#site", kind: "hash", href: "/developer#site", access: "admin", note: "This site map." },
@@ -189,14 +190,14 @@ export const SITE_TREE: SiteNode = {
           children: [api("GET", "/api/ratings", "Average ratings (and yours)."), api("PUT", "/api/ratings/:game", "Rate a game.", "signed-in")],
         },
         {
-          path: "/api/trending",
+          path: "/api/game-order",
           kind: "group",
-          file: "backend/src/routes/trending.js",
-          note: "The home page's trending games.",
+          file: "backend/src/routes/game-order.js",
+          note: "The order of the home page's games.",
           children: [
-            api("GET", "/api/trending", "The list, in order."),
-            api("PUT", "/api/trending", "Set the list.", "admin"),
-            api("DELETE", "/api/trending", "Back to the list in the code.", "admin"),
+            api("GET", "/api/game-order", "The trending and all games lists, in order."),
+            api("PUT", "/api/game-order/:list", "Set one list.", "admin"),
+            api("DELETE", "/api/game-order/:list", "Back to the list in the code.", "admin"),
           ],
         },
         {
@@ -267,7 +268,7 @@ export const SITE_FLOW = `flowchart TD
   end
 
   subgraph backend["Express API · oolo.cloud"]
-    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · trending · feedback · bench · admin"]
+    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · game-order · feedback · bench · admin"]
     db[("MongoDB Atlas")]
   end
 

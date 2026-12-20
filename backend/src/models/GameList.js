@@ -6,7 +6,7 @@ const { Schema } = mongoose;
 
 const gameListSchema = new Schema(
   {
-    /** Which list: "trending". */
+    /** Which list: "trending" or "all". */
     _id: { type: String },
     games: { type: [String], required: true },
   },
