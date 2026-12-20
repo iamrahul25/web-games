@@ -1,12 +1,14 @@
 /**
  * How game cards animate, picked in Settings: "animation" runs each card's live SVG scene; "video" shows a recorded
  * animated WebP of the same scene instead (public/cards/<slug>.webp, made by scripts/gen-card-videos.mts), which the
- * browser caches and plays without running any scene code. The choice lives in localStorage ("oolo:card-motion")
- * and is shared across tabs.
+ * browser caches and plays without running any scene code; "gameplay" shows a clip of the real game where there is one
+ * (public/cards/gameplay/<slug>.webp, made by scripts/gen-gameplay-videos.mjs) and the "video" clip everywhere else.
+ * The choice lives in localStorage ("oolo:card-motion") and is shared across tabs.
  */
 export const CARD_MOTIONS = [
   { id: "animation", name: "Animation" },
   { id: "video", name: "Video" },
+  { id: "gameplay", name: "Gameplay video" },
 ] as const;
 export type CardMotion = (typeof CARD_MOTIONS)[number]["id"];
 
@@ -16,7 +18,8 @@ const EVENT = "oolo:cardmotionchange";
 let cached: CardMotion | null = null;
 const read = (): CardMotion => {
   try {
-    return localStorage.getItem(KEY) === "video" ? "video" : "animation";
+    const saved = localStorage.getItem(KEY);
+    return CARD_MOTIONS.find((m) => m.id === saved)?.id ?? "animation";
   } catch {
     return "animation";
   }

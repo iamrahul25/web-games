@@ -11,11 +11,12 @@
  *
  * Needs the site running (npm run dev; BASE for another address), Google Chrome (CHROME) and ffmpeg (FFMPEG).
  */
-import { spawn, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { record } from "./game-recorder.mjs";
 
 /** Wide, like the hero on a computer. Phones show the part of it round `focus`. */
 const W = 1920, H = 720, FPS = 30;
@@ -27,10 +28,6 @@ const OUT = join(ROOT, "public", "hero");
 const MAP = join(ROOT, "src", "components", "home", "hero-clips.ts");
 const BASE = process.env.BASE ?? "http://localhost:3000";
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
-const CHROME =
-  process.env.CHROME ??
-  ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find(existsSync);
-if (!CHROME) throw new Error("Chrome not found: set CHROME to its path");
 
 /**
  * One entry per clip, in playing order. The text stands on the left, so the action belongs on the right.
@@ -193,115 +190,9 @@ const CLIPS = [
   },
 ];
 
-/**
- * Runs before the game's own scripts. After hold(), time only passes in step(): frames, timers, clocks and CSS animations
- * all wait for it. nap(ms) waits for real. Luck comes from a fixed list of numbers.
- */
-const CLOCK = `(() => {
-  const raf = window.requestAnimationFrame.bind(window), later = window.setTimeout.bind(window), every = window.setInterval.bind(window), drop = window.clearTimeout.bind(window), real = performance.now.bind(performance), day = Date.now;
-  let held = false, now = 0, off = 0, frames = [], id = 1e6, seen = new WeakMap(), luck = 7; const timers = new Map();
-  Math.random = () => { luck = (luck + 0x6d2b79f5) | 0; let t = Math.imul(luck ^ (luck >>> 15), 1 | luck); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-  performance.now = () => (held ? now : real());
-  Date.now = () => (held ? Math.round(off + now) : day());
-  window.requestAnimationFrame = (f) => (held ? frames.push(f) : raf(f));
-  const put = (f, ms, args, again) => { timers.set(++id, { f, args, at: now + (+ms || 0), again: again ? Math.max(1, +ms || 1) : 0 }); return id; };
-  window.setTimeout = (f, ms, ...a) => (held ? put(f, ms, a) : later(f, ms, ...a));
-  window.setInterval = (f, ms, ...a) => (held ? put(f, ms, a, true) : every(f, ms, ...a));
-  window.clearTimeout = window.clearInterval = (i) => { if (!timers.delete(i)) drop(i); };
-  const animations = (ms) => { for (const a of document.getAnimations()) {
-    if (!seen.has(a)) { const t = a.currentTime; a.pause(); a.currentTime = ms ? 0 : t || 0; seen.set(a, 1); continue; }
-    if (!ms || a.playState === "finished") continue;
-    const t = a.currentTime + ms; if (t >= a.effect.getComputedTiming().endTime) a.finish(); else a.currentTime = t;
-  } };
-  window.__clip = {
-    nap: (ms) => new Promise((r) => later(r, ms)),
-    // the short wait lets a frame that was already asked for come in
-    hold() { now = real(); off = day() - now; held = true; animations(0); return new Promise((r) => later(r, 80)); },
-    step(ms) {
-      now += ms; animations(ms);
-      for (const [i, t] of [...timers]) if (t.at <= now && timers.has(i)) { if (t.again) t.at = now + t.again; else timers.delete(i); t.f(...t.args); }
-      const q = frames; frames = []; for (const f of q) f(now);
-    },
-  };
-})()`;
-
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** A minimal Chrome DevTools Protocol session. */
-async function chrome() {
-  const prof = mkdtempSync(join(tmpdir(), "heroclip-")), port = 9400 + Math.floor(Math.random() * 400);
-  const proc = spawn(CHROME, ["--headless=new", "--hide-scrollbars", "--mute-audio", "--ignore-gpu-blocklist", `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, "about:blank"], { stdio: "ignore" });
-  let ws;
-  for (let i = 0; i < 80 && !ws; i++) {
-    try {
-      const page = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
-      if (page) ws = new WebSocket(page.webSocketDebuggerUrl);
-    } catch {}
-    if (!ws) await sleep(250);
-  }
-  if (!ws) throw new Error("Chrome did not start");
-  await new Promise((r) => ws.addEventListener("open", r));
-  let id = 0;
-  const pending = new Map();
-  ws.addEventListener("message", (e) => {
-    const m = JSON.parse(String(e.data));
-    pending.get(m.id)?.(m);
-    pending.delete(m.id);
-  });
-  const send = (method, params = {}) => new Promise((r) => (pending.set(++id, r), ws.send(JSON.stringify({ id, method, params }))));
-  return {
-    send,
-    async eval(expression) {
-      const { result } = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-      if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? result.exceptionDetails.text);
-      return result.result.value;
-    },
-    async close() {
-      proc.kill();
-      await sleep(500);
-      try {
-        rmSync(prof, { recursive: true, force: true });
-      } catch {}
-    },
-  };
-}
-
 function ffmpeg(...args) {
   const r = spawnSync(FFMPEG, ["-v", "error", "-y", ...args], { encoding: "utf8" });
   if (r.status !== 0) throw new Error(`ffmpeg: ${r.error?.message ?? r.stderr}`);
-}
-
-async function record(clip, dir) {
-  const page = await chrome();
-  try {
-    await page.send("Page.enable");
-    await page.send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: clip.canvas ? 1 : 1.5, mobile: false });
-    const saves = Object.entries(clip.save ?? {}).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))});`).join("");
-    await page.send("Page.addScriptToEvaluateOnNewDocument", { source: CLOCK + `;try { ${saves} } catch {}` });
-    await page.send("Page.navigate", { url: BASE + clip.url });
-    for (let i = 0; !(await page.eval(`!!(${clip.ready})`).catch(() => false)); i++) {
-      if (i > 240) throw new Error(`${clip.slug}: the game did not load`);
-      await sleep(500);
-    }
-    if (clip.css) await page.eval(`(() => { const s = document.createElement("style"); s.textContent = ${JSON.stringify(clip.css)}; document.head.append(s); dispatchEvent(new Event("resize")); })()`);
-    await page.eval(clip.setup);
-    const count = Math.round(clip.length * FPS), step = `__clip.step(1000 / ${FPS * 2})`;
-    for (let i = 0; i < count; i++) {
-      // two steps of 1/60 s per frame
-      let jpg;
-      if (clip.canvas) {
-        // read in the same task that drew it, or a WebGL canvas is empty
-        jpg = (await page.eval(`(() => { ${step}; ${step}; return document.querySelector(${JSON.stringify(clip.canvas)}).toDataURL("image/jpeg", 0.98); })()`)).split(",")[1];
-      } else {
-        await page.eval(step);
-        await page.eval(step);
-        jpg = (await page.send("Page.captureScreenshot", { format: "jpeg", quality: 98 })).result.data;
-      }
-      writeFileSync(join(dir, `${String(i).padStart(4, "0")}.jpg`), Buffer.from(jpg, "base64"));
-    }
-  } finally {
-    await page.close();
-  }
 }
 
 const only = process.argv.slice(2), clips = CLIPS.filter((c) => !only.length || only.includes(c.slug));
@@ -312,7 +203,7 @@ const versions = existsSync(MAP) ? Object.fromEntries([...readFileSync(MAP, "utf
 for (const clip of clips) {
   const dir = mkdtempSync(join(tmpdir(), "heroclip-frames-")), out = (ext) => join(OUT, `${clip.slug}.${ext}`), master = join(dir, "master.mkv");
   try {
-    await record(clip, dir);
+    await record(clip, dir, { width: W, height: H, fps: FPS, scale: 1.5, base: BASE });
     ffmpeg("-framerate", `${FPS}`, "-i", join(dir, "%04d.jpg"), "-vf", `scale=${WIDE}:-2:flags=lanczos,format=yuv444p`, "-c:v", "libx264", "-qp", "0", "-preset", "ultrafast", master);
     const look = ["-i", master, "-an", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"];
     // The sharpest of three qualities that stays small enough: a clip where everything moves needs the last one.

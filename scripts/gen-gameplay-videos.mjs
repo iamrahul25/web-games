@@ -1,0 +1,90 @@
+/**
+ * Makes the looping animated WebPs that home cards show with "Card animations: Gameplay video": the real game, in the cards'
+ * 13:10 shape, in public/cards/gameplay/<slug>.webp. A clip comes from a recording made by hand (<slug>.mp4 in a folder
+ * of your own; the recordings stay out of the repo) or is recorded here (scripts/gameplay-clips.mjs). A version map
+ * (src/components/home/gameplay-videos.ts) gives each file a content hash, so browsers can cache the files forever and
+ * still pick up a new one.
+ *
+ *   npm run gen:gameplay-videos -- "C:/path/to/recordings"              every recording in that folder (capitals don't matter)
+ *   npm run gen:gameplay-videos -- "C:/path/to/recordings" hill-hopper  only the named ones
+ *   npm run gen:gameplay-videos -- carrom                               a clip recorded here; each takes a few minutes
+ *
+ * Needs ffmpeg (FFMPEG). Recording here also needs the site running (npm run dev; BASE for another address) and Chrome.
+ */
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { record } from "./game-recorder.mjs";
+import { CLIPS } from "./gameplay-clips.mjs";
+
+const FPS = 15;
+/**
+ * Width and quality, the best that stays under BUDGET. WebP stores a moving background afresh in every frame, so a game
+ * that scrolls ends up with the last one, which may be over budget: below it the picture gets visibly blotchy.
+ */
+const SIZES = [[520, 70], [520, 55], [468, 55], [468, 40]];
+const BUDGET = 300 * 1024;
+/**
+ * The part of a 1920x1080 recording to show, as width:height:left:top, in the cards' 13:10 shape: close to the action,
+ * without the game's buttons and scores, which are unreadable at card size. Without one, the middle is shown.
+ */
+const CROPS = { "corner-pocket": "1300:1000:430:75", "hill-hopper": "1040:800:130:112" };
+
+const ROOT = resolve(import.meta.dirname, "..");
+const OUT = join(ROOT, "public", "cards", "gameplay");
+const MAP = join(ROOT, "src", "components", "home", "gameplay-videos.ts");
+const BASE = process.env.BASE ?? "http://localhost:3000";
+
+function webp(input, out, crop = "min(iw\\,ih*1.3):min(ih\\,iw/1.3)", fps = FPS) {
+  for (const [width, quality] of SIZES) {
+    const filter = `crop=${crop},fps=${fps},scale=${width}:${width / 1.3}:flags=lanczos`;
+    const run = spawnSync(process.env.FFMPEG ?? "ffmpeg", ["-v", "error", "-y", ...input, "-an", "-vf", filter, "-c:v", "libwebp_anim", "-quality", String(quality), "-compression_level", "6", "-loop", "0", out], { stdio: ["ignore", "inherit", "inherit"] });
+    if (run.status !== 0) throw run.error ?? new Error("ffmpeg failed");
+    if (statSync(out).size <= BUDGET) return `${width} px, quality ${quality}`;
+  }
+  return `${SIZES.at(-1)[0]} px, quality ${SIZES.at(-1)[1]}`;
+}
+
+const args = process.argv.slice(2);
+const folder = args[0] && existsSync(args[0]) && statSync(args[0]).isDirectory() ? args.shift() : null;
+const files = Object.fromEntries((folder ? readdirSync(folder) : []).filter((f) => /\.mp4$/i.test(f)).map((f) => [f.slice(0, -4).toLowerCase(), join(folder, f)]));
+const slugs = args.length ? args : Object.keys(files);
+if (!slugs.length) throw new Error("Give a folder with recordings, or the games to record (see the top of this file)");
+const unknown = slugs.filter((slug) => !files[slug] && !CLIPS[slug]);
+if (unknown.length) throw new Error(`no recording and no clip for ${unknown.join(", ")}`);
+const games = readFileSync(join(ROOT, "src", "components", "home", "previews.ts"), "utf8");
+const strange = slugs.filter((slug) => !new RegExp(`^\\s*"?${slug}"?:`, "m").test(games));
+if (strange.length) throw new Error(`no game is called ${strange.join(", ")}: name the file after the game's address, like hill-hopper.mp4`);
+
+mkdirSync(OUT, { recursive: true });
+
+for (const slug of slugs) {
+  const out = join(OUT, `${slug}.webp`);
+  let how;
+  if (files[slug]) how = webp(["-i", files[slug]], out, CROPS[slug]);
+  else {
+    const clip = CLIPS[slug](), fps = clip.fps ?? FPS, dir = mkdtempSync(join(tmpdir(), "gameplay-"));
+    try {
+      for (let tries = 1; !(await record(clip, dir, { width: 1040, height: 800, fps, scale: 1.5, base: BASE })); tries++) if (tries === 8) throw new Error(`${slug}: no good clip in ${tries} tries`);
+      how = webp(["-framerate", `${fps}`, "-i", join(dir, "%04d.jpg")], out, undefined, fps);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+  console.log(`${slug.padEnd(20)} ${(statSync(out).size / 1024).toFixed(0).padStart(4)} KB  ${how}`);
+}
+
+const versions = readdirSync(OUT).filter((f) => f.endsWith(".webp")).sort().map((f) => [f.slice(0, -5), createHash("sha1").update(readFileSync(join(OUT, f))).digest("hex").slice(0, 10)]);
+writeFileSync(
+  MAP,
+  `/**
+ * Generated by scripts/gen-gameplay-videos.mjs: do not edit. Every card that has a clip of the real game in
+ * public/cards/gameplay/<slug>.webp and a hash of its content, used as ?v= so browsers can cache the files forever.
+ */
+export const GAMEPLAY_VIDEOS: Record<string, string> = {
+${versions.map(([slug, hash]) => `  "${slug}": "${hash}",`).join("\n")}
+};
+`,
+);
