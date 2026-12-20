@@ -92,7 +92,7 @@ export default function HeroClip() {
             preload="none"
             tabIndex={-1}
             poster={i === 0 ? file(c, "webp") : undefined}
-            className={`absolute inset-x-0 top-0 h-[290px] w-full object-cover transition-opacity duration-700 md:h-full ${i === now ? "opacity-100" : "opacity-0"}`}
+            className={`absolute inset-x-0 bottom-0 h-[290px] w-full object-cover transition-opacity duration-700 md:h-full ${i === now ? "opacity-100" : "opacity-0"}`}
             style={{ objectPosition: `${c.focus[0]}% ${c.focus[1]}%` }}
           >
             <source src={file(c, "webm")} type='video/webm; codecs="av01.0.08M.08"' />
@@ -104,9 +104,9 @@ export default function HeroClip() {
       <Link
         href={playPath(game.slug)}
         aria-label={`Play ${game.title}`}
-        className="home-hero-game home-press absolute top-3 right-4 z-10 inline-flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2 text-[13px] font-semibold sm:right-8 md:top-auto md:bottom-6 md:text-[15px] lg:right-[60px]"
+        className="home-hero-game home-press absolute right-4 bottom-4 z-10 inline-flex items-center gap-2 rounded-full py-1.5 pr-3.5 pl-2 text-[13px] font-semibold sm:right-8 md:bottom-6 md:text-[15px] lg:right-[60px]"
       >
-        <span className="grid h-5 w-5 place-items-center rounded-full bg-white text-[#0B0B0F] md:h-6 md:w-6">
+        <span className="home-hero-play grid h-5 w-5 place-items-center rounded-full bg-white text-[#0B0B0F] md:h-6 md:w-6">
           <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
             <path d="M8 5.5v13l10.5-6.5z" />
           </svg>

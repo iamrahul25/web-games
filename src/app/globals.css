@@ -392,13 +392,34 @@ html[data-theme="dark"] .home {
 }
 .home .home-hero .home-marker::before { background: #fdd535; bottom: 0.04em; height: 0.28em; }
 .home .home-hero .home-click { color: #5b9bff; }
-/* The name of the game on show. */
-.home .home-hero-game { background: rgba(10, 12, 18, 0.62); color: #ffffff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22); backdrop-filter: blur(6px); }
+/* The name of the game on show. Small, so motion draws the eye: every 2.8s it hops, sends out a ring and a light
+   sweeps over it, while its play icon beats. It holds still under the pointer. */
+.home .home-hero-game { --edge: inset 0 0 0 1px rgba(255, 255, 255, 0.22); overflow: hidden; background: rgba(10, 12, 18, 0.62); color: #ffffff; box-shadow: var(--edge); backdrop-filter: blur(6px); animation: home-hero-call 2.8s ease-out 1.6s infinite; }
+.home .home-hero-game::after { content: ""; position: absolute; inset: 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.45), transparent); transform: translateX(-130%); pointer-events: none; animation: home-hero-sweep 2.8s ease-in-out 1.6s infinite; }
+.home .home-hero-play { animation: home-hero-beat 2.8s ease-in-out 1.6s infinite; }
 .home .home-hero-game:hover { background: rgba(10, 12, 18, 0.82); }
+.home .home-hero-game:is(:hover, :focus-visible), .home .home-hero-game:is(:hover, :focus-visible) .home-hero-play { animation: none; }
 .home .home-hero-game:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; }
-/* The dark layer over the clip: deep behind the text, light where the game is. */
+@keyframes home-hero-call {
+  0% { transform: none; box-shadow: var(--edge), 0 0 0 0 rgba(255, 255, 255, 0.75); }
+  8% { transform: translateY(-5px) scale(1.05); }
+  17% { transform: none; }
+  23% { transform: translateY(-2px); }
+  29% { transform: none; }
+  45%, 100% { transform: none; box-shadow: var(--edge), 0 0 0 16px rgba(255, 255, 255, 0); }
+}
+@keyframes home-hero-sweep {
+  0%, 8% { transform: translateX(-130%); }
+  40%, 100% { transform: translateX(260%); }
+}
+@keyframes home-hero-beat {
+  0%, 36%, 100% { transform: none; }
+  8%, 24% { transform: scale(1.22); }
+  16% { transform: scale(0.95); }
+}
+/* The dark layer over the clip: deep behind the text, light where the game is. On phones the clip is under the text, so only its top edge fades. */
 .home .home-hero-shade {
-  background: linear-gradient(180deg, rgba(10, 12, 18, 0.04) 0, rgba(10, 12, 18, 0.08) 150px, rgba(10, 12, 18, 0.72) 228px, #0a0c12 288px);
+  background: linear-gradient(0deg, rgba(10, 12, 18, 0.16) 0, rgba(10, 12, 18, 0.04) 80px, rgba(10, 12, 18, 0.08) 215px, rgba(10, 12, 18, 0.6) 262px, #0a0c12 289px);
 }
 @media (min-width: 768px) {
   .home .home-hero-shade {

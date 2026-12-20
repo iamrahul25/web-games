@@ -93,8 +93,8 @@ export default function HomeView({ fontClass, children }: { fontClass: string; c
       <InstallBanner className="sm:hidden" />
 
       <main>
-        {/* Always dark, in both themes: gameplay clips run behind the text. Phones show the clip above the text. */}
-        <section className="home-hero relative isolate flex items-end overflow-hidden px-4 pt-[224px] pb-8 sm:px-8 sm:pb-10 md:min-h-[440px] md:items-center md:py-10 lg:min-h-[480px] lg:px-[60px]">
+        {/* Always dark, in both themes: gameplay clips run behind the text. Phones show the clip below the text and buttons. */}
+        <section className="home-hero relative isolate flex items-end overflow-hidden px-4 pt-7 pb-[302px] sm:px-8 md:min-h-[440px] md:items-center md:py-10 lg:min-h-[480px] lg:px-[60px]">
           <HeroClip />
           <div className="flex flex-col gap-[18px]">
             <HeroHeadline />
