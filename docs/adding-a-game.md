@@ -46,6 +46,12 @@ A game is one of two kinds:
   bot strength.
 - **Endless**: no `levels`, and `GS.score`.
 
+A game with both is a level game: say `GS.level(0)` when an endless run, a practice round or a two-player match starts, and `GS.score(n)` when the endless
+run ends. Keep its best as `endless` in the save and add the slug to `ENDLESS_MODE` in `src/lib/player/game-saves.ts` (`new:game` doesn't).
+
+What a level is depends on the game: bot strengths (Fuseline), tracks (Full Send Racing), the first fifty rungs of a ladder (Pen Fight). Two things have to
+hold: a level never changes its number, so new ones go at the end, and every open level can be **played again**, or its missing stars can never be won.
+
 ### The save
 
 Keep it in `localStorage` under **`<slug>-v1`**. The site reads and writes that key.
@@ -72,9 +78,12 @@ counters each; texts in `pick` up to 48 characters, numbers rounded. Things that
 
 - Never put a raw balance in `max`: spending would come back.
 - Never make a key per day: they pile up. A daily streak fits in one number, `day * 1000 + streak`.
+- A record where lower is better (a lap time) goes into `max` turned around: `600000 - ms`.
+- A new device must not send its starting choices as the newest ones. Leave `pick` out until the player has chosen something.
+- XP that starts from zero at every level can't go into a counter as it is. Count all XP ever earned, and work out the level from it.
 - After `put`, read the merged copy back into the game, so two devices agree.
 
-`public/lumo-leap/store.js` is a complete example.
+`public/pen-fight/js/save.js` is a complete example for a level game with a shop, `public/lumo-leap/store.js` for an endless game.
 
 ### A way in for tests
 
@@ -146,6 +155,9 @@ Optional: put the game near the top of the home page (`src/games/home-order.ts`)
 - **Clip** (the card's normal picture): a looping recording of the real game, `public/cards/gameplay/<slug>.webp`.
   1. Add a recipe to `scripts/gameplay-clips.mjs` and its name to `FIXED`. The fields are explained in `scripts/game-recorder.mjs`: `url`, `save` (what is in
      localStorage), `ready`, `canvas` (record only that canvas, which leaves out the buttons), `setup: play(...)`, `good` (must be true at the end).
+     A game with several canvases leaves `canvas` out and hides its buttons with `css`; use `visibility: hidden` if the game measures them.
+     Set the scene up yourself instead of waiting for luck (put the rivals right ahead, or use the game's own physics to find a flick that wins), and give
+     every loop that waits an end: a `good` that is never true records eight times before it gives up.
   2. With the site running: `npm run gen:gameplay-videos -- <slug>`. It needs Chrome and ffmpeg, and also writes the version map
      `src/components/home/gameplay-videos.ts`.
   3. Look at it. It should show the best part of the game at once, with no texts or scores, which can't be read at that size.
@@ -160,7 +172,8 @@ Optional: put the game near the top of the home page (`src/games/home-order.ts`)
 - The difficulties are in the right order when bots play them.
 - The save: buying, merging two devices, and an old or broken save.
 
-Keep the rules of the game apart from the drawing, so Node can load them. If the project came with tests, bring them along.
+Keep the rules of the game apart from the drawing, so Node can load them. If the project came with tests, bring them along. Run parts that don't depend on
+each other side by side, as `scripts/check-pen-fight.mjs` does; its `save` part (two devices, a broken save, the server's limits) can be copied for a new game.
 
 ## 5. Before the commit
 
