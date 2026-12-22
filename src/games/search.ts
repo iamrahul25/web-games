@@ -18,6 +18,7 @@ const EXTRA: Record<string, string> = {
   chess: "checkmate king queen knight bishop rook pawn computer bot elo rating opponent classic",
   snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
+  "lumo-leap": "crossy road crossyroad frogger frog chicken cross crossing road street traffic lane lanes hop hopping jump jumper endless runner river log logs lily pad train rail animal bug bugs ladybug cute casual 3d one tap swipe high score",
   dunefall: "sand sandtris sand tetris tetris tetromino falling fall drop block blocks brick bricks colour color colors colours match grains pour crumble desert dune dunes physics endless high score relaxing",
   gulpington: "hole.io hole io holeio hole holes black hole blackhole swallow swallowing eat eating eater devour gulp grow growing bigger biggest city town village building buildings house car cars cone cones destroy destruction rivals bots bot arena timed two minutes 3d donut county",
   solitaire: "klondike patience cards card deck draw one three stock waste foundation tableau king queen jack ace suits hearts spades clubs diamonds windows classic solitare soliter daily winnable single player",

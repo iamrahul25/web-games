@@ -538,6 +538,48 @@ const dunefall = {
   good: `DN.state === "play" && DN.game.clears > 0`,
 };
 
+// A Lumo on its way across: it hops on whenever the next row is safe, and sideways when a garden is blocked.
+const lumoLeap = {
+  slug: "lumo-leap",
+  length: 4,
+  fps: 12,
+  url: "/lumo-leap/index.html#test",
+  save: { "lumo-leap-v1": { diff: "medium", world: "meadow", worlds: ["meadow"], seenHelp: true, best: {}, set: { music: 0, sfx: 0, buzz: false, gfx: "high", pad: false, zoom: 0.88, calm: false } } },
+  ready: `window.lumo && document.body.classList.contains("ready")`,
+  canvas: "#view",
+  setup: play(`
+    const g = lumo.game;
+    lumo.ui.go("play");
+    await ready();
+    const clear = (l, x, s1) => l.movers.every((m) => { for (let s = 0; s <= s1; s += 0.04) if (Math.abs(m.x + l.v * s - x) < m.len / 2 + 0.34) return false; return true; });
+    const ok = (r, x, stay) => {
+      const l = g.lanes.get(r);
+      if (l.type === "garden") return Math.abs(x) <= 6 && !l.blocked.has(Math.round(x));
+      if (l.type === "road") return clear(l, Math.round(x), 0.13 + stay);
+      if (l.type === "rail") return l.train.st === "idle";
+      return l.movers.some((m) => { const at = m.x + l.v * 0.13; return Math.abs(at - (l.v ? x : Math.round(x))) < m.len / 2 + 0.1 && Math.abs(at) < 5.5; });
+    };
+    // the way round what stands in a garden
+    const way = (r, x) => {
+      const seen = new Set([r + "," + x]), q = [[r, x, null]];
+      while (q.length) {
+        const [a, b, first] = q.shift();
+        if (g.lanes.get(a + 1).type !== "garden" && (a > r || first)) return first;
+        for (const [dx, dr] of [[0, 1], [b > 0 ? -1 : 1, 0], [b > 0 ? 1 : -1, 0]]) { const k = a + dr + "," + (b + dx); if (!seen.has(k) && g.lanes.get(a + dr).type === "garden" && ok(a + dr, b + dx, 0)) { seen.add(k); q.push([a + dr, b + dx, first || [dx, dr]]); } }
+      }
+      return null;
+    };
+    let rest = 0;
+    setInterval(() => {
+      if (g.p.hop || g.state !== "play" || (rest -= 0.05) > 0) return;
+      const { row, x } = g.p, type = g.lanes.get(row).type;
+      const m = ok(row + 1, x, 0.32) ? [0, 1] : type === "garden" ? way(row, Math.round(x)) : type === "road" && (!ok(row, x, 0.3) || !ok(row + 1, x, 0)) ? [[1, 0], [-1, 0], [0, -1]].find(([a, b]) => ok(row + b, x + a, 0.3) && (b || ok(row + 1, x + a, 0) || !ok(row, x, 0.3))) : null;
+      if (m) { g.move(...m); rest = 0.16; }
+    }, 50);
+    await run(4);`),
+  good: `lumo.game.state === "play" && lumo.game.score > 10`,
+};
+
 // Two bots in the ring.
 const knuckleRiot = {
   slug: "knuckle-riot",
@@ -637,5 +679,5 @@ const broadside = {
 };
 
 /** slug -> the clip, made when it is needed. */
-const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };

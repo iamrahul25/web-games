@@ -43,6 +43,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "loot-lasso": "30aae95972",
   "ludo": "3dc1974188",
   "lumen-board": "6cb29c9538",
+  "lumo-leap": "e7274f8be2",
   "marble-mosaic": "4ab082ba31",
   "mind-meter": "e081040e56",
   "moon-market": "425eb304ce",

@@ -2147,6 +2147,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free card game"
     }
   },
+  "lumo-leap": {
+    slug: "lumo-leap",
+    name: "Lumo Leap",
+    heading: "Lumo Leap: the endless road-crossing game",
+    title: "Lumo Leap: Free 3D Road Crossing Game Online",
+    description: "Play Lumo Leap free in your browser: hop across bug highways, drifting rivers and express millipede tracks before the Gloom catches up. Five difficulties, four worlds, twelve characters. Works on phones. No download, no sign-up.",
+    short: "Hop across bug roads, rivers and millipede tracks before the Gloom catches up.",
+    summary: "An endless 3D road-crossing game: hop past giant bugs, ride lily pads and keep ahead of the Gloom.",
+    genre: [
+      "Arcade",
+      "Action",
+      "Endless"
+    ],
+    keywords: [
+      "lumo leap",
+      "road crossing game",
+      "cross the road game",
+      "endless hopping game",
+      "lane crossing game",
+      "3d arcade game",
+      "river crossing game",
+      "one tap game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/lumo-leap/index.html",
+    howTo: [
+      "Tap the screen, or press the up arrow, W or Space, to hop forward.",
+      "Swipe left, right or down, or use the arrow keys or A, S and D, to hop any other way.",
+      "On a road, hop through the gaps between the bugs. On a river, land on the lily pads and leaf boats, and hop off before they drift out of the picture.",
+      "When the bells beside a track glow, the Millipede Express is coming. Wait for it to pass.",
+      "Keep moving. The Gloom follows you up the screen and ends the run when it reaches you.",
+      "Pick up sparks to spend on Lumos, hats, colors and trails, and grab the bubble shield, spark magnet and slow time when you see them."
+    ],
+    faq: [
+      {
+        q: "Is Lumo Leap free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up. Sparks are earned by playing and are never sold."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. Tap to hop forward and swipe to hop any other way. You can also turn on direction buttons in the settings. It works upright or sideways."
+      },
+      {
+        q: "Which difficulty should I pick?",
+        a: "Start on Easy, where the bugs are slow and the gaps are wide. Adaptive watches how you play and gets harder or gentler with you."
+      },
+      {
+        q: "What counts as my score?",
+        a: "The number of rows you crossed. Each difficulty keeps its own best, and your highest run on any of them is the one on your profile."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Sparks, Lumos, outfits, worlds and best scores are kept in your browser, and in your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Lumo Leap, a small green light spirit hopping between giant ladybugs on a road",
+      title: "Lumo Leap",
+      subtitle: "Look both ways for ladybugs.",
+      badge: "Free road-crossing game"
+    }
+  },
   dunefall: {
     slug: "dunefall",
     name: "Dunefall",

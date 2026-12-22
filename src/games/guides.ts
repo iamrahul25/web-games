@@ -239,6 +239,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
     ],
   },
+  "lumo-leap": {
+    heading: "How to cross more rows in Lumo Leap",
+    paragraphs: [
+      "Hop in short bursts. A garden is the only row where nothing can hit you, so use it to read the next few lanes: how fast the bugs are, which way they go, and where the pads on the river will be by the time you get there. Then cross the whole stretch in one go. Stopping halfway over a road is much riskier than waiting one more second in the grass.",
+      "Use the sides, but not the edges. Hopping one step left or right often opens a gap that would take seconds to arrive on its own, and it keeps you moving while the Gloom climbs. Near the edge of a river you have only a moment before the current carries you off, so always ride toward the middle. If a run ends early, look at what caught you: bugs mean you hopped too soon, the Gloom means you waited too long.",
+    ],
+  },
   dunefall: {
     heading: "How to sweep more sand in Dunefall",
     paragraphs: [

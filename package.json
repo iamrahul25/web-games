@@ -64,6 +64,7 @@
     "check:solitaire": "node scripts/check-solitaire.mjs",
     "check:gulpington": "node scripts/check-gulpington.mjs",
     "check:dunefall": "node scripts/check-dunefall.mjs",
+    "check:lumo-leap": "node scripts/check-lumo-leap.mjs",
     "check:farwheel": "node scripts/check-farwheel.mjs",
     "check:knuckle-riot": "node scripts/check-knuckle-riot.mjs"
   },

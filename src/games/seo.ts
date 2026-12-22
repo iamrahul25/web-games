@@ -1701,6 +1701,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
     ],
   },
+  "lumo-leap": {
+    kind: "3D road-crossing arcade game",
+    intro: [
+      "Lumo Leap is an endless 3D hopping game. You guide a Lumo, a small light spirit, one row at a time across roads full of giant bugs, rivers with drifting lily pads, and the tracks of the Millipede Express. Every row you cross is a point, and one bonk, splash or missed bell ends the run.",
+      "You can't wait forever for a perfect gap, because the Gloom is always climbing up behind you. The rows are new in every run, there is always a way through, and every 60 rows of a Journey you reach another world: Meadowrise, Lantern Dusk, Frostglow and Mushroom Midnight.",
+    ],
+    features: [
+      "Endless rows of roads, rivers, tracks and gardens, different every time and always possible to cross",
+      "Five difficulties: Easy, Medium, Hard, Elite, and Adaptive, which reads your play",
+      "Four worlds with their own light, colors and music",
+      "A bubble shield, a spark magnet and slow time to pick up on the way",
+      "Close calls: slip past a bug by a whisker for an extra spark",
+      "Twelve Lumos, nine hats, eight dyes and five trails to collect with sparks",
+      "Three missions at a time and a daily gift that grows with your streak",
+      "Tap and swipe on phones, the arrow keys or WASD on a computer",
+    ],
+    tips: [
+      "Look two rows ahead before you hop, so you never land in a lane with nowhere to go next.",
+      "Hop sideways in a garden while you wait. Standing still is how the Gloom catches you.",
+      "On a river, hop toward the pad that is drifting back to the middle, not the one leaving the picture.",
+      "When the bells start, stay put. The express takes about a second to pass.",
+      "Save the bubble shield for a long road. It forgives one bug, one splash or one visit from the Gloom.",
+      "Go for close calls only when the next row is clear, so you can hop straight on.",
+    ],
+    faq: [
+      { q: "How do I get more sparks in Lumo Leap?", a: "Pick up the sparks on the rows, make close calls, finish missions and take the daily gift. Harder difficulties multiply what a run earns: one and a half times on Medium, twice on Hard and three times on Elite." },
+      { q: "What is a second wind?", a: "Once per run, after at least 8 rows, you can pay 30 sparks to get up again on the nearest garden and carry on with the same score." },
+    ],
+  },
   dunefall: {
     kind: "falling-sand block puzzle",
     intro: [

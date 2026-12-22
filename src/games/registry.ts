@@ -17,6 +17,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "lumo-leap",
+    title: "Lumo Leap",
+    tagline: "Look both ways for ladybugs.",
+    description:
+      "Hop a little light spirit across a world built for giant bugs. Dodge ladybugs and haulers on the roads, ride lily pads and leaf boats over the rivers, and wait for the bells before you cross a millipede track. Don't stop for long: the Gloom creeps up from behind. Four worlds from a spring meadow to a mushroom midnight, five difficulties, power-ups, missions, and twelve Lumos to dress up.",
+    tags: ["Arcade", "Action", "Casual", "3D"],
+    status: "live",
+    accent: "from-emerald-300 via-orange-400 to-indigo-800",
+  },
+  {
     slug: "dunefall",
     title: "Dunefall",
     tagline: "Every block lands as sand.",
