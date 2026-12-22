@@ -1,0 +1,190 @@
+# Adding a game
+
+Everything a new game plugs into, in the order that works. Written while Lumo Leap, Fuseline, Full Send Racing and Pen Fight were added.
+
+`npm run check:wiring -- <slug>` tells you what is still missing at any point.
+
+## The short version
+
+1. Put the game in `public/<slug>/` and connect it to the site (`GS.level`, `GS.win`, `GS.score`; [part 1](#1-the-game-itself)).
+2. Write its texts in one file and run `npm run new:game -- my-game.mjs`. That fills in all the lists ([part 2](#2-the-texts-and-lists)).
+3. Draw the icon and the card scene, and record the clip ([part 3](#3-the-pictures)).
+4. Write `scripts/check-<slug>.mjs` ([part 4](#4-the-games-own-check)).
+5. Try it on a computer and a phone size with `npm run look`, then run the checks and commit ([part 5](#5-before-the-commit)).
+
+Pick the **slug** first: small letters, digits and hyphens. It is the address, the folder, the save key and the name in the database, so
+it can't change later. Check that the name isn't another company's game.
+
+## 1. The game itself
+
+A standalone page in `public/<slug>/index.html`, plain HTML and JavaScript, no build step needed. The site shows it in a frame at
+`/game/<slug>/play`, and makes the guide page at `/game/<slug>`. (Six old games are React apps in `src/games/<slug>/` with a play page of their
+own; new games don't need that.)
+
+- **Load the shell before the game's own scripts**: `<script src="/shared/gshell.js"></script>`. It gives the game `GS`.
+- **No links to other sites**: fonts, libraries and pictures all go in the folder. Use only the parts of a library the game needs
+  (`public/lumo-leap/three.min.js` is an esbuild bundle of the classes that game uses).
+- **Take out what a game of its own has**: service worker, web app manifest, "are you sure you want to leave" prompts, analytics,
+  a page title with another brand.
+- **A game with a build** (TypeScript, many modules) keeps its source in `games-src/<slug>/`, and a `build:<slug>` script writes
+  `public/<slug>/`. Commit both.
+- **Write for everyone**: American spelling in the texts, readable at 390 × 780, playable by touch and by keyboard, and no sound before the first tap.
+
+### Tell the site what happens
+
+| Call | When | What the site does with it |
+|---|---|---|
+| `GS.level(n)` | A level starts or restarts (from 1). An endless game: `GS.level(1)` at the start of every run | Counts attempts and play time |
+| `GS.win(stars, { ms, moves })` | The level is solved, with 1 to 3 stars | Saves stars, streak, leaderboard |
+| `GS.fail(reason)` | The try ended without a win | Counts the try |
+| `GS.score(n)` | An endless run is over | Best score, leaderboard, streak |
+| `GS.watch(true / false)` | The player only watches a bot / is back | Nothing counts while it is on |
+
+A game is one of two kinds:
+
+- **Levels**: `levels: 12` in the registry, and `GS.win`. Difficulties count as levels too: Kettle Corps and Fuseline are `levels: 5`, one for each
+  bot strength.
+- **Endless**: no `levels`, and `GS.score`.
+
+### The save
+
+Keep it in `localStorage` under **`<slug>-v1`**. The site reads and writes that key.
+
+- A level game keeps `stars` (level number, from 1, to 1–3) and `unlocked`. The site puts stars from the player's account into the same save
+  while the game may be open, so **merge** `stars` with what is stored before you save. Don't overwrite it.
+- An endless game keeps its best there, and `readEndlessBest` in `src/lib/player/game-saves.ts` says where to find it.
+- Leave out a "reset everything" button, or make it clear that a signed-in player's account brings the progress back.
+
+### Coins, unlocks and choices in the player's account
+
+Stars and best scores follow the account without any work. For anything else, use `GS.sync("<slug>")`: `get()` reads, `put(form)` merges in, `on(fn)`
+is called when the account's copy arrives. The form is made so that playing on two devices never loses anything:
+
+| Part | For | How two devices merge |
+|---|---|---|
+| `max: { key: number }` | What only goes up: bests, XP, upgrade levels | The higher |
+| `has: ["key"]` | Bought or unlocked | Both lists |
+| `cnt: { copy: { e, s } }` | Balances. Keep what this device ever **earned** and **spent**, under a random id for this copy of the save | Per copy, the higher; the balance is the sum of earned minus spent |
+| `pick: { at, v: { key: value } }` | Choices: outfit, scene | The newer |
+
+Limits, enforced by the server: keys match `[A-Za-z0-9_.:-]{1,48}`; 400 `max`, 400 `has`, 60 `pick`; 40 copies with ids of 6 to 40 characters and 12
+counters each; texts in `pick` up to 48 characters, numbers rounded. Things that trip people up:
+
+- Never put a raw balance in `max`: spending would come back.
+- Never make a key per day: they pile up. A daily streak fits in one number, `day * 1000 + streak`.
+- After `put`, read the merged copy back into the game, so two devices agree.
+
+`public/lumo-leap/store.js` is a complete example.
+
+### A way in for tests
+
+Expose the game only when asked, for example `#test` in the address adds `window.lumo`. The clip, the check and you will all need it. A bot that can
+play is worth writing: it makes the clip, and it proves the game can be won.
+
+## 2. The texts and lists
+
+Write one file (keep it outside the repo) and run `npm run new:game -- path/to/my-game.mjs`:
+
+```js
+export default {
+  slug: "my-game", title: "My Game", tagline: "One short, playful line.",
+  description: "Two to four sentences for the card's hover and the guide page.",
+  tags: ["Arcade", "3D"],                                  // reuse tags from registry.ts: they make the category filters
+  accent: "from-emerald-300 via-orange-400 to-indigo-800", // Tailwind gradient of the card
+  levels: 12,                                              // leave out for an endless game, and give `best` instead:
+  best: "n(saved.best);",                                  // what readEndlessBest returns ("saved" is the game's save)
+  page: {
+    heading: "My Game: the what-it-is game",               // 25 to 64 characters
+    title: "My Game: Free What People Search For Online",  // up to about 60: longer is cut off in Google
+    description: "Play My Game free in your browser: ...", // up to about 280; the first 155 show in Google
+    short: "One line, up to about 90 characters.",
+    summary: "One sentence that says what kind of game it is.",
+    genre: ["Arcade"], keywords: ["my game", "what people type into a search"],
+  },
+  howTo: ["Four to six steps, touch and keyboard."],
+  faq: [{ q: "Is My Game free?", a: "Yes. ..." }],         // four or five
+  share: { alt: "What the picture shows", title: "My Game", subtitle: "The tagline.", badge: "Free arcade game" },
+  seo: { kind: "3D arcade game", intro: ["Two paragraphs."], features: ["Six to eight."], tips: ["Five or six."], faq: [["Question?", "Answer."]] },
+  guide: ["How to get better at My Game", "Two paragraphs of real advice."],
+  search: "words players may type into the search box, also names of similar games",
+  readme: "- **My Game** (`/game/my-game`): what it is, where its files are, how to test it.",
+  check: "node scripts/check-my-game.mjs",                 // only if the check isn't this one
+};
+```
+
+What it changes, if you need to do one by hand:
+
+| File | What is in it |
+|---|---|
+| `src/games/registry.ts` | The list of games, newest first. The home page, `/games`, the sitemap and the share images come from it |
+| `src/games/pages.ts` | Guide page: titles, how to play, FAQ, share image texts, and `src`, the page in the frame |
+| `src/games/seo.ts` | About, features, tips and more FAQ on the guide page |
+| `src/games/guides.ts` | The longer how-to-get-better text |
+| `src/games/search.ts` | Extra words for the search box. Players never see them, so other games' names go **here and nowhere else** |
+| `src/app/developer/games.ts` | The game in the developer tools, with its save key |
+| `src/components/home/previews.ts` | The card scene |
+| `src/lib/player/game-saves.ts` | Endless games: where the best score is |
+| `backend/src/games.js` | **The database's list**: `LEVELS` (0 for endless), and `ENDLESS`. Anything from a game that isn't here is dropped |
+| `package.json` | `check:<slug>` |
+| `README.md` | What a developer should know |
+
+Then `npm run gen:sitemap`, which updates the page counts in the README and `docs/site-flow.mmd`.
+
+Only facts in the texts: count the levels and the characters in the code before you write them down.
+
+There is nothing to add to the database itself. Scores, ratings and progress of a new slug start by themselves once the backend with the new list is live.
+**Site and backend are both deployed by a push to `main`.**
+
+Optional: put the game near the top of the home page (`src/games/home-order.ts`) or in the trending line (`src/games/trending.ts`). Admins can do both on
+`/developer` without a commit.
+
+## 3. The pictures
+
+- **Icon**: `public/icons/<slug>.svg`, 64 × 64, a rounded square with radius 15, one clear shape. Look at it at 32 px. Use it as the page's icon as well.
+- **Card scene**: `src/components/<Title>Preview.tsx`, letters of the title only. An SVG of 260 × 200 with SMIL animation that loops without a jump: give everything
+  the same `dur`. Shown with "Card animations: Animation" and for players who want less motion, so the first frame must look good standing still.
+- **Clip** (the card's normal picture): a looping recording of the real game, `public/cards/gameplay/<slug>.webp`.
+  1. Add a recipe to `scripts/gameplay-clips.mjs` and its name to `FIXED`. The fields are explained in `scripts/game-recorder.mjs`: `url`, `save` (what is in
+     localStorage), `ready`, `canvas` (record only that canvas, which leaves out the buttons), `setup: play(...)`, `good` (must be true at the end).
+  2. With the site running: `npm run gen:gameplay-videos -- <slug>`. It needs Chrome and ffmpeg, and also writes the version map
+     `src/components/home/gameplay-videos.ts`.
+  3. Look at it. It should show the best part of the game at once, with no texts or scores, which can't be read at that size.
+  - Aim for 300 KB. A moving background goes over that: use `fps: 12` and `length: 4`. Nothing on the site is above 860 KB.
+  - A hand-made recording also works: `npm run gen:gameplay-videos -- "C:/folder/with/<slug>.mp4"` (the folder, not the file).
+
+## 4. The game's own check
+
+`scripts/check-<slug>.mjs`, run by `npm run check:<slug>`, without a browser. It should prove what matters and finish in about a minute:
+
+- Every level can be won, or an endless run never reaches a dead end.
+- The difficulties are in the right order when bots play them.
+- The save: buying, merging two devices, and an old or broken save.
+
+Keep the rules of the game apart from the drawing, so Node can load them. If the project came with tests, bring them along.
+
+## 5. Before the commit
+
+Try it in the site's frame, not only as a page of its own:
+
+```
+npm run look -- C:/tmp/g game/<slug>/play 1280x760 @4000 !home "#key Enter" @2000 !play
+npm run look -- C:/tmp/p game/<slug>/play 390x780m @4000 !home "#tap 195 600" @2000 !play
+```
+
+Look at every picture, play one run to its end, and see that the end reached the site (the streak goes up, the stars or the best show on `/profile`). Look at the guide page
+and the card on `/games` too. Refused connections to `localhost:4000` only mean that no local API is running.
+
+Then:
+
+```
+npm run check:<slug>
+npm run check:wiring -- <slug>
+npm run check:sitemap
+npx tsc --noEmit -p .
+npx eslint src scripts public/<slug>
+npm --prefix backend test
+npm run build
+```
+
+One commit per game. A push to `main` puts it live, so push only when it is meant to go out. By ear and on a real phone is still worth a try after that:
+neither can be tested here.

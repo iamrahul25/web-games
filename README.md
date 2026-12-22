@@ -356,8 +356,5 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 
 ## Adding a game
 
-1. Build it as a standalone page under `public/<slug>/`, or as a React app under `src/games/<slug>/` with a play page at
-   `src/app/game/<slug>/play/page.tsx`.
-2. Add an entry to `src/games/registry.ts` and its card art to `src/components/home/previews.ts`.
-3. Add its page copy to `src/games/pages.ts`, `seo.ts` and `guides.ts`. The guide page, play page, share image and
-   sitemap entry come from these.
+[docs/adding-a-game.md](docs/adding-a-game.md) has every step: connecting the game to the site, its texts, pictures, save and tests.
+`npm run new:game` fills in the lists, `npm run look` opens the game and takes pictures, and `npm run check:wiring` finds what is missing.
