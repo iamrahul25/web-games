@@ -239,6 +239,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
     ],
   },
+  dunefall: {
+    heading: "How to sweep more sand in Dunefall",
+    paragraphs: [
+      "Think in bands, not rows. A sweep only needs one color to touch both walls without a break, and the band can be as thin or as crooked as you like. Lay blocks flat, keep each color in its own layer across the glass, and use the Next preview to see which layer the block after this one belongs to. A block that is the wrong color for every layer is best dropped in a corner, where it breaks the fewest bands.",
+      "Let the sand do some of the work. Grains roll down every slope, so a block dropped beside a band of its color spreads into it and can close a gap at a wall by itself. The big scores come from chains: when one band goes, everything above it pours down, and if two layers of a color were only kept apart by that band, they can meet and be swept as well, for twice the points.",
+    ],
+  },
   dockfall: {
     heading: "How to stack longer in Dockfall",
     paragraphs: [

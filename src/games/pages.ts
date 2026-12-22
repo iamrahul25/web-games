@@ -2147,6 +2147,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free card game"
     }
   },
+  dunefall: {
+    slug: "dunefall",
+    name: "Dunefall",
+    heading: "Dunefall: the falling-block puzzle made of sand",
+    title: "Dunefall: Free Falling Sand Block Puzzle Online",
+    description: "Play Dunefall free in your browser: drop colored blocks that crumble into sand, and join one color from wall to wall to sweep it away. Chains, five colors of sand and faster levels. Works on phones with swipes or buttons. No download, no sign-up.",
+    short: "Drop blocks that crumble into colored sand, and join one color from wall to wall.",
+    summary: "Turn and drop colored blocks that land as sand. A band of one color from the left wall to the right wall is swept away.",
+    genre: [
+      "Puzzle",
+      "Block puzzle",
+      "Arcade"
+    ],
+    keywords: [
+      "dunefall",
+      "falling sand game",
+      "sand block puzzle",
+      "falling block puzzle",
+      "sand physics game",
+      "color matching puzzle",
+      "block stacking game",
+      "relaxing puzzle game",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/dunefall/index.html",
+    howTo: [
+      "Move the falling block with the left and right arrow keys. On a phone, drag it with your finger or use the arrow buttons.",
+      "Press the up arrow or X to turn it, and Z to turn it back. On a phone, tap the glass or the turn button.",
+      "Hold the down arrow to lower it faster, or press Space to drop it at once. On a phone, drag down, flick down or use the drop button.",
+      "When a block lands it crumbles into sand, which pours down every slope and settles.",
+      "Join one color in an unbroken band from the left wall to the right wall and it is swept away. Grains touching at a corner count.",
+      "Sweeps that follow from the same landing make a chain and score more. The game ends when the sand piles up to the top."
+    ],
+    faq: [
+      {
+        q: "Is Dunefall free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. Drag the block with your finger, tap to turn it and flick down to drop it, or use the buttons under the glass."
+      },
+      {
+        q: "Do I have to fill a whole row?",
+        a: "No. The sand of one color only has to reach from the left wall to the right wall without a break. The band can be thin, crooked or climb up a slope."
+      },
+      {
+        q: "How many colors are there?",
+        a: "Three to start with: clay, saffron and jade. Lapis joins at level 3 and plum at level 6, which makes bands harder to build."
+      },
+      {
+        q: "Which score counts on my profile?",
+        a: "Your best score from any game. It is also kept on the title screen."
+      }
+    ],
+    share: {
+      alt: "Dunefall, a falling-block puzzle where colored blocks crumble into layers of sand in a glass at sunset",
+      title: "Dunefall",
+      subtitle: "Every block lands as sand.",
+      badge: "Free falling-sand puzzle"
+    }
+  },
   dockfall: {
     slug: "dockfall",
     name: "Dockfall",

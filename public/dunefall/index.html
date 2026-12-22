@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24163d">
+<title>Dunefall</title>
+<meta name="description" content="Dunefall: falling blocks that crumble into colored sand. Join one color from wall to wall to sweep it away.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2324163d'/%3E%3Cpath d='M2 30c6-9 10-10 14-6s8 1 14-4v10z' fill='%23f5ba3c'/%3E%3Cpath d='M2 30c6-5 12-6 16-3s8 0 12-2v5z' fill='%23e26240'/%3E%3Crect x='11' y='4' width='5' height='5' fill='%232cb696'/%3E%3Crect x='16' y='4' width='5' height='5' fill='%232cb696'/%3E%3Crect x='16' y='9' width='5' height='5' fill='%232cb696'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky"></div>
+<div id="sun"></div>
+<svg id="dunes" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 170 C180 90 320 120 470 170 S760 230 900 140 S1120 90 1200 130 V400 H0Z" fill="#b8573f" opacity=".55"/>
+  <path d="M0 250 C160 180 330 200 500 250 S820 300 980 220 S1150 200 1200 215 V400 H0Z" fill="#8e3d3d"/>
+  <path d="M0 320 C220 260 420 290 620 330 S980 360 1200 300 V400 H0Z" fill="#5c2843"/>
+</svg>
+
+<main id="game">
+  <header id="hud">
+    <div class="st grow"><span class="lab">Score</span><span class="val gold" data-v="score">0</span></div>
+    <div class="st"><span class="lab">Level</span><span class="val" data-v="level">1</span></div>
+    <div class="nx" aria-label="Next piece"><canvas id="nextS" width="128" height="80"></canvas></div>
+    <div class="sp"></div>
+    <button class="ib" id="bMute" type="button" aria-label="Sound on or off">
+      <svg class="i on" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <svg class="i off" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>
+    </button>
+    <button class="ib" id="bPause" type="button" aria-label="Pause"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </header>
+
+  <div id="stage">
+    <div id="frame">
+      <div id="cap"></div>
+      <div id="glass">
+        <canvas id="well" width="80" height="160" role="img" aria-label="The sand glass, 10 blocks wide and 20 high. Blocks fall from the top and crumble into sand."></canvas>
+        <canvas id="fx"></canvas>
+        <div id="rimline"></div>
+        <div id="toast"></div>
+      </div>
+    </div>
+    <aside id="side">
+      <div class="card"><span class="lab">Next</span><canvas id="nextL" width="168" height="86"></canvas></div>
+      <div class="card"><span class="lab">Score</span><span class="val gold" data-v="score">0</span></div>
+      <div class="card"><span class="lab">Level</span><span class="val" data-v="level">1</span>
+        <div class="swatches" id="sw"></div></div>
+      <div class="card"><span class="lab">Sweeps</span><span class="val" data-v="clears">0</span></div>
+      <div class="card"><span class="lab">Best</span><span class="val" data-v="best">0</span></div>
+      <div class="card keys">
+        <kbd>←</kbd> <kbd>→</kbd> move<br><kbd>↑</kbd> <kbd>X</kbd> turn · <kbd>Z</kbd> back<br><kbd>↓</kbd> lower · <kbd>Space</kbd> drop<br><kbd>P</kbd> pause · <kbd>M</kbd> sound
+      </div>
+    </aside>
+  </div>
+
+  <div id="pad">
+    <div class="grp">
+      <button type="button" data-k="left" aria-label="Move left"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" data-k="right" aria-label="Move right"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="grp">
+      <button type="button" data-k="soft" aria-label="Lower faster"><svg class="i" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+      <button type="button" data-k="rot" aria-label="Turn"><svg class="i" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5M18 2.5v4.8h-4.8"/></svg></button>
+      <button type="button" data-k="hard" aria-label="Drop"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M6 10l6 6 6-6M5 21h14"/></svg></button>
+    </div>
+  </div>
+</main>
+
+<div class="sheet" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuT"><div class="box">
+  <h1 id="menuT">Dunefall</h1>
+  <p>Blocks fall, land and crumble into sand.</p>
+  <div class="how">
+    <div>🟧 Every block is one color of sand. When it lands, it <b>pours and settles</b>.</div>
+    <div>↔️ Join one color in an unbroken band from the <b>left wall to the right wall</b> and it is swept away.</div>
+    <div>⛓️ Sweeps that set off more sweeps score a <b>chain bonus</b>.</div>
+    <div>⏳ If the sand piles up to the top, the game is over.</div>
+  </div>
+  <button class="btn go" id="bPlay" type="button">Play</button>
+  <p class="small" id="menuBest"></p>
+</div></div>
+
+<div class="sheet" id="pause" hidden role="dialog" aria-modal="true" aria-labelledby="pauseT"><div class="box">
+  <h2 id="pauseT">Paused</h2>
+  <button class="btn go" id="bResume" type="button">Resume</button>
+  <button class="btn" id="bRestart" type="button">Restart</button>
+</div></div>
+
+<div class="sheet" id="over" hidden role="dialog" aria-modal="true" aria-labelledby="overT"><div class="box">
+  <h2 id="overT">The glass is full</h2>
+  <div class="big" id="overN">0</div>
+  <p id="overS"></p>
+  <button class="btn go" id="bAgain" type="button">Play again</button>
+</div></div>
+
+<script src="/shared/gshell.js"></script>
+<script src="engine.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1701,6 +1701,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
     ],
   },
+  dunefall: {
+    kind: "falling-sand block puzzle",
+    intro: [
+      "Dunefall is a falling-block puzzle in a glass of colored sand. Blocks fall from the top one at a time, each in a single color. You turn them, slide them and drop them, and the moment one lands it crumbles into hundreds of grains that pour down the slopes and settle, the way sand does.",
+      "There are no rows to fill. Instead, join one color in an unbroken band from the left wall to the right wall, and the whole band flashes and is swept away. Everything above it pours down, and if that brings two layers of a color together, they go too, as a chain. Every five sweeps the blocks fall faster, and new colors of sand join at levels 3 and 6.",
+    ],
+    features: [
+      "Real falling sand: every block crumbles into grains that roll down slopes and fill gaps",
+      "Sweeps that follow any shape, from a thin crooked line to a thick layer",
+      "Chain sweeps that multiply the points when one sweep sets off another",
+      "Three colors of sand to start, with lapis at level 3 and plum at level 6",
+      "A preview of the next block and an outline that shows where this one will land",
+      "Drag, tap and flick controls or on-screen buttons on phones, and full keyboard controls on a computer",
+      "A desert at dusk, a wooden sand-art frame and the hiss of pouring sand",
+    ],
+    tips: [
+      "Lay blocks flat and keep each color in its own layer across the glass.",
+      "Check the Next block before you drop this one, so you know which layer it is for.",
+      "Drop a block beside a band of its own color: the sand spreads into it and can close a gap at a wall.",
+      "Keep the middle low. Sand piled in the middle runs out to both walls, where it can finish a band.",
+      "A block of a color you can't use does least harm in a corner.",
+      "Build two layers of a color with another band between them: when the band in the middle goes, they can meet for a chain.",
+    ],
+    faq: [
+      { q: "How is the score counted in Dunefall?", a: "Every grain in a sweep is worth one point, times the chain (two for the second sweep after one landing, three for the third) and a bonus that grows by a quarter for every level. Dropping a block at once (Space, or a flick) earns two points for every block of height it falls." },
+      { q: "When does Dunefall get faster?", a: "Every five sweeps you go up a level and blocks fall faster. Lapis sand joins at level 3 and plum at level 6." },
+    ],
+  },
+
   dockfall: {
     kind: "falling-block puzzle",
     intro: [

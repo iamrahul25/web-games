@@ -22,6 +22,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "dockfall": "b5846a1225",
   "dots-and-boxes": "d9be517205",
   "double-take": "b60f57f15b",
+  "dunefall": "1a613497f0",
   "fair-slice": "9fd9465983",
   "farwheel": "60298c5eab",
   "fickle-floor": "e5c78e93d6",

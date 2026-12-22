@@ -17,6 +17,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "dunefall",
+    title: "Dunefall",
+    tagline: "Every block lands as sand.",
+    description:
+      "A falling-block puzzle where nothing stays square. Each block is one color of sand: turn it, slide it and drop it, and when it lands it crumbles, pours and settles into slopes. Join one color in an unbroken band from the left wall to the right wall and the whole band is swept away, letting everything above it pour down, sometimes into the next sweep. A fourth color of sand arrives at level 3 and a fifth at level 6.",
+    tags: ["Puzzle", "Block", "Arcade", "Relaxing"],
+    status: "live",
+    accent: "from-amber-300 via-rose-500 to-violet-800",
+  },
+  {
     slug: "gulpington",
     title: "Gulpington",
     tagline: "Please mind the hole.",

@@ -474,6 +474,70 @@ const dockfall = {
     await run(21);`),
 };
 
+// Layers of sand with a saffron band that stops short of the right wall. A long saffron block drops into the gap, crumbles and closes it,
+// the band flashes and is swept, and the next blocks keep coming and pour. The glass is shown large, around the top of the sand.
+const dunefall = {
+  slug: "dunefall",
+  length: 6,
+  url: "/dunefall/index.html#test",
+  early: NO_TEXT,
+  save: { "dunefall-v1": { v: 1, muted: true } },
+  ready: `window.DN`,
+  css: `#hud, #side, #pad, #toast, .sheet { display: none !important; } #stage { position: fixed !important; left: 0 !important; right: 0 !important; top: -400px; height: 1500px !important; }`,
+  setup: play(`
+    DN.start();
+    await ready();
+    const g = DN.game, { W, H, G, N, SHAPES } = DN.Engine;
+    // packed wavy layers of clay, jade and lapis, each broken by a wedge of another color so none reaches both walls, and on top a
+    // saffron band from the left wall that leaves a gap one long block wide
+    const S = 100, pal = [1, 3, 4];
+    for (let x = 0; x < W; x++) for (let y = S; y < H; y++) {
+      let k = 0; while (k < 8 && y >= S + (k + 1) * 9 + Math.round(3 * Math.sin(x / 9 + k * 1.3))) k++;
+      let c = pal[k % 3];
+      const wx = (17 + k * 29) % 64 + 8, top = S + k * 9 + Math.round(3 * Math.sin(wx / 9 + k * 1.3));
+      if (Math.abs(x - wx) < 7 - (y - top) * 0.4) c = pal[(k + 2) % 3];
+      const i = y * W + x; g.grid[i] = c; g.tone[i] = 3 + Math.floor(Math.random() * 10);
+    }
+    for (let x = 0; x < 48; x++) for (let y = S - 8; y < S; y++) { const i = y * W + x; g.grid[i] = 2; g.tone[i] = 4 + Math.floor(Math.random() * 9); }
+    g.sandActive = g.dirty = true; g.spawnT = 99;
+    await run(1);
+    // the camera: the top of the sand a little below the middle of the picture
+    const well = document.getElementById("well"), stage = document.getElementById("stage"), box = well.getBoundingClientRect();
+    stage.style.setProperty("top", (stage.getBoundingClientRect().top + 520 - (box.top + (g.top() * box.height) / H)) + "px", "important");
+    g.clears = 0; g.score = 0;
+    // the next block is a long saffron one
+    Object.assign(g.next, { k: "I", m: SHAPES.I.map((r) => r.slice()), c: 2 });
+    g.spawnT = 0.5;
+    let piece = null, plan = null;
+    const choose = (p) => {
+      if (p.k === "I" && p.c === 2 && !g.clears) return { x: 48, r: 0 };
+      let best = null;
+      for (let r = 0; r < 4; r++) {
+        for (let x = -16; x < W; x += 4) {
+          if (!g.fits(p.m, x, p.y)) continue;
+          let y = p.y; while (g.fits(p.m, x, y + 1)) y++;
+          let same = 0;
+          g.eachGrain(p.m, x, y, (i) => { for (const j of [i + W, i - 1, i + 1]) if (j >= 0 && j < N && g.grid[j] === p.c) same++; });
+          const s = y + same * 0.03;
+          if (!best || s > best.s) best = { s, x, r };
+        }
+        g.rotate(1);
+      }
+      return best;
+    };
+    const bot = () => {
+      if (DN.state !== "play" || !g.piece || g.busy()) return;
+      const p = g.piece;
+      if (p !== piece) { piece = p; plan = choose(p); return; }
+      if (plan.r > 0) { plan.r--; g.rotate(1); return; }
+      if (p.x !== plan.x) { for (let k = 0; k < 2 && p.x !== plan.x; k++) if (!g.shift(Math.sign(plan.x - p.x))) { plan.x = p.x; break; } }
+      p.fy += 3.2;                                // lowered faster, so the clip shows more than one block
+    };
+    setInterval(bot, 40);
+    await run(0.4);`),
+  good: `DN.state === "play" && DN.game.clears > 0`,
+};
+
 // Two bots in the ring.
 const knuckleRiot = {
   slug: "knuckle-riot",
@@ -573,5 +637,5 @@ const broadside = {
 };
 
 /** slug -> the clip, made when it is needed. */
-const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };
