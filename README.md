@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (74): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (75): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 74 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 75 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -291,6 +291,15 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Full Send Racing** (`/game/full-send-racing`): a 3D arcade racer against seven bots, with drifting, nitro, takedowns, a garage, time attack and an endless
+  traffic run.
+  - Plain modules in `public/full-send-racing/js/`, no build and no libraries; it draws with its own small WebGL layer (`gl.js`).
+  - `data.js` has everything to tune (cars, upgrades, tracks, bot levels, missions), `sim.js` is the race without any drawing, `track.js` turns a list of
+    points into a road, `world.js` and `land.js` build the scenery, `carmesh.js` the cars, `save.js` the save and account sync.
+  - Its ten levels on the site are the tracks in the order of `TRACKS`. New tracks go at the end, or saved stars move to other tracks.
+  - `npm run check:full-send-racing` races every level of bot on every track, and tests models, scenery and the save, side by side.
+  - `window.__game` starts anything from the console: `__game.start({ mode: 'race', track: 'city', level: 'hard', laps: 1 })`; `__game.race.autopilot(3)`
+    drives for you.
 - **Fuseline** (`/game/fuseline`): a round-based 5v5 shooter against bots: bomb defusal, team deathmatch, gun game, survival and an aim range.
   - TypeScript and three.js in `games-src/fuseline/`; `npm run build:fuseline` bundles it into `public/fuseline/`, next to its textures and models.
     Edit the source, never `game.js`, and commit both.

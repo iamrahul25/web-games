@@ -239,6 +239,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
     ],
   },
+  "full-send-racing": {
+    heading: "How to win your first races in Full Send Racing",
+    paragraphs: [
+      "Win the start. Hold the gas through the red lights and press nitro at the moment they turn green. That alone usually takes you past two or three cars. Then stay off the grass: a small lift of the gas before a tight bend costs far less than the seconds you lose climbing back onto the road.",
+      "From there it is all about the drift. Turn in, hold the drift button, and keep steering gently into the bend while the bar fills. Blue is a small boost, orange a bigger one, and pink the biggest. Do not chase pink in a short bend, because a blue boost on the exit beats a pink one into the barrier. Save the nitro for straights, and use it on the last lap when the bots push hardest.",
+    ],
+  },
   fuseline: {
     heading: "How to win more rounds in Fuseline",
     paragraphs: [

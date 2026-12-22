@@ -696,6 +696,28 @@ const broadside = {
     list = [...second.slice(1), ...small[1], [-1, -1]];`),
 };
 
+// Sunset Coast: into the pack on nitro, and past it.
+const fullSendRacing = {
+  slug: "full-send-racing",
+  length: 4.6,
+  fps: 12,
+  url: "/full-send-racing/index.html",
+  save: { "full-send-racing-v1": { car: "falcon", cars: { falcon: { up: { engine: 3, turbo: 4, tyres: 5, nitro: 5 }, style: { paint: "#ff4b1f", accent: "#f3efe4", stripe: "twin" } } }, set: { sfx: 0, music: 0, gfx: "high", shake: false } } },
+  ready: `window.__game?.mode === "menu"`,
+  canvas: "#c",
+  css: `#hud, #touch, #flash, #toast, #ui { display: none !important; }`,
+  setup: play(`
+    __game.start({ mode: "race", track: "coast", level: "medium", laps: 2 });
+    const r = __game.race;
+    r.autopilot(2.6);
+    await ready();
+    for (let i = 0; i < 1500 && !(r.t > 8 && Math.abs(r.tr.curv(r.p.s + 120)) < 0.002); i++) await run(1 / 60);
+    // the pack right ahead, a little slower
+    r.cars.filter((c) => c !== r.p).forEach((c, i) => { c.s = r.p.s + 13 + i * 11; c.x = [3.4, -3.2, 0.6, 4, -4, 1.5, -2][i]; c.v = r.p.v * 0.86; });
+    r.p.nitro = 1;
+    await run(0.1);`, 1500),
+};
+
 /** slug -> the clip, made when it is needed. */
-const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };

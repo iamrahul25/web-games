@@ -13,6 +13,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "full-send-racing",
+    title: "Full Send Racing",
+    tagline: "Drift late. Boost early.",
+    description:
+      "A fast 3D arcade racer against seven bots. Drift through the bends to charge a boost, burn nitro on the straights, and ram rivals off the road. Ten tracks from green hills to a volcano, a new circuit every day, twelve cars to buy, upgrade and paint, bots that adapt to you, time attack against your own ghost, and an endless dash through traffic.",
+    tags: ["Racing", "3D", "Arcade"],
+    status: "live",
+    accent: "from-orange-500 via-red-600 to-slate-900",
+    levels: 10,
+  },
+  {
     slug: "fuseline",
     title: "Fuseline",
     tagline: "Plant it. Or stop it.",

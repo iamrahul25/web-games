@@ -71,7 +71,8 @@
     "check:lumo-leap": "node scripts/check-lumo-leap.mjs",
     "check:farwheel": "node scripts/check-farwheel.mjs",
     "check:knuckle-riot": "node scripts/check-knuckle-riot.mjs",
-    "check:fuseline": "node scripts/check-fuseline.mjs"
+    "check:fuseline": "node scripts/check-fuseline.mjs",
+    "check:full-send-racing": "node scripts/check-full-send-racing.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

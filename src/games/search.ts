@@ -18,6 +18,7 @@ const EXTRA: Record<string, string> = {
   chess: "checkmate king queen knight bishop rook pawn computer bot elo rating opponent classic",
   snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
+  "full-send-racing": "need for speed nfs asphalt mario kart forza horizon gran turismo burnout trackmania madalin stunt cars smashy road road rash ridge racer outrun out run crossy traffic racer traffic rider car cars racing race racer drift drifting nitro boost driving drive speed fast 3d supercar hypercar garage tuning upgrade time attack ghost lap f1 formula kart rally highway endless takedown",
   fuseline: "counter strike counterstrike counter-strike cs csgo cs2 cs 1.6 valorant krunker standoff critical ops cod call of duty warzone battlefield rainbow six fps first person shooter shooting gun guns rifle sniper pistol bomb defuse defusal plant bots bot soldier army war tactical team deathmatch tdm gun game survival waves aim trainer recoil pc phone 3d",
   "lumo-leap": "crossy road crossyroad frogger frog chicken cross crossing road street traffic lane lanes hop hopping jump jumper endless runner river log logs lily pad train rail animal bug bugs ladybug cute casual 3d one tap swipe high score",
   dunefall: "sand sandtris sand tetris tetris tetromino falling fall drop block blocks brick bricks colour color colors colours match grains pour crumble desert dune dunes physics endless high score relaxing",

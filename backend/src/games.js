@@ -10,7 +10,7 @@ export const LEVELS = {
   "crowd-surge": 5, "fickle-floor": 60, "helix-drop": 100, "stack-tower": 100, "knife-toss": 100, "snake-fill": 0,
   "coil-clash": 0, "mind-meter": 0, broadside: 0, 2048: 0, sunpane: 0, jigsaw: 20, chess: 7,
   "last-card": 0, carrom: 5, "business-tycoon": 5, deedhaven: 5, "moon-market": 5, ludo: 3, "crater-duel": 5, "kettle-corps": 5, "hill-hopper": 0, "dots-and-boxes": 5, "hop-and-crown": 5, "oak-and-ivory": 5,
-  ninefold: 60, hangman: 1000, wordgrove: 100, guesswork: 0, "marble-mosaic": 60, skyfin: 0, "hedgerow-run": 0, "corner-pocket": 5, "beasts-vs-aliens": 10, "snakes-and-ladders": 3, patchlands: 5, "bumper-cup": 12, farwheel: 0, "knuckle-riot": 3, dockfall: 0, solitaire: 0, gulpington: 12, dunefall: 0, "lumo-leap": 0, fuseline: 5,
+  ninefold: 60, hangman: 1000, wordgrove: 100, guesswork: 0, "marble-mosaic": 60, skyfin: 0, "hedgerow-run": 0, "corner-pocket": 5, "beasts-vs-aliens": 10, "snakes-and-ladders": 3, patchlands: 5, "bumper-cup": 12, farwheel: 0, "knuckle-riot": 3, dockfall: 0, solitaire: 0, gulpington: 12, dunefall: 0, "lumo-leap": 0, fuseline: 5, "full-send-racing": 10,
 };
 
 export const GAME_SLUGS = new Set(Object.keys(LEVELS));

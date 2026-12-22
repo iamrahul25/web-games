@@ -1701,6 +1701,36 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
     ],
   },
+  "full-send-racing": {
+    kind: "arcade racing game",
+    intro: [
+      "Full Send Racing is a 3D car racing game for the browser, built for speed and close packs. Eight cars start, you are one of them, and the way to the front is to brake as little as possible: throw the car into a drift, hold it through the bend and let go for a boost.",
+      "There are ten tracks, each with its own look and its own trick. Thunder Eight jumps over itself on a bridge, Golden Dunes is one long flat-out lap, and Ember Ridge climbs a volcano. A Daily Circuit with a new layout every day comes on top. In between you spend your winnings in the garage, on twelve cars from a hot hatch to a prototype.",
+    ],
+    features: [
+      "Ten tracks with jumps, tunnels, boost pads and their own scenery, plus a new Daily Circuit every day",
+      "Drifts that charge a boost in three steps, nitro, slipstreams and takedowns",
+      "Five bot levels, one of them learning how you drive",
+      "Twelve cars, each with engine, turbo, tires and nitro to upgrade",
+      "Paint, liveries, spoilers, wheels, underglow and nitro flames in any color",
+      "Time attack against the ghost of your best lap",
+      "Traffic Rush, an endless run against the clock from day into night",
+      "Missions that pay coins and never run out",
+      "Keyboard, gamepad, touch buttons, slide or tilt steering",
+    ],
+    tips: [
+      "Hit nitro right as the lights go green for a perfect start.",
+      "Start the drift before the bend, not in it. The car needs a moment to turn in.",
+      "Let go of the drift as soon as the road is straight, so the boost carries you down it.",
+      "Drive close behind a rival to fill your nitro, then swing out and use it to pass.",
+      "Buy tires first. Grip helps in every bend, while top speed only helps on the straights.",
+      "More laps pay more coins per race, and they give you time to come back from a bad start.",
+    ],
+    faq: [
+      { q: "Which car should I buy first?", a: "The Ronin for 2,500 coins. Its drifts charge the boost 30% faster, which makes it quicker around a lap than its top speed suggests. After that, save up for the Vento, which does everything well." },
+      { q: "Does it work with a gamepad?", a: "Yes. Plug it in, press a button and drive: triggers for gas and brake, the left stick to steer, and buttons for drift and nitro." },
+    ],
+  },
   fuseline: {
     kind: "tactical first-person shooter",
     intro: [
