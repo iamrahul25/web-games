@@ -13,6 +13,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "fuseline",
+    title: "Fuseline",
+    tagline: "Plant it. Or stop it.",
+    description:
+      "A round-based 5v5 shooter against bots that runs right in your browser. Plant the bomb or defuse it, buy your weapons between rounds, and learn a recoil you can master. Five modes from Bomb Defusal to wave Survival, five bot levels up to Elite and one that adapts to you, eleven guns with attachments and finishes, five kinds of grenades, and suits, contracts and ranks to work through.",
+    tags: ["Action", "3D", "Arcade"],
+    status: "live",
+    accent: "from-orange-400 via-stone-600 to-slate-900",
+    levels: 5,
+  },
+  {
     slug: "lumo-leap",
     title: "Lumo Leap",
     tagline: "Look both ways for ladybugs.",

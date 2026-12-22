@@ -26,6 +26,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "fair-slice": "9fd9465983",
   "farwheel": "60298c5eab",
   "fickle-floor": "e5c78e93d6",
+  "fuseline": "556ecaf42c",
   "glaze": "cb00a5a5b4",
   "guesswork": "815fad3d05",
   "gulpington": "68317a5a81",

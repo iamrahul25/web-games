@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (73): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (74): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 73 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 74 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -291,6 +291,14 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Fuseline** (`/game/fuseline`): a round-based 5v5 shooter against bots: bomb defusal, team deathmatch, gun game, survival and an aim range.
+  - TypeScript and three.js in `games-src/fuseline/`; `npm run build:fuseline` bundles it into `public/fuseline/`, next to its textures and models.
+    Edit the source, never `game.js`, and commit both.
+  - `src/sim/` is the whole match without any drawing (rules, bots, map, collision, weapons, progress), `src/render/` the picture, `src/ui/` menus and
+    HUD, `src/audio/` every sound, `src/save.ts` the save and account sync.
+  - Its five levels are the bot levels, Easy to Adaptive; `starsFor` in `progress.ts` gives the stars.
+  - `npm run check:fuseline` runs its tests side by side and checks that the bundle is up to date.
+  - `/fuseline/index.html?demo` lets a bot play for you; add `auto=tdm`, `level=hard`, `side=T`, `seed=5`, `q=low` or `touch`. `window.fuseline` is the app.
 - **Lumo Leap** (`/game/lumo-leap`): an endless 3D road-crossing game: hop past giant bugs, ride lily pads and keep ahead of the Gloom. Standalone
   page in `public/lumo-leap/`.
   - `data.js` has everything tunable: difficulty, worlds, characters, prices and missions. `game.js` makes the rows and has the rules, the camera and

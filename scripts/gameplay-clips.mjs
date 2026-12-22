@@ -580,6 +580,24 @@ const lumoLeap = {
   good: `lumo.game.state === "play" && lumo.game.score > 10`,
 };
 
+// Team deathmatch through a bot's eyes, right where it wins a fight against four.
+const fuseline = {
+  slug: "fuseline",
+  length: 4,
+  fps: 12,
+  url: "/fuseline/index.html?demo&auto=tdm&level=hard&seed=68&q=high",
+  save: { "fuseline-v1": { settings: { blood: false, shake: false } } },
+  ready: `window.fuseline?.state === "play"`,
+  canvas: "#gl",
+  setup: play(`
+    await ready();
+    const g = fuseline.game;
+    while (g.time < 9.7) g.tick(1 / 60);
+    g.events = [];
+    await run(0.4);`),
+  good: `fuseline.game.human.alive && fuseline.game.human.k > 2`,
+};
+
 // Two bots in the ring.
 const knuckleRiot = {
   slug: "knuckle-riot",
@@ -679,5 +697,5 @@ const broadside = {
 };
 
 /** slug -> the clip, made when it is needed. */
-const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };

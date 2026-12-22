@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "build:fuseline": "node scripts/build-fuseline.mjs",
     "check:levels": "tsx scripts/check-levels.ts",
     "new:game": "node scripts/new-game.mjs",
     "look": "node scripts/look.mjs",
@@ -69,7 +70,8 @@
     "check:dunefall": "node scripts/check-dunefall.mjs",
     "check:lumo-leap": "node scripts/check-lumo-leap.mjs",
     "check:farwheel": "node scripts/check-farwheel.mjs",
-    "check:knuckle-riot": "node scripts/check-knuckle-riot.mjs"
+    "check:knuckle-riot": "node scripts/check-knuckle-riot.mjs",
+    "check:fuseline": "node scripts/check-fuseline.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
@@ -85,9 +87,12 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "^0.188.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
     "tailwindcss": "4.3.3",
+    "three": "^0.188.0",
     "tsx": "^4.23.15",
     "typescript": "^5"
   }

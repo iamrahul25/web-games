@@ -2147,6 +2147,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free card game"
     }
   },
+  fuseline: {
+    slug: "fuseline",
+    name: "Fuseline",
+    heading: "Fuseline: the 5v5 bomb-defusal shooter",
+    title: "Fuseline: Free Tactical FPS Game Online vs Bots",
+    description: "Play Fuseline free in your browser: a tactical 5v5 first-person shooter against bots. Plant or defuse the bomb, buy weapons, master the recoil. Five modes, five bot levels, eleven guns. Works on phones. No download, no sign-up.",
+    short: "A tactical 5v5 shooter against bots: plant the bomb, or defuse it in time.",
+    summary: "A round-based 5v5 first-person shooter against bots, with bomb defusal, buying, grenades and four more modes.",
+    genre: [
+      "Action",
+      "First-person shooter",
+      "Tactical"
+    ],
+    keywords: [
+      "fuseline",
+      "fps game",
+      "free fps browser game",
+      "tactical shooter",
+      "bomb defusal game",
+      "5v5 shooter",
+      "shooting game with bots",
+      "offline fps online",
+      "no download shooter",
+      "Oolo Games"
+    ],
+    src: "/fuseline/index.html",
+    howTo: [
+      "Move with W, A, S and D and look around with the mouse. Left click fires, right click aims, and R reloads. On a phone, move with your left thumb, look with your right, and use the buttons.",
+      "In Bomb Defusal, attackers carry the bomb to site A or B and hold E to plant it. Defenders hold the sites, or hold E at the bomb to defuse it. The first team to win 7 rounds wins the match.",
+      "Press B at your spawn to buy weapons, armor and grenades with the money you earned, or V to let the game pick for you.",
+      "Hold Shift to walk without footsteps and C to crouch, which steadies your aim.",
+      "Fire in short bursts. Every gun kicks the same way each time, so you can learn to pull against it. The Aim Range is the place to practice.",
+      "Pick how good the bots are. Each bot level keeps its own best result, from one to three stars."
+    ],
+    faq: [
+      {
+        q: "Is Fuseline free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up. Credits are earned by playing and are never sold."
+      },
+      {
+        q: "Is it multiplayer?",
+        a: "You play with and against bots, so a match starts at once and works at any hour. They use cover, listen for footsteps, throw grenades and trade kills, and the Elite ones are hard to beat."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes, held sideways. There are touch buttons you can move and resize, aim assist, and settings to fire by itself or aim by tilting. The graphics adjust to the phone."
+      },
+      {
+        q: "How do I get three stars?",
+        a: "In Bomb Defusal, win the match and lose no more than 2 rounds. In Team Deathmatch, win by 15 or more. In Gun Game, win with at least two kills for each death. In Survival, reach wave 15."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Levels, credits, weapons, suits, ranks and stars are kept in your browser, and in your account when you sign in."
+      },
+      {
+        q: "Can I turn the blood off?",
+        a: "Yes. Open Settings, then Display. Camera shake and damage numbers can be turned off there too."
+      }
+    ],
+    share: {
+      alt: "Fuseline, a soldier in a gray armored suit aiming a rifle in a sunny depot yard",
+      title: "Fuseline",
+      subtitle: "Plant it. Or stop it.",
+      badge: "Free 5v5 shooter vs bots"
+    }
+  },
   "lumo-leap": {
     slug: "lumo-leap",
     name: "Lumo Leap",

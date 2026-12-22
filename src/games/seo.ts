@@ -1701,6 +1701,36 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
     ],
   },
+  fuseline: {
+    kind: "tactical first-person shooter",
+    intro: [
+      "Fuseline is a round-based first-person shooter for the browser. Two teams of five meet in a sunny freight depot: one brings a bomb to site A or B, the other has to stop it. You get one life per round, and the money you earn decides what you can carry into the next one.",
+      "Everyone else is a bot, which means no waiting and no strangers. The bots have their own styles, from rushers to snipers, and five levels. Easy ones are slow to react and often miss. Elite ones control their recoil, use smoke and flash grenades and come for you together. Adaptive ones learn how you play and keep the match close.",
+    ],
+    features: [
+      "Bomb Defusal: 5v5, first to 7 rounds, with buying and a change of sides at half time",
+      "Four more modes: Team Deathmatch, Gun Game, Survival against growing waves, and an Aim Range",
+      "Eleven guns and a knife, each with its own recoil that never changes, so you can learn it",
+      "Attachments for sight, muzzle, grip and magazine, each with an upside and a downside",
+      "Frag, flash, smoke, incendiary and decoy grenades",
+      "Five bot levels, one of them adapting to you",
+      "Nine suits, thirteen weapon finishes, charms, gloves and even your own bomb beep, paid with credits you earn",
+      "Three contracts a day, weapon levels and eight ranks",
+      "Mouse and keyboard, or touch controls you can arrange yourself",
+    ],
+    tips: [
+      "Stop before you shoot. Moving makes every rifle inaccurate.",
+      "Aim at head height as you come around a corner. One VK-7 headshot is enough against a player without a helmet.",
+      "Walk with Shift near a bomb site. Bots hear footsteps and turn toward them.",
+      "Save your money after a lost round and buy a rifle with armor in the next one, rather than two weak loadouts in a row.",
+      "Smoke blocks the bots' view as well. Throw one between you and a sniper before you plant.",
+      "With no defuse kit, a defuse takes 9 seconds instead of 5. Buy the kit before anything else when you defend with little money.",
+    ],
+    faq: [
+      { q: "Which gun should I start with?", a: "The Aegis M5. It costs a little more than the VK-7 but kicks less, which makes long bursts easier. The Swift-9 is the best cheap choice for a round when you are short of money." },
+      { q: "Does Fuseline run on a slow computer?", a: "Yes. The game picks a graphics level for your device and lowers the sharpness when the frame rate drops. You can also choose Low in Settings, and show the frames per second." },
+    ],
+  },
   "lumo-leap": {
     kind: "3D road-crossing arcade game",
     intro: [

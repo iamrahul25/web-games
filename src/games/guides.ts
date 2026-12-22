@@ -239,6 +239,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
     ],
   },
+  fuseline: {
+    heading: "How to win more rounds in Fuseline",
+    paragraphs: [
+      "Most rounds are lost by moving and shooting at once. Walk up to a corner, stop, and only then fire three to five shots at head height. If they miss, step back behind the wall instead of holding the trigger: the first shots of a burst are by far the most accurate. Ten minutes on the Aim Range with one rifle teaches you how far to pull down, and that carries over to every match, because the recoil is always the same.",
+      "Then play the clock. As an attacker you only need the bomb down: once it is planted, the defenders have 40 seconds and must come to you, so pick a spot with a clear view of it and wait. As a defender, stay alive. When the time runs out without a plant, the round is yours, so hold one angle, listen, and fall back to your teammates when two attackers show up at once.",
+    ],
+  },
   "lumo-leap": {
     heading: "How to cross more rows in Lumo Leap",
     paragraphs: [

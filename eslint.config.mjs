@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Games with a build of their own (npm run check:<slug> checks them), and what it makes:
+    "games-src/**",
+    "public/fuseline/game.js",
   ]),
 ]);
 
