@@ -8,6 +8,12 @@
       "port": 3000
     },
     {
+      "name": "design-prototypes",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "5510", "--bind", "0.0.0.0", "--directory", "design"],
+      "port": 5510
+    },
+    {
       "name": "backend-local",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "backend", "run", "dev:local"],
