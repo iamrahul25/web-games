@@ -13,6 +13,17 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "pen-fight",
+    title: "Pen Fight",
+    tagline: "Flick yours. Drop theirs.",
+    description:
+      "The classroom classic from Indian schools, on your screen. Pull back, let go, and knock the other pen off the desk while yours stays on. Climb a school ladder of fifty rungs with a boss on every fifth, pick bots from Easy to Elite or one that adapts to you, survive an endless line of pens, or share the screen with a friend. Thirteen pens to win and restyle, each with its own weight, reach, grip and bounce.",
+    tags: ["Physics", "Arcade", "Skill", "2 Player"],
+    status: "live",
+    accent: "from-amber-400 via-orange-700 to-emerald-900",
+    levels: 50,
+  },
+  {
     slug: "full-send-racing",
     title: "Full Send Racing",
     tagline: "Drift late. Boost early.",

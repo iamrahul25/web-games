@@ -2147,6 +2147,73 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free card game"
     }
   },
+  "pen-fight": {
+    slug: "pen-fight",
+    name: "Pen Fight",
+    heading: "Pen Fight: the classroom desk battle",
+    title: "Pen Fight: Free Online Pen Flicking Game",
+    description: "Play Pen Fight free in your browser. Flick your pen and knock the other one off the desk, like in the back row at school. 50 ladder rungs, five bot levels, Survival and two players on one screen. Works on phones. No download.",
+    short: "Flick your pen and knock the other one off the school desk.",
+    summary: "A turn-based pen flicking game with real physics: knock the other pen off the desk, on a 50-rung school ladder or against a friend.",
+    genre: [
+      "Physics",
+      "Skill",
+      "Arcade"
+    ],
+    keywords: [
+      "pen fight",
+      "pen fighting game",
+      "pen flick game",
+      "pen fight online",
+      "indian school games",
+      "physics game",
+      "two player game",
+      "desk game",
+      "flick game",
+      "Oolo Games"
+    ],
+    src: "/pen-fight/index.html",
+    howTo: [
+      "Pull back anywhere on the screen and let go, like a slingshot. The further you pull, the harder the flick.",
+      "Tap your pen first to choose where the finger hits it. The middle sends it straight, the ends make it spin.",
+      "Knock the other pen off the desk to win the round. A pen falls when its balance point crosses the edge, so yours can fall too.",
+      "If both pens fall, the round is played again. The first to win two rounds wins a ladder match.",
+      "On a keyboard, aim with the left and right arrows, set the power with up and down, move the hit point with A and D, and flick with Space.",
+      "A ladder win gives one star. Losing no round gives another, and so does winning in 7 flicks or fewer."
+    ],
+    faq: [
+      {
+        q: "What is a pen fight?",
+        a: "A game played on school desks, above all in India. Two players take turns to flick their pens at each other, and the pen that falls off the desk loses."
+      },
+      {
+        q: "Is Pen Fight free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up. Coins are earned by playing and are never sold."
+      },
+      {
+        q: "Can two people play?",
+        a: "Yes. Choose 2 players and take turns on the same phone, tablet or computer."
+      },
+      {
+        q: "How do I win the special pens?",
+        a: "Beat the bosses on rungs 5, 10, 15, 20 and 25 of the School Ladder. Each one hands over their own pen, from a thick marker to the red pen of the principal."
+      },
+      {
+        q: "What does the cap do?",
+        a: "It changes the balance. On the tail, the tip whips around and spins better. On the tip, the pen hits straight and hard. With the cap lost, the pen is lighter and faster, but easier to push off."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Pens, coins, rungs and stars are kept in your browser, and in your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Pen Fight, a blue-capped pen knocking a red-capped pen off a carved wooden school desk",
+      title: "Pen Fight",
+      subtitle: "Flick yours. Drop theirs.",
+      badge: "Free, 50 rungs and 2 players"
+    }
+  },
   "full-send-racing": {
     slug: "full-send-racing",
     name: "Full Send Racing",

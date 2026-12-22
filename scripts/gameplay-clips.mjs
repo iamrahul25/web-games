@@ -718,6 +718,39 @@ const fullSendRacing = {
     await run(0.1);`, 1500),
 };
 
+// Two strong bots at the old bench: a flick, a spin, and a pen on the floor.
+const penFight = {
+  slug: "pen-fight",
+  length: 4.2,
+  fps: 14,
+  url: "/pen-fight/index.html?debug",
+  early: NO_TEXT,
+  save: { "pen-fight-v1": { looks: { nila: { pattern: "spiral" } }, patterns: ["plain", "name", "spiral"], set: { sound: false, vibrate: false, gfx: "high", guide: true } } },
+  ready: `window.pf`,
+  css: `.side, #hint, #bubble, #pop, #toast, dialog { visibility: hidden !important; }`,
+  good: `pf.match.score[0] === window.__won || (pf.match.world.bodies[0].alive && !pf.match.world.bodies[1].alive)`,
+  setup: play(`
+    pf.startQuick("elite");
+    const m = pf.match, me = m.cfg.players[0], foe = m.cfg.players[1];
+    Object.assign(me, { human: false, skill: 1 }); foe.skill = 0.5;
+    await ready();
+    pf.stage.layout(1040, 800, { x: -10, y: 74, w: 1060, h: 652 }, "bench");
+    window.addEventListener("resize", (e) => e.stopImmediatePropagation(), true);
+    // from just before a flick that wins the round from a distance: the game's own physics tells which one does
+    const P = await import("/pen-fight/js/physics.js"), sim = P.scratchWorld(), [a, b] = [0, 1];
+    m.cfg.target = 99;
+    for (let i = 0; i < 3000; i++) {
+      __clip.step(1000 / 60);
+      if (i % 20 === 0) await __clip.nap(1);
+      if (m.state !== "windup" || m.turn !== 0 || m.t > 0.02) continue;
+      const w = m.world.bodies;
+      if (Math.hypot(w[a].x - w[b].x, w[a].y - w[b].y) < 150 || m.plan.power < 0.45) continue;
+      P.copyWorld(sim, m.world); P.flick(sim.bodies[a], m.plan.dir, m.plan.power, m.plan.c); P.settle(sim, 480);
+      if (sim.bodies[a].alive && !sim.bodies[b].alive) break;
+    }
+    window.__won = m.score[0] + 1;`),
+};
+
 /** slug -> the clip, made when it is needed. */
-const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };

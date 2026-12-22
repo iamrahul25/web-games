@@ -55,6 +55,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "oak-and-ivory": "7c556de8c1",
   "parcel": "8dc773707f",
   "patchlands": "1ae4913593",
+  "pen-fight": "6e134d6eff",
   "picto-sums": "efb9e574f1",
   "pipe-bloom": "a272dbaf7b",
   "rink-rush": "d10822b181",

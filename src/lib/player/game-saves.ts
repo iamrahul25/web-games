@@ -48,7 +48,7 @@ export function readStardropBest(): number {
 }
 
 /** Level games that also have an Endless run. */
-const ENDLESS_MODE = new Set(["knife-toss", "helix-drop", "stack-tower", "full-send-racing"]);
+const ENDLESS_MODE = new Set(["knife-toss", "helix-drop", "stack-tower", "full-send-racing", "pen-fight"]);
 
 /** Best score a game saved itself: endless games, and the Endless run of some level games (0 when none). */
 export function readEndlessBest(slug: string): number {

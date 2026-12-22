@@ -1701,6 +1701,36 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
     ],
   },
+  "pen-fight": {
+    kind: "pen flicking game",
+    intro: [
+      "Pen Fight brings the game of the back benches to the browser. Two pens lie on a school desk, and the players take turns to flick them. Whoever knocks the other pen to the floor and stays on the desk wins the round.",
+      "It is quick to learn and hard to master, because every pen is a real body with weight, length, grip and bounce. Hit it in the middle and it slides straight. Hit it near an end and it turns into a windmill. A dotted line shows where your flick goes until it touches something, and the rest is up to you.",
+    ],
+    features: [
+      "Real pen physics: where you hit it decides how it slides and spins",
+      "A School Ladder of 50 rungs with stars, bosses, and erasers and geometry boxes in the way",
+      "Five bot levels, one of them learning how you play",
+      "Survival: one life and an endless line of pens",
+      "Two players on one screen",
+      "Thirteen pens, five of them won from bosses",
+      "Four desks, from slow cloth to slippery canteen steel",
+      "Colors, patterns, ink trails and your own name on the barrel",
+      "Plays upright or sideways, with touch, mouse or keyboard",
+    ],
+    tips: [
+      "Look at your own pen first. A full-power flick that misses often takes your pen over the edge.",
+      "Aim at the end of the other pen when it lies along the edge. It turns around its middle and swings off the desk.",
+      "With both pens near the center, play a soft flick that pushes theirs toward an edge. The next one finishes it.",
+      "Try to stop your pen in the middle of the desk or pointing at the edge. It is hardest to push off from there.",
+      "Heavy pens like the Four-Color Jumbo are hard to move. Light ones like the Butter Glide are quick but fly off easily.",
+      "After twelve flicks the desk gets polished and everything slides further, so use a little less power.",
+    ],
+    faq: [
+      { q: "Which pen is best to start with?", a: "The Nila 045 you get for free is a good all-round pen. The Rubber Gripper for 320 coins is the first big step: its sleeve holds the desk, so it is hard to push off." },
+      { q: "Is there an end to the ladder?", a: "No. The site counts stars for the first 50 rungs, where the bots reach their full strength, and the ladder goes on after that." },
+    ],
+  },
   "full-send-racing": {
     kind: "arcade racing game",
     intro: [

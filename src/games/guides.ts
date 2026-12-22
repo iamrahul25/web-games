@@ -239,6 +239,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
     ],
   },
+  "pen-fight": {
+    heading: "How to win a pen fight",
+    paragraphs: [
+      "Think of each flick as two questions: where does their pen go, and where does mine stop? Beginners only ask the first one. A hard straight hit moves the other pen well, but if you miss by a finger, your own pen sails off the desk. Use about two thirds of the power until you can hit reliably, and keep full power for when their pen lies near an edge.",
+      "The spin is what decides matches. Tap near an end of your pen before you pull, and the flick turns it into a sweeping bar that covers a much wider path. That is the right shot when the other pen lies far away or at an awkward angle. When it lies right in front of you, hit through the middle instead, because a straight push gives it more speed. Win in 7 flicks or fewer without losing a round, and the rung gives you all three stars.",
+    ],
+  },
   "full-send-racing": {
     heading: "How to win your first races in Full Send Racing",
     paragraphs: [
