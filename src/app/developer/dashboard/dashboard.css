@@ -248,3 +248,14 @@ html[data-theme="dark"] .dash {
 .dash-flow svg {
   height: auto;
 }
+
+/* Order games: a tile that just moved. */
+@keyframes dash-moved {
+  from {
+    background: color-mix(in srgb, var(--d-accent) 32%, var(--d-card));
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--d-accent) 55%, transparent);
+  }
+}
+.dash-moved {
+  animation: dash-moved 1.4s ease-out;
+}
