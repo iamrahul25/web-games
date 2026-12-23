@@ -1,6 +1,6 @@
 /**
  * Where a player is in a game, read from the progress each game saves in this browser. Used by the home page's
- * "Continue playing" card. Three save formats exist:
+ * "Recently played" row. Three save formats exist:
  *
  * - React games (Dig & Drop, Trail, Twofold, Wordwind, Parcel, Stardrop): "oolo.<slug>.progress.v1" holds
  *   `{ stars: { [level]: n } }`. A game opens at its first unsolved level.

@@ -13,16 +13,6 @@ import { playPath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
 import { SITE } from "@/lib/site";
 
-const RECENT_KEY = "oolo:recent";
-
-/** Remembers the last game opened, for the home page's "Continue playing" card. */
-export function rememberGame(slug: string) {
-  try {
-    localStorage.setItem(RECENT_KEY, slug);
-  } catch {}
-}
-export { RECENT_KEY };
-
 /** A menu icon in its own colour; small holes in the shapes show the background. */
 function NavIcon({ color, children }: { color: string; children: ReactNode }) {
   return (
@@ -99,9 +89,9 @@ export default function HomeHeader() {
       </nav>
 
       <div className="ml-auto flex flex-none items-center gap-1 sm:gap-3 xl:min-w-0 xl:shrink">
-        {/* An icon on phones; from tablet up it looks like a search box, which most people look for here. */}
+        {/* Not on the home page, which has its own search; "/" and Ctrl+K still open this one there. An icon on phones; from tablet up it looks like a search box, which most people look for here. */}
         <SearchButton
-          className="home-iconbtn home-search flex h-9 w-9 flex-none cursor-pointer items-center justify-center rounded-lg sm:h-10 sm:w-auto sm:justify-start sm:gap-2 sm:rounded-[10px] sm:border sm:px-3"
+          className={`${home ? "hidden!" : ""} home-iconbtn home-search flex h-9 w-9 flex-none cursor-pointer items-center justify-center rounded-lg sm:h-10 sm:w-auto sm:justify-start sm:gap-2 sm:rounded-[10px] sm:border sm:px-3`}
           labelClassName="hidden items-center text-[15px] font-medium sm:flex sm:pr-0.5 xl:hidden min-[1440px]:flex"
         />
         {/* Settings-type buttons sit together in one quiet group, apart from the actions. */}

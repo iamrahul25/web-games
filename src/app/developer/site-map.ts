@@ -43,7 +43,7 @@ export const SITE_TREE: SiteNode = {
       kind: "group",
       note: "What people open in the browser.",
       children: [
-        { path: "/", kind: "page", href: "/", indexed: true, file: "src/app/page.tsx", note: "Home: featured and new games, categories, search, continue playing." },
+        { path: "/", kind: "page", href: "/", indexed: true, file: "src/app/page.tsx", note: "Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json)." },
         { path: "/games", kind: "page", href: "/games", indexed: true, file: "src/app/games/page.tsx", note: "Every game, filtered by tag and sorted." },
         {
           path: "/game/[slug]",

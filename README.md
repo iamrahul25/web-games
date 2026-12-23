@@ -28,7 +28,7 @@ The same map is on the developer page, at `/developer#site`.
 ```text
 oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud and is reached through /api.
 ├── Pages  What people open in the browser.
-│   ├── / [indexed]  Home: featured and new games, categories, search, continue playing.
+│   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
 │   ├── /game/[slug] [indexed]  Guide page of each live game (77): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.

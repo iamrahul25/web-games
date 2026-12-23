@@ -1,14 +1,14 @@
 import { Figtree } from "next/font/google";
 import HomeView from "@/components/home/HomeView";
+import { inHomeOrder, toCategories } from "@/games/categories";
+import { homeLayout } from "@/games/home-layout";
 import { gamePath } from "@/games/links";
-import { homeOrder } from "@/games/home-order";
-import { GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
-export default function Home() {
-  const liveGames = homeOrder(GAMES.filter((g) => g.status === "live"));
+export default async function Home() {
+  const layout = await homeLayout();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -45,7 +45,7 @@ export default function Home() {
       {
         "@type": "ItemList",
         name: "Games on Oolo",
-        itemListElement: liveGames.map((g, i) => ({
+        itemListElement: inHomeOrder(toCategories(layout)).map((g, i) => ({
           "@type": "ListItem",
           position: i + 1,
           name: g.title,
@@ -65,7 +65,7 @@ export default function Home() {
   };
 
   return (
-    <HomeView fontClass={figtree.className}>
+    <HomeView fontClass={figtree.className} layout={layout}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </HomeView>
   );
