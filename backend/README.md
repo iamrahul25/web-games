@@ -35,6 +35,9 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | GET | `/api/game-order` | The home page's `trending` and `all` games lists, each `{ games, updatedAt }`; `games` is null while the order in the site's code is in use. Kept in memory for a day, so a change made straight in the database can take that long to show |
 | PUT | `/api/game-order/:list` | `trending` or `all`. Body `{ "games": [slugs] }` (5 for `trending`); sets the order, live straight away; admins only |
 | DELETE | `/api/game-order/:list` | Back to the order in the site's code; admins only |
+| GET | `/api/home-layout` | The home page's rows, set on /developer#order: `{ layout: { categories, unplaced }, updatedAt }`; `layout` is null while the site's own `src/games/categories.json` is in use |
+| PUT | `/api/home-layout` | Body `{ categories: [{ id, title, label?, icon, color, games: [slugs] }], unplaced: [slugs] }`; replaces the whole layout; admins only. The site keeps the layout for up to an hour, and the dashboard refreshes it right after a save |
+| DELETE | `/api/home-layout` | Back to the site's own categories; admins only |
 | GET | `/api/admin/me` | The signed-in admin; 401 signed out, 403 not in `ADMIN_EMAILS` |
 | GET | `/api/admin/overview?days=1\|7\|30\|90&tz=` | Headline numbers vs the period before, daily trend, play times by hour, retention |
 | GET | `/api/admin/games?days=` | One row per game: players, opens, clears, clear / quit / hint rates, return rate, liking |
