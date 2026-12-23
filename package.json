@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "build:orbital-pinball": "node scripts/build-orbital-pinball.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -73,7 +74,8 @@
     "check:knuckle-riot": "node scripts/check-knuckle-riot.mjs",
     "check:fuseline": "node scripts/check-fuseline.mjs",
     "check:full-send-racing": "node scripts/check-full-send-racing.mjs",
-    "check:pen-fight": "node scripts/check-pen-fight.mjs"
+    "check:pen-fight": "node scripts/check-pen-fight.mjs",
+    "check:orbital-pinball": "tsx scripts/check-orbital-pinball.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

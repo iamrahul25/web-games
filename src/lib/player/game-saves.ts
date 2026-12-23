@@ -74,6 +74,7 @@ export function readEndlessBest(slug: string): number {
   if (slug === "dunefall") return n(saved.best);
   if (slug === "lumo-leap") return Math.max(0, ...Object.values((saved.best as Record<string, unknown> | undefined) ?? {}).map(n)); // rows, the most on any difficulty
   if (slug === "dockfall") return n((saved.best as Record<string, unknown> | undefined)?.endless); // the other modes keep their own bests
+  if (slug === "orbital-pinball") return n(saved.best);
   // the furthest in any scene; the first version had one scene and kept a number
   if (slug === "hill-hopper") return saved.best && typeof saved.best === "object" ? Math.max(0, ...Object.values(saved.best).map(n)) : n(saved.best);
   return 0;

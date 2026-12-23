@@ -1701,6 +1701,32 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
     ],
   },
+  "orbital-pinball": {
+    kind: "3D space pinball game",
+    intro: [
+      "A spring sends your ball up the right lane of a table suspended above a blue planet. The first job is to find the three pink star bumpers at the top. Each one counts toward your first multiball.",
+      "The flippers are the only tools you need to control a shot. Catch the ball near a hinge, let it roll or strike it on the move to find a different line up the table.",
+    ],
+    features: [
+      "A raised two-way orbit and a covered tunnel",
+      "Five repeating missions with increasing targets",
+      "Three starting balls and two score-based extras",
+      "Multiball and timed hit combos",
+      "Five pilot ranks and six achievements",
+      "Keyboard and multitouch flippers",
+    ],
+    tips: [
+      "Try a different spring charge if your launch keeps finding the same lane.",
+      "Leave the far flipper down while the ball rolls along the opposite side.",
+      "Shoot through the spinner beneath the lowest bumper for a quick score.",
+      "The early ball saver can return one quick drain.",
+      "Try the left orbit, then the right, then the left again.",
+    ],
+    faq: [
+      { q: "What do the letters above the bumpers mean?", a: "Light all three lanes to earn a bonus and increase your multiplier." },
+      { q: "What is the highest rank?", a: "Admiral unlocks at 250,000 points." },
+    ],
+  },
   "pen-fight": {
     kind: "pen flicking game",
     intro: [

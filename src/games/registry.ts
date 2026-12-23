@@ -13,6 +13,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "orbital-pinball",
+    title: "Orbital Pinball",
+    tagline: "Three balls. One shot at Admiral.",
+    description:
+      "Fire a steel ball around a neon space station. Hit five star bumpers for multiball, loop the glowing ramp and keep the combo going with two quick flippers.",
+    tags: ["Arcade", "3D", "Physics", "Skill"],
+    status: "live",
+    accent: "from-cyan-400 via-indigo-700 to-pink-600",
+  },
+  {
     slug: "pen-fight",
     title: "Pen Fight",
     tagline: "Flick yours. Drop theirs.",

@@ -239,6 +239,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
     ],
   },
+  "orbital-pinball": {
+    heading: "How to keep a rally going in Orbital Pinball",
+    paragraphs: [
+      "Watch the ball as it comes out of a side lane. Raise the near flipper early to slow it down. A brief release lets it roll toward the tip for a new angle.",
+      "During multiball, focus on the ball closest to the drain. The star bumpers often keep the other balls busy while you line up your next shot.",
+    ],
+  },
   "pen-fight": {
     heading: "How to win a pen fight",
     paragraphs: [

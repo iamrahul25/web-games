@@ -2147,6 +2147,57 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free card game"
     }
   },
+  "orbital-pinball": {
+    slug: "orbital-pinball",
+    name: "Orbital Pinball",
+    heading: "Orbital Pinball, a 3D arcade game in space",
+    title: "Orbital Pinball | Free 3D Space Pinball Online",
+    description: "Play Orbital Pinball online. Flip a steel ball through the orbit ramp, finish missions for multiball and chase your high score on a 3D arcade table.",
+    short: "Ride the orbit ramp and start multiball on a 3D space pinball table.",
+    summary: "A space pinball game with three balls, two flippers and a ramp that works in both directions.",
+    genre: [
+      "Arcade",
+      "Physics"
+    ],
+    keywords: [
+      "orbital pinball",
+      "3d pinball online",
+      "space pinball",
+      "arcade game"
+    ],
+    src: "/orbital-pinball/index.html",
+    howTo: [
+      "Hold Space or the Launch ball button to pull the spring back. Release to fire.",
+      "Press A and D or the left and right arrows to flip. On touchscreens, tap either side.",
+      "Hit the star bumpers five times to bring two more balls into play.",
+      "Aim for the A, B and C lanes to raise your multiplier. Follow the active mission to keep scoring bonuses.",
+      "Press P to pause. Your run ends when you drain your last ball."
+    ],
+    faq: [
+      {
+        q: "How do I earn extra balls?",
+        a: "Score 30,000 points for the first extra ball and 125,000 for the second."
+      },
+      {
+        q: "Can I play on my phone?",
+        a: "Yes. Hold the launch button, then release it and use both thumbs to flip."
+      },
+      {
+        q: "How does multiball work?",
+        a: "The first mission and every other mission after it can add two balls. Your stock only drops when the last ball on the table drains."
+      },
+      {
+        q: "Can I turn off the music?",
+        a: "Yes. Open Settings to switch music and sound effects on or off independently."
+      }
+    ],
+    share: {
+      alt: "A silver pinball between star bumpers and a curved neon ramp",
+      title: "Orbital Pinball",
+      subtitle: "Three balls. One shot at Admiral.",
+      badge: "3D arcade game"
+    }
+  },
   "pen-fight": {
     slug: "pen-fight",
     name: "Pen Fight",

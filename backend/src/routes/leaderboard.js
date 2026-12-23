@@ -57,7 +57,7 @@ function ranked(rows) {
  * Read from the profiles themselves, as only all-time totals are stored per game. Games without levels keep one best
  * score and no date for it, so their board is that score among the players who played the game in the period.
  */
-async function gameBoardSince(game, start, limit, me) {
+async function gameBoardSince(game, start, limit, me, period) {
   const level = (i) => ({ $arrayElemAt: ["$$l.v", i] });
   const values = LEVELS[game]
     ? [
@@ -68,6 +68,14 @@ async function gameBoardSince(game, start, limit, me) {
     : [{ $set: { c: { $literal: 0 }, s: { $literal: 0 }, v: `$data.games.${game}.best` } }];
   // A level cleared since then was also synced since then.
   const active = LEVELS[game] ? { updatedAt: { $gte: new Date(start) } } : { [`data.games.${game}.p`]: { $gte: start } };
+  // Orbital Pinball syncs two rolling records. The UTC day number sorts
+  // ahead of score / 50, so a max merge also works across period resets.
+  if (game === "orbital-pinball" && (period === "day" || period === "week")) {
+    const field = `data.games.${game}.s.max.${period}`;
+    const base = Math.floor(start / 86_400_000) * 20_000_001;
+    active[field] = { $gt: base, $lte: base + 20_000_000 };
+    values[0].$set.v = { $multiply: [{ $subtract: ["$" + field, base] }, 50] };
+  }
   const [{ top, count, mine }] = await Profile.aggregate([
     { $match: { hidden: false, "boards.g": game, ...active } },
     ...values,
@@ -113,7 +121,7 @@ leaderboardRouter.get("/", async (req, res) => {
   if (board === "game") {
     const game = String(req.query.game ?? "");
     if (!GAME_SLUGS.has(game)) return res.status(400).json({ error: "Unknown game" });
-    if (start) return res.json({ board, game, period, ...(await gameBoardSince(game, start, limit, me)) });
+    if (start) return res.json({ board, game, period, ...(await gameBoardSince(game, start, limit, me, period)) });
     const base = [{ $match: { hidden: false, "boards.g": game } }, { $unwind: "$boards" }, { $match: { "boards.g": game } }];
     const [top, total, mine] = await Promise.all([
       Profile.aggregate([...base, { $sort: { "boards.v": -1, updatedAt: 1 } }, { $limit: limit }]),

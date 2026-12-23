@@ -184,6 +184,21 @@ test("every board can be limited to today, this week or this month", async () =>
   await Profile.deleteMany({ userId: { $in: [eve._id, fay._id] } });
 });
 
+test("Orbital Pinball ranks actual period scores and expires earlier runs", async () => {
+  const pilot = await makeUser(650, "Lee Pilot");
+  const cookie = cookieFor(pilot);
+  const packed = (start, score) => Math.floor(start / 86_400_000) * 20_000_001 + score / 50;
+  const post = (day, week) => put(cookie, { games: { "orbital-pinball": { p: now, best: 90000, s: { max: { day, week } } } } });
+  const read = (period) => board(`board=game&game=orbital-pinball&period=${period}`, cookie);
+  await post(packed(P.dayStart(now) - 86_400_000, 80000), packed(P.weekStart(now), 85000));
+  assert.equal((await read("day")).total, 0);
+  await post(packed(P.dayStart(now), 1200), packed(P.weekStart(now), 1200));
+  assert.equal((await read("day")).you.value, 1200);
+  assert.equal((await read("week")).you.value, 85000);
+  assert.equal((await read("all")).you.value, 90000);
+  await Profile.deleteOne({ userId: pilot._id });
+});
+
 test("leaderboard rows open a player's profile; admins see who it is", async () => {
   const cyd = await makeUser(3, "Cyd Charisse");
   await put(cookieFor(cyd), {

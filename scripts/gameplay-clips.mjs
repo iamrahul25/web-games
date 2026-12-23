@@ -751,6 +751,22 @@ const penFight = {
     window.__won = m.score[0] + 1;`),
 };
 
+const orbitalPinball = {
+  slug: "orbital-pinball", url: "/orbital-pinball/index.html#test", length: 4, fps: 12,
+  ready: "window.orbital",
+  css: "main,header,#banner,#fx{display:none!important} #stage{width:1120px!important;top:-108px!important;bottom:-560px!important}",
+  setup: play(`
+    await ready();
+    const g = orbital.game;
+    g.charge = .10;
+    g.launch();
+    setInterval(() => {
+      for (let i = 0; i < 2; i++) g.pressed[i] = g.balls.some(b => b.z > 16.4 && b.vz > 0 && (i ? b.x > 0 : b.x < 0));
+    }, 17);
+    await run(1.25);`),
+  good: "orbital.game.hits > 1",
+};
+
 /** slug -> the clip, made when it is needed. */
-const FIXED = [...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [orbitalPinball, ...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };
