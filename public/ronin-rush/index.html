@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#f8e9d2" />
+    <title>Ronin Rush • Endless Runner</title>
+    <link rel="icon" href="sun.svg" />
+    <link rel="preload" as="image" href="cover.webp" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-state="menu">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="volume" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor" />
+          <path d="M16 8q4 4 0 8M19 5q7 7 0 14" />
+        </symbol>
+        <symbol id="mute" viewBox="0 0 24 24">
+          <path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor" />
+          <path d="m16 9 6 6m0-6-6 6" />
+        </symbol>
+        <symbol id="full" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5" /></symbol>
+        <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5" /></symbol>
+        <symbol id="cup" viewBox="0 0 24 24">
+          <path d="M7 3h10v6q0 7-5 7T7 9zM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 4v5m-4 0h8" />
+        </symbol>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14" />
+        </symbol>
+        <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 3v18l14-9z" /></symbol>
+        <symbol id="bars" viewBox="0 0 24 24">
+          <path stroke-width="4.5" stroke-linecap="butt" d="M8 4v16m8-16v16" />
+        </symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+        <symbol id="up" viewBox="0 0 24 24"><path d="M12 21V4m-7 7 7-7 7 7" /></symbol>
+        <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7" /></symbol>
+        <symbol id="rush" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7M13 5l7 7-7 7" /></symbol>
+        <symbol id="retry" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 4v6h6" /></symbol>
+        <symbol id="swords" viewBox="0 0 24 24">
+          <path d="M3 3l4 1 14 17M21 3l-4 1L3 21M4 14l6 6m4 0 6-6M3 3l1 4 5 5m12-9-1 4-5 5" />
+        </symbol>
+      </defs>
+    </svg>
+    <main>
+      <div id="art"></div>
+      <canvas id="world" aria-label="Rooftop race"></canvas>
+      <div id="tools">
+        <button class="round" id="sound" aria-label="Mute sound">
+          <svg><use href="#volume" /></svg>
+        </button>
+        <button class="round" id="screen" aria-label="Full screen">
+          <svg><use href="#full" /></svg>
+        </button>
+        <button class="round" id="pause" aria-label="Pause">
+          <svg><use href="#bars" /></svg>
+        </button>
+      </div>
+      <section id="menu">
+        <div id="record">
+          <svg><use href="#cup" /></svg>
+          <div><small>Best run</small><b id="best">0 m</b></div>
+        </div>
+        <div class="choices">
+          <h1><img src="title.webp" alt="Ronin Rush" /></h1>
+          <div class="label">Difficulty</div>
+          <div id="modes" role="group" aria-label="Difficulty">
+            <button>Easiest</button><button>Easy</button><button>Medium</button><button>Hard</button
+            ><button>Difficult</button>
+          </div>
+          <button id="start" class="primary">
+            <svg><use href="#play" /></svg>Start run
+          </button>
+          <div class="links">
+            <button id="help" class="plain">
+              <svg><use href="#book" /></svg>How to play
+            </button>
+            <button id="dojo" class="plain">
+              <svg><use href="#swords" /></svg>Dojo
+            </button>
+          </div>
+        </div>
+        <button id="rushStart" aria-label="Play Oni Rush">
+          <img src="oni.webp" alt="" />
+          <span><small id="rushBest">Boss mode</small>Oni Rush</span>
+          <svg><use href="#rush" /></svg>
+        </button>
+      </section>
+      <section id="hud" hidden>
+        <div id="distance"><span id="meters">0</span> <em>m</em><small id="pace"></small></div>
+        <div id="power">
+          <div><i class="coin"></i><b id="gold"></b></div>
+          <div>
+            <svg><use href="#rush" /></svg>
+            <div class="bar"><i id="cooldown"></i></div>
+          </div>
+        </div>
+        <div id="notice" aria-live="polite"></div>
+        <div id="duel" hidden><strong id="enemy">Oni</strong><span id="hp"></span><span id="command"></span></div>
+        <button id="focus" data-action="focus" aria-label="Focus, slow time">
+          <kbd>F</kbd><span>Focus</span><i></i>
+        </button>
+        <div id="keys">
+          <span><kbd>Space</kbd> Jump ×2</span><span><kbd>↓</kbd> Slide</span><span><kbd>Shift</kbd> Dash</span>
+        </div>
+        <div id="touch">
+          <button data-action="slide">
+            <svg><use href="#down" /></svg>Slide
+          </button>
+          <button data-action="dash">
+            <svg><use href="#rush" /></svg>Dash
+          </button>
+          <button data-action="jump">
+            <svg><use href="#up" /></svg>Jump
+          </button>
+        </div>
+      </section>
+      <dialog id="wardrobe" aria-labelledby="wardrobeTitle">
+        <button class="close" aria-label="Close dojo">
+          <svg><use href="#cross" /></svg>
+        </button>
+        <h2 id="wardrobeTitle">Dojo</h2>
+        <div id="totals"></div>
+        <div id="outfits"></div>
+        <button class="primary" id="done">Done</button>
+      </dialog>
+      <dialog id="guide" aria-labelledby="guideTitle">
+        <button class="close" aria-label="Close instructions">
+          <svg><use href="#cross" /></svg>
+        </button>
+        <h2 id="guideTitle">How to play</h2>
+        <p>Run as far as you can. Follow the marks above each obstacle.</p>
+        <div class="move">
+          <svg><use href="#up" /></svg>
+          <div>
+            <h3>Jump <span>Space / ↑</span></h3>
+            Clear spikes and gaps. At double arrows, jump again near the top of your leap.
+          </div>
+        </div>
+        <div class="move">
+          <svg><use href="#down" /></svg>
+          <div>
+            <h3>Slide <span>↓ / S</span></h3>
+            Duck under gates and high blades. Use it in midair to dive.
+          </div>
+        </div>
+        <div class="move">
+          <svg><use href="#rush" /></svg>
+          <div>
+            <h3>Dash <span>Shift / →</span></h3>
+            Smash walls and blades. Reflect a fireball for each diamond to defeat the Oni. Slide under blue
+            attacks.
+          </div>
+        </div>
+        <div class="move">
+          <svg><use href="#swords" /></svg>
+          <div>
+            <h3>Focus <span>F / Tap Focus</span></h3>
+            Slow time. Collect coins or deflect attacks to recharge.
+          </div>
+        </div>
+        <p>
+          Double jump for blue gems. Each restores an air jump. Grab a full coin trail for a streak and 12 trail
+          coins for a shield.
+        </p>
+        <p class="tips">Use the on-screen buttons on touch devices. Press P or Esc to pause.</p>
+        <button class="primary" id="got">Got it</button>
+      </dialog>
+      <dialog id="results" aria-labelledby="outcome">
+        <div class="label" id="level"></div>
+        <h2 id="outcome">Run over</h2>
+        <p id="reason"></p>
+        <div class="summary">
+          <div><small>Distance</small><b id="total"></b></div>
+          <div><small>Coins</small><b id="coins"></b></div>
+          <div><small>Best</small><b id="high"></b></div>
+        </div>
+        <p id="combo"></p>
+        <p id="reward"></p>
+        <button class="primary" id="again">
+          <svg><use href="#retry" /></svg><span>Run again</span>
+        </button>
+        <button id="back" class="plain">Main menu</button>
+      </dialog>
+    </main>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
