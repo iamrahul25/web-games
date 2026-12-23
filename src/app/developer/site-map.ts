@@ -189,17 +189,6 @@ export const SITE_TREE: SiteNode = {
           children: [api("GET", "/api/ratings", "Average ratings (and yours)."), api("PUT", "/api/ratings/:game", "Rate a game.", "signed-in")],
         },
         {
-          path: "/api/game-order",
-          kind: "group",
-          file: "backend/src/routes/game-order.js",
-          note: "The order of the home page's games.",
-          children: [
-            api("GET", "/api/game-order", "The trending and all games lists, in order."),
-            api("PUT", "/api/game-order/:list", "Set one list.", "admin"),
-            api("DELETE", "/api/game-order/:list", "Back to the list in the code.", "admin"),
-          ],
-        },
-        {
           path: "/api/home-layout",
           kind: "group",
           file: "backend/src/routes/home-layout.js",
@@ -278,7 +267,7 @@ export const SITE_FLOW = `flowchart TD
   end
 
   subgraph backend["Express API · oolo.cloud"]
-    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · game-order · home-layout · feedback · bench · admin"]
+    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · home-layout · feedback · bench · admin"]
     db[("MongoDB Atlas")]
   end
 

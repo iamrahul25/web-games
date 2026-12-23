@@ -9,7 +9,6 @@ import { authRouter } from "./routes/auth.js";
 import { benchRouter } from "./routes/bench.js";
 import { eventsRouter } from "./routes/events.js";
 import { feedbackRouter } from "./routes/feedback.js";
-import { gameOrderRouter } from "./routes/game-order.js";
 import { homeLayoutRouter } from "./routes/home-layout.js";
 import { leaderboardRouter } from "./routes/leaderboard.js";
 import { meRouter } from "./routes/me.js";
@@ -37,7 +36,6 @@ export function createApp() {
   app.use("/api/bench", benchRouter);
   app.use("/api/ratings", ratingsRouter);
   app.use("/api/feedback", feedbackRouter);
-  app.use("/api/game-order", gameOrderRouter);
   app.use("/api/home-layout", homeLayoutRouter);
 
   // Local-only page for trying Google sign-in without the website.

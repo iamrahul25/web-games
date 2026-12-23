@@ -95,10 +95,6 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
     ├── /api/ratings  Game star ratings.
     │   ├── GET /api/ratings  Average ratings (and yours).
     │   └── PUT /api/ratings/:game [signed-in]  Rate a game.
-    ├── /api/game-order  The order of the home page's games.
-    │   ├── GET /api/game-order  The trending and all games lists, in order.
-    │   ├── PUT /api/game-order/:list [admin]  Set one list.
-    │   └── DELETE /api/game-order/:list [admin]  Back to the list in the code.
     ├── /api/home-layout  The home page's categories and their games.
     │   ├── GET /api/home-layout  Categories and games, in order.
     │   ├── PUT /api/home-layout [admin]  Set them.
@@ -153,7 +149,7 @@ flowchart TD
   end
 
   subgraph backend["Express API · oolo.cloud"]
-    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · game-order · home-layout · feedback · bench · admin"]
+    apiNode["/api/*<br/>auth · me · events · leaderboard<br/>players · ratings · home-layout · feedback · bench · admin"]
     db[("MongoDB Atlas")]
   end
 
