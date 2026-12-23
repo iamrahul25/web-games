@@ -1,0 +1,142 @@
+{
+  "help": "The original rows of the home page, used until an admin saves others on /developer#order. Categories show from top to bottom and games from left to right, exactly in this order. Use a game's slug from registry.ts, and give each game one category: only Trending and New repeat games. 'icon' is a symbol from src/components/home/CategoryIcon.tsx or a game's slug, and 'color' is the icon's color. After a change, run: npm run check:categories",
+  "categories": [
+    {
+      "id": "trending",
+      "title": "Trending",
+      "icon": "flame",
+      "color": "#EA580C",
+      "games": [
+        "farwheel", "coil-clash", "patchlands", "hill-hopper", "pipe-bloom"
+      ]
+    },
+    {
+      "id": "new",
+      "title": "New games",
+      "label": "New",
+      "icon": "sparkle",
+      "color": "#7C3AED",
+      "games": [
+        "orbital-pinball", "pen-fight", "full-send-racing", "fuseline", "lumo-leap"
+      ]
+    },
+    {
+      "id": "endless",
+      "title": "Endless high score",
+      "label": "Endless",
+      "icon": "trophy",
+      "color": "#B7791F",
+      "games": [
+        "stardrop", "lumo-leap", "hedgerow-run", "skyfin", "snake-fill",
+        "sunpane", "dunefall", "dockfall"
+      ]
+    },
+    {
+      "id": "board-card",
+      "title": "Board & Card",
+      "icon": "dice",
+      "color": "#DC2626",
+      "games": [
+        "business-tycoon", "ludo", "solitaire", "snakes-and-ladders", "last-card",
+        "moon-market"
+      ]
+    },
+    {
+      "id": "strategy",
+      "title": "Strategy",
+      "icon": "rook",
+      "color": "#0F766E",
+      "games": [
+        "chess", "beasts-vs-aliens", "broadside", "hop-and-crown", "deedhaven"
+      ]
+    },
+    {
+      "id": "3d",
+      "title": "3D games",
+      "label": "3D",
+      "icon": "cube",
+      "color": "#0284C7",
+      "games": [
+        "stack-tower", "tiltwood", "helix-drop", "crowd-surge", "tumble-brick"
+      ]
+    },
+    {
+      "id": "puzzle",
+      "title": "Puzzle",
+      "icon": "jigsaw",
+      "color": "#4F46E5",
+      "games": [
+        "buzz-off", "dig-drop", "critter-crate", "snapfit", "loot-lasso",
+        "mowbot", "sizzle-sort", "sprout-splash"
+      ]
+    },
+    {
+      "id": "action",
+      "title": "Action",
+      "icon": "bolt",
+      "color": "#E11D48",
+      "games": [
+        "fuseline", "knuckle-riot", "kettle-corps", "patchlands", "coil-clash",
+        "gulpington"
+      ]
+    },
+    {
+      "id": "racing-sports",
+      "title": "Racing & Sports",
+      "icon": "flag",
+      "color": "#15803D",
+      "games": [
+        "full-send-racing", "hill-hopper", "farwheel", "bumper-cup", "corner-pocket"
+      ]
+    },
+    {
+      "id": "two-player",
+      "title": "2 Player",
+      "icon": "players",
+      "color": "#C2410C",
+      "games": [
+        "carrom", "pen-fight", "crater-duel", "dots-and-boxes", "oak-and-ivory"
+      ]
+    },
+    {
+      "id": "arcade",
+      "title": "Arcade",
+      "icon": "joystick",
+      "color": "#C026D3",
+      "games": [
+        "fickle-floor", "brick-breach", "orbital-pinball", "knife-toss", "rink-rush",
+        "fair-slice"
+      ]
+    },
+    {
+      "id": "word-number",
+      "title": "Word & Number",
+      "icon": "letters",
+      "color": "#0E7490",
+      "games": [
+        "2048", "picto-sums", "ninefold", "guesswork", "hangman",
+        "wordgrove", "wordwind", "twofold"
+      ]
+    },
+    {
+      "id": "brain-logic",
+      "title": "Brain & Logic",
+      "icon": "bulb",
+      "color": "#A16207",
+      "games": [
+        "mind-meter", "neon-link", "trail", "still-bug", "parcel",
+        "loop-line", "lumen-board"
+      ]
+    },
+    {
+      "id": "relaxing",
+      "title": "Relaxing",
+      "icon": "leaf",
+      "color": "#059669",
+      "games": [
+        "water-sort", "jigsaw", "double-take", "pipe-bloom", "marble-mosaic",
+        "sticker-slide", "tile-tales", "glaze"
+      ]
+    }
+  ]
+}

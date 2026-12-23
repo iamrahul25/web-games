@@ -4,11 +4,12 @@
  *   npm run new:game -- path/to/my-game.mjs     the file with the game's texts (its shape is in the doc)
  *
  * The new game goes in front of the newest one, in: registry.ts, pages.ts, seo.ts, guides.ts, search.ts, developer/games.ts, previews.ts,
- * game-saves.ts (endless games), backend/src/games.js, package.json and README.md. Nothing is written when a list can't be changed.
+ * game-saves.ts (endless games), categories.json, backend/src/games.js, package.json and README.md. Nothing is written when a list can't be changed.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { categoriesText, readCategories } from "./categories-file.mjs";
 
 process.chdir(resolve(import.meta.dirname, ".."));
 const input = process.argv[2];
@@ -17,7 +18,7 @@ const g = (await import(pathToFileURL(resolve(process.env.INIT_CWD ?? ".", input
 const q = JSON.stringify;
 const keyOf = (slug) => (/^[a-z][a-z0-9]*$/.test(slug) ? slug : q(slug));
 
-const missing = ["slug", "title", "tagline", "description", "tags", "accent", "page", "howTo", "faq", "share", "seo", "guide", "search", "readme"].filter((k) => !g[k]);
+const missing = ["slug", "title", "tagline", "description", "tags", "categories", "accent", "page", "howTo", "faq", "share", "seo", "guide", "search", "readme"].filter((k) => !g[k]);
 if (missing.length) throw new Error(`missing: ${missing.join(", ")}`);
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(g.slug)) throw new Error(`"${g.slug}" can't be an address: use small letters, digits and hyphens`);
 if (!g.levels && !g.best) throw new Error("an endless game needs `best`: how the site reads its best score");
@@ -54,6 +55,14 @@ if (!g.levels) before("src/lib/player/game-saves.ts", "  // the furthest in any 
 swap("backend/src/games.js", /(LEVELS = \{[\s\S]*?,)\n\};/, (_, list) => `${list} ${key}: ${g.levels || 0},\n};`);
 if (!g.levels) swap("backend/src/games.js", /(ENDLESS = new Set\(\[[^\]]*)\]/, (_, list) => `${list}, ${q(g.slug)}]`);
 swap("package.json", /("check:[^\n]*")\n {2}\},/, (_, last) => `${last},\n    "check:${g.slug}": ${q(g.check ?? `node scripts/check-${g.slug}.mjs`)}\n  },`);
+const home = readCategories(), known = home.categories.map((c) => c.id);
+for (const id of g.categories) if (!known.includes(id)) throw new Error(`no category "${id}" in src/games/categories.json. There are: ${known.join(", ")}`);
+for (const c of home.categories) {
+  // "New" keeps its length: the oldest one makes room. Elsewhere two proven games stay in front.
+  if (c.id === "new") c.games = [g.slug, ...c.games].slice(0, c.games.length);
+  else if (g.categories.includes(c.id)) c.games.splice(2, 0, g.slug);
+}
+files.set("src/games/categories.json", categoriesText(home));
 before("README.md", `- **${first[2]}** (`, `${g.readme.trim()}\n`);
 
 for (const [file, s] of files) writeFileSync(file, readFileSync(file, "utf8").includes("\r\n") ? s.replaceAll("\n", "\r\n") : s);

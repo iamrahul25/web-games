@@ -8,6 +8,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ENDLESS, LEVELS } from "../backend/src/games.js";
+import { readCategories } from "./categories-file.mjs";
 
 process.chdir(resolve(import.meta.dirname, ".."));
 const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
@@ -21,6 +22,7 @@ const text = Object.fromEntries(Object.entries({
 
 const games = [...read("src/games/registry.ts").matchAll(/slug: "([^"]+)",\n {4}title: "([^"]+)"[\s\S]*?status: "(\w+)"([\s\S]*?)\n {2}\}/g)].map(([, slug, title, status, rest]) => ({ slug, title, status, levels: Number(rest.match(/levels: (\d+)/)?.[1] ?? 0) }));
 const asked = process.argv.slice(2), problems = [];
+const placed = new Set(readCategories().categories.filter((c) => c.id !== "trending" && c.id !== "new").flatMap((c) => c.games));
 for (const slug of asked) if (!games.some((g) => g.slug === slug)) problems.push(`${slug}: not in src/games/registry.ts`);
 
 for (const { slug, title, levels } of games.filter((g) => g.status === "live" && (!asked.length || asked.includes(g.slug)))) {
@@ -29,6 +31,7 @@ for (const { slug, title, levels } of games.filter((g) => g.status === "live" &&
   need(entry("pages"), "no entry in src/games/pages.ts");
   need(entry("seo"), "no entry in src/games/seo.ts");
   need(entry("guides"), "no entry in src/games/guides.ts");
+  need(placed.has(slug), "in no category in src/games/categories.json");
   need(text.developer.includes(`slug: "${slug}"`), "not in src/app/developer/games.ts");
   need(existsSync(`public/icons/${slug}.svg`), `no icon public/icons/${slug}.svg`);
   const card = text.previews.match(new RegExp(`^ {2}"?${slug}"?: dynamic\\(\\(\\) => import\\("@/([^"]+)"`, "m"))?.[1];

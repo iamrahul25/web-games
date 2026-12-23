@@ -13,6 +13,7 @@
     "new:game": "node scripts/new-game.mjs",
     "look": "node scripts/look.mjs",
     "check:wiring": "node scripts/check-wiring.mjs",
+    "check:categories": "node scripts/check-categories.mjs",
     "check:game-save": "tsx scripts/check-game-save.ts",
     "gen:sitemap": "tsx scripts/gen-site-map.ts",
     "check:sitemap": "tsx scripts/gen-site-map.ts --check",

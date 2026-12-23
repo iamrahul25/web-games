@@ -98,7 +98,8 @@ Write one file (keep it outside the repo) and run `npm run new:game -- path/to/m
 export default {
   slug: "my-game", title: "My Game", tagline: "One short, playful line.",
   description: "Two to four sentences for the card's hover and the guide page.",
-  tags: ["Arcade", "3D"],                                  // reuse tags from registry.ts: they make the category filters
+  tags: ["Arcade", "3D"],                                  // reuse tags from registry.ts: they group the games on /games
+  categories: ["arcade"],                                  // its row on the home page, one is best: an id from src/games/categories.json
   accent: "from-emerald-300 via-orange-400 to-indigo-800", // Tailwind gradient of the card
   levels: 12,                                              // leave out for an endless game, and give `best` instead:
   best: "n(saved.best);",                                  // what readEndlessBest returns ("saved" is the game's save)
@@ -125,7 +126,8 @@ What it changes, if you need to do one by hand:
 
 | File | What is in it |
 |---|---|
-| `src/games/registry.ts` | The list of games, newest first. The home page, `/games`, the sitemap and the share images come from it |
+| `src/games/categories.json` | The original rows of the home page: which games each has, in which order. A new game goes to the front of "New" and third in its categories |
+| `src/games/registry.ts` | The list of games, newest first. `/games`, the sitemap and the share images come from it |
 | `src/games/pages.ts` | Guide page: titles, how to play, FAQ, share image texts, and `src`, the page in the frame |
 | `src/games/seo.ts` | About, features, tips and more FAQ on the guide page |
 | `src/games/guides.ts` | The longer how-to-get-better text |
@@ -144,8 +146,14 @@ Only facts in the texts: count the levels and the characters in the code before 
 There is nothing to add to the database itself. Scores, ratings and progress of a new slug start by themselves once the backend with the new list is live.
 **Site and backend are both deployed by a push to `main`.**
 
-Optional: put the game near the top of the home page (`src/games/home-order.ts`) or in the trending line (`src/games/trending.ts`). Admins can do both on
-`/developer` without a commit.
+### The home page's rows
+
+`src/games/categories.json` holds the rows. Categories go from top to bottom and games from left to right, in the order of the
+file. To move a game, move its slug; to add a category, copy a block and give it an `id` of its own, an `icon` (a symbol
+from `src/components/home/CategoryIcon.tsx`, or a game's slug) and a `color`. Every row shows all its games until the player collapses it: then it is one
+line to slide, so the first games of a list are the ones that are always seen. Give each game one category, the one a
+player would look in first, so that only Trending and New repeat games: "2 Player" needs two
+people on one device, "3D" a 3D scene, "Endless" a run without an end and a best score, "Relaxing" no clock. `npm run check:categories` finds mistakes, and with a slug it lists the categories that game is in.
 
 ## 3. The pictures
 
