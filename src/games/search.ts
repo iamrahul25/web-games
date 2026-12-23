@@ -13,12 +13,12 @@ const SAME: Record<string, string> = { color: "colour", colored: "coloured", mat
 
 /** Words players use that a game's own texts don't have. */
 const EXTRA: Record<string, string> = {
-  "2048": "merge merging slide sliding swipe double",
+  "2048": "merge merging slide sliding swipe double endless high score",
   jigsaw: "picture photo image piece",
   chess: "checkmate king queen knight bishop rook pawn computer bot elo rating opponent classic",
   snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
-  "orbital-pinball": "pinball space cadet 3d arcade flippers bumpers multiball windows xp",
+  "orbital-pinball": "pinball endless high score space cadet 3d arcade flippers bumpers multiball windows xp",
   "pen-fight": "pen fighting pen flick pens pencil india indian school classroom desk bench nostalgia childhood 90s bottle flip carrom marbles kanche slingshot knock off push off sumo physics turn based two player 2 player local multiplayer same screen friend dangal kalam eraser fight rubber fight notebook backbencher",
   "full-send-racing": "need for speed nfs asphalt mario kart forza horizon gran turismo burnout trackmania madalin stunt cars smashy road road rash ridge racer outrun out run crossy traffic racer traffic rider car cars racing race racer drift drifting nitro boost driving drive speed fast 3d supercar hypercar garage tuning upgrade time attack ghost lap f1 formula kart rally highway endless takedown",
   fuseline: "counter strike counterstrike counter-strike cs csgo cs2 cs 1.6 valorant krunker standoff critical ops cod call of duty warzone battlefield rainbow six fps first person shooter shooting gun guns rifle sniper pistol bomb defuse defusal plant bots bot soldier army war tactical team deathmatch tdm gun game survival waves aim trainer recoil pc phone 3d",
@@ -157,7 +157,8 @@ function startingWith(start: string): GameEntry[] {
 
 /** Live games that match, best first. A search of only filler words ("free games") gives every game. */
 export function searchGames(query: string): GameEntry[] {
-  const typed = words(query);
+  // The games' texts say "two players".
+  const typed = words(query.replace(/\b2[\s-]*(?=p(l(a(y(e(rs?)?)?)?)?)?\b)/i, "two "));
   if (!typed.length) return [];
   const last = typed[typed.length - 1];
   const unfinished = /[\p{L}\p{N}\p{M}]$/u.test(query);
