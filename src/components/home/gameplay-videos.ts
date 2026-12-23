@@ -53,7 +53,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "neon-link": "f00a5bbf80",
   "ninefold": "ae75c42bfb",
   "oak-and-ivory": "7c556de8c1",
-  "orbital-pinball": "cc888edd7e",
+  "orbital-pinball": "1bd2b0e3cd",
   "parcel": "8dc773707f",
   "patchlands": "1ae4913593",
   "pen-fight": "6e134d6eff",

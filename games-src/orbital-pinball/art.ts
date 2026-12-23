@@ -149,141 +149,13 @@ function poly(c: C, pts: number[], fill: string | CanvasGradient, line?: string,
     c.stroke();
   }
 }
-// Mirrored delta wings, twin jets, cockpit, swept fins and fuselage paneling.
-function ship(c: C, x: number, y: number, scale: number) {
-  c.save();
-  c.translate(x, y);
-  c.rotate(0.61);
-  c.scale(scale, scale);
-  const shade = (x: number, w: number, ...colors: string[]) => gradient(c.createLinearGradient(x, 0, x + w, 0), colors);
-  c.lineJoin = "round";
-  for (const side of [-1, 1]) {
-    c.save();
-    c.scale(side, 1);
-    const steel = shade(0, 125, "#435084", "#e0f9ff", "#7389bd", "#f5fbff");
-    poly(c, [18, 70, 26, 70, 43, 343, 12, 226], "#ff1e8b");
-    poly(c, [19, 59, 35, 59, 32, 246, 23, 185], "#ff742e");
-    halo(c, 26, 90, 59, "#ff4260");
-    poly(c, [21, 60, 32, 60, 28, 184, 21, 129], "#ffffb5");
-    poly(c, [12, -82, 85, 5, 111, 24, 120, 68, 60, 49, 12, 26], steel, "#0b123b", 6);
-    poly(c, [25, -48, 97, 30, 42, 6], "#203265");
-    poly(c, [43, -39, 95, 14, 109, 20, 112, 32, 89, 22], "#f93252");
-    poly(c, [81, 6, 98, 28, 116, 36, 119, 56, 99, 49], "#223370");
-    poly(c, [109, 27, 115, -5, 122, 24, 121, 77, 116, 66], "#b6eaff", "#182e61", 2);
-    poly(
-      c,
-      [15, -23, 34, -8, 43, 40, 38, 72, 15, 71],
-      shade(12, 30, "#37456d", "#91c2d7", "#fff", "#3a5189"),
-      "#101d45",
-      4,
-    );
-    poly(c, [14, 47, 42, 47, 39, 80, 16, 80], "#172146", "#637ab5");
-    for (let j = 0; j < 4; j++)
-      poly(c, [15, 52 + j * 7, 40, 52 + j * 7, 40, 54 + j * 7, 15, 54 + j * 7], j === 3 ? "#fa4164" : "#6283b6");
-    poly(c, [21, 8, 36, -18, 51, 81, 32, 54], steel, "#112456", 3);
-    poly(c, [34, 0, 46, 66, 38, 54], "#ff2c59");
-    c.restore();
-  }
-  poly(
-    c,
-    [0, -174, 15, -101, 24, -49, 21, 38, 11, 65, -11, 65, -21, 38, -24, -49, -15, -101],
-    shade(-24, 48, "#5b7dba", "#effaff", "#fff", "#9fc1eb", "#345392"),
-    "#0b1537",
-    4,
-  );
-  poly(c, [0, -173, 6, -136, -6, -136], "#ff425e");
-  poly(
-    c,
-    [0, -107, 12, -70, 10, -37, 0, -18, -10, -37, -12, -70],
-    shade(-12, 24, "#28eaff", "#1044a0", "#030b26"),
-    "#172e67",
-    4,
-  );
-  poly(c, [-2, -95, 0, -75, -5, -41, -8, -67], "#abf5ff");
-  poly(c, [0, -10, 9, 33, 0, 80, -9, 33], "#315592");
-  poly(c, [0, 7, 3, 33, 0, 72, -3, 33], "#80f9ff");
-  c.restore();
-}
 export function print() {
   const c = surface(1100, 2050);
   c.fillStyle = "#07112d";
   c.fillRect(0, 0, 1100, 2050);
-  halo(c, 400, 850, 560, "#4024a0");
-  halo(c, 740, 1120, 420, "#203d98");
-  const rnd = random(900);
-  for (let i = 0; i < 240; i++) {
-    const x = rnd() * 1000,
-      y = 1300 - 0.6 * x + rnd() * 395;
-    c.globalAlpha = rnd() * 0.21;
-    poly(c, [x, y, x + 270, y - 196, x + 28, y - 16], i % 2 ? "#ff207a" : "#439bff");
-  }
-  stars(c, 2000, 1100, 2050);
-  const arc = (
-    x: number,
-    y: number,
-    r: number,
-    b: number,
-    t: number,
-    color: string,
-    l: number,
-    start = 0,
-    end = Math.PI * 2,
-  ) => {
-    c.beginPath();
-    c.ellipse(x, y, r, b, t, start, end);
-    c.lineWidth = l;
-    c.strokeStyle = color;
-    c.stroke();
-  };
-  for (let i = 0; i < 8; i++)
-    arc(510, 1090, 440 + i * 31, 280 + i * 32, -0.7, i % 2 ? "#4a8cee85" : "#52dbff66", i === 3 ? 5 : 1);
-  c.save();
-  c.translate(442, 1090);
-  c.rotate(-0.36);
-  halo(c, 0, 0, 362, "#ff2987");
-  for (let k = 0; k < 2; k++) {
-    if (k) {
-      c.save();
-      c.beginPath();
-      c.arc(0, 0, 201, 0, 7);
-      c.clip();
-      c.fillStyle = gradient(c.createLinearGradient(0, -198, 0, 190), [
-        "#fff997",
-        "#ff9331",
-        "#fd346b",
-        "#c31786",
-        "#431b94",
-        "#171563",
-        "#090e3a",
-      ]);
-      c.fillRect(-210, -210, 420, 420);
-      for (let j = 0; j < 175; j++) {
-        const y = rnd() * 470 - 265;
-        arc(5, y, 267, 53, 0, j % 2 ? "#ffdb8266" : "#2f136744", rnd() ** 3 * 9, 0, Math.PI);
-      }
-      c.fillStyle = gradient(c.createRadialGradient(-28, -94, 36, 10, -15, 225), ["#09082500", "#06072815", "#030426ba"]);
-      c.fillRect(-210, -210, 420, 420);
-      c.restore();
-      arc(0, 0, 200, 200, 0, "#ffcef3", 4, 2.6, 5.65);
-    }
-    for (let j = 0; j < 15; j++) {
-      arc(
-        0,
-        0,
-        258 + j * 8,
-        57 + j * 2.6,
-        0,
-        ["#fd4d92", "#ff9c78", "#6023b8", "#ffda99", "#552dc1"][j % 5],
-        j % 4 === 0 ? 7 : 2,
-        k ? 0 : Math.PI,
-        k ? Math.PI : 2 * Math.PI,
-      );
-    }
-  }
-  c.restore();
-  ship(c, 551, 1088, 1.19);
-  c.fillStyle = gradient(c.createLinearGradient(0, 1260, 0, 1500), ["#080d2c00", "#081436ac", "#060d26"]);
-  c.fillRect(0, 1260, 1000, 250);
+  halo(c, 400, 850, 560, "#231c5c");
+  halo(c, 740, 1120, 420, "#152c60");
+  stars(c, 1400, 1100, 2050);
   c.textAlign = "center";
   function label(text: string, x: number, y: number, size: number, color: string) {
     c.font = "900 " + size + "px Orbitron";
@@ -305,7 +177,6 @@ export function print() {
     c.save();
     c.translate(500, 0);
     c.scale(s, 1);
-    for (const x of [305, 346, 392, 466]) arc(0, 998, x, 717, 0, "#429dff66", 3);
     poly(c, [490, 1550, 263, 1728, 64, 1890, 68, 2040, 502, 2040], "#091631", "#547bbb", 6);
     for (let j = 0; j < 5; j++)
       poly(
@@ -332,7 +203,11 @@ export function print() {
   for (let j = 0; j < 5; j++) {
     const x = 500 + 76 * (j - 2),
       y = 1514 + Math.abs(j - 2) * 13;
-    arc(x, y, 29, 31, 0, "#69bbff", 5);
+    c.beginPath();
+    c.ellipse(x, y, 29, 31, 0, 0, Math.PI * 2);
+    c.lineWidth = 5;
+    c.strokeStyle = "#69bbff";
+    c.stroke();
     label([2, 3, 4, 6, 8][j] + "x", x, y + 9, 24, "#c0ebff");
   }
   label("BALL SAVE", 500, 1663, 24, "#92eaff");
