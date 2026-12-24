@@ -7,6 +7,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isPart, runParts } from "./parts.mjs";
 
 const require = createRequire(import.meta.url);
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public", "fickle-floor");
@@ -92,9 +93,8 @@ function naive(L) {
 const only = process.argv.slice(2).map(Number).filter(Boolean);
 let bad = 0;
 const t0 = Date.now();
-LEVELS.forEach((def, i) => {
-  const n = i + 1;
-  if (only.length && !only.includes(n)) return;
+function check(n) {
+  const def = LEVELS[n - 1];
   let L;
   try { L = FF.compile(def); } catch (e) { console.log(`${String(n).padStart(2)} ${def.name}: COMPILE ${e.message}`); bad++; return; }
   const t1 = Date.now();
@@ -105,6 +105,8 @@ LEVELS.forEach((def, i) => {
   const flag = !r.won ? "  REPLAY FAILED" : nv === "WINS" ? "  (naive run wins: no trap bites)" : "";
   if (!r.won || nv === "WINS") bad++;
   console.log(`${String(n).padStart(2)} ${def.name.padEnd(22)} ok ${r.t.toFixed(1).padStart(5)} s  naive: ${nv.padEnd(6)} ${String(Date.now() - t1).padStart(5)} ms${flag}`);
-});
-console.log(`${bad ? bad + " problem(s)" : "all good"} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-process.exit(bad ? 1 : 0);
+}
+/** Levels don't depend on each other: each is a part of its own. */
+const failed = await runParts(import.meta.url, LEVELS.map((_, i) => i + 1).filter((n) => !only.length || only.includes(n)).map((n) => () => check(n)));
+if (isPart) process.exit(bad ? 1 : 0);
+console.log(`${failed ? failed + " problem(s)" : "all good"} in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

@@ -4,6 +4,7 @@
 //                                             Elite bots think ahead, so all matches together take some minutes)
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { isPart, runParts } from "./parts.mjs";
 
 const E = createRequire(import.meta.url)("../public/deedhaven/engine.js");
 const GAMES = process.argv[2] === undefined ? 100 : Number(process.argv[2]);
@@ -208,26 +209,32 @@ function match(skills, limit, label) {
   console.log(`${label.padEnd(44)} ${wins.map((w) => `${((w / games) * 100).toFixed(0)}%`.padStart(4)).join(" ")}   ${(rounds / games).toFixed(0)} rounds (max ${longest}), ${(broke / games).toFixed(1)} bankrupt`);
   return wins.map((w) => w / games);
 }
-console.log("Rules: ok");
+if (!isPart) console.log("Rules: ok");
 if (GAMES) {
+  // Every match starts from its own seed, so they can run side by side.
+  const parts = [];
   for (const limit of [0, 24]) for (const [a, b] of [[1, 0], [2, 1], [3, 2], [3, 0]]) {
-    const w = match([a, b], limit, `${NAMES[a]} against ${NAMES[b]}, ${limit ? limit + " rounds" : "to the end"}`);
-    if (GAMES >= 100) assert.ok(w[0] > (a - b > 1 ? 0.65 : 0.5), "the stronger level wins more");
+    parts.push(() => {
+      const w = match([a, b], limit, `${NAMES[a]} against ${NAMES[b]}, ${limit ? limit + " rounds" : "to the end"}`);
+      if (GAMES >= 100) assert.ok(w[0] > (a - b > 1 ? 0.65 : 0.5), "the stronger level wins more");
+    });
   }
-  match([0, 1, 2, 3], 0, "easy, medium, hard, elite at one board");
-  match([0, 1, 2, 3], 24, "the same, 24 rounds");
-  for (const n of [2, 3, 4]) match(new Array(n).fill(2), 0, `${n} hard bots`);
+  parts.push(() => match([0, 1, 2, 3], 0, "easy, medium, hard, elite at one board"));
+  parts.push(() => match([0, 1, 2, 3], 24, "the same, 24 rounds"));
+  for (const n of [2, 3, 4]) parts.push(() => match(new Array(n).fill(2), 0, `${n} hard bots`));
   // a person of any strength against the adaptive bot: it learns from game to game
   for (const person of [0, 1, 2, 3]) {
-    let base = 1, won = 0;
-    const last = Math.max(20, GAMES);
-    for (let i = 0; i < last; i++) {
-      const g = play([person, (x) => E.adapt(x, base)], 0, i * 104729 + 7, [true, false]), w = g.rank[0] === 0;
-      base = E.learn(base, w, 2);
-      won += w;
-    }
-    console.log(`adaptive against a person who plays ${NAMES[person].padEnd(8)} the person wins ${((won / last) * 100).toFixed(0)}%, the bot ends at ${base.toFixed(1)}`);
-    if (GAMES >= 100) assert.ok(won / last > 0.25 && won / last < 0.75, "games stay open");
+    parts.push(() => {
+      let base = 1, won = 0;
+      const last = GAMES < 10 ? 4 : Math.max(20, GAMES);
+      for (let i = 0; i < last; i++) {
+        const g = play([person, (x) => E.adapt(x, base)], 0, i * 104729 + 7, [true, false]), w = g.rank[0] === 0;
+        base = E.learn(base, w, 2);
+        won += w;
+      }
+      console.log(`adaptive against a person who plays ${NAMES[person].padEnd(8)} the person wins ${((won / last) * 100).toFixed(0)}%, the bot ends at ${base.toFixed(1)}`);
+      if (GAMES >= 100) assert.ok(won / last > 0.25 && won / last < 0.75, "games stay open");
+    });
   }
-  console.log("Bots: ok");
+  if (!(await runParts(import.meta.url, parts)) && !isPart) console.log("Bots: ok");
 }
