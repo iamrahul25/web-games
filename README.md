@@ -9,9 +9,12 @@ python app.py        # website and backend together (stops old Oolo servers; mov
 npm install
 npm run dev          # only the website, http://localhost:3000
 npm run build        # production build
+npm run check        # every check: types, lint, backend tests and the games (run it before a push)
 npm run check:levels # plays every Dig & Drop level's solution headlessly and checks it wins
 npm run icons        # regenerate favicon.ico + PNG app icons from src/app/icon.svg
 ```
+
+A push to `main` goes live. What runs before that, and the settings it needs: [docs/going-live.md](docs/going-live.md).
 
 ## Site map
 

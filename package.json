@@ -5,6 +5,8 @@
   "scripts": {
     "build:orbital-pinball": "node scripts/build-orbital-pinball.mjs",
     "dev": "next dev",
+    "check": "node scripts/check-all.mjs",
+    "prebuild": "node scripts/check-all.mjs wiring categories sitemap game-save",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
