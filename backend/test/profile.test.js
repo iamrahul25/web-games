@@ -63,6 +63,29 @@ test("sanitize drops anything a game could not produce", () => {
   assert.deepEqual(Object.keys(clean.badges), ["first-clear"]);
 });
 
+test("names that every JavaScript object has are not games", async () => {
+  const l = Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [i + 1, [3, 1, 1, now]]));
+  // From JSON, as a request brings it: "__proto__" is an ordinary key there.
+  const raw = JSON.parse(JSON.stringify({ games: { constructor: { l }, toString: { l }, hasOwnProperty: { best: 1e9 }, PROTO: { l } } }).replace("PROTO", "__proto__"));
+  const clean = P.sanitize(raw, now);
+  assert.deepEqual(Object.keys(clean.games), []);
+  assert.equal(Object.getPrototypeOf(clean.games), Object.prototype);
+
+  const eve = await makeUser(71, "Eve Made Up");
+  const synced = await (await put(cookieFor(eve), raw)).json();
+  assert.deepEqual(synced.profile.games, {});
+  const saved = await Profile.findOne({ userId: eve._id }).lean();
+  assert.deepEqual([saved.points, saved.weekPts, saved.monthPts, saved.clears, saved.boards.length], [0, 0, 0, 0, 0]);
+  assert.equal((await board("board=week")).rows.some((r) => r.name === "Eve M."), false);
+
+  // An account that got in before the check is put right by its next sync.
+  await Profile.updateOne({ userId: eve._id }, { $set: { "data.games.constructor": { l }, points: 375_000, weekPts: 375_000, weekKey: P.weekStart(now) } });
+  await put(cookieFor(eve), {});
+  const fixed = await Profile.findOne({ userId: eve._id }).lean();
+  assert.deepEqual([fixed.points, fixed.weekPts, Object.keys(fixed.data.games ?? {}).length], [0, 0, 0]);
+  await Profile.deleteOne({ userId: eve._id });
+});
+
 test("merge keeps the best of both and is idempotent", () => {
   const a = P.sanitize({ games: { trail: { l: { 1: [2, 9000, 20, now - 5000] } } }, days: { [today]: 2 }, dev: { "dev-aaaa-1111": { wins: 3 } } }, now);
   const b = P.sanitize({ games: { trail: { l: { 1: [3, 12000, 15, now], 2: [1, 0, 0, now] } } }, days: { [today]: 1 }, dev: { "dev-bbbb-2222": { wins: 4 } } }, now);

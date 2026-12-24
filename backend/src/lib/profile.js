@@ -10,7 +10,7 @@
 //   dev[deviceId]        = counters from one browser: wins, fails, ms (active play) ...
 //   badges[id]           = when it was earned
 import { addDays, dayOf } from "./day.js";
-import { LEVELS } from "../games.js";
+import { GAME_SLUGS, LEVELS } from "../games.js";
 import { mergeSave, sanitizeSave } from "./game-save.js";
 
 export const COUNTERS = ["wins", "fails", "quits", "restarts", "hints", "ms", "runs", "comebacks", "hintFree", "night", "early"];
@@ -36,7 +36,8 @@ export function sanitize(raw, now = Date.now()) {
   out.since = time(raw.since, now);
 
   for (const [slug, game] of entries(raw.games)) {
-    if (!(slug in LEVELS) || !game || typeof game !== "object") continue;
+    // Not `slug in LEVELS`: that is also true for names every object has, such as "constructor".
+    if (!GAME_SLUGS.has(slug) || !game || typeof game !== "object") continue;
     const g = {};
     const levels = {};
     for (const [key, rec] of entries(game.l)) {

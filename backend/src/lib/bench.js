@@ -28,7 +28,7 @@ export const guestName = (anonId) => `Guest ${String(anonId).replace(/-/g, "").s
  * names players itself (routes/bench.js). */
 export function parseScore(body) {
   if (!body || typeof body !== "object") return null;
-  const spec = BENCH_TESTS[body.test];
+  const spec = typeof body.test === "string" && Object.hasOwn(BENCH_TESTS, body.test) ? BENCH_TESTS[body.test] : null;
   const score = Number(body.score);
   if (!spec || !Number.isFinite(score) || score < spec.min || score > spec.max) return null;
   if (!validAnonId(body.anonId)) return null;

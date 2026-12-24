@@ -19,6 +19,8 @@ test("a fair score is kept, rounded; a name sent by the game is ignored", () => 
 
 test("unknown tests, impossible scores and bad ids are dropped", () => {
   assert.equal(parseScore({ ...ok, test: "iq" }), null);
+  assert.equal(parseScore({ ...ok, test: "constructor" }), null); // a name every object has
+  assert.equal(parseScore({ ...ok, test: ["reaction"] }), null);
   assert.equal(parseScore({ ...ok, score: 40 }), null); // faster than a nerve can carry the signal
   assert.equal(parseScore({ ...ok, test: "tap10", score: 400 }), null); // 40 taps a second: an auto-clicker
   assert.equal(parseScore({ ...ok, score: "fast" }), null);
