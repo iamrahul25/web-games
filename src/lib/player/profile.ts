@@ -299,6 +299,37 @@ export function forUpload(p: Profile) {
   return rest;
 }
 
+/** What the server keeps of a number (it rounds), so that a time like 5000.7 ms doesn't look new forever. */
+const sameRec = (a: LevelRec, b?: LevelRec) => !!b && a.every((n, i) => Math.round(n) === Math.round(b[i]));
+const changed = <T>(now: Record<string, T>, then: Record<string, T>, same: (a: T, b?: T) => boolean = (a, b) => a === b) =>
+  Object.fromEntries(Object.entries(now).filter(([k, v]) => !same(v, then[k])));
+
+/**
+ * Only what `p` has that `base` doesn't: what is left to send to an account that is known to have `base`. Merging it
+ * into `base` gives the same as merging all of `p`.
+ */
+export function changesSince(base: ReturnType<typeof forUpload>, p: Profile): ReturnType<typeof forUpload> {
+  const games: Profile["games"] = {};
+  for (const [slug, game] of Object.entries(p.games)) {
+    const then = base.games[slug] ?? {};
+    const g: GameRec = {};
+    const l = changed(game.l ?? {}, then.l ?? {}, sameRec);
+    if (Object.keys(l).length) g.l = l;
+    if (game.best && game.best !== then.best) g.best = game.best;
+    if (game.p && game.p !== then.p) g.p = game.p;
+    if (game.s && !sameSave(game.s, then.s)) g.s = game.s;
+    if (Object.keys(g).length) games[slug] = g;
+  }
+  return {
+    v: 1,
+    since: p.since,
+    games,
+    days: changed(p.days, base.days),
+    dev: changed(p.dev, base.dev, (a, b) => !!b && COUNTERS.every((c) => a[c] === b[c])),
+    badges: changed(p.badges, base.badges),
+  };
+}
+
 /**
  * Takes the account's profile (already merged with this browser's on the server) and puts its progress into the games.
  * It is merged with this browser's again, to keep a level finished while the request was on its way.

@@ -11,7 +11,7 @@
  *   they sign in again (src/lib/player/save-owner.ts).
  */
 import { anonId, flush } from "@/lib/telemetry";
-import { adoptAccountProfile, forUpload, getProfile, subscribeProfile, switchAccount, type Profile } from "./profile";
+import { adoptAccountProfile, changesSince, forUpload, getProfile, subscribeProfile, switchAccount, type Profile } from "./profile";
 import { pageIsStale, reloadWhenStale } from "./save-owner";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
@@ -39,6 +39,8 @@ const listeners = new Set<() => void>();
 let started = false;
 let applying = false;
 let lastSent = "";
+/** The account's profile as the server last sent it (JSON): what it surely has. Empty before the first sync. */
+let known = "";
 let timer: ReturnType<typeof setTimeout> | null = null;
 
 function set(next: AccountState) {
@@ -87,6 +89,7 @@ async function sync(user: User) {
     // Signed out, or another account signed in, while the request was on its way.
     if (!isCurrent(user)) return;
     const playedMeanwhile = payloadFor(user) !== payload;
+    known = JSON.stringify(profile); // before the profile goes into use here, where play changes it
     applying = true;
     adoptAccountProfile(profile, user.id);
     applying = false;
@@ -114,6 +117,7 @@ async function connect(user: User) {
     location.reload();
     return;
   }
+  known = "";
   set({ status: "signed-in", user, syncing: true, syncedAt: 0 });
   await sync(user);
 }
@@ -128,13 +132,16 @@ function scheduleSync() {
   }, SYNC_DELAY);
 }
 
-/** Sends a waiting change straight away while the page closes. */
+/**
+ * Sends a waiting change straight away while the page closes. A browser lets such a request carry 64 kB at most, and the
+ * profile of someone who played a lot is larger, so only what the account doesn't have yet is sent; the server merges it.
+ */
 function flushOnLeave() {
   if (!timer || state.status !== "signed-in" || pageIsStale()) return;
   clearTimeout(timer);
   timer = null;
-  const body = payloadFor(state.user);
-  if (body.length > 60_000) return; // keepalive requests are capped at 64 kB; the next visit syncs it instead
+  const body = known ? JSON.stringify({ user: state.user.id, profile: changesSince(JSON.parse(known), getProfile()) }) : payloadFor(state.user);
+  if (new Blob([body]).size > 60_000) return; // only when nothing was synced yet on this page: the next visit does it
   fetch(`${API}/api/me/profile`, { method: "PUT", body, keepalive: true, credentials: "include", headers: { "Content-Type": "application/json" } }).catch(() => {});
 }
 
