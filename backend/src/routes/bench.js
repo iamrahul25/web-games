@@ -7,10 +7,9 @@
 // profile is hidden from boards. Anyone else is "Guest" and the start of their browser id. Names are worked out when
 // the board is read, never taken from the game, so older rows show the same way.
 import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { BENCH_TESTS, binOf, guestName, parseScore, validAnonId } from "../lib/bench.js";
-import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { fromLocalPage } from "../lib/local.js";
 import { optionalUserId } from "../middleware/session.js";
 import { BenchScore } from "../models/BenchScore.js";
@@ -20,7 +19,7 @@ import { displayName } from "./me.js";
 
 export const benchRouter = Router();
 
-benchRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+benchRouter.use(limiter(60 * 1000, 60));
 benchRouter.use((req, res, next) => {
   if (mongoose.connection.readyState !== 1) return res.status(503).json({ error: "Scores are offline" });
   next();

@@ -1,7 +1,6 @@
 // Public leaderboards, built from synced profiles. Only signed-in players are on them.
 import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
-import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { addDays, dayOf } from "../lib/day.js";
 import { dayStart, longestStreak, monthStart, pointsSince, weekStart } from "../lib/profile.js";
 import { Profile, statsReady, statsUserId } from "../lib/stats-source.js";
@@ -10,7 +9,7 @@ import { optionalUserId } from "../middleware/session.js";
 
 export const leaderboardRouter = Router();
 
-leaderboardRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 120, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+leaderboardRouter.use(limiter(60 * 1000, 120));
 leaderboardRouter.use(statsReady);
 
 /** When each period began. A game's board and the streak board take one as ?period=; "all" has no start. */

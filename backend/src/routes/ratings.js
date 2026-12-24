@@ -1,16 +1,15 @@
 // Game ratings: everyone sees each game's average, signed-in players can rate 1 to 5 stars.
 import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { GAME_SLUGS } from "../games.js";
-import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { optionalUserId, requireAuth } from "../middleware/session.js";
 import { Rating } from "../models/Rating.js";
 import { User } from "../models/User.js";
 
 export const ratingsRouter = Router();
 
-ratingsRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 120, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+ratingsRouter.use(limiter(60 * 1000, 120));
 ratingsRouter.use((req, res, next) => {
   if (mongoose.connection.readyState !== 1) return res.status(503).json({ error: "Ratings are offline" });
   next();

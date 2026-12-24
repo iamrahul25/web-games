@@ -1,6 +1,5 @@
 import express, { Router } from "express";
-import { rateLimit } from "express-rate-limit";
-import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { admit, impossibleBests, merge, pace, ROOM_MAX, roomNow, sanitize, summarize } from "../lib/profile.js";
 import { requireAuth } from "../middleware/session.js";
 import { Profile } from "../models/Profile.js";
@@ -8,7 +7,7 @@ import { User } from "../models/User.js";
 
 export const meRouter = Router();
 
-meRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 30, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+meRouter.use(limiter(60 * 1000, 30));
 // A full profile can be larger than the site's usual 20 kB request limit; sendBeacon-style text bodies are accepted too.
 meRouter.use(express.json({ limit: "256kb" }), express.text({ type: "text/plain", limit: "256kb" }));
 meRouter.use(requireAuth);

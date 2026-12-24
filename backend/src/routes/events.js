@@ -1,9 +1,8 @@
 import express, { Router } from "express";
-import { rateLimit } from "express-rate-limit";
 import { dayOf } from "../lib/day.js";
 import { parseBatch } from "../lib/events.js";
 import { bucketFor } from "../lib/histogram.js";
-import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { accountOf } from "../lib/link.js";
 import { fromLocalPage } from "../lib/local.js";
 import { optionalUserId } from "../middleware/session.js";
@@ -13,7 +12,7 @@ export const eventsRouter = Router();
 
 eventsRouter.post(
   "/",
-  rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }),
+  limiter(60 * 1000, 60),
   // navigator.sendBeacon sends text/plain (no CORS preflight); fetch may send JSON.
   express.text({ type: "text/plain", limit: "64kb" }),
   async (req, res) => {

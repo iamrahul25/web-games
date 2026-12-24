@@ -17,6 +17,8 @@ export const config = {
   statsMongoUri: process.env.STATS_MONGODB_URI ?? "",
   googleClientId: process.env.GOOGLE_CLIENT_ID ?? "",
   jwtSecret: process.env.JWT_SECRET ?? "",
+  /** Proves that a request came through the site, which has the same value (lib/client-key.js). */
+  proxySecret: process.env.PROXY_SECRET ?? "",
   corsOrigins: list(process.env.CORS_ORIGINS ?? "http://localhost:3000"),
   adminEmails: list((process.env.ADMIN_EMAILS ?? "").toLowerCase()),
 };
@@ -27,5 +29,6 @@ export function configProblems() {
   else if (config.mongoUri.includes("<db_password>")) problems.push("MONGODB_URI still contains <db_password>: put your database password there");
   if (!config.googleClientId) problems.push("GOOGLE_CLIENT_ID is empty");
   if (config.jwtSecret.length < 32) problems.push("JWT_SECRET must be at least 32 characters");
+  if (config.proxySecret && config.proxySecret.length < 32) problems.push("PROXY_SECRET must be at least 32 characters");
   return problems;
 }

@@ -5,11 +5,11 @@
 // Each address can send DAILY_LIMIT messages in any 24 hours, counted in the database so a redeploy doesn't reset it.
 import { createHmac } from "node:crypto";
 import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { config } from "../config.js";
 import { GAME_SLUGS } from "../games.js";
 import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { requireAdmin } from "../middleware/admin.js";
 import { optionalUserId } from "../middleware/session.js";
 import { Feedback, FEEDBACK_KINDS, MESSAGE_MAX, MESSAGE_MIN, REPLY_MAX } from "../models/Feedback.js";
@@ -23,7 +23,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const PAGE = 20;
 const OBJECT_ID = /^[0-9a-f]{24}$/;
 
-feedbackRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 120, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+feedbackRouter.use(limiter(60 * 1000, 120));
 feedbackRouter.use((req, res, next) => {
   if (mongoose.connection.readyState !== 1) return res.status(503).json({ error: "Feedback is offline right now. Please try again later." });
   next();

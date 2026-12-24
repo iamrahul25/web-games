@@ -2,10 +2,9 @@
 // /developer#order. The site reads it when it builds the home page (src/games/home-layout.ts), and uses its own
 // src/games/categories.json while nothing is saved here.
 import { Router } from "express";
-import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { GAME_SLUGS } from "../games.js";
-import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { requireAdmin } from "../middleware/admin.js";
 import { HomeLayout } from "../models/HomeLayout.js";
 
@@ -42,7 +41,7 @@ async function read() {
   return { layout: doc ? { categories: doc.categories, unplaced: doc.unplaced } : null, updatedAt: doc?.updatedAt ?? null };
 }
 
-homeLayoutRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 120, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+homeLayoutRouter.use(limiter(60 * 1000, 120));
 homeLayoutRouter.use((req, res, next) => {
   if (mongoose.connection.readyState !== 1) return res.status(503).json({ error: "The home page's order is offline" });
   res.set("Cache-Control", "no-store");

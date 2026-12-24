@@ -2,9 +2,8 @@
 // browser ids). Everyone sees what the leaderboard already shows plus the profile page's numbers; admins also see the
 // player's full name, photo and email, and profiles hidden from the boards.
 import express, { Router } from "express";
-import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
-import { clientKey } from "../lib/client-key.js";
+import { limiter } from "../lib/limiter.js";
 import { COUNTERS, sanitize, weekStart } from "../lib/profile.js";
 import { Profile, statsAreRemote, statsReady, statsUserId, User } from "../lib/stats-source.js";
 import { isAdminEmail, requireAdmin } from "../middleware/admin.js";
@@ -13,7 +12,7 @@ import { User as Viewer } from "../models/User.js";
 
 export const playersRouter = Router();
 
-playersRouter.use(rateLimit({ windowMs: 60 * 1000, limit: 60, keyGenerator: clientKey, standardHeaders: "draft-8", legacyHeaders: false }));
+playersRouter.use(limiter(60 * 1000, 60));
 playersRouter.use(statsReady);
 
 /** Per-device counters are keyed by browser id: add them up into one so no id leaves the server. A game's own save
