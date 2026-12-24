@@ -41,10 +41,18 @@ const PATTERNS = [
 
 const whole = (n) => (Number.isSafeInteger(n) && n > 0 ? n : 0);
 
+/** The totals over every copy of the save, one for each device that played. */
+export function addUp(save) {
+  const copies = Object.values(save.earned);
+  for (const stat of ['coins', 'gems', 'wins']) save[stat] = copies.reduce((sum, copy) => sum + copy[stat], 0);
+}
+
 export function bank(save, run) {
   const bests = run.rush ? save.rushBests : save.bests;
   bests[run.mode] = Math.max(bests[run.mode], run.meters);
-  for (const stat of ['coins', 'gems', 'wins']) save[stat] += run[stat];
+  const mine = (save.earned[save.me] ||= { coins: 0, gems: 0, wins: 0 });
+  for (const stat of ['coins', 'gems', 'wins']) mine[stat] += run[stat];
+  addUp(save);
   save.chain = Math.max(save.chain, run.bestChain);
   save.attempts++;
 }
@@ -56,6 +64,9 @@ export function readSave(data) {
   } catch {
     /* use defaults */
   }
+  const earned = {};
+  for (const [id, copy] of Object.entries(value?.earned ?? {}))
+    earned[id] = { coins: whole(copy?.coins), gems: whole(copy?.gems), wins: whole(copy?.wins) };
   const progress = {
     bests: MODES.map((_, i) => whole(value?.bests?.[i])),
     rushBests: MODES.map((_, i) => whole(value?.rushBests?.[i])),
@@ -67,7 +78,11 @@ export function readSave(data) {
     look: whole(value?.look),
     mode: MODES[value?.mode] && Number.isInteger(value.mode) ? value.mode : 2,
     sound: value?.sound !== false,
+    me: typeof value?.me === 'string' ? value.me : '',
+    chose: whole(value?.chose),
+    earned,
   };
+  if (Object.keys(earned).length) addUp(progress);
   const selected = LOOKS[progress.look];
   if (!selected || progress[selected.stat] < selected.target) progress.look = 0;
   return progress;

@@ -239,6 +239,13 @@ export const GAME_GUIDES: Record<string, GameGuide> = {
       "Aces and twos can always go up at once. Be slower with the rest: a black 6 sent up too early can't hold the red 5 you need to move. In draw three, look through the whole stock once before you play from it, and remember that every card you take changes which ones come up next time. Since every deal here can be won, being stuck means there was a better move earlier, so go back and find it.",
     ],
   },
+  "ronin-rush": {
+    heading: "How to run farther in Ronin Rush",
+    paragraphs: [
+      "Read the marks, not the traps. Every obstacle carries a sign for the move it needs: an arrow up to jump, two arrows for a double jump, an arrow down to slide, and a red double arrow to dash. Look at the next sign while you are still landing, and you always know what comes. Most runs end because of a hurried second move, so let one finish before you start the next.",
+      "Your dash is the strongest tool and the easiest to waste. It breaks spikes, wheels and blades too, but the red walls leave you no other way, so jump whatever you can jump and keep the dash ready. Coins matter for more than outfits: 12 of them make a shield, and a shield is one free mistake. In an Oni fight, count the diamonds. The first two Oni need two reflected fireballs and every third one needs three.",
+    ],
+  },
   "orbital-pinball": {
     heading: "How to keep a rally going in Orbital Pinball",
     paragraphs: [

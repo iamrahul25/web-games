@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { MODES, Run, STEP, readSave, bank } from '../public/ronin-rush/run.mjs';
 
 const advance = (game, seconds) => {
@@ -133,4 +134,77 @@ assert.deepEqual(readSave('{"bests":[45,-1,8,null],"mode":4,"sound":false}'), {
   bests: [45, 0, 8, 0, 0],
   sound: false,
 });
+
+// The save, on two devices with one account.
+const disk = {},
+  window = Object.assign(new EventTarget(), { localStorage: undefined });
+class Storage {
+  getItem(key) {
+    return disk[key] ?? null;
+  }
+  setItem(key, value) {
+    disk[key] = String(value);
+  }
+}
+const stub = (name, value) => Object.defineProperty(globalThis, name, { value, configurable: true });
+stub('Storage', Storage);
+stub('localStorage', new Storage());
+stub('window', window);
+window.parent = window;
+stub('location', { pathname: '/ronin-rush/index.html', origin: 'http://localhost' });
+stub('addEventListener', () => {});
+new Function(readFileSync(new URL('../public/shared/gshell.js', import.meta.url), 'utf8'))();
+stub('GS', window.GS);
+const { Store } = await import('../public/ronin-rush/store.mjs');
+const { sanitizeSave } = await import('../backend/src/lib/game-save.js');
+const KEY = 'ronin-rush-v1',
+  ACCOUNT = 'oolo.sync.ronin-rush.v1';
+const played = (mode, meters, coins, wins = 0, rush = false) => ({
+  mode,
+  meters,
+  coins,
+  wins,
+  gems: 2,
+  bestChain: 3,
+  rush,
+});
+const totals = ({ save }) => [save.coins, save.gems, save.wins];
+
+const phone = new Store();
+phone.bank(played(1, 400, 25));
+phone.bank(played(2, 90, 10, 3, true));
+assert.deepEqual(totals(phone), [35, 4, 3]);
+phone.save.look = 3;
+phone.save.mode = 1;
+phone.keep(true);
+const phoneDisk = disk[KEY];
+assert.deepEqual(sanitizeSave(JSON.parse(disk[ACCOUNT])), JSON.parse(disk[ACCOUNT]), 'the server keeps all of it');
+
+delete disk[KEY];
+const pc = new Store();
+assert.deepEqual(totals(pc), [35, 4, 3]);
+assert.deepEqual([pc.save.look, pc.save.mode], [3, 1]);
+assert.deepEqual([pc.save.bests[1], pc.save.bests[2], pc.save.rushBests[2]], [400, 0, 90]);
+pc.bank(played(1, 380, 5));
+assert.deepEqual(totals(pc), [40, 6, 3]);
+assert.equal(pc.save.bests[1], 400);
+pc.keep();
+assert.deepEqual(totals(new Store()), [40, 6, 3], 'nothing is counted twice');
+
+// Back on the phone, which was offline meanwhile and earned something too.
+disk[KEY] = phoneDisk;
+const back = new Store();
+back.bank(played(1, 500, 100));
+assert.deepEqual(totals(back), [140, 8, 3]);
+assert.equal(back.save.bests[1], 500);
+
+// A save from before there were accounts keeps its coins, and a broken one starts over.
+delete disk[ACCOUNT];
+disk[KEY] = '{"bests":[0,0,77,0,0],"coins":31,"gems":2,"wins":0,"chain":1,"attempts":4,"look":1}';
+const old = new Store();
+old.keep();
+assert.deepEqual([...totals(new Store()), new Store().save.look, new Store().save.bests[2]], [31, 2, 0, 1, 77]);
+delete disk[ACCOUNT];
+disk[KEY] = '{oops';
+assert.deepEqual(totals(new Store()), [0, 0, 0]);
 console.log('PASS  Ronin Rush');

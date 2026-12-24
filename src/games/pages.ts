@@ -2147,6 +2147,69 @@ export const GAME_PAGES: Record<string, GamePage> = {
       badge: "Free card game"
     }
   },
+  "ronin-rush": {
+    slug: "ronin-rush",
+    name: "Ronin Rush",
+    heading: "Ronin Rush: the endless rooftop runner",
+    title: "Ronin Rush: Free Endless Ninja Runner Game Online",
+    description: "Play Ronin Rush free in your browser: jump, slide and dash across the rooftops of old Japan, chain perfect coin trails and turn an Oni's fireballs back on it. Five difficulties and a boss mode. Works on phones. No download, no sign-up.",
+    short: "Jump, slide and dash across the rooftops of old Japan and beat the Oni in your way.",
+    summary: "An endless rooftop runner: jump, slide and dash past traps, follow the coins and reflect the fireballs of the Oni.",
+    genre: [
+      "Arcade",
+      "Action",
+      "Endless"
+    ],
+    keywords: [
+      "ronin rush",
+      "ninja runner game",
+      "endless runner",
+      "samurai game",
+      "rooftop running game",
+      "side scrolling runner",
+      "jump and slide game",
+      "boss battle runner",
+      "free browser game",
+      "Oolo Games"
+    ],
+    src: "/ronin-rush/index.html",
+    howTo: [
+      "Pick one of five difficulties and press Start run. Your ronin runs by itself, and the mark above each obstacle shows the move it needs.",
+      "Jump with Space, W or the up arrow, or tap the screen. Jump again in the air to cross wide gaps and reach the blue sky gems.",
+      "Slide with S or the down arrow, or the Slide button, to pass under gates and high blades. In the air it makes you dive.",
+      "Dash with Shift, D or the right arrow, or the Dash button, to smash walls, wheels, spikes and blades.",
+      "When the Oni appears, dash into its red fireballs to send them back, and slide under its blue attacks. Every diamond beside its name is one more hit.",
+      "Press F or tap Focus to slow time for a moment. Coins, gems and reflected fireballs charge it again."
+    ],
+    faq: [
+      {
+        q: "Is Ronin Rush free?",
+        a: "Yes. You can play it in your browser on oolo.live, with no download and no sign-up. Every outfit is earned by playing."
+      },
+      {
+        q: "Can I play it on a phone?",
+        a: "Yes. Tap anywhere to jump, and use the buttons for Slide, Dash and Focus. It works upright or sideways."
+      },
+      {
+        q: "Which difficulty should I pick?",
+        a: "Easiest is the slowest and starts you with a shield. Each step up runs faster and puts the obstacles closer together in time, up to Difficult."
+      },
+      {
+        q: "What counts as my score?",
+        a: "The meters you ran. Each difficulty keeps its own best, and your longest normal run on any of them is the one on your profile. Oni Rush has bests of its own."
+      },
+      {
+        q: "Is my progress saved?",
+        a: "Yes. Best runs, coins, gems and outfits are kept in your browser, and in your account when you sign in."
+      }
+    ],
+    share: {
+      alt: "Ronin Rush, a ronin with a red scarf sprinting over the rooftops of old Japan",
+      title: "Ronin Rush",
+      subtitle: "Outrun the rooftops. Outsmart the Oni.",
+      badge: "Free endless runner"
+    }
+  },
   "orbital-pinball": {
     slug: "orbital-pinball",
     name: "Orbital Pinball",

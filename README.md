@@ -30,7 +30,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (77): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (78): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -40,7 +40,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 77 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 78 live games  Every guide page, from src/games/registry.ts.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -290,6 +290,12 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Ronin Rush** (`/game/ronin-rush`): an endless rooftop runner with jumps, slides, dashes and Oni fights. Standalone page in `public/ronin-rush/`.
+  - `run.mjs` is a whole run without any drawing (course, moves, Oni, outfits, difficulty), `scene.js`, `runner.js` and `effects.js` draw it,
+    `audio.js` makes every sound, `game.js` has the menus and controls, and `store.mjs` the save and account sync.
+  - The score on the site is the distance of a normal run, the best on any difficulty. Oni Rush keeps its own bests.
+  - `npm run check:ronin-rush` plays 500 obstacles on each difficulty and tests the moves and the save. `/ronin-rush/index.html#test` adds
+    `window.ronin`. How the pictures were made: `docs/ronin-rush-art.md`.
 - **Orbital Pinball** (`/game/orbital-pinball`) is a Three.js space table. Edit `games-src/orbital-pinball`, then run `npm run build:orbital-pinball` and `npm run check:orbital-pinball`. The standalone page is `/orbital-pinball/index.html`.
 - **Pen Fight** (`/game/pen-fight`): flick your pen and knock the other one off a school desk; a ladder of rungs, bot levels, survival and two players.
   - Plain modules in `public/pen-fight/js/`, no build and no libraries. `data.js` has everything to tune (pens, desks, opponents, homework),

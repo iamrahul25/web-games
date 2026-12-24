@@ -1701,6 +1701,35 @@ export const GAME_SEO: Record<string, GameSeo> = {
       { q: "Can I play Solitaire with the keyboard?", a: "Yes. Use the arrow keys to choose a card and Enter to play it. D draws, U takes back a move and H gives a hint." },
     ],
   },
+  "ronin-rush": {
+    kind: "endless rooftop runner",
+    intro: [
+      "Ronin Rush is a side-scrolling endless runner set on the tiled rooftops of old Japan. Your ronin never stops running, so all you decide is when to jump, slide and dash. The run gets faster with every meter, and it ends at the first trap you miss without a shield.",
+      "Between the traps an Oni, a floating demon mask, takes over the sky. You can dodge until it gives up, but a well-timed dash turns its fireballs around, and two or three of them break the mask. After each fight the scenery changes: Petal Shrine at sunset, Moonlit Keep in the snow, and the ink-washed Mist Valley.",
+    ],
+    features: [
+      "Five difficulties, from Easiest with a shield to start with, up to Difficult",
+      "Spikes, wheels, blades, gates, walls, gaps and wide chasms, each with its own best move",
+      "Sky routes: three blue gems in a row, and each one gives you another jump in the air",
+      "Oni fights that you win by reflecting fireballs",
+      "Oni Rush, a boss mode with one fight after another",
+      "Focus, which slows time to half speed when a stretch gets tight",
+      "Perfect coin trails to chain, and a shield for every 12 trail coins",
+      "Five outfits to unlock in the Dojo",
+    ],
+    tips: [
+      "Follow the coins. They trace the safe line past every obstacle, and all five in a trail make it perfect.",
+      "Save your dash. It takes about a second to come back, less after it smashes something, and a red wall can't be passed without it.",
+      "Double jump late, near the top of the first jump, to get across a wide chasm.",
+      "Slide in the air when you jumped too early. You drop straight down and are ready for the next gate.",
+      "Against the Oni, wait until the fireball is almost on you, then dash. Never dash into a blue attack: slide.",
+      "Keep Focus for an Oni fight. Reflected fireballs charge it again quickly.",
+    ],
+    faq: [
+      { q: "How do I get a shield in Ronin Rush?", a: "Pick up 12 trail coins, or defeat an Oni. The shield takes one hit for you. On Easiest you also start with one." },
+      { q: "How do I unlock the outfits?", a: "Glacier needs 30 coins, Sunblade a chain of 4 perfect trails, Jade spirit one defeated Oni, and Eclipse 9 sky gems. Crimson is yours from the start. Choose them in the Dojo." },
+    ],
+  },
   "orbital-pinball": {
     kind: "3D space pinball game",
     intro: [

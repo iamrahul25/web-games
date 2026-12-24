@@ -18,6 +18,7 @@ const EXTRA: Record<string, string> = {
   chess: "checkmate king queen knight bishop rook pawn computer bot elo rating opponent classic",
   snapfit: "jigsaw",
   sunpane: "blast brick grid fit drag tile endless high score",
+  "ronin-rush": "ninja samurai shinobi katana sword japan japanese runner running run endless infinite jump slide dash dodge obstacle rooftop roof parkour vector subway surfers temple run geometry dash demon yokai boss side scroller sidescroller ink reflex reflexes",
   "orbital-pinball": "pinball endless high score space cadet 3d arcade flippers bumpers multiball windows xp",
   "pen-fight": "pen fighting pen flick pens pencil india indian school classroom desk bench nostalgia childhood 90s bottle flip carrom marbles kanche slingshot knock off push off sumo physics turn based two player 2 player local multiplayer same screen friend dangal kalam eraser fight rubber fight notebook backbencher",
   "full-send-racing": "need for speed nfs asphalt mario kart forza horizon gran turismo burnout trackmania madalin stunt cars smashy road road rash ridge racer outrun out run crossy traffic racer traffic rider car cars racing race racer drift drifting nitro boost driving drive speed fast 3d supercar hypercar garage tuning upgrade time attack ghost lap f1 formula kart rally highway endless takedown",

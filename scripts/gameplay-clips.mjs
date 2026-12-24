@@ -767,6 +767,28 @@ const orbitalPinball = {
   good: "orbital.game.hits > 1",
 };
 
+// Over the spikes for the three sky gems, then under the gate. The bot takes the best move for each obstacle, in time.
+const roninRush = {
+  slug: "ronin-rush",
+  length: 4,
+  fps: 12,
+  url: "/ronin-rush/index.html#test",
+  save: { "ronin-rush-v1": { bests: [0, 0, 9, 0, 0], mode: 2, sound: false } },
+  ready: `window.ronin?.state === "menu" && document.fonts.status === "loaded"`,
+  canvas: "#world",
+  good: `ronin.state === "play" && ronin.run.gems === 3`,
+  setup: play(`
+    await ready();
+    ronin.begin();
+    const done = new Set(), first = ronin.run.objects[0].x, sky = [-0.6, -0.28, 0.11, 0.75];
+    setInterval(() => {
+      const r = ronin.run, eta = (o) => (o.x - r.x) / r.speed;
+      if (sky.length && -(first - r.x) / r.speed >= sky[0]) { sky.shift(); r.action("jump"); }
+      for (const o of r.objects.slice(2)) if (!done.has(o) && eta(o) < { jump: 0.38, slide: 0.35, dash: 0.26, double: 0.085 }[o.action]) { done.add(o); r.action(o.action === "double" ? "jump" : o.action); }
+    }, 1000 / 120);
+    await run(1.5);`),
+};
+
 /** slug -> the clip, made when it is needed. */
-const FIXED = [orbitalPinball, ...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [roninRush, orbitalPinball, ...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };

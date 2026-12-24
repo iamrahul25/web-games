@@ -13,6 +13,16 @@ export interface GameEntry {
 
 export const GAMES: GameEntry[] = [
   {
+    slug: "ronin-rush",
+    title: "Ronin Rush",
+    tagline: "Outrun the rooftops. Outsmart the Oni.",
+    description:
+      "Sprint across the rooftops of old Japan with a blade in your hand and a scarf in the wind. Jump spikes and gaps, slide under gates, dash straight through walls, and double jump along the blue sky gems. Then a giant Oni mask fills the sky: dodge its attacks, or send its own fireballs back to break it. Five difficulties, three painted landscapes, a boss mode and five outfits to earn.",
+    tags: ["Arcade", "Action", "Casual"],
+    status: "live",
+    accent: "from-amber-200 via-red-500 to-stone-900",
+  },
+  {
     slug: "orbital-pinball",
     title: "Orbital Pinball",
     tagline: "Three balls. One shot at Admiral.",

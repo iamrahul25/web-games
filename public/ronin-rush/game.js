@@ -1,30 +1,17 @@
-import { MODES, STEP, Run, readSave, LOOKS, ZONES, bank } from './run.mjs';
+import { MODES, STEP, Run, LOOKS, ZONES } from './run.mjs';
+import { Store } from './store.mjs';
 import { Scene } from './scene.js';
 import { Sound } from './audio.js';
 import { runner } from './runner.js';
 
 const $ = (id) => document.getElementById(id);
 const scene = new Scene($('world'));
-const key = 'ronin-rush-v1';
-function stored() {
-  try {
-    return readSave(localStorage.getItem(key));
-  } catch {
-    return readSave(null);
-  }
-}
-const save = stored();
-function persist() {
-  const prev = stored();
-  for (const field of ['bests', 'rushBests']) save[field] = save[field].map((n, i) => Math.max(n, prev[field][i]));
-  for (const field of ['coins', 'chain', 'gems', 'attempts', 'wins'])
-    save[field] = Math.max(save[field], prev[field]);
-  try {
-    localStorage.setItem(key, JSON.stringify(save));
-  } catch {
-    /* session-only play */
-  }
-}
+const store = new Store(() => {
+  if (state === 'menu') select(save.mode);
+  if ($('wardrobe').open) wardrobe();
+});
+const save = store.save;
+const site = globalThis.GS; // reports runs to the site (/shared/gshell.js)
 const sound = new Sound(save.sound);
 const modes = [...$('modes').children];
 const reasons = {
@@ -99,6 +86,7 @@ function begin(rush = false) {
   document.activeElement?.blur();
   sound.unlock();
   sound.play('start');
+  site?.level(1);
   run = new Run(save.mode, feedback, Math.random, { rush, look: save.look, attempts: save.attempts });
   nextBeat = beat = milestone = 0;
   scene.particles.length = 0;
@@ -111,8 +99,10 @@ function begin(rush = false) {
 
 function finish() {
   const locked = LOOKS.filter((item) => save[item.stat] < item.target);
-  bank(save, run);
-  persist();
+  store.bank(run);
+  // Oni Rush keeps its own bests: only the distance of a normal run is the player's score on the site.
+  if (run.rush) site?.fail('rush');
+  else site?.score(run.meters);
   const unlocked = locked.filter((item) => save[item.stat] >= item.target);
   $('reward').textContent = unlocked.length
     ? 'Dojo unlock · ' + unlocked.map((item) => item.name).join(' + ')
@@ -206,7 +196,7 @@ function choose(i) {
   sound.unlock();
   sound.play('select');
   select(i);
-  persist();
+  store.keep(true);
 }
 modes.forEach((b, i) => (b.onclick = () => choose(i)));
 $('start').onclick = () => begin();
@@ -238,7 +228,7 @@ function wardrobe() {
         sound.unlock();
         sound.play('select');
         save.look = i;
-        persist();
+        store.keep(true);
         wardrobe();
         $('outfits').children[i].focus();
       };
@@ -266,7 +256,7 @@ $('sound').onclick = () => {
   sound.toggle();
   save.sound = sound.enabled;
   soundIcon();
-  persist();
+  store.keep();
 };
 $('screen').hidden = !document.fullscreenEnabled;
 $('screen').onclick = async () => {
@@ -388,3 +378,17 @@ function frame(now) {
 select(save.mode);
 soundIcon();
 requestAnimationFrame(frame);
+
+// For the card's clip and for trying things out.
+if (location.hash === '#test')
+  window.ronin = {
+    store,
+    scene,
+    begin,
+    get run() {
+      return run;
+    },
+    get state() {
+      return state;
+    },
+  };

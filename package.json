@@ -76,7 +76,8 @@
     "check:fuseline": "node scripts/check-fuseline.mjs",
     "check:full-send-racing": "node scripts/check-full-send-racing.mjs",
     "check:pen-fight": "node scripts/check-pen-fight.mjs",
-    "check:orbital-pinball": "tsx scripts/check-orbital-pinball.ts"
+    "check:orbital-pinball": "tsx scripts/check-orbital-pinball.ts",
+    "check:ronin-rush": "node scripts/check-ronin-rush.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

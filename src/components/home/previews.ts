@@ -69,6 +69,7 @@ export const PREVIEWS: Record<string, React.ComponentType> = {
   skyfin: dynamic(() => import("@/components/SkyfinPreview")),
   "hedgerow-run": dynamic(() => import("@/components/HedgerowRunPreview")),
   "beasts-vs-aliens": dynamic(() => import("@/components/BeastsVsAliensPreview")),
+  "ronin-rush": dynamic(() => import("@/components/RoninRushPreview")),
   "orbital-pinball": dynamic(() => import("@/components/OrbitalPinballPreview")),
   "pen-fight": dynamic(() => import("@/components/PenFightPreview")),
   "full-send-racing": dynamic(() => import("@/components/FullSendRacingPreview")),

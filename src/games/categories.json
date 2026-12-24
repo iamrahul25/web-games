@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "orbital-pinball", "pen-fight", "full-send-racing", "fuseline", "lumo-leap"
+        "ronin-rush", "orbital-pinball", "pen-fight", "full-send-racing", "fuseline"
       ]
     },
     {
@@ -27,8 +27,8 @@
       "icon": "trophy",
       "color": "#B7791F",
       "games": [
-        "stardrop", "lumo-leap", "hedgerow-run", "skyfin", "snake-fill",
-        "sunpane", "dunefall", "dockfall"
+        "stardrop", "lumo-leap", "ronin-rush", "hedgerow-run", "skyfin",
+        "snake-fill", "sunpane", "dunefall", "dockfall"
       ]
     },
     {
