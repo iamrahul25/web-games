@@ -27,7 +27,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "farwheel": "60298c5eab",
   "fickle-floor": "e5c78e93d6",
   "full-send-racing": "9d09ef4b52",
-  "fuseline": "556ecaf42c",
+  "fuseline": "4e9ccb77eb",
   "glaze": "cb00a5a5b4",
   "guesswork": "815fad3d05",
   "gulpington": "68317a5a81",

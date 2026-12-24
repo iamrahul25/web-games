@@ -32,7 +32,7 @@ class Kit {
 function sleeves(id: KitId): Kit {
   const k = new Kit(); k.pair((r) => { r.shell('RightForeArm', 'plate', 'x', [55, -7.2, 148.1], 6.9, 0.7, -62, 58, 13, 10).shell('RightForeArm', 'dark', 'x', [47.4, -7, 148], 7, 0.7, -110, 108, 1.8, 12).shell('RightForeArm', 'dark', 'x', [63, -7.1, 148.4], 6.4, 0.7, -120, 118, 1.6, 12).shell('RightForeArm', 'metal', 'x', [55, -7.2, 148.1], 7.5, 0.35, -50, -43, 12, 2).shell('RightForeArm', 'metal', 'x', [55, -7.2, 148.1], 7.5, 0.35, 40, 47, 12, 2);
     for (const [x, a] of [[49.6, 30], [60.4, 30], [49.6, -34], [60.4, -34]]) { const s = (a * Math.PI) / 180; r.box('RightForeArm', 'metal', x, -7.2 + Math.sin(s) * 7.7, 148.1 + Math.cos(s) * 7.7, 0.9, 0.9, 0.5); }
-    r.box('RightHand', 'plate', 73.4, -5.8, 153.3, 6, 6.4, 0.9).box('RightHand', 'dark', 79, -5.6, 152.8, 2.2, 6.6, 1); });
+    r.box('RightHand', 'plate', 74, -5.4, 151.6, 6, 6, 0.8).box('RightHand', 'dark', 79, -5.4, 150.9, 2, 6.4, 0.9); });
   k.box('LeftForeArm', 'dark', -55.5, -6.8, 156, 8.4, 5, 0.9, 0.7).box('LeftForeArm', 'screen', -55.5, -6.8, 156.6, 7.2, 3.9, 0.2); for (let i = 0; i < 4; i++) k.box('LeftForeArm', 'glow', -57 + i * 0.4, -8.2 + i * 0.95, 156.75, 4 - (i % 2) * 2 - i * 0.3, 0.2, 0.06); k.box('RightForeArm', 'glow', 55, -7.2, 156, 8, 0.4, 0.3); if (id === 'guard' || id === 'crown') k.pair((r) => r.shell('RightForeArm', 'glow', 'x', [47.4, -7, 148], 7.6, 0.3, -60, 60, 0.5, 8)); return k;
 }
 function build(id: KitId): Kit {
@@ -51,21 +51,21 @@ function build(id: KitId): Kit {
   if (!slim) { k.box('Head', 'dark', 0, -4, 183.6, 3, 15, 1.8); for (let i = 0; i < 4; i++) k.box('Head', 'metal', 0, 1.5 - i * 3.6, 184.8, 3.4, 1.5, 0.8); }
   if (heavy) k.shell('Spine2', 'plate', 'z', [0, -6, 156.5], 12.6, 1.7, 78, 282, 6.4, 9).shell('Spine2', 'glow', 'z', [0, -6, 158], 14.1, 0.5, 120, 240, 0.7, 7); if (id === 'crown') { k.slab('Head', 'metal', [[-1, 184], [1, 184], [0.8, 193], [-0.8, 191]], -14, 6, 0.4).pair((r) => r.slab('Head', 'metal', [[6, 180], [8, 178], [11, 190], [10, 190]], -8, -3, 0.4)); }
   // Shoulders
-  const pad = (r: Kit) => r.shell('RightArm', 'plate', 'x', [24.5, -6, 148.5], 11.6, 1.9, -82, 78, 13.5).shell('RightArm', 'plate', 'x', [34, -5.8, 148.4], 9.6, 1.6, -70, 66, 7).shell('RightArm', 'glow', 'x', [31.4, -6, 148.5], 12.9, 0.7, -50, 46, 0.8).box('RightArm', 'dark', 24, -6, 162.5, 7, 8, 1.2);
-  if (heavy) k.pair(pad); else if (id === 'assault') { const r = new Kit(); pad(r); k.list.push(...r.list); k.shell('LeftArm', 'web', 'x', [-28, -6, 148.4], 9.8, 1.2, -75, 70, 5).box('LeftArm', 'dark', -28, -6, 159.6, 4, 6, 2.4); } else if (!slim) k.pair((r) => r.shell('RightArm', 'plate', 'x', [27, -6, 148.4], 10.4, 1.5, -66, 62, 9));
+  const pad = (r: Kit) => r.shell('RightArm', 'plate', 'x', [24.5, -6.4, 147.4], 10.4, 1.9, -82, 78, 13.5).shell('RightArm', 'plate', 'x', [34, -6.6, 147], 8.8, 1.6, -70, 66, 7).shell('RightArm', 'glow', 'x', [31.4, -6.4, 147.4], 11.7, 0.7, -50, 46, 0.8).box('RightArm', 'dark', 24, -6.4, 160.2, 7, 8, 1.2);
+  if (heavy) k.pair(pad); else if (id === 'assault') { const r = new Kit(); pad(r); k.list.push(...r.list); k.shell('LeftArm', 'web', 'x', [-28, -6.4, 147], 8.9, 1.2, -75, 70, 5).box('LeftArm', 'dark', -28, -6.4, 157.4, 4, 6, 2.4); } else if (!slim) k.pair((r) => r.shell('RightArm', 'plate', 'x', [27, -6.4, 147], 9.1, 1.5, -66, 62, 9));
   // Forearm guard, with a small screen on the left arm
   k.pair((r) => { r.shell('RightForeArm', 'plate', 'x', [55, -7.2, 148.1], 7.5, 1.4, -88, 84, 15).shell('RightForeArm', 'dark', 'x', [47, -7, 148], 7.7, 1.1, -120, 118, 2.6).shell('RightForeArm', 'dark', 'x', [64, -7.1, 148.4], 6.9, 1.2, -130, 128, 2.2).box('RightForeArm', 'metal', 55, -13, 155.6, 11, 1, 1); });
   k.box('LeftForeArm', 'dark', -55.5, -6.8, 157.4, 10, 6.4, 1.4).box('LeftForeArm', 'screen', -55.5, -6.8, 158.2, 8.6, 5, 0.4); for (let i = 0; i < 4; i++) k.box('LeftForeArm', 'glow', -57.6 + i * 0.4, -8.6 + i * 1.2, 158.45, 5 - (i % 2) * 2.4 - i * 0.4, 0.34, 0.12); k.box('RightForeArm', 'glow', 55, -7.2, 157.1, 9, 0.7, 0.5);
-  k.pair((r) => { r.box('RightHand', 'plate', 73.4, -5.8, 153.6, 7, 7.4, 1.4).box('RightHand', 'dark', 79.4, -5.6, 153, 3, 7.6, 1.6); });
+  k.pair((r) => { r.box('RightHand', 'plate', 73.8, -5.4, 151.9, 6.4, 6.6, 1.2).box('RightHand', 'dark', 79.2, -5.4, 151.1, 2.4, 7, 1.2); });
   // Legs
   k.pair((r) => {
-    r.slab('RightLeg', 'plate', [[6, 53], [15, 53], [17, 58], [15.6, 66], [5.6, 66], [4.2, 58]], 11, 15.2, 1.2).box('RightLeg', 'dark', 10.6, 15, 59.6, 5, 1.2, 4, 1); if (id !== 'field') r.slab('RightLeg', 'plate', [[6.6, 24], [14, 24], [16.4, 44], [14.8, 49], [6, 49], [4.6, 44]], 6.4, 10, 1).box('RightLeg', 'glow', 10.6, 10.1, 38, 0.8, 0.5, 11);
-    }); k.box('RightUpLeg', 'dark', 23, 1, 83, 3.6, 8.5, 17).box('RightUpLeg', 'metal', 24, 5.4, 91, 2.6, 4.4, 5).box('LeftUpLeg', 'web', -23, 0.6, 85, 4.6, 12, 11).box('LeftUpLeg', 'dark', -23.6, 0.6, 90, 5, 12.6, 3).box('LeftUpLeg', 'glow', -26.2, 0.6, 85, 0.4, 3, 0.8);
+    r.slab('RightLeg', 'plate', [[6, 53], [15, 53], [17, 58], [15.6, 66], [5.6, 66], [4.2, 58]], 0.6, 4, 1.2).box('RightLeg', 'dark', 10.6, 3.8, 59.6, 5, 1.2, 4, 1); if (id !== 'field') r.slab('RightLeg', 'plate', [[6.6, 24], [14, 24], [16.4, 44], [14.8, 49], [6, 49], [4.6, 44]], -2.6, 1, 1).box('RightLeg', 'glow', 10.6, 1.1, 38, 0.8, 0.5, 11);
+    }); k.box('RightUpLeg', 'dark', 21.4, -2, 81, 3.6, 8.5, 17).box('RightUpLeg', 'metal', 22.4, 2.4, 89, 2.6, 4.4, 5).box('LeftUpLeg', 'web', -21.4, -2.4, 83, 4.6, 12, 11).box('LeftUpLeg', 'dark', -22, -2.4, 88, 5, 12.6, 3).box('LeftUpLeg', 'glow', -24.6, -2.4, 83, 0.4, 3, 0.8);
   return k;
 }
 const cache = new Map<string, THREE.BufferGeometry>();
 /** One skinned geometry per kit, shared by everyone who wears it. */
 export function gearGeometry(id: KitId, bones: THREE.Bone[], armsOnly = false): THREE.BufferGeometry {
-  const key = id + armsOnly; let g = cache.get(key); if (g) return g; const at = new Map(bones.map((b, i) => [b.name.replace('mixamorig', ''), i])), l = (armsOnly ? sleeves(id) : build(id)).list.map(({ bone, geo }) => { const n = geo.attributes.position.count, si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = at.get(bone)!; sw[i * 4] = 1; } geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return geo; });
+  const key = id + armsOnly; let g = cache.get(key); if (g) return g; const at = new Map(bones.map((b, i) => [b.name, i])), l = (armsOnly ? sleeves(id) : build(id)).list.map(({ bone, geo }) => { const n = geo.attributes.position.count, si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = at.get(bone)!; sw[i * 4] = 1; } geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); return geo; });
   g = mergeGeometries(l)!; cache.set(key, g); return g;
 }
