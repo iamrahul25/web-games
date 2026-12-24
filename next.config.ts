@@ -4,9 +4,22 @@ import type { NextConfig } from "next";
 // the sign-in cookie stays first-party. In development the site calls localhost:4000 directly (NEXT_PUBLIC_API_URL).
 const API_ORIGIN = process.env.API_ORIGIN ?? "https://oolo.cloud";
 
+// Sent with every page and file of the site. There is no full Content-Security-Policy yet: a list of allowed scripts
+// has to be tried with Google sign-in, analytics and all games first.
+const SECURITY_HEADERS = [
+  // Other sites can't show our pages in a frame of theirs. Our own game pages are frames, so not 'none'.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" }, // the same for old browsers
+  // A file is only ever used as what we say it is.
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Other sites learn that a visitor came from oolo.live, not from which page. Google sign-in needs that much.
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
+  poweredByHeader: false,
   // PostHog reverse proxy (keeps analytics + session replay working behind ad-blockers)
   skipTrailingSlashRedirect: true,
   // One canonical host for SEO: www.oolo.live → oolo.live (308, keeps path + query).
@@ -28,6 +41,8 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      // Not what is passed through (rewrites below): the backend and PostHog send their own.
+      { source: "/((?!api/|ingest/).*)", headers: SECURITY_HEADERS },
       {
         // The standalone game pages under public/<game>/ are only shown inside /game/<slug>/play. Keep the bare files
         // out of search results: the page to index is the game's guide, /game/<slug>.

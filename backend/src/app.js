@@ -19,6 +19,12 @@ export function createApp() {
   const app = express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1); // one proxy in front in production, so rate limits see the visitor's address
+  app.use((req, res, next) => {
+    res.set({ "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin", "X-Frame-Options": "DENY" });
+    // Answers are data. If a browser is ever talked into showing one as a page, nothing in it may load or run.
+    if (req.path.startsWith("/api/")) res.set("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+    next();
+  });
   app.use(cors({ origin: config.corsOrigins, credentials: true }));
   app.use(cookieParser());
   // Profile sync brings its own, larger body limit, so it is mounted before the site-wide 20 kB one.

@@ -58,3 +58,14 @@ test("mind meter scores say so when the database is away", async () => {
 test("ratings say so when the database is away", async () => {
   assert.equal((await fetch(`${base}/api/ratings`)).status, 503);
 });
+
+test("every answer carries the security headers, also errors", async () => {
+  for (const path of ["/api/health", "/api/auth/me", "/api/nope"]) {
+    const { headers } = await fetch(base + path);
+    assert.equal(headers.get("x-content-type-options"), "nosniff", path);
+    assert.equal(headers.get("x-frame-options"), "DENY", path);
+    assert.match(headers.get("content-security-policy"), /default-src 'none'; frame-ancestors 'none'/, path);
+    assert.ok(headers.get("referrer-policy"), path);
+  }
+  assert.equal((await fetch(`${base}/`)).headers.get("content-security-policy"), null, "the local sign-in page needs its scripts");
+});
