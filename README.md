@@ -391,3 +391,4 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 
 [docs/adding-a-game.md](docs/adding-a-game.md) has every step: connecting the game to the site, its texts, pictures, save and tests.
 `npm run new:game` fills in the lists, `npm run look` opens the game and takes pictures, and `npm run check:wiring` finds what is missing.
+A new game is a draft, only on your computer, until `npm run publish:game`.

@@ -9,7 +9,7 @@ export const gameMeta = (slug: string) => BY_SLUG.get(slug);
 /** The game's icon, or a square with its initial for a slug that is not a game on the site. */
 export function GameIcon({ slug, size = 28 }: { slug: string; size?: number }) {
   const g = BY_SLUG.get(slug);
-  if (g?.status === "live") return <GameArt slug={slug} size={size} />;
+  if (g && g.status !== "soon") return <GameArt slug={slug} size={size} />;
   return (
     <span
       aria-hidden

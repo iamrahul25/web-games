@@ -5,17 +5,16 @@ import { playMetadata } from "@/components/game/metadata";
 import PlayPage from "@/components/game/PlayPage";
 import ThemedFrame from "@/components/game/ThemedFrame";
 import { GAME_PAGES } from "@/games/pages";
+import { LIVE_GAMES } from "@/games/registry";
 
 /*
  * The play page of every standalone game under public/, shown full-screen in a frame. The React games have their
  * own folder next to this one (app/game/<slug>/play), which takes precedence.
  */
-const framed = (slug: string) => (Object.hasOwn(GAME_PAGES, slug) ? GAME_PAGES[slug].src : undefined);
+const framed = (slug: string) => (LIVE_GAMES.some((g) => g.slug === slug) ? GAME_PAGES[slug].src : undefined);
 
 export function generateStaticParams() {
-  return Object.keys(GAME_PAGES)
-    .filter(framed)
-    .map((slug) => ({ slug }));
+  return LIVE_GAMES.filter((g) => framed(g.slug)).map((g) => ({ slug: g.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/game/[slug]/play">): Promise<Metadata> {

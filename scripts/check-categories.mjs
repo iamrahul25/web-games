@@ -22,7 +22,7 @@ try {
   console.log(`src/games/categories.json can't be read. A comma or a quote is probably missing, or there is one too many.\n${e.message}`);
   process.exit(1);
 }
-const live = new Map([...readFileSync("src/games/registry.ts", "utf8").matchAll(/slug: "([^"]+)",\s+title: "([^"]+)"[\s\S]*?status: "(\w+)"/g)].filter((m) => m[3] === "live").map((m) => [m[1], m[2]]));
+const live = new Map([...readFileSync("src/games/registry.ts", "utf8").matchAll(/slug: "([^"]+)",\s+title: "([^"]+)"[\s\S]*?status: "(\w+)"/g)].filter((m) => m[3] !== "soon").map((m) => [m[1], m[2]]));
 const symbols = new Set([...readFileSync("src/components/home/CategoryIcon.tsx", "utf8").matchAll(/^ {2}(\w+): <path/gm)].map((m) => m[1]));
 const nameOf = (c) => c.label ?? c.title;
 const twice = (list) => [...new Set(list.filter((x, i) => list.indexOf(x) !== i))];

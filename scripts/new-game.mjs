@@ -3,7 +3,9 @@
  *
  *   npm run new:game -- path/to/my-game.mjs     the file with the game's texts (its shape is in the doc)
  *
- * The new game goes in front of the newest one, in: registry.ts, pages.ts, seo.ts, guides.ts, search.ts, developer/games.ts, previews.ts,
+ * The new game is a draft: it shows in `npm run dev`, not on the live site. scripts/publish-game.mjs makes it live.
+ *
+ * It goes in front of the newest one, in: registry.ts, pages.ts, seo.ts, guides.ts, search.ts, developer/games.ts, previews.ts,
  * game-saves.ts (endless games), categories.json, backend/src/games.js, package.json and README.md. Nothing is written when a list can't be changed.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -44,7 +46,7 @@ if (text("src/games/registry.ts").includes(`slug: ${q(g.slug)}`)) throw new Erro
 const lines = (list) => list.map((x) => `      ${q(x)},\n`).join("");
 const object = (o) => JSON.stringify(o, null, 2).replace(/^(\s*)"([A-Za-z]+)":/gm, "$1$2:").replaceAll("\n", "\n  ");
 
-before("src/games/registry.ts", `  {\n    slug: "${next}",`, `  {\n    slug: ${q(g.slug)},\n    title: ${q(g.title)},\n    tagline: ${q(g.tagline)},\n    description:\n      ${q(g.description)},\n    tags: [${g.tags.map(q).join(", ")}],\n    status: "live",\n    accent: ${q(g.accent)},\n${g.levels ? `    levels: ${g.levels},\n` : ""}  },\n`);
+before("src/games/registry.ts", `  {\n    slug: "${next}",`, `  {\n    slug: ${q(g.slug)},\n    title: ${q(g.title)},\n    tagline: ${q(g.tagline)},\n    description:\n      ${q(g.description)},\n    tags: [${g.tags.map(q).join(", ")}],\n    status: "draft",\n    accent: ${q(g.accent)},\n${g.levels ? `    levels: ${g.levels},\n` : ""}  },\n`);
 before("src/games/pages.ts", `  ${nextKey}: {\n    slug:`, `  ${key}: ${object({ slug: g.slug, name: g.title, ...g.page, src: `/${g.slug}/index.html`, howTo: g.howTo, faq: g.faq, share: g.share })},\n`);
 before("src/games/seo.ts", `  ${nextKey}: {\n    kind:`, `  ${key}: {\n    kind: ${q(g.seo.kind)},\n    intro: [\n${lines(g.seo.intro)}    ],\n    features: [\n${lines(g.seo.features)}    ],\n    tips: [\n${lines(g.seo.tips)}    ],\n    faq: [\n${g.seo.faq.map(([a, b]) => `      { q: ${q(a)}, a: ${q(b)} },\n`).join("")}    ],\n  },\n`);
 before("src/games/guides.ts", `  ${nextKey}: {\n    heading:`, `  ${key}: {\n    heading: ${q(g.guide[0])},\n    paragraphs: [\n${lines(g.guide.slice(1))}    ],\n  },\n`);
@@ -59,17 +61,18 @@ swap("package.json", /("check:[^\n]*")\n {2}\},/, (_, last) => `${last},\n    "c
 const home = readCategories(), known = home.categories.map((c) => c.id);
 for (const id of g.categories) if (!known.includes(id)) throw new Error(`no category "${id}" in src/games/categories.json. There are: ${known.join(", ")}`);
 for (const c of home.categories) {
-  // "New" keeps its length: the oldest one makes room. Elsewhere two proven games stay in front.
-  if (c.id === "new") c.games = [g.slug, ...c.games].slice(0, c.games.length);
+  // In front of "New", where the oldest one makes room when the draft goes live. Elsewhere two proven games stay in front.
+  if (c.id === "new") c.games.unshift(g.slug);
   else if (g.categories.includes(c.id)) c.games.splice(2, 0, g.slug);
 }
 files.set("src/games/categories.json", categoriesText(home));
 before("README.md", `- **${first[2]}** (`, `${g.readme.trim()}\n`);
 
 for (const [file, s] of files) writeFileSync(file, readFileSync(file, "utf8").includes("\r\n") ? s.replaceAll("\n", "\r\n") : s);
-console.log(`${g.title} is in ${files.size} files. Still to make by hand:
+console.log(`${g.title} is in ${files.size} files, as a draft: npm run dev shows it, the live site does not. Still to make by hand:
   public/icons/${g.slug}.svg
   src/components/${component}.tsx
   scripts/check-${g.slug}.mjs
   its clip in scripts/gameplay-clips.mjs, then: npm run gen:gameplay-videos -- ${g.slug}
-Then: npm run gen:sitemap && npm run check:wiring`);
+Then: npm run check:wiring -- ${g.slug}
+When it is ready to go live: npm run publish:game -- ${g.slug}`);

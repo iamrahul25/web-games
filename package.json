@@ -13,6 +13,7 @@
     "build:fuseline": "node scripts/build-fuseline.mjs",
     "check:levels": "tsx scripts/check-levels.ts",
     "new:game": "node scripts/new-game.mjs",
+    "publish:game": "node scripts/publish-game.mjs",
     "look": "node scripts/look.mjs",
     "check:wiring": "node scripts/check-wiring.mjs",
     "check:categories": "node scripts/check-categories.mjs",

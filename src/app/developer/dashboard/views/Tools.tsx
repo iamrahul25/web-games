@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadFrameRatio, loadUnlockAll, saveFrameRatio, saveUnlockAll, type FrameRatio } from "@/lib/dev-mode";
+import { HIDDEN_DRAFTS } from "@/games/registry";
 import { GAMES } from "../../games";
 import { GameIcon } from "../meta";
 
@@ -51,7 +52,7 @@ export function ToolsView() {
     }
   };
 
-  const games = GAMES.filter((g) => g.title.toLowerCase().includes(q.toLowerCase())).toSorted((a, b) => a.title.localeCompare(b.title));
+  const games = GAMES.filter((g) => !HIDDEN_DRAFTS.includes(g.slug) && g.title.toLowerCase().includes(q.toLowerCase())).toSorted((a, b) => a.title.localeCompare(b.title));
 
   return (
     <div className="grid gap-5 xl:grid-cols-12">

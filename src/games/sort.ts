@@ -32,6 +32,6 @@ export function sortGames(games: GameEntry[], sort: GameSort, ratings: Record<st
     top: (a: GameEntry, b: GameEntry) => score(b) - score(a),
     most: (a: GameEntry, b: GameEntry) => score(b) - score(a),
   }[sort];
-  const live = games.filter((g) => g.status === "live");
-  return [...live.sort(order), ...games.filter((g) => g.status !== "live")];
+  const out = games.filter((g) => g.status !== "soon");
+  return [...out.sort(order), ...games.filter((g) => g.status === "soon")];
 }

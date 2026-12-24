@@ -6,9 +6,9 @@ import { BEST_MAX, ENDLESS, GAME_SLUGS, LEVELS } from "../src/games.js";
 
 const registry = readFileSync(new URL("../../src/games/registry.ts", import.meta.url), "utf8");
 const entries = [...registry.matchAll(/slug: "([^"]+)"[\s\S]*?status: "(\w+)"([\s\S]*?)\n {2}\}/g)];
-const live = entries.filter((m) => m[2] === "live");
+const live = entries.filter((m) => m[2] !== "soon"); // drafts too: they are tested with a local backend
 
-test("every live game on the site is known to the backend", () => {
+test("every game and draft of the site is known to the backend", () => {
   assert.deepEqual(live.map((m) => m[1]).toSorted(), [...GAME_SLUGS].toSorted());
 });
 

@@ -11,11 +11,19 @@ Everything a new game plugs into, in the order that works. Written while Lumo Le
 3. Draw the icon and the card scene, and record the clip ([part 3](#3-the-pictures)).
 4. Write `scripts/check-<slug>.mjs` ([part 4](#4-the-games-own-check)).
 5. Try it on a computer and a phone size with `npm run look`, then run the checks and commit ([part 5](#5-before-the-commit)).
+6. When it is meant to go out: `npm run publish:game -- <slug>`, commit and push ([part 6](#6-going-live)).
+
+**Until step 6 the game is a draft.** `npm run dev` shows it everywhere, like a live game. The live site doesn't: its pages, its folder in
+`public/`, its icon and its clip all answer "not found", so a draft can be committed and pushed. It is not a secret, though: the code is on
+GitHub, and the draft's texts are inside the site's scripts.
 
 Pick the **slug** first: small letters, digits and hyphens. It is the address, the folder, the save key and the name in the database, so
 it can't change later. Check that the name isn't another company's game.
 
 ## 1. The game itself
+
+Everything in `public/` can be opened by anyone once it is pushed, also a game that no page links to. So do step 2 before the first
+commit; `check:wiring`, and with it the build, refuses a folder that belongs to no game.
 
 A standalone page in `public/<slug>/index.html`, plain HTML and JavaScript, no build step needed. The site shows it in a frame at
 `/game/<slug>/play`, and makes the guide page at `/game/<slug>`. (Six old games are React apps in `src/games/<slug>/` with a play page of their
@@ -122,11 +130,11 @@ export default {
 };
 ```
 
-What it changes, if you need to do one by hand:
+The game starts with `status: "draft"`. What the command changes, if you need to do one by hand:
 
 | File | What is in it |
 |---|---|
-| `src/games/categories.json` | The original rows of the home page: which games each has, in which order. A new game goes to the front of "New" and third in its categories |
+| `src/games/categories.json` | The original rows of the home page: which games each has, in which order. A new game goes to the front of "New" and third in its categories; `publish:game` takes the oldest one out of "New" |
 | `src/games/registry.ts` | The list of games, newest first. `/games`, the sitemap and the share images come from it |
 | `src/games/pages.ts` | Guide page: titles, how to play, FAQ, share image texts, and `src`, the page in the frame |
 | `src/games/seo.ts` | About, features, tips and more FAQ on the guide page |
@@ -139,7 +147,7 @@ What it changes, if you need to do one by hand:
 | `package.json` | `check:<slug>` |
 | `README.md` | What a developer should know |
 
-Then `npm run gen:sitemap`, which updates the page counts in the README and `docs/site-flow.mmd`.
+The page counts in the README and `docs/site-flow.mmd` change when the game goes live (`publish:game` runs `npm run gen:sitemap`).
 
 Only facts in the texts: count the levels and the characters in the code before you write them down.
 
@@ -211,5 +219,17 @@ npm --prefix backend test
 npm run build
 ```
 
-One commit per game. A push to `main` puts it live, so push only when it is meant to go out. By ear and on a real phone is still worth a try after that:
+One commit per game. `check:wiring` without a name only lists what a draft still needs, so an unfinished draft doesn't stop anyone else's push.
+
+## 6. Going live
+
+```
+npm run publish:game -- <slug>
+npm run check
+```
+
+The first command refuses while something is missing. Then it sets the game to `"live"`, makes room in "New" and updates the page counts. Commit
+that, and the next push to `main` puts the game on the site.
+
+By ear and on a real phone is still worth a try after that:
 neither can be tested here.

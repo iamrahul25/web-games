@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { HIDDEN_DRAFTS } from "./src/games/registry";
 
 // Where the API (backend/) runs. The site passes /api/* through to it, so the browser only ever talks to oolo.live and
 // the sign-in cookie stays first-party. In development the site calls localhost:4000 directly (NEXT_PUBLIC_API_URL).
@@ -72,7 +73,9 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [
+    // A draft's files are in public/ like every game's. Without this, its bare page would open on the live site.
+    const beforeFiles = HIDDEN_DRAFTS.flatMap((slug) => [`/${slug}/:path*`, `/icons/${slug}.svg`, `/cards/gameplay/${slug}.webp`]).map((source) => ({ source, destination: "/game-not-found" }));
+    const afterFiles = [
       // Video end-card ad (plain HTML/CSS/JS in public/video-ad/), served at a clean URL.
       { source: "/video-ad", destination: "/video-ad/index.html" },
       { source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` },
@@ -80,6 +83,7 @@ const nextConfig: NextConfig = {
       { source: "/ingest/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },
       { source: "/ingest/:path*", destination: "https://us.i.posthog.com/:path*" },
     ];
+    return { beforeFiles, afterFiles, fallback: [] };
   },
   partialPrefetching: true,
   turbopack: {
