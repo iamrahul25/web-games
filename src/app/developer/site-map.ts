@@ -176,9 +176,10 @@ export const SITE_TREE: SiteNode = {
           access: "signed-in",
           children: [api("GET", "/api/me/profile", "Your profile.", "signed-in"), api("PUT", "/api/me/profile", "Save profile changes.", "signed-in")],
         },
+        { path: "/api/health", kind: "api", file: "backend/src/app.js", note: "Server status.", children: [api("GET", "/api/health", "Whether the server and its database are up.")] },
         { path: "/api/events", kind: "api", file: "backend/src/routes/events.js", note: "Game telemetry.", children: [api("POST", "/api/events", "Level starts, wins and quits (sendBeacon). Rate-limited.")] },
         { path: "/api/leaderboard", kind: "api", file: "backend/src/routes/leaderboard.js", note: "Leaderboards.", children: [api("GET", "/api/leaderboard", "Top players and streaks.")] },
-        { path: "/api/players", kind: "api", file: "backend/src/routes/players.js", note: "Public profiles.", children: [api("GET", "/api/players/:id", "One player's public profile.")] },
+        { path: "/api/players", kind: "api", file: "backend/src/routes/players.js", note: "Public profiles.", children: [api("GET", "/api/players/:id", "One player's public profile."), api("PUT", "/api/players/:id/hidden", "Hide a player from the leaderboards.", "admin")] },
         {
           path: "/api/ratings",
           kind: "api",

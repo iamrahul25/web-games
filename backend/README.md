@@ -29,13 +29,24 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | POST | `/api/auth/google` | Body `{ "credential": "<Google ID token>" }`; creates or updates the user and sets the session cookie |
 | GET | `/api/auth/me` | Current user (with `admin: true` for an address in `ADMIN_EMAILS`), or 401 |
 | POST | `/api/auth/logout` | Clears the session cookie |
+| GET | `/api/me/profile` | The signed-in player's saved progress: `{ profile }`, null before the first sync |
+| PUT | `/api/me/profile` | Body `{ "user": "<account id>", "profile": {…} }`; merges this device's progress into the account's, keeping the best of both, and returns the result. 409 when another account is signed in, 503 when busy (try again) |
 | POST | `/api/events` | Play telemetry batch from the site (`src/lib/telemetry`); anyone, rate-limited |
 | GET | `/api/ratings` | Every game's average rating and number of ratings, plus the signed-in player's own ratings |
 | PUT | `/api/ratings/:game` | Body `{ "stars": 1-5 }`; sets the signed-in player's rating and returns the new average; 401 signed out |
 | GET | `/api/home-layout` | The home page's rows, set on /developer#order: `{ layout: { categories, unplaced }, updatedAt }`; `layout` is null while the site's own `src/games/categories.json` is in use |
 | PUT | `/api/home-layout` | Body `{ categories: [{ id, title, label?, icon, color, games: [slugs] }], unplaced: [slugs] }`; replaces the whole layout; admins only. The site keeps the layout for up to an hour, and the dashboard refreshes it right after a save |
 | DELETE | `/api/home-layout` | Back to the site's own categories; admins only |
+| GET | `/api/leaderboard?board=&period=&game=&limit=` | Top players, and `you` with the signed-in player's own rank. `board`: `week` (default), `month`, `all`, `day`, `streak`, or `game` with a `game` slug; `period`, for `streak` and `game`: `day`, `week`, `month` or `all`; `limit` up to 100, 50 by default |
+| GET | `/api/players/:id` | A player's public profile and ranks; 404 for a hidden player. Admins also see the account and hidden players |
 | PUT | `/api/players/:id/hidden` | Body `{ "hidden": true }`; hides a player from every leaderboard, or shows them again; admins only |
+| GET | `/api/bench?anonId=` | Mind Meter: per brain test how everyone's bests spread, the top ten, and this player's best and rank |
+| POST | `/api/bench` | Body `{ anonId, test, score }`; keeps the player's best. Anyone, rate-limited; scores from local pages are not stored |
+| GET | `/api/feedback?kind=&before=` | Approved messages with replies, newest first, 20 at a time (`before` is the last id), plus the signed-in player's own |
+| POST | `/api/feedback` | Body `{ kind, message, game? }`; `kind`: `suggestion`, `bug`, `feedback`, `game-idea` or `other`; 10 to 2000 characters. 429 after 10 messages a day from one address |
+| GET | `/api/feedback/admin?status=pending\|approved\|all&kind=&before=` | Every message with the sender's email, and how many wait; admins only |
+| PATCH | `/api/feedback/admin/:id` | Body `{ approved?, reply? }`; approves or hides a message, sets its reply or removes it with `""`; admins only |
+| DELETE | `/api/feedback/admin/:id` | Deletes a message for good; admins only |
 | GET | `/api/admin/me` | The signed-in admin; 401 signed out, 403 not in `ADMIN_EMAILS` |
 | GET | `/api/admin/overview?days=1\|7\|30\|90&tz=` | Headline numbers vs the period before, daily trend, play times by hour, retention |
 | GET | `/api/admin/games?days=` | One row per game: players, opens, clears, clear / quit / hint rates, return rate, liking |
@@ -45,6 +56,9 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | GET | `/api/admin/players/:id` | One player, by account id or browser id: days played, games, last 50 attempts |
 | GET | `/api/admin/live` | Playing now, attempts per minute, latest attempts |
 | GET | `/api/admin/health` | Database size against 512 MB, rows per collection, roll-up status |
+
+`/api/public-config` (GET, only outside production) gives the sign-in test page in `public/` its Google client id.
+`test/docs.test.js` fails when an address is missing here or on the developer page's site map.
 
 All `/api/admin/*` routes need a signed-in user whose email is in `ADMIN_EMAILS`. The site shows them on `/developer`.
 

@@ -89,12 +89,15 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
     ├── /api/me [signed-in]  Your own account.
     │   ├── GET /api/me/profile [signed-in]  Your profile.
     │   └── PUT /api/me/profile [signed-in]  Save profile changes.
+    ├── /api/health  Server status.
+    │   └── GET /api/health  Whether the server and its database are up.
     ├── /api/events  Game telemetry.
     │   └── POST /api/events  Level starts, wins and quits (sendBeacon). Rate-limited.
     ├── /api/leaderboard  Leaderboards.
     │   └── GET /api/leaderboard  Top players and streaks.
     ├── /api/players  Public profiles.
-    │   └── GET /api/players/:id  One player's public profile.
+    │   ├── GET /api/players/:id  One player's public profile.
+    │   └── PUT /api/players/:id/hidden [admin]  Hide a player from the leaderboards.
     ├── /api/ratings  Game star ratings.
     │   ├── GET /api/ratings  Average ratings (and yours).
     │   └── PUT /api/ratings/:game [signed-in]  Rate a game.
