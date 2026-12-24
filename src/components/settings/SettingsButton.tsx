@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useSyncExternalStore } from "react";
-import { freezeGame, gameFrame } from "@/components/game/freeze";
+import { useSyncExternalStore } from "react";
+import { useGamePopup } from "@/components/game/useGamePopup";
 import { canSignIn } from "@/components/player/GoogleSignIn";
 import { signOut } from "@/lib/player/account";
 import { useAccount } from "@/lib/player/hooks";
@@ -30,28 +30,7 @@ const Line = ({ d, size = 18 }: { d: string; size?: number }) => (
 
 /** The gear in every top bar. It opens the one place for text size, light or dark, and the account. */
 export default function SettingsButton({ className = "", size = 20 }: { className?: string; size?: number }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const resume = useRef<(() => void) | null>(null);
-  const [open, setOpen] = useState(false);
-
-  const show = () => {
-    setOpen(true);
-    resume.current ??= freezeGame(gameFrame(button.current));
-    dialog.current?.showModal();
-  };
-  const close = () => dialog.current?.close();
-  // Runs however the panel closes (button, backdrop or Escape).
-  const closed = () => {
-    setOpen(false);
-    resume.current?.();
-    resume.current = null;
-    const frame = gameFrame(button.current);
-    if (!frame) return;
-    // Hand the keyboard back to the game, so Space doesn't press this button again.
-    button.current?.blur();
-    frame.contentWindow?.focus();
-  };
+  const { dialog, button, open, show, close, popup } = useGamePopup();
 
   return (
     <>
@@ -65,10 +44,8 @@ export default function SettingsButton({ className = "", size = 20 }: { classNam
         ref={dialog}
         className="set"
         aria-labelledby="set-title"
-        onClose={closed}
+        {...popup}
         onClick={(e) => e.target === dialog.current && outside(e, dialog.current) && close()}
-        // Keys pressed in here must not reach a game's own shortcuts.
-        onKeyDown={(e) => e.stopPropagation()}
       >
         {open && <Panel close={close} />}
       </dialog>

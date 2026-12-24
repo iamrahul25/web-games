@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import GameIcon from "@/components/GameIcon";
-import { freezeGame, gameFrame } from "@/components/game/freeze";
+import { useGamePopup } from "@/components/game/useGamePopup";
 import { fetchBoard, type Board, type BoardRow } from "@/lib/player/account";
 import { colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
 import { useAccount } from "@/lib/player/hooks";
@@ -13,11 +13,8 @@ const SHOWN = 10;
 
 /** The "Leaderboard" button in the game bar: this game's board in a popup, so the player never leaves the game. */
 export default function GameLeaderboard({ slug, name, className }: { slug: string; name: string; className: string }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const resume = useRef<(() => void) | null>(null);
+  const { dialog, button, open, show, close, popup } = useGamePopup();
   const account = useAccount();
-  const [open, setOpen] = useState(false);
   const [state, setState] = useState<{ key: string; data?: Board; error?: string } | null>(null);
   const syncedAt = account.status === "signed-in" ? account.syncedAt : 0;
   const key = `${slug}:${account.status}:${syncedAt}`;
@@ -32,26 +29,6 @@ export default function GameLeaderboard({ slug, name, className }: { slug: strin
       live = false;
     };
   }, [open, slug, key, account.status]);
-
-  const frame = () => gameFrame(button.current);
-
-  const show = () => {
-    setOpen(true);
-    resume.current ??= freezeGame(frame());
-    dialog.current?.showModal();
-  };
-
-  // Runs however the dialog closes (button, backdrop or Escape).
-  const closed = () => {
-    setOpen(false);
-    resume.current?.();
-    resume.current = null;
-    // Hand the keyboard back to the game, so Space doesn't press this button again.
-    button.current?.blur();
-    frame()?.contentWindow?.focus();
-  };
-
-  const close = () => dialog.current?.close();
 
   const board = state?.key === key ? state.data : undefined;
   const error = state?.key === key ? state.error : undefined;
@@ -70,10 +47,8 @@ export default function GameLeaderboard({ slug, name, className }: { slug: strin
       <dialog
         ref={dialog}
         aria-labelledby="board-title"
-        onClose={closed}
+        {...popup}
         onClick={(e) => e.target === dialog.current && close()}
-        // Keys pressed in here must not reach the game's own shortcuts.
-        onKeyDown={(e) => e.stopPropagation()}
         className="m-auto w-[min(440px,calc(100%-32px))] max-h-[calc(100dvh-32px)] overflow-hidden rounded-3xl bg-transparent p-0 text-(--s-text) backdrop:bg-black/50 backdrop:backdrop-blur-[3px]"
       >
         {open && (

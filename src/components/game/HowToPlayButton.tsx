@@ -1,21 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
 import GameIcon from "@/components/GameIcon";
 import { gamePath } from "@/games/links";
+import { useGamePopup } from "./useGamePopup";
 
 /**
  * The "How to play" button in the game bar. It opens the game's rules in a short popup over the game, so a player
- * never has to leave the board to read them; the full write-up stays one link away on the game's guide page.
+ * never has to leave the board to read them. The game waits meanwhile. The full write-up stays one link away on the game's guide page.
  */
 export default function HowToPlayButton({ slug, name, steps, className }: { slug: string; name: string; steps: string[]; className: string }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const close = () => dialog.current?.close();
+  const { dialog, button, show, close, popup } = useGamePopup();
 
   return (
     <>
-      <button type="button" onClick={() => dialog.current?.showModal()} aria-label="How to play" title="How to play" className={className}>
+      <button ref={button} type="button" onClick={show} aria-label="How to play" title="How to play" className={className}>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <circle cx="12" cy="12" r="9" />
           <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6M12 17h.01" />
@@ -25,6 +24,7 @@ export default function HowToPlayButton({ slug, name, steps, className }: { slug
 
       <dialog
         ref={dialog}
+        {...popup}
         aria-labelledby="howto-title"
         // a tap on the dimmed backdrop (the dialog element itself, outside its card) closes it
         onClick={(e) => e.target === dialog.current && close()}

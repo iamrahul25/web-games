@@ -136,7 +136,8 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
       const st = g.current;
       const w = st.world;
       // The jar freezes once the game is over, so the score on the result sheet is final.
-      if (st.status !== "over") w.update(dt);
+      // It also waits behind the popups of the game bar, which can't freeze it as they do the games in a frame (freeze.ts).
+      if (st.status !== "over" && !canvas.closest("main")?.querySelector("dialog[open]")) w.update(dt);
 
       if (w.events.length) {
         for (const e of w.events) {
