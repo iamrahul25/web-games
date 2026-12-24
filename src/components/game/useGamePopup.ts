@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { freezeGame, gameFrame } from "./freeze";
 
 /**
@@ -21,12 +21,6 @@ export function useGamePopup() {
     dialog.current?.showModal();
   };
   const close = () => dialog.current?.close();
-
-  // The page was left with the popup open (the Back button): the site keeps it hidden, and it must not come back covered.
-  useLayoutEffect(() => {
-    const el = dialog.current;
-    return () => el?.close();
-  }, []);
 
   const popup = {
     onClose: () => {
