@@ -1,21 +1,19 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore, type MouseEvent } from "react";
 import { canFullscreen, enterFullscreen, exitFullscreen, isFullscreen, isImmersive, onFullscreenChange, onImmersiveChange, setImmersive } from "@/lib/fullscreen";
+import { focusGame } from "./freeze";
 
-/** Hands the keyboard back to a game in a frame: the button that was pressed is gone, and the frame had lost the keys to it. */
-const focusGame = () => document.querySelector<HTMLIFrameElement>("main iframe")?.focus();
-
-function enter() {
+function enter(e: MouseEvent<HTMLElement>) {
   enterFullscreen();
   setImmersive(true);
-  focusGame();
+  focusGame(e.currentTarget);
 }
 
-function leave() {
+function leave(e: MouseEvent<HTMLElement>) {
   setImmersive(false);
   exitFullscreen();
-  focusGame();
+  focusGame(e.currentTarget);
 }
 
 /** Immersive mode, in the game bar: full screen and no bar. On iPhones, which have no full screen, it hides the bar. */

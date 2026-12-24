@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { freezeGame, gameFrame } from "./freeze";
+import { focusGame, freezeGame, gameFrame } from "./freeze";
 
 /**
  * A popup of the game bar (How to play, Leaderboard, Settings). The game stands still while it is open, however it is
@@ -27,11 +27,7 @@ export function useGamePopup() {
       setOpen(false);
       resume.current?.();
       resume.current = null;
-      const frame = gameFrame(button.current);
-      if (!frame) return;
-      // Hand the keyboard back to the game, so Space doesn't press this button again.
-      button.current?.blur();
-      frame.contentWindow?.focus();
+      focusGame(button.current);
     },
     // Keys pressed in here must not reach a game's own shortcuts.
     onKeyDown: (e: React.KeyboardEvent) => e.stopPropagation(),

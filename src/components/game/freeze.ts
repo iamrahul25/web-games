@@ -37,3 +37,18 @@ export function freezeGame(frame: HTMLIFrameElement | null): () => void {
 
 /** The standalone game's frame on the page a top bar button belongs to, if there is one. */
 export const gameFrame = (button: HTMLElement | null) => button?.closest("main")?.querySelector<HTMLIFrameElement>('iframe[title$=" game"]') ?? null;
+
+/** Hands the keyboard back to the game after a button of the page was used, so Space doesn't press that button again. */
+export function focusGame(button: HTMLElement | null) {
+  const frame = gameFrame(button);
+  if (!frame) return;
+  button?.blur();
+  frame.contentWindow?.focus();
+}
+
+/** Gives a game that has just opened the keyboard, unless the player is already using something else on the page. */
+export function focusOpenedGame(frame: HTMLIFrameElement) {
+  const at = document.activeElement;
+  const free = !at || at === document.body || at === frame;
+  if (free && !document.querySelector("dialog[open]")) frame.contentWindow?.focus();
+}

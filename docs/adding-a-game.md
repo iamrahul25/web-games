@@ -37,6 +37,7 @@ own; new games don't need that.)
 - **A game with a build** (TypeScript, many modules) keeps its source in `games-src/<slug>/`, and a `build:<slug>` script writes
   `public/<slug>/`. Commit both.
 - **Write for everyone**: American spelling in the texts, readable at 390 × 780, playable by touch and by keyboard, and no sound before the first tap.
+  The site gives the game the keyboard when it opens, so listen for keys on `window` or `document` and don't wait for a click.
 
 ### Tell the site what happens
 
