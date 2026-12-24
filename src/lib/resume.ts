@@ -6,7 +6,7 @@
  *   `{ stars: { [level]: n } }`. A game opens at its first unsolved level.
  * - Glaze, Lumen Board, Tumble Brick: "<slug>-v1" holds `{ unlocked, stars, last }` with `last` counted from 0.
  * - The other standalone games: "<slug>-v1" holds `{ unlocked, stars, last }` with `last` counted from 1.
- * Which game has which is in its entry in src/games/registry.ts.
+ * Which game has which is in its file in src/games/entries/.
  */
 import { firstLevel, isReact, saveKey } from "@/games/saves";
 

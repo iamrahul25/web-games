@@ -7,7 +7,7 @@ Everything a new game plugs into, in the order that works. Written while Lumo Le
 ## The short version
 
 1. Put the game in `public/<slug>/` and connect it to the site (`GS.level`, `GS.win`, `GS.score`; [part 1](#1-the-game-itself)).
-2. Write its texts in one file and run `npm run new:game -- my-game.mjs`. That fills in all the lists ([part 2](#2-the-texts-and-lists)).
+2. Write its texts in one file and run `npm run new:game -- my-game.mjs`. That makes the game's file on the site and fills in all the lists ([part 2](#2-the-texts-and-lists)).
 3. Draw the icon and the card scene, and record the clip ([part 3](#3-the-pictures)).
 4. Write `scripts/check-<slug>.mjs` ([part 4](#4-the-games-own-check)).
 5. Try it on a computer and a phone size with `npm run look`, then run the checks and commit ([part 5](#5-before-the-commit)).
@@ -51,7 +51,7 @@ own; new games don't need that.)
 
 A game is one of two kinds:
 
-- **Levels**: `levels: 12` in the registry, and `GS.win`. Difficulties count as levels too: Kettle Corps and Fuseline are `levels: 5`, one for each
+- **Levels**: `levels: 12` in its file, and `GS.win`. Difficulties count as levels too: Kettle Corps and Fuseline are `levels: 5`, one for each
   bot strength.
 - **Endless**: no `levels`, and `GS.score`.
 
@@ -107,10 +107,11 @@ Write one file (keep it outside the repo) and run `npm run new:game -- path/to/m
 export default {
   slug: "my-game", title: "My Game", tagline: "One short, playful line.",
   description: "Two to four sentences for the card's hover and the guide page.",
-  tags: ["Arcade", "3D"],                                  // reuse tags from registry.ts: they group the games on /games
+  tags: ["Arcade", "3D"],                                  // reuse tags other games have: they group the games on /games
   categories: ["arcade"],                                  // its row on the home page, one is best: an id from src/games/categories.json
   accent: "from-emerald-300 via-orange-400 to-indigo-800", // Tailwind gradient of the card
   levels: 12,                                              // leave out for an endless game
+  bestMax: 1_000_000,                                      // with `best`: a score far above any real run. The server takes no higher one
   best: "best",                                            // where the save keeps the best score: "best", or "stats.*.score" for the highest of several
   page: {
     heading: "My Game: the what-it-is game",               // 25 to 64 characters
@@ -131,18 +132,29 @@ export default {
 };
 ```
 
-The game starts with `status: "draft"`. What the command changes, if you need to do one by hand:
+That makes **`src/games/entries/my-game.ts`**, the one file with everything the site and the backend know about the game. From then on, change
+that file. What its parts are is explained in `src/games/types.ts`:
+
+| Part | What is in it |
+|---|---|
+| `added` | Its place in the list: the highest number is the newest game and comes first |
+| `game` | What cards, lists and the search need: name, tagline, tags, `levels`, where the save keeps its best score, and `status`, which starts as `"draft"` |
+| `page` | Guide page: titles, how to play, FAQ, share image texts |
+| `seo` | About, features, tips and more FAQ on the guide page |
+| `guide` | The longer how-to-get-better text |
+| `search` | Extra words for the search box. Players never see them, so other games' names go **here and nowhere else** |
+| `bestMax` | For a best score: the highest one the server takes, far above any real run (1,000,000 unless you say so: change it when real scores can come near) |
+
+`npm run gen:games` makes every list from these files: `src/games/generated/`, the card scenes in `src/components/home/previews.ts`, and
+`backend/src/games.js`, **the database's list**. Anything from a game that isn't there is dropped, and so are scores above `bestMax`. Run it after a change
+to `added`, `levels` or `bestMax`, and when a card scene is new. `npm run check:games`, and with it the build, fails when a list is out of date.
+Never edit those lists by hand.
+
+Three things are kept outside the file, and `new:game` writes them too:
 
 | File | What is in it |
 |---|---|
 | `src/games/categories.json` | The original rows of the home page: which games each has, in which order. A new game goes to the front of "New" and third in its categories; `publish:game` takes the oldest one out of "New" |
-| `src/games/registry.ts` | The list of games, newest first. `/games`, the sitemap and the share images come from it. Also how the game saves: `best` is where its save keeps the best score |
-| `src/games/pages.ts` | Guide page: titles, how to play, FAQ, share image texts, and `src`, the page in the frame |
-| `src/games/seo.ts` | About, features, tips and more FAQ on the guide page |
-| `src/games/guides.ts` | The longer how-to-get-better text |
-| `src/games/search.ts` | Extra words for the search box. Players never see them, so other games' names go **here and nowhere else** |
-| `src/components/home/previews.ts` | The card scene |
-| `backend/src/games.js` | **The database's list**: `LEVELS` (0 for endless), `ENDLESS`, and for an endless game `BEST_MAX`, a score far above any real run (`new:game` writes 1,000,000: change it when real scores can come near). Anything from a game that isn't here is dropped, and so are higher scores |
 | `package.json` | `check:<slug>` |
 | `README.md` | What a developer should know |
 
@@ -169,7 +181,7 @@ people on one device, "3D" a 3D scene, "Endless" a run without an end and a best
 ## 3. The pictures
 
 - **Icon**: `public/icons/<slug>.svg`, 64 × 64, a rounded square with radius 15, one clear shape. Look at it at 32 px. Use it as the page's icon as well.
-- **Card scene**: `src/components/<Title>Preview.tsx`, letters of the title only. An SVG of 260 × 200 with SMIL animation that loops without a jump: give everything
+- **Card scene**: `src/components/<Name>Preview.tsx`, named after the slug (`pen-fight` → `PenFightPreview.tsx`), then `npm run gen:games`. An SVG of 260 × 200 with SMIL animation that loops without a jump: give everything
   the same `dur`. Shown with "Card animations: Animation" and for players who want less motion, so the first frame must look good standing still.
 - **Clip** (the card's normal picture): a looping recording of the real game, `public/cards/gameplay/<slug>.webp`.
   1. Add a recipe to `scripts/gameplay-clips.mjs` and its name to `FIXED`. The fields are explained in `scripts/game-recorder.mjs`: `url`, `save` (what is in

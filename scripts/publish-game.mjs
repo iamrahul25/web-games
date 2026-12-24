@@ -8,20 +8,20 @@
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { GAMES } from "../src/games/registry.ts";
 import { readCategories, writeCategories } from "./categories-file.mjs";
 
 process.chdir(resolve(import.meta.dirname, ".."));
-const FILE = "src/games/registry.ts", slug = process.argv[2];
+const slug = process.argv[2], FILE = `src/games/entries/${slug}.ts`;
 const stop = (why) => { console.log(why); process.exit(1); };
 if (!slug) stop("Which game? npm run publish:game -- my-game");
 
-const registry = readFileSync(FILE, "utf8");
-const statuses = new Map([...registry.matchAll(/slug: "([^"]+)"[\s\S]*?status: "(\w+)"/g)].map((m) => [m[1], m[2]]));
-if (statuses.get(slug) !== "draft") stop(statuses.has(slug) ? `${slug} is ${statuses.get(slug)}, not a draft` : `${slug} is not in ${FILE}`);
+const statuses = new Map(GAMES.map((g) => [g.slug, g.status]));
+if (statuses.get(slug) !== "draft") stop(statuses.has(slug) ? `${slug} is ${statuses.get(slug)}, not a draft` : `There is no ${FILE}`);
 const run = (command) => spawnSync(command, { shell: true, stdio: "inherit" }).status === 0;
-if (!run(`node scripts/check-wiring.mjs ${slug}`)) stop(`\n${slug} stays a draft until this is fixed`);
+if (!run("npm run -s check:games") || !run(`npm run -s check:wiring -- ${slug}`)) stop(`\n${slug} stays a draft until this is fixed`);
 
-writeFileSync(FILE, registry.replace(new RegExp(`(slug: "${slug}"[\\s\\S]*?status: )"draft"`), '$1"live"'));
+writeFileSync(FILE, readFileSync(FILE, "utf8").replace('  status: "draft"', '  status: "live"'));
 // "New" keeps its length: the oldest live game makes room.
 const data = readCategories(), fresh = data.categories.find((c) => c.id === "new");
 if (fresh?.games.includes(slug)) {

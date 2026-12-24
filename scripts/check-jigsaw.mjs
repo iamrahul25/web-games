@@ -21,7 +21,7 @@ for (const p of PICTURES) {
 }
 // the site and the backend count the same levels
 const listed = (text, find) => Number(text.match(find)?.[1]);
-assert.equal(listed(read("src/games/registry.ts"), /slug: "jigsaw"[\s\S]*?levels: (\d+)/), PICTURES.length, "levels in registry.ts");
+assert.equal(listed(read("src/games/entries/jigsaw.ts"), /slug: "jigsaw"[\s\S]*?levels: (\d+)/), PICTURES.length, "levels in src/games/entries/jigsaw.ts");
 assert.equal(listed(read("backend/src/games.js"), /jigsaw: (\d+)/), PICTURES.length, "levels in backend/src/games.js");
 
 // ---------- cuts ----------

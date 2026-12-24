@@ -1,8 +1,9 @@
 /**
  * The site's game search. Every word has to match something about a game: its name, tags, tagline, description or the
- * extra words below. Games whose name or tags match come first. Only when nothing matches are typing mistakes allowed.
+ * extra words in its file (`search`). Games whose name or tags match come first. Only when nothing matches are typing mistakes allowed.
  * Results show on every key press, so the last word counts as unfinished until a space follows it.
  */
+import { SEARCH_WORDS } from "./generated/search";
 import { LIVE_GAMES, type GameEntry } from "./registry";
 
 /** Words people add that don't narrow anything down: "free snake games online" means "snake". */
@@ -10,69 +11,6 @@ const FILLER = new Set("a an and the of to for in on with my me i free online pl
 
 /** Other spellings of the same word. */
 const SAME: Record<string, string> = { color: "colour", colored: "coloured", maths: "math", mathematics: "math", zigsaw: "jigsaw" };
-
-/** Words players use that a game's own texts don't have. */
-const EXTRA: Record<string, string> = {
-  "2048": "merge merging slide sliding swipe double endless high score",
-  jigsaw: "picture photo image piece",
-  chess: "checkmate king queen knight bishop rook pawn computer bot elo rating opponent classic",
-  snapfit: "jigsaw",
-  sunpane: "blast brick grid fit drag tile endless high score",
-  "ronin-rush": "ninja samurai shinobi katana sword japan japanese runner running run endless infinite jump slide dash dodge obstacle rooftop roof parkour vector subway surfers temple run geometry dash demon yokai boss side scroller sidescroller ink reflex reflexes",
-  "orbital-pinball": "pinball endless high score space cadet 3d arcade flippers bumpers multiball windows xp",
-  "pen-fight": "pen fighting pen flick pens pencil india indian school classroom desk bench nostalgia childhood 90s bottle flip carrom marbles kanche slingshot knock off push off sumo physics turn based two player 2 player local multiplayer same screen friend dangal kalam eraser fight rubber fight notebook backbencher",
-  "full-send-racing": "need for speed nfs asphalt mario kart forza horizon gran turismo burnout trackmania madalin stunt cars smashy road road rash ridge racer outrun out run crossy traffic racer traffic rider car cars racing race racer drift drifting nitro boost driving drive speed fast 3d supercar hypercar garage tuning upgrade time attack ghost lap f1 formula kart rally highway endless takedown",
-  fuseline: "counter strike counterstrike counter-strike cs csgo cs2 cs 1.6 valorant krunker standoff critical ops cod call of duty warzone battlefield rainbow six fps first person shooter shooting gun guns rifle sniper pistol bomb defuse defusal plant bots bot soldier army war tactical team deathmatch tdm gun game survival waves aim trainer recoil pc phone 3d",
-  "lumo-leap": "crossy road crossyroad frogger frog chicken cross crossing road street traffic lane lanes hop hopping jump jumper endless runner river log logs lily pad train rail animal bug bugs ladybug cute casual 3d one tap swipe high score",
-  dunefall: "sand sandtris sand tetris tetris tetromino falling fall drop block blocks brick bricks colour color colors colours match grains pour crumble desert dune dunes physics endless high score relaxing",
-  gulpington: "hole.io hole io holeio hole holes black hole blackhole swallow swallowing eat eating eater devour gulp grow growing bigger biggest city town village building buildings house car cars cone cones destroy destruction rivals bots bot arena timed two minutes 3d donut county",
-  solitaire: "klondike patience cards card deck draw one three stock waste foundation tableau king queen jack ace suits hearts spades clubs diamonds windows classic solitare soliter daily winnable single player",
-  dockfall: "tetris tetromino falling fall drop brick bricks row rows line lines stack stacking container containers cargo crate crane harbour harbor port dock ship retro endless high score sprint timed relaxing",
-  "last-card": "uno cards colour number wild skip reverse draw stack four five player bots family party",
-  "crater-duel": "tank tanks artillery cannon shoot shooter war battle bots angle power wind weapons bomb crater two player multiplayer friends",
-  carrom: "carom karrom carrum caroom board striker coins queen flick finger pool pocket disc india two three four player bots friends family party multiplayer classic",
-  "business-tycoon": "business game vyapar vyapari monopoly india indian city cities property properties land rent rupee rupees money hotel house trade auction dice mumbai delhi two three four player bots friends family party multiplayer classic",
-  deedhaven: "harbour harbor haven property properties trading deeds land rent plots houses build floors auction bid trade dice landlord real estate town boats otter crab puffin frog two three four player bots friends family party multiplayer",
-  "kettle-corps": "shooter shooting shoot gun guns jetpack jet fly arena platform 2d side view run and gun battle fight war deathmatch bots robots soldier weapons rocket sniper shotgun grenade retro pixel landscape twin stick teapot kitchen",
-  "hill-hopper": "hill climb climbing climber car cars jeep bike motorbike dirt motocross monster truck racer race racing drive driving driver road uphill mountain desert snow ice moon wheelie flip stunt jump fuel gas petrol coins garage upgrade suspension dog endless distance high score",
-  "moon-market": "card cards deck property properties set collection collect sets deal rent fee fees steal swap trade block money bank market bazaar night stalls fox owl raccoon hedgehog two three four player bots family party quick",
-  ludo: "parchisi parcheesi pachisi dice die token pawn race king computer bots friends two three four player party multiplayer kids",
-  "hop-and-crown": "checkers checker draughts draught chequers dama damas board king kings crown jump jumps capture flying black white red computer bot bots opponent classic kids",
-  "oak-and-ivory": "backgammon back gammon tavla nardy nard dice die checkers bear off gammon match points doubles bar blot bot bots computer two player pass and play board wood classic",
-  "dots-and-boxes": "dots boxes squares pencil paper line grid territory two three four player bots friends party multiplayer kids classic chain",
-  ninefold: "sudoku number numbers 9x9 grid logic digits soduku sudoko suduku math classic notes pencil",
-  wordgrove: "word words crossword tiles tile letters letter rack board spelling vocabulary anagram bingo bonus double triple score bot bots computer match levels english",
-  guesswork: "wordle word words guess guessing five 5 letter letters daily puzzle vocabulary spelling green gold yellow grey tiles hard mode streak unlimited english",
-  hangman: "hang man guess letter spelling vocabulary alphabet stick figure word generator kids english",
-  "marble-mosaic": "maze paint painting colour roll rolling ball slide sliding swipe roller splat ice fill",
-  skyfin: "flappy bird flap fly flying fish tap one button endless jump high score sky wings",
-  "hedgerow-run": "endless runner run running lane lanes three 3 subway surfers temple run swipe jump roll slide dodge hare rabbit fox badger hedgehog farm country hay cart tractor goose geese coins magnet missions multiplier high score",
-  "beasts-vs-aliens": "tower defense defence lane lanes td farm animals aliens ufo barn hen chicken cow porcupine owl llama bee bear tortoise skunk mole rooster goat strategy waves boss mothership",
-  "snakes-and-ladders": "snakes and ladders snake ladder chutes and ladders chutes moksha patam saanp seedi sap sidi dice die roll board race 100 kids family bots friends two three four five player party multiplayer",
-  "corner-pocket": "pool billiard billiards 8ball 9ball eight nine ball snooker cue stick table balls cutthroat stripes solids bots friends two three four player multiplayer sport",
-  broadside: "battleship warship ship war board two player",
-  "mind-meter": "reflex speed",
-  "coil-clash": "worm io",
-  "knuckle-riot": "fight fighter fighting fights street fighter tekken mortal kombat king of fighters beat em up brawl brawler boxing boxer wrestling wrestler karate martial arts kung fu kungfu punch kick smash combo combos juggle super ko knockout versus vs 1v1 two player 2 player arena rooftop 3d",
-  farwheel: "car cars driving drive driver open world openworld explore exploration explorer adventure planet planets space sci fi alien no mans sky infinite endless procedural road trip roadtrip highway rover buggy boost jump fly flying glide wings checkpoint camp map 3d sandbox free roam scenery relaxing slow roads",
-  "bumper-cup": "football soccer car cars rocket league dodgem bumper cars vehicle driving goal ball turbo boost sport match two player 2 player 2v2 tournament cup neon funfair fairground carnival",
-  patchlands: "paper io paperio paper.io splix io land territory territories area grab claim capture conquer zone line trail cut fabric cloth sewing sew stitch quilt patch patchwork thread spool needle scissors arena bots bot 3d",
-  "snake-fill": "worm retro",
-  "knife-toss": "throw throwing target",
-  "stack-tower": "block building",
-  "helix-drop": "jump bounce",
-  "fickle-floor": "platform jump trap",
-  "crowd-surge": "run running race",
-  "rink-rush": "sport",
-  "brick-breach": "breakout block",
-  tiltwood: "maze ball balance",
-  twofold: "2048",
-  trail: "maze",
-  "picto-sums": "number fruit",
-  "double-take": "find hidden",
-  stardrop: "fruit vegetable",
-  "critter-crate": "animal",
-};
 
 /** Lowercase words without accents, punctuation or a plural "s". */
 function words(text: string): string[] {
@@ -95,7 +33,7 @@ const INDEX = LIVE_GAMES.map((game) => ({
   fields: [
     { words: words(game.title), score: 100, prefix: 1 },
     { words: words(game.tags.join(" ")), score: 60, prefix: 2 },
-    { words: words(EXTRA[game.slug] ?? ""), score: 45, prefix: 3 },
+    { words: words(SEARCH_WORDS[game.slug] ?? ""), score: 45, prefix: 3 },
     { words: words(game.tagline), score: 35, prefix: 3 },
     { words: words(game.description), score: 12, prefix: 4 },
   ] satisfies Field[],

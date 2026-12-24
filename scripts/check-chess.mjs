@@ -142,7 +142,7 @@ function check() {
     assert.ok(b.play.human ? E.human(b.play.human) : E.think({ ...b.play.think, ms: 100 }), `${b.name} moves`);
   }
   const listed = (file, find) => Number(readFileSync(path(file), "utf8").match(find)?.[1]);
-  assert.equal(listed("src/games/registry.ts", /slug: "chess"[\s\S]*?levels: (\d+)/), BOTS.length, "levels in registry.ts");
+  assert.equal(listed("src/games/entries/chess.ts", /slug: "chess"[\s\S]*?levels: (\d+)/), BOTS.length, "levels in src/games/entries/chess.ts");
   assert.equal(listed("backend/src/games.js", /\bchess: (\d+)/), BOTS.length, "levels in backend/src/games.js");
   console.log(`Chess: ${BOTS.length} bots from ${BOTS[0].rating} to ${BOTS.at(-1).rating}, ${book.lines} openings. All checks passed.`);
 }

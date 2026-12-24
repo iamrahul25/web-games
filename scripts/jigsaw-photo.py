@@ -8,7 +8,7 @@ To add a puzzle:
   1. python scripts/jigsaw-photo.py <id> <photo> [--at 0.5]
      --at moves the cut: 0 keeps the left (or top) of the photo, 1 the right (or bottom).
   2. Add a line with the same id at the END of public/jigsaw/pictures.js. Stars are saved by position, so never reorder.
-  3. Raise the number of levels for "jigsaw" in src/games/registry.ts and backend/src/games.js.
+  3. Raise the number of levels in src/games/entries/jigsaw.ts, then: npm run gen:games
   4. npm run check:jigsaw
 
 Use only photos that are free to use (CC0 or public domain). Needs Pillow.

@@ -1,4 +1,4 @@
-/** Where each game keeps its progress in this browser, from what its entry in the list says. */
+/** Where each game keeps its progress in this browser, from what its file in entries/ says. */
 import { GAMES } from "./registry";
 
 const BY_SLUG = new Map(GAMES.map((g) => [g.slug, g]));

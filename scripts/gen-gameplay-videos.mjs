@@ -54,8 +54,7 @@ const slugs = args.length ? args : Object.keys(files);
 if (!slugs.length) throw new Error("Give a folder with recordings, or the games to record (see the top of this file)");
 const unknown = slugs.filter((slug) => !files[slug] && !CLIPS[slug]);
 if (unknown.length) throw new Error(`no recording and no clip for ${unknown.join(", ")}`);
-const games = readFileSync(join(ROOT, "src", "components", "home", "previews.ts"), "utf8");
-const strange = slugs.filter((slug) => !new RegExp(`^\\s*"?${slug}"?:`, "m").test(games));
+const strange = slugs.filter((slug) => !existsSync(join(ROOT, "src", "games", "entries", `${slug}.ts`)));
 if (strange.length) throw new Error(`no game is called ${strange.join(", ")}: name the file after the game's address, like hill-hopper.mp4`);
 
 mkdirSync(OUT, { recursive: true });

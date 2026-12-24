@@ -1,7 +1,7 @@
 import { breadcrumbLd, type Crumb } from "@/components/Breadcrumbs";
 import { gamePath, playPath } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
-import { GAME_SEO } from "@/games/seo";
+import { GAME_SEO } from "@/games/generated/seo";
 import { SITE } from "@/lib/site";
 
 /** The page's own FAQ followed by the extra questions from GAME_SEO, without duplicates. */

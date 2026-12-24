@@ -69,7 +69,7 @@ export const SITE_TREE: SiteNode = {
               path: `${LIVE_GAMES.length} live games`,
               kind: "group",
               folded: true,
-              note: "Every guide page, from src/games/registry.ts.",
+              note: "Every guide page, from src/games/entries/.",
               children: LIVE_GAMES.toSorted((a, b) => a.title.localeCompare(b.title)).map((g) => ({
                 path: `/game/${g.slug}`,
                 kind: "page" as const,

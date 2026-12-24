@@ -43,7 +43,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 78 live games  Every guide page, from src/games/registry.ts.
+│   │   └── 78 live games  Every guide page, from src/games/entries/.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -390,5 +390,5 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
 ## Adding a game
 
 [docs/adding-a-game.md](docs/adding-a-game.md) has every step: connecting the game to the site, its texts, pictures, save and tests.
-`npm run new:game` fills in the lists, `npm run look` opens the game and takes pictures, and `npm run check:wiring` finds what is missing.
+A game is one file in `src/games/entries/`; `npm run gen:games` makes the lists from those. `npm run new:game` writes the file, `npm run look` opens the game and takes pictures, and `npm run check:wiring` finds what is missing.
 A new game is a draft, only on your computer, until `npm run publish:game`.

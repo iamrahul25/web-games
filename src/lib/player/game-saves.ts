@@ -1,7 +1,7 @@
 /**
  * Reads and writes the progress each game keeps in this browser, so the profile can be built from it and a synced
  * account's progress can be put back into the games on a new device. The formats are described in src/lib/resume.ts and,
- * per game, in src/games/registry.ts.
+ * per game, in src/games/entries/.
  */
 import { GAMES } from "@/games/registry";
 import { bestIn, firstLevel, isReact, saveKey } from "@/games/saves";

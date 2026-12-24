@@ -3,11 +3,11 @@ import Breadcrumbs from "@/components/Breadcrumbs";
 import GameIcon from "@/components/GameIcon";
 import GameTiles from "@/components/GameTiles";
 import CardPreview from "@/components/home/CardPreview";
-import { GAME_GUIDES } from "@/games/guides";
+import { GAME_GUIDES } from "@/games/generated/guides";
 import { gamePath, playPath, popularGames, relatedGames } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
 import { LIVE_GAMES } from "@/games/registry";
-import { GAME_SEO } from "@/games/seo";
+import { GAME_SEO } from "@/games/generated/seo";
 import { fullFaq, gameCrumbs } from "./gameJsonLd";
 
 const H2 = "mt-12 scroll-mt-28 xl:scroll-mt-20 text-[26px] leading-tight font-bold";
