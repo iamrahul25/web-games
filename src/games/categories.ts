@@ -1,6 +1,7 @@
 /**
  * The rows of the home page: which categories there are, which games are in them and in what order. Admins arrange them on
- * /developer#order; categories.json is the original, used until something is saved there (see home-layout.ts).
+ * /developer#order; categories.json is the original, used until something is saved there. home-saved.json is a copy of what
+ * was saved, for when the API can't be reached (see home-layout.ts).
  */
 import data from "./categories.json";
 import { LIVE_GAMES, type GameEntry } from "./registry";

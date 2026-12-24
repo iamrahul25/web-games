@@ -168,10 +168,11 @@ There is nothing to add to the database itself. Scores, ratings and progress of 
 ### The home page's rows
 
 Admins arrange the rows on `/developer#order`: drag games and categories, or tick games and pick a category. What is saved there is in the database
-and shows on the site straight away. `src/games/categories.json` is the original: it is used until something is saved there, and when the API can't be
-reached. A new game is put into the saved rows by itself, at the places the file gives it, so it still has to be in the file (`src/games/categories.ts`).
+and shows on the site straight away. `src/games/categories.json` is the original: it is used until something is saved there, and by "Use the original order".
+When the API can't be reached, the site shows `src/games/home-saved.json`, a copy of what was saved. Every deployment makes a fresh one by itself;
+`npm run copy:home-order` does it by hand. A new game is put into the saved rows by itself, at the places the file gives it, so it still has to be in `categories.json` (`src/games/categories.ts` does it).
 
-In the file, categories go from top to bottom and games from left to right, in the order of the
+In `categories.json`, categories go from top to bottom and games from left to right, in the order of the
 file. To move a game, move its slug; to add a category, copy a block and give it an `id` of its own, an `icon` (a symbol
 from `src/components/home/CategoryIcon.tsx`, or a game's slug) and a `color`. Every row shows all its games until the player collapses it: then it is one
 line to slide, so the first games of a list are the ones that are always seen. Give each game one category, the one a

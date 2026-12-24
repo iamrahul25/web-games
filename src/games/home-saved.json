@@ -1,0 +1,157 @@
+{
+  "categories": [
+    {
+      "id": "trending",
+      "title": "Trending",
+      "icon": "flame",
+      "color": "#EA580C",
+      "games": [
+        "farwheel", "coil-clash", "patchlands", "hill-hopper", "pipe-bloom"
+      ]
+    },
+    {
+      "id": "new",
+      "title": "New games",
+      "label": "New",
+      "icon": "sparkle",
+      "color": "#7C3AED",
+      "games": [
+        "orbital-pinball", "lumo-leap", "full-send-racing", "pen-fight", "fuseline"
+      ]
+    },
+    {
+      "id": "endless",
+      "title": "Endless & Highscore",
+      "label": "Endless",
+      "icon": "trophy",
+      "color": "#B7791F",
+      "games": [
+        "stardrop", "coil-clash", "patchlands", "gulpington", "lumo-leap",
+        "stack-tower", "skyfin", "snake-fill", "hedgerow-run"
+      ]
+    },
+    {
+      "id": "board-card",
+      "title": "Board",
+      "icon": "dice",
+      "color": "#DC2626",
+      "games": [
+        "chess", "business-tycoon", "ludo", "snakes-and-ladders", "deedhaven",
+        "oak-and-ivory", "hop-and-crown", "carrom", "rink-rush"
+      ]
+    },
+    {
+      "id": "cards-games",
+      "title": "Cards Games",
+      "icon": "heart",
+      "color": "#64748B",
+      "games": [
+        "solitaire", "last-card", "moon-market"
+      ]
+    },
+    {
+      "id": "strategy",
+      "title": "Strategy",
+      "icon": "rook",
+      "color": "#0F766E",
+      "games": [
+        "corner-pocket", "crater-duel", "broadside", "beasts-vs-aliens"
+      ]
+    },
+    {
+      "id": "puzzle",
+      "title": "Puzzle",
+      "icon": "jigsaw",
+      "color": "#4F46E5",
+      "games": [
+        "critter-crate", "dig-drop", "snapfit", "loot-lasso", "sprout-splash"
+      ]
+    },
+    {
+      "id": "3d",
+      "title": "3D games",
+      "label": "3D",
+      "icon": "cube",
+      "color": "#0284C7",
+      "games": [
+        "tiltwood", "tumble-brick", "helix-drop", "crowd-surge"
+      ]
+    },
+    {
+      "id": "racing-sports",
+      "title": "Racing & Sports",
+      "icon": "flag",
+      "color": "#15803D",
+      "games": [
+        "full-send-racing", "farwheel", "hill-hopper", "bumper-cup"
+      ]
+    },
+    {
+      "id": "word-number",
+      "title": "Word & Number",
+      "icon": "letters",
+      "color": "#0E7490",
+      "games": [
+        "2048", "hangman", "guesswork", "picto-sums", "wordwind",
+        "ninefold", "wordgrove", "twofold"
+      ]
+    },
+    {
+      "id": "brain-logic",
+      "title": "Brain & Logic",
+      "icon": "bulb",
+      "color": "#A16207",
+      "games": [
+        "pipe-bloom", "trail", "glaze", "lumen-board", "neon-link",
+        "parcel", "fickle-floor", "mowbot", "marble-mosaic", "mind-meter"
+      ]
+    },
+    {
+      "id": "relaxing",
+      "title": "Relaxing",
+      "icon": "leaf",
+      "color": "#059669",
+      "games": [
+        "water-sort", "sticker-slide", "tile-tales", "loop-line", "sizzle-sort",
+        "buzz-off", "fair-slice", "knife-toss", "brick-breach"
+      ]
+    },
+    {
+      "id": "action",
+      "title": "Action",
+      "icon": "bolt",
+      "color": "#E11D48",
+      "games": [
+        "fuseline", "knuckle-riot", "kettle-corps"
+      ]
+    },
+    {
+      "id": "block-games",
+      "title": "Block",
+      "icon": "cube",
+      "color": "#2563EB",
+      "games": [
+        "sunpane", "dunefall", "dockfall"
+      ]
+    },
+    {
+      "id": "nostalgia-games",
+      "title": "Nostalgia",
+      "icon": "heart",
+      "color": "#C026D3",
+      "games": [
+        "pen-fight", "dots-and-boxes", "orbital-pinball"
+      ]
+    },
+    {
+      "id": "focus-games",
+      "title": "Focus",
+      "icon": "star",
+      "color": "#C2410C",
+      "games": [
+        "double-take", "still-bug", "jigsaw"
+      ]
+    }
+  ],
+  "unplaced": []
+}
