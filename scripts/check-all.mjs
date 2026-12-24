@@ -27,7 +27,7 @@ const SHORT = {
 };
 const { scripts } = JSON.parse(readFileSync("package.json", "utf8"));
 const jobs = [
-  ["types", "npx tsc --noEmit --incremental false"],
+  ["types", "npx next typegen && npx tsc --noEmit --incremental false"],
   ["lint", "npx eslint . --quiet"],
   ["backend", "npm test --prefix backend"],
   ...Object.keys(scripts).filter((k) => k.startsWith("check:")).map((k) => [k.slice(6), `npm run -s ${k}${!full && SHORT[k.slice(6)] ? ` -- ${SHORT[k.slice(6)]}` : ""}`]),
