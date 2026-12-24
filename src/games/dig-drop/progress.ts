@@ -1,5 +1,6 @@
 "use client";
 
+import { highest } from "@/lib/level-progress";
 import { writeSave } from "@/lib/player/save-owner";
 
 const KEY = "oolo.dig-drop.progress.v1";
@@ -43,9 +44,10 @@ export function loadProgress(): Progress {
   return { stars: {}, order: ORDER };
 }
 
+/** Saves a solved level. Stars that the account or another tab put into the save since `p` was read are kept. */
 export function saveStars(p: Progress, levelId: number, stars: number): Progress {
   const next: Progress = {
-    stars: { ...p.stars, [levelId]: Math.max(p.stars[levelId] ?? 0, stars) },
+    stars: highest(highest(loadProgress().stars, p.stars), { [levelId]: stars }),
     order: ORDER,
   };
   writeSave(KEY, JSON.stringify(next));

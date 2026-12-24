@@ -23,10 +23,19 @@ export function loadProgress(key: string): Progress {
   return { stars: {}, best: {} };
 }
 
+/** The higher number of each level. */
+export function highest(a: Record<number, number>, b: Record<number, number>): Record<number, number> {
+  const out = { ...a };
+  for (const [level, n] of Object.entries(b)) out[Number(level)] = Math.max(out[Number(level)] ?? 0, n);
+  return out;
+}
+
+/** Saves a solved level. Stars that the account or another tab put into the save since `p` was read are kept. */
 export function saveResult(key: string, p: Progress, levelId: number, stars: number, ms: number): Progress {
   const prevBest = p.best[levelId];
+  const known = highest(loadProgress(key).stars, p.stars);
   const next: Progress = {
-    stars: { ...p.stars, [levelId]: Math.max(p.stars[levelId] ?? 0, stars) },
+    stars: highest(known, { [levelId]: stars }),
     best: { ...p.best, [levelId]: prevBest === undefined ? ms : Math.min(prevBest, ms) },
   };
   writeSave(key, JSON.stringify(next));

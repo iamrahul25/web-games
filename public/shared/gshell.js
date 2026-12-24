@@ -3,19 +3,54 @@
   const DIFF = ['Easy', 'Medium', 'Hard', 'Expert'];
   const byId = (id) => document.getElementById(id);
 
+  const GAME = location.pathname.split('/')[1] || '';
+
+  // ---------- stars that arrive while the game is open ----------
+  // The site puts the account's stars into the game's save (writeGameStars in src/lib/player/game-saves.ts), and so does
+  // the same game in another tab. The open game doesn't know them and saves its own older copy, so they are kept here
+  // and added to everything it saves from then on. It shows them the next time it opens.
+  const OWN = GAME + '-v1';
+  let arrived = null;
+  const withArrived = (text) => {
+    if (!arrived) return text;
+    try {
+      const save = JSON.parse(text);
+      let more = false;
+      if (!save || typeof save !== 'object' || Array.isArray(save)) return text;
+      // Some games only save which levels are open.
+      if (!save.stars) save.stars = {};
+      if (typeof save.stars !== 'object') return text;
+      for (const [level, n] of Object.entries(arrived.stars)) if (!(save.stars[level] >= n)) { save.stars[level] = n; more = true; }
+      if (typeof save.unlocked === 'number' && save.unlocked < arrived.unlocked) { save.unlocked = arrived.unlocked; more = true; }
+      return more ? JSON.stringify(save) : text;
+    } catch (e) { return text; }
+  };
+  addEventListener('storage', (e) => {
+    if (e.key !== OWN || !e.newValue) return;
+    try {
+      const save = JSON.parse(e.newValue);
+      if (!save || !save.stars || typeof save.stars !== 'object') return;
+      arrived = arrived || { stars: {}, unlocked: 1 };
+      for (const [level, n] of Object.entries(save.stars)) if (typeof n === 'number' && n > (arrived.stars[level] || 0)) arrived.stars[level] = n;
+      if (save.unlocked > arrived.unlocked) arrived.unlocked = save.unlocked;
+      // The game may have saved between the site's write and this event.
+      const now = localStorage.getItem(OWN);
+      if (now && now !== e.newValue && withArrived(now) !== now) localStorage.setItem(OWN, now);
+    } catch (e) { /* not a save with stars */ }
+  });
+
   // ---------- whose saves ----------
   // When another account signs in on this browser, the saves change hands (src/lib/player/save-owner.ts). A game that
   // was already open still has the previous player's progress in memory: from then on it must not save it.
   try {
     const switched = () => localStorage.getItem('oolo.switched.v1');
     const atLoad = switched(), put = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (key, value) { if (switched() === atLoad) put.call(this, key, value); };
+    Storage.prototype.setItem = function (key, value) { if (switched() === atLoad) put.call(this, key, key === OWN && this === localStorage ? withArrived(String(value)) : value); };
   } catch (e) { /* no storage: nothing to protect */ }
 
   // ---------- play telemetry ----------
   // Games report what happens; the page around the frame (src/lib/telemetry) turns it into attempts, restarts,
   // quits and play time. Opened on its own (not in the site's frame), these calls do nothing.
-  const GAME = location.pathname.split('/')[1] || '';
   const framed = window.parent !== window;
   let current = 0, watching = false;
   const post = (type, data) => {

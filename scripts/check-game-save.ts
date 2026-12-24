@@ -1,10 +1,13 @@
 // The merge rules for a game's own save live in three places: the site (src/lib/player/game-save.ts), the server
 // (backend/src/lib/game-save.js) and the games (public/shared/gshell.js). This checks that they agree, and that a
 // merge never depends on order and never changes when repeated. It also checks what a closing page sends of a whole
-// profile (changesSince in src/lib/player/profile.ts): little, and still everything the account lacks.
+// profile (changesSince in src/lib/player/profile.ts): little, and still everything the account lacks. And that a game
+// that is open keeps the stars that arrive from the account.
 // `npm run check:game-save`
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { saveStars } from "../src/games/dig-drop/progress";
+import { saveResult } from "../src/lib/level-progress";
 import { mergeSave as site, sameSave, type GameSave } from "../src/lib/player/game-save";
 import { changesSince, forUpload, type Profile } from "../src/lib/player/profile";
 import { LEVELS } from "../backend/src/games.js";
@@ -14,7 +17,8 @@ import { merge, sanitize } from "../backend/src/lib/profile.js";
 // gshell.js is a browser script: run it with just enough of a window to get its merge out
 const g = globalThis as Record<string, unknown>;
 Object.assign(g, { window: g, addEventListener() {}, location: { pathname: "/x/", origin: "http://x" }, localStorage: { getItem: () => null, setItem() {} } });
-new Function(readFileSync(new URL("../public/shared/gshell.js", import.meta.url), "utf8"))();
+const shellCode = readFileSync(new URL("../public/shared/gshell.js", import.meta.url), "utf8");
+new Function(shellCode)();
 const shell = (g.GS as { sync(slug: string): { merge(a: GameSave | null, b: GameSave | null): GameSave | null } }).sync("x").merge;
 
 let seed = 7;
@@ -30,8 +34,61 @@ function randomSave(): GameSave {
   return (sanitizeSave(s, now) as GameSave | null) ?? {};
 }
 
+/** The same script again, as in a game's frame: with a storage that tells it what the site writes. */
+function openGame(slug: string) {
+  const data = new Map<string, string>(), heard: ((e: { key: string; newValue: string }) => void)[] = [];
+  class Storage {
+    getItem(k: string) { return data.get(k) ?? null; }
+    setItem(k: string, v: string) { data.set(k, v); }
+  }
+  const localStorage = new Storage(), w: Record<string, unknown> = {};
+  w.parent = w;
+  const listen = (type: string, fn: never) => { if (type === "storage") heard.push(fn); };
+  new Function("window", "addEventListener", "location", "localStorage", "Storage", shellCode)(w, listen, { pathname: `/${slug}/`, origin: "http://x" }, localStorage, Storage);
+  const key = `${slug}-v1`;
+  return {
+    game: (save: unknown) => localStorage.setItem(key, JSON.stringify(save)),
+    site: (save: unknown, tell = true) => { data.set(key, JSON.stringify(save)); const e = { key, newValue: data.get(key)! }; if (tell) heard.forEach((fn) => fn(e)); return () => heard.forEach((fn) => fn(e)); },
+    switchAccount: () => data.set("oolo.switched.v1", "1"),
+    save: () => JSON.parse(data.get(key)!),
+  };
+}
+
 let bad = 0;
 const check = (ok: boolean, what: string) => { if (!ok) { bad++; console.log("FAIL " + what); } };
+{
+  const t = openGame("mowbot");
+  t.game({ stars: { 1: 2 }, unlocked: 2, last: 2 });
+  t.site({ stars: { 1: 3, 2: 1, 5: 2 }, unlocked: 6, last: 2 });
+  t.game({ stars: { 1: 2, 2: 3 }, unlocked: 3, last: 3 });
+  assert.deepEqual(t.save(), { stars: { 1: 3, 2: 3, 5: 2 }, unlocked: 6, last: 3 }, "an open game keeps the stars that arrive from the account");
+  const tellLater = t.site({ stars: { 1: 3, 2: 3, 5: 2, 7: 3 }, unlocked: 8, last: 3 }, false);
+  t.game({ stars: { 1: 2, 2: 3 }, unlocked: 3, last: 3 });
+  tellLater();
+  assert.equal(t.save().stars[7], 3, "also when it saves before it hears of them");
+  t.switchAccount();
+  t.site({ stars: { 1: 1 } });
+  t.game({ stars: { 1: 2, 2: 3 }, unlocked: 3 });
+  assert.deepEqual(t.save(), { stars: { 1: 1 } }, "and never writes into another account's save");
+  const open = openGame("fickle-floor");
+  open.site({ unlocked: 6, best: {}, stars: { 5: 3 } });
+  open.game({ unlocked: 1, best: {} });
+  assert.deepEqual(open.save(), { unlocked: 6, best: {}, stars: { 5: 3 } }, "and the open levels of a game that saves no stars");
+  const plain = openGame("sunpane");
+  plain.site({ best: 900 });
+  plain.game({ best: 500 });
+  assert.deepEqual(plain.save(), { best: 500 }, "a save without stars is left alone");
+}
+{
+  // The React games: another tab or the account changed the save after this one read it.
+  const data = new Map<string, string>();
+  Object.assign(g, { localStorage: { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v) } });
+  data.set("t", JSON.stringify({ stars: { 1: 2, 4: 3 }, best: { 4: 900 } }));
+  assert.deepEqual(saveResult("t", { stars: { 1: 3 }, best: {} }, 2, 1, 5000).stars, { 1: 3, 2: 1, 4: 3 }, "a React game keeps them too");
+  data.set("oolo.dig-drop.progress.v1", JSON.stringify({ stars: { 9: 3 }, order: 2 }));
+  assert.deepEqual(saveStars({ stars: {}, order: 2 }, 1, 2), { stars: { 1: 2, 9: 3 }, order: 2 }, "and Dig & Drop");
+}
+console.log("ok   an open game keeps the stars that arrive from the account");
 for (let i = 0; i < 2000; i++) {
   const a = randomSave(), b = randomSave(), c = randomSave();
   const m = site(a, b);
