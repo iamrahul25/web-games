@@ -239,6 +239,8 @@ export interface PlayerPage {
       /** Opens the player in /developer. */
       accountId: string;
       hidden: boolean;
+      /** Set when what this player synced looks made up (suspicionText). */
+      suspect: { at: number; why: string[] } | null;
       createdAt: string | null;
       lastLoginAt: string | null;
       syncedAt: string;
@@ -253,3 +255,17 @@ export function fetchPlayer(id: string): Promise<PlayerPage> {
   if (!API) return Promise.reject(new Error("Player profiles are not available here yet."));
   return call<PlayerPage>(`/api/players/${encodeURIComponent(id)}`);
 }
+
+/** Hides a player from every leaderboard, or shows them again. Admins only. */
+export const hidePlayer = (id: string, hidden: boolean) =>
+  call<{ hidden: boolean; suspect: { at: number; why: string[] } | null }>(`/api/players/${encodeURIComponent(id)}/hidden`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ hidden }),
+  });
+
+/** Why the server marked a player's results (backend/src/routes/me.js), in words. */
+export const suspicionText = (why: string[]) =>
+  why
+    .map((w) => (w === "jump" ? "too many new levels at once" : w === "fast" ? "levels cleared faster than anyone plays" : `an impossible score in ${w.slice("score:".length)}`))
+    .join(", ");

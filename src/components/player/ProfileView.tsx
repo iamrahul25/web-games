@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { BADGES } from "@/lib/player/badges";
-import { fetchBoard, fetchPlayer, signOut, type PlayerPage } from "@/lib/player/account";
+import { fetchBoard, fetchPlayer, hidePlayer, signOut, suspicionText, type PlayerPage } from "@/lib/player/account";
 import { useAccount, useStats } from "@/lib/player/hooks";
 import { addDays, localDay, playerLevel, statsOf, type GameStat, type Profile, type Stats } from "@/lib/player/profile";
 import GameIcon from "@/components/GameIcon";
@@ -131,6 +131,22 @@ const when = (t: string | null) => (t ? new Date(t).toLocaleString("en-US", { da
 
 /** What only admins see: who the player really is, with a way back to their analytics. */
 function AdminBar({ id, admin }: { id: string; admin: NonNullable<PlayerPage["player"]["admin"]> }) {
+  const [hidden, setHidden] = useState(admin.hidden);
+  const [suspect, setSuspect] = useState(admin.suspect);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const toggle = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const now = await hidePlayer(id, !hidden);
+      setHidden(now.hidden);
+      setSuspect(now.suspect);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  };
   return (
     <section className="pl-card pl-admin mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-[13px]" aria-label="Admin details">
       <span className="pl-admin-tag">Admin view</span>
@@ -150,7 +166,12 @@ function AdminBar({ id, admin }: { id: string; admin: NonNullable<PlayerPage["pl
         <span className="pl-muted">Last synced </span>
         {when(admin.syncedAt)}
       </span>
-      {admin.hidden && <span className="pl-admin-hidden">Hidden from leaderboards</span>}
+      {hidden && <span className="pl-admin-hidden">Hidden from leaderboards</span>}
+      {suspect && <span className="pl-admin-hidden">Looks made up: {suspicionText(suspect.why)}</span>}
+      <button type="button" onClick={toggle} disabled={busy} className="pl-link font-semibold">
+        {hidden ? "Show on leaderboards" : "Hide from leaderboards"}
+      </button>
+      {error && <span role="alert">{error}</span>}
       <span className="pl-muted font-mono text-[11.5px]">{id}</span>
       <Link href={`/developer#players/${admin.accountId}`} className="pl-link ml-auto font-semibold">
         Open in developer

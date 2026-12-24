@@ -22,7 +22,13 @@ const profileSchema = new Schema(
     bestStreak: { type: Number, default: 0 },
     /** Per game: v sorts the game's board (stars then levels; the best score for endless games). */
     boards: { type: [{ _id: false, g: String, v: Number, c: Number, s: Number }], default: [] },
+    /** Hidden from every leaderboard, by an admin on the player's page. */
     hidden: { type: Boolean, default: false },
+    /** Levels this account can still add at once, and when that was worked out (lib/profile.js, admit). */
+    room: Number,
+    roomAt: Number,
+    /** Why this player's results look made up, for the admins: { at, why: ["fast" | "jump" | "score:<game>"] }. */
+    suspect: { type: { _id: false, at: Number, why: [String] }, default: undefined },
   },
   { timestamps: true, versionKey: false, minimize: false },
 );

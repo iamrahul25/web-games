@@ -54,6 +54,7 @@ before("src/components/home/previews.ts", `  ${nextKey}: dynamic(`, `  ${key}: d
 if (!g.levels) before("src/lib/player/game-saves.ts", "  // the furthest in any scene;", `  if (slug === ${q(g.slug)}) return ${g.best}\n`);
 swap("backend/src/games.js", /(LEVELS = \{[\s\S]*?,)\n\};/, (_, list) => `${list} ${key}: ${g.levels || 0},\n};`);
 if (!g.levels) swap("backend/src/games.js", /(ENDLESS = new Set\(\[[^\]]*)\]/, (_, list) => `${list}, ${q(g.slug)}]`);
+if (!g.levels) swap("backend/src/games.js", /(BEST_MAX = \{[\s\S]*?,)\n\};/, (_, list) => `${list}\n  ${key}: 1_000_000,\n};`);
 swap("package.json", /("check:[^\n]*")\n {2}\},/, (_, last) => `${last},\n    "check:${g.slug}": ${q(g.check ?? `node scripts/check-${g.slug}.mjs`)}\n  },`);
 const home = readCategories(), known = home.categories.map((c) => c.id);
 for (const id of g.categories) if (!known.includes(id)) throw new Error(`no category "${id}" in src/games/categories.json. There are: ${known.join(", ")}`);

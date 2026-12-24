@@ -6,6 +6,7 @@ import { type PlayerDetail, type PlayerRow, type Players, useAdmin } from "../ap
 import { Card, ColumnChart, Kpi, SortTh, Skeleton } from "../charts";
 import { ago, clock, day, duration, guestName, longDay, minutes, num } from "../format";
 import { GameName, OUTCOMES, gameTitle, reasonLabel } from "../meta";
+import { suspicionText } from "@/lib/player/account";
 import { ErrorBox } from "./common";
 
 type Key = "activeMinutes" | "days" | "sessions" | "games" | "firstClears" | "stars" | "lastAt";
@@ -54,6 +55,25 @@ export function PlayersView({ days, stamp, go, setBusy }: ViewProps) {
         <Kpi label="Accounts" value={num(t.accounts)} hint="All Google accounts ever" />
         <Kpi label="New accounts" value={num(t.newAccounts)} hint="Accounts created in this range" />
       </div>
+
+      {!!data.suspects?.length && (
+        <section className="dash-card px-5 py-4">
+          <h3 className="text-[15px] font-semibold">Suspicious or hidden players</h3>
+          <p className="mt-0.5 text-xs text-(--d-sub)">Their results look made up, or an admin hid them. Open the player to hide them from the leaderboards or show them again.</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            {data.suspects.map((s) => (
+              <li key={s.profileId} className="flex flex-wrap items-baseline gap-x-3">
+                <a href={`${data.profileSite ?? ""}/player/${s.profileId}`} className="font-semibold underline">
+                  {s.name}
+                </a>
+                <span>{num(s.points)} points</span>
+                {s.hidden && <span className="text-(--d-sub)">Hidden</span>}
+                <span className="text-(--d-sub)">{suspicionText(s.why)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="dash-card">
         <header className="flex flex-wrap items-center justify-between gap-3 px-5 pt-4 pb-3">

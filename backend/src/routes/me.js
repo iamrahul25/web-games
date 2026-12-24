@@ -1,7 +1,7 @@
 import express, { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import { clientKey } from "../lib/client-key.js";
-import { merge, sanitize, summarize } from "../lib/profile.js";
+import { admit, impossibleBests, merge, pace, ROOM_MAX, roomNow, sanitize, summarize } from "../lib/profile.js";
 import { requireAuth } from "../middleware/session.js";
 import { Profile } from "../models/Profile.js";
 import { User } from "../models/User.js";
@@ -43,11 +43,24 @@ meRouter.put("/profile", async (req, res) => {
 
   const now = Date.now();
   const doc = await Profile.findOne({ userId: user._id }).lean();
-  const merged = merge(doc ? sanitize(doc.data, now) : sanitize(null), sanitize(body?.profile, now));
+  const stored = sanitize(doc?.data, now);
+  const room = roomNow(doc?.room ?? ROOM_MAX, doc?.roomAt ?? now, now);
+  const { profile, added, held } = admit(stored, sanitize(body?.profile, now), room);
+  const merged = merge(stored, profile);
+  const why = [...(held ? ["jump"] : []), ...(pace(merged) ? ["fast"] : []), ...impossibleBests(body?.profile).map((g) => `score:${g}`)];
   if (!merged.since) merged.since = user.createdAt?.getTime() ?? now;
   await Profile.updateOne(
     { userId: user._id },
-    { $set: { data: merged, display: displayName(user.name), ...summarize(merged, now) } },
+    {
+      $set: {
+        data: merged,
+        display: displayName(user.name),
+        ...summarize(merged, now),
+        room: room - added,
+        roomAt: now,
+        ...(why.length && { suspect: { at: now, why } }),
+      },
+    },
     { upsert: true },
   );
   res.json({ profile: merged });

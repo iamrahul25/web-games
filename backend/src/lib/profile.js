@@ -10,7 +10,7 @@
 //   dev[deviceId]        = counters from one browser: wins, fails, ms (active play) ...
 //   badges[id]           = when it was earned
 import { addDays, dayOf } from "./day.js";
-import { GAME_SLUGS, LEVELS } from "../games.js";
+import { BEST_MAX, BEST_MAX_OTHER, GAME_SLUGS, LEVELS } from "../games.js";
 import { mergeSave, sanitizeSave } from "./game-save.js";
 
 export const COUNTERS = ["wins", "fails", "quits", "restarts", "hints", "ms", "runs", "comebacks", "hintFree", "night", "early"];
@@ -21,6 +21,10 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const EARLIEST = Date.UTC(2025, 0, 1);
 const MAX_DAYS = 400;
 const MAX_DEVICES = 20;
+/** The day the site opened: no streak can be longer than the days since. */
+const FIRST_DAY = "2026-12-06";
+
+const bestMax = (slug) => BEST_MAX[slug] ?? BEST_MAX_OTHER;
 
 /** Points for one cleared level: 50 for the clear, 25 per star. */
 export const levelPoints = (stars) => 50 + 25 * stars;
@@ -43,10 +47,10 @@ export function sanitize(raw, now = Date.now()) {
     for (const [key, rec] of entries(game.l)) {
       const level = Number(key);
       if (!Number.isInteger(level) || level < 1 || level > LEVELS[slug] || !Array.isArray(rec)) continue;
-      levels[level] = [num(rec[0], 3), num(rec[1], 6 * 3_600_000), num(rec[2], 100_000), time(rec[3], now)];
+      levels[level] = [num(rec[0], 3), num(rec[1], 6 * 3_600_000), num(rec[2], 100_000), Math.min(time(rec[3], now), now)]; // a clock that runs ahead cannot clear levels next week
     }
     if (Object.keys(levels).length) g.l = levels;
-    const best = num(game.best, 1e9);
+    const best = num(game.best, bestMax(slug));
     if (best) g.best = best;
     const played = time(game.p, now);
     if (played) g.p = played;
@@ -55,7 +59,7 @@ export function sanitize(raw, now = Date.now()) {
     if (Object.keys(g).length) out.games[slug] = g;
   }
 
-  const days = entries(raw.days).filter(([day, n]) => DAY.test(day) && num(n, 10_000) > 0).sort(([a], [b]) => (a < b ? 1 : -1));
+  const days = entries(raw.days).filter(([day, n]) => DAY.test(day) && day <= addDays(dayOf(now), 1) && num(n, 10_000) > 0).sort(([a], [b]) => (a < b ? 1 : -1));
   for (const [day, n] of days.slice(0, MAX_DAYS)) out.days[day] = num(n, 10_000);
 
   for (const [id, counters] of entries(raw.dev).slice(0, MAX_DEVICES)) {
@@ -98,6 +102,66 @@ export function merge(a, b) {
   return out;
 }
 
+// ---------- play that nobody can do ----------
+// Results come from the player's own browser, so a made-up profile can look like a real one. These limits do not prove
+// anything; they keep a fake from jumping ahead of everyone who plays, and mark it for the admins (routes/players.js
+// can hide a player). What a multiplayer match decides must never come this way: the server that runs it writes it.
+
+/** First clears one player can make: this many within each stretch of time. */
+const PACE = [[60, 10 * 60_000], [400, 24 * 3_600_000]];
+
+/** How many levels an account can add at once: room for all the play from before signing in, then it fills up again. */
+export const ROOM_MAX = 1000;
+const ROOM_EVERY = 20_000; // one more level each 20 seconds
+
+/** The room an account has now, from what it had at `at`. */
+export const roomNow = (room, at, now) => Math.min(ROOM_MAX, room + Math.max(0, now - at) / ROOM_EVERY);
+
+/**
+ * Takes the new levels in `incoming` that fit in `room`, oldest first, and leaves the rest out. Nothing is lost for a
+ * real player: the browser keeps its own copy and sends it again. Returns { profile, added, held }.
+ */
+export function admit(stored, incoming, space) {
+  const room = Math.floor(space);
+  const fresh = [];
+  for (const [slug, game] of Object.entries(incoming.games)) {
+    const have = stored.games[slug]?.l ?? {};
+    for (const [level, rec] of Object.entries(game.l ?? {})) if (!Object.hasOwn(have, level)) fresh.push({ slug, level, at: rec[3] });
+  }
+  if (fresh.length <= room) return { profile: incoming, added: fresh.length, held: 0 };
+  fresh.sort((a, b) => a.at - b.at);
+  const games = { ...incoming.games };
+  for (const { slug, level } of fresh.slice(room)) {
+    if (games[slug] === incoming.games[slug]) games[slug] = { ...games[slug], l: { ...games[slug].l } };
+    delete games[slug].l[level];
+    if (!Object.keys(games[slug].l).length) delete games[slug].l;
+  }
+  return { profile: { ...incoming, games }, added: room, held: fresh.length - room };
+}
+
+/**
+ * Takes the date off first clears that come faster than anyone plays, so they count for the all-time points but not for
+ * a day, week or month. Changes the profile; returns how many. Doing it again changes nothing.
+ */
+export function pace(profile) {
+  const clears = Object.entries(profile.games)
+    .flatMap(([slug, game]) => Object.entries(game.l ?? {}).map(([level, rec]) => ({ slug, level: Number(level), rec })))
+    .filter(({ rec }) => rec[3])
+    .sort((a, b) => a.rec[3] - b.rec[3] || (a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : a.level - b.level));
+  const kept = [];
+  let cut = 0;
+  for (const { rec } of clears) {
+    if (PACE.some(([most, span]) => kept.length >= most && rec[3] - kept[kept.length - most] < span)) {
+      rec[3] = 0;
+      cut++;
+    } else kept.push(rec[3]);
+  }
+  return cut;
+}
+
+/** Endless scores in a raw profile that no run can reach (sanitize drops them): the games they are for. */
+export const impossibleBests = (raw) => entries(raw?.games).filter(([slug, game]) => GAME_SLUGS.has(slug) && game?.best > bestMax(slug)).map(([slug]) => slug);
+
 /** 00:00 UTC of the day `now` falls in. */
 export const dayStart = (now = Date.now()) => new Date(now).setUTCHours(0, 0, 0, 0);
 /** Monday 00:00 UTC of the week `now` falls in. */
@@ -108,6 +172,9 @@ export function weekStart(now = Date.now()) {
   return d.getTime();
 }
 export const monthStart = (now = Date.now()) => Date.UTC(new Date(now).getUTCFullYear(), new Date(now).getUTCMonth(), 1);
+
+/** Days the site has existed, with one to spare for time zones. */
+const daysOpen = (now) => Math.max(1, Math.round((Date.parse(dayOf(now)) - Date.parse(FIRST_DAY)) / 86_400_000) + 2);
 
 /** Current and best run of consecutive days with play. The current run counts while its last day is recent. */
 export function streaks(days, now = Date.now()) {
@@ -122,7 +189,8 @@ export function streaks(days, now = Date.now()) {
   }
   // Days are in the player's own time zone, so "recent" allows a day either side of today in UTC.
   const current = prev && prev >= addDays(dayOf(now), -1) ? run : 0;
-  return { current, best, lastDay: prev };
+  const most = daysOpen(now);
+  return { current: Math.min(current, most), best: Math.min(best, most), lastDay: prev };
 }
 
 /** Points from the levels first cleared at `start` or later. */
@@ -133,7 +201,7 @@ export function pointsSince(games, start) {
 }
 
 /** The longest run of days in a row reached on `from` or later. The run may have started before that day. */
-export function longestStreak(days, from) {
+export function longestStreak(days, from, now = Date.now()) {
   let best = 0;
   let run = 0;
   let prev = null;
@@ -142,7 +210,7 @@ export function longestStreak(days, from) {
     if (day >= from) best = Math.max(best, run);
     prev = day;
   }
-  return best;
+  return Math.min(best, daysOpen(now));
 }
 
 /** The numbers the leaderboards sort by. */

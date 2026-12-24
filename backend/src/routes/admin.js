@@ -547,7 +547,7 @@ adminRouter.get("/players", async (req, res) => {
   }
 
   const recentFrom = r.from > r.attemptsFrom ? r.from : r.attemptsFrom;
-  const [rows, totals, usersTotal, usersNew] = await Promise.all([
+  const [rows, totals, usersTotal, usersNew, suspects] = await Promise.all([
     DailyActivity.aggregate([
       { $match: match },
       {
@@ -568,6 +568,8 @@ adminRouter.get("/players", async (req, res) => {
     activityTotals(r.from, r.to),
     User.estimatedDocumentCount(),
     User.countDocuments({ createdAt: { $gte: new Date(`${r.from}T00:00:00Z`) } }),
+    // Whoever syncs a made-up profile may never have opened a game, so they are not among the rows above.
+    Profile.find({ $or: [{ suspect: { $ne: null } }, { hidden: true }] }, { display: 1, points: 1, hidden: 1, suspect: 1 }).sort({ "suspect.at": -1 }).limit(50).lean(),
   ]);
 
   const guests = rows.filter((row) => !row.userId).map((row) => row._id);
@@ -595,6 +597,9 @@ adminRouter.get("/players", async (req, res) => {
   res.json({
     range: { days: r.days, from: r.from, to: r.to },
     totals: { players: totals.players, newPlayers: totals.newPlayers, signedIn: totals.signedIn, accounts: usersTotal, newAccounts: usersNew },
+    /** Results that look made up, and everyone hidden from the leaderboards. */
+    suspects: suspects.map((s) => ({ profileId: String(s._id), name: s.display, points: s.points, hidden: s.hidden, at: s.suspect?.at ?? null, why: s.suspect?.why ?? [] })),
+    profileSite: statsAreRemote() ? "https://oolo.live" : "",
     players: rows.map((row) => {
       const u = row.userId ? userBy.get(String(row.userId)) : null;
       const p = playBy.get(String(row._id)) ?? {};

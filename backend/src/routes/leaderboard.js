@@ -5,7 +5,7 @@ import { clientKey } from "../lib/client-key.js";
 import { addDays, dayOf } from "../lib/day.js";
 import { dayStart, longestStreak, monthStart, pointsSince, weekStart } from "../lib/profile.js";
 import { Profile, statsReady, statsUserId } from "../lib/stats-source.js";
-import { GAME_SLUGS, LEVELS } from "../games.js";
+import { BEST_MAX, GAME_SLUGS, LEVELS } from "../games.js";
 import { optionalUserId } from "../middleware/session.js";
 
 export const leaderboardRouter = Router();
@@ -73,7 +73,7 @@ async function gameBoardSince(game, start, limit, me, period) {
   if (game === "orbital-pinball" && (period === "day" || period === "week")) {
     const field = `data.games.${game}.s.max.${period}`;
     const base = Math.floor(start / 86_400_000) * 20_000_001;
-    active[field] = { $gt: base, $lte: base + 20_000_000 };
+    active[field] = { $gt: base, $lte: base + BEST_MAX[game] / 50 };
     values[0].$set.v = { $multiply: [{ $subtract: ["$" + field, base] }, 50] };
   }
   const [{ top, count, mine }] = await Profile.aggregate([

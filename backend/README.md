@@ -35,6 +35,7 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | GET | `/api/home-layout` | The home page's rows, set on /developer#order: `{ layout: { categories, unplaced }, updatedAt }`; `layout` is null while the site's own `src/games/categories.json` is in use |
 | PUT | `/api/home-layout` | Body `{ categories: [{ id, title, label?, icon, color, games: [slugs] }], unplaced: [slugs] }`; replaces the whole layout; admins only. The site keeps the layout for up to an hour, and the dashboard refreshes it right after a save |
 | DELETE | `/api/home-layout` | Back to the site's own categories; admins only |
+| PUT | `/api/players/:id/hidden` | Body `{ "hidden": true }`; hides a player from every leaderboard, or shows them again; admins only |
 | GET | `/api/admin/me` | The signed-in admin; 401 signed out, 403 not in `ADMIN_EMAILS` |
 | GET | `/api/admin/overview?days=1\|7\|30\|90&tz=` | Headline numbers vs the period before, daily trend, play times by hour, retention |
 | GET | `/api/admin/games?days=` | One row per game: players, opens, clears, clear / quit / hint rates, return rate, liking |
@@ -60,6 +61,12 @@ The nightly job links anything that was missed, and runs once when the server st
 Only guest progress is merged. When another account signs in on the same browser, the site puts the previous player's
 saves aside until they sign in there again (`src/lib/player/save-owner.ts`). A sync names the account it is for, and
 `PUT /api/me/profile` answers 409 when that is not the one signed in.
+
+Results come from the player's own browser, so a profile can be made up. The server cannot prove play, but it keeps the
+impossible out (`src/lib/profile.js`): scores above `BEST_MAX` (`src/games.js`) are dropped, an account adds at most 1,000
+levels at once and then one each 20 seconds, and first clears that come faster than anyone plays do not count for a day,
+week or month. Such a player is marked, listed under Players on `/developer`, and can be hidden from the leaderboards on
+their profile page. A multiplayer result must never come through a profile.
 
 ## Testing is never stored
 

@@ -202,6 +202,10 @@ export interface PlayerRow {
 export interface Players {
   range: { days: number; from: string; to: string };
   totals: { players: number; newPlayers: number; signedIn: number; accounts: number; newAccounts: number };
+  /** Synced results that look made up, and players hidden from the leaderboards. */
+  suspects?: { profileId: string; name: string; points: number; hidden: boolean; at: number | null; why: string[] }[];
+  /** The site their profile pages are on; empty for this one. */
+  profileSite?: string;
   players: PlayerRow[];
 }
 

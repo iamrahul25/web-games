@@ -17,3 +17,22 @@ export const GAME_SLUGS = new Set(Object.keys(LEVELS));
 
 /** Games without levels: one endless run per attempt, recorded as level 0 with a score. */
 export const ENDLESS = new Set(["stardrop", "snake-fill", "coil-clash", "mind-meter", "broadside", "2048", "sunpane", "last-card", "skyfin", "hill-hopper", "hedgerow-run", "farwheel", "dockfall", "solitaire", "dunefall", "lumo-leap", "orbital-pinball", "ronin-rush"]);
+
+/**
+ * The highest score each endless game takes from a browser. Scores come from the players' own browsers, so this only
+ * stops the impossible: far above any real run, or the exact top where a game has one. test/games.test.js checks that
+ * every endless game is listed.
+ */
+export const BEST_MAX = {
+  "mind-meter": 1000, // the top of its scale
+  2048: 3_932_156, // the highest the rules allow
+  guesswork: 0, // keeps no score
+  "last-card": 10_000, solitaire: 20_000, skyfin: 10_000, "lumo-leap": 20_000, "pen-fight": 10_000,
+  "stack-tower": 20_000, "helix-drop": 100_000, "knife-toss": 1_000_000, "snake-fill": 500_000, broadside: 200_000,
+  stardrop: 1_000_000, sunpane: 2_000_000, "hill-hopper": 1_000_000, "hedgerow-run": 1_000_000, "ronin-rush": 1_000_000,
+  "coil-clash": 10_000_000, dockfall: 20_000_000, dunefall: 50_000_000,
+  farwheel: 50_000_000, // one journey keeps adding up for as long as it is played
+  "orbital-pinball": 500_000_000,
+};
+/** For the level games that keep a record of an extra mode (shown on the profile, never ranked). */
+export const BEST_MAX_OTHER = 1_000_000;

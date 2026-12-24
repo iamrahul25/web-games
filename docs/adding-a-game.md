@@ -135,7 +135,7 @@ What it changes, if you need to do one by hand:
 | `src/app/developer/games.ts` | The game in the developer tools, with its save key |
 | `src/components/home/previews.ts` | The card scene |
 | `src/lib/player/game-saves.ts` | Endless games: where the best score is |
-| `backend/src/games.js` | **The database's list**: `LEVELS` (0 for endless), and `ENDLESS`. Anything from a game that isn't here is dropped |
+| `backend/src/games.js` | **The database's list**: `LEVELS` (0 for endless), `ENDLESS`, and for an endless game `BEST_MAX`, a score far above any real run (`new:game` writes 1,000,000: change it when real scores can come near). Anything from a game that isn't here is dropped, and so are higher scores |
 | `package.json` | `check:<slug>` |
 | `README.md` | What a developer should know |
 

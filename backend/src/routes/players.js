@@ -1,13 +1,13 @@
 // One player's public profile, opened from the leaderboard. Keyed by the profile's own id (never the account id or
 // browser ids). Everyone sees what the leaderboard already shows plus the profile page's numbers; admins also see the
 // player's full name, photo and email, and profiles hidden from the boards.
-import { Router } from "express";
+import express, { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { clientKey } from "../lib/client-key.js";
 import { COUNTERS, sanitize, weekStart } from "../lib/profile.js";
-import { Profile, statsReady, statsUserId, User } from "../lib/stats-source.js";
-import { isAdminEmail } from "../middleware/admin.js";
+import { Profile, statsAreRemote, statsReady, statsUserId, User } from "../lib/stats-source.js";
+import { isAdminEmail, requireAdmin } from "../middleware/admin.js";
 import { optionalUserId } from "../middleware/session.js";
 import { User as Viewer } from "../models/User.js";
 
@@ -40,10 +40,23 @@ async function ranks(doc, now) {
   };
 }
 
+const isId = (id) => mongoose.isValidObjectId(id) && String(new mongoose.Types.ObjectId(id)) === id;
+
+/** Hides a player from every leaderboard, or shows them again (which also clears the mark that their results look made up). */
+playersRouter.put("/:id/hidden", requireAdmin, express.json({ limit: "1kb" }), async (req, res) => {
+  const { id } = req.params;
+  const hidden = req.body?.hidden;
+  if (typeof hidden !== "boolean") return res.status(400).json({ error: "Say whether to hide the player" });
+  if (statsAreRemote()) return res.status(409).json({ error: "These are the live site's players, and they can only be read here. Hide the player on the live site" });
+  const doc = isId(id) ? await Profile.findByIdAndUpdate(id, hidden ? { $set: { hidden } } : { $set: { hidden }, $unset: { suspect: 1 } }, { returnDocument: "after", timestamps: false }).lean() : null;
+  if (!doc) return res.status(404).json({ error: "No such player" });
+  res.json({ hidden: doc.hidden, suspect: doc.suspect ?? null });
+});
+
 playersRouter.get("/:id", async (req, res) => {
   res.set("Cache-Control", "private, no-store");
   const id = req.params.id;
-  if (!mongoose.isValidObjectId(id) || String(new mongoose.Types.ObjectId(id)) !== id) return res.status(404).json({ error: "No such player" });
+  if (!isId(id)) return res.status(404).json({ error: "No such player" });
 
   const viewerId = optionalUserId(req);
   const [doc, viewer, me] = await Promise.all([
@@ -71,6 +84,7 @@ playersRouter.get("/:id", async (req, res) => {
           picture: account?.picture ?? "",
           accountId: String(doc.userId),
           hidden: doc.hidden,
+          suspect: doc.suspect ?? null,
           createdAt: account?.createdAt ?? null,
           lastLoginAt: account?.lastLoginAt ?? null,
           syncedAt: doc.updatedAt,

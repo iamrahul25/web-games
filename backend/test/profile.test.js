@@ -264,6 +264,78 @@ test("only games without levels rank by best score", async () => {
   assert.deepEqual(boards, [{ g: "snake-fill", v: 1500, c: 0, s: 0 }]);
 });
 
+// ---------- play that nobody can do ----------
+const { BEST_MAX, LEVELS } = await import("../src/games.js");
+/** Every level of every game, three stars, all first cleared at `at(n)`. */
+const everything = (at) => {
+  let n = 0;
+  return { games: Object.fromEntries(Object.entries(LEVELS).filter(([, count]) => count).map(([slug, count]) => [slug, { l: Object.fromEntries(Array.from({ length: count }, (_, i) => [i + 1, [3, 0, 0, at(n++)]])) }])) };
+};
+const cleared = (p) => Object.values(p.games).reduce((sum, g) => sum + Object.keys(g.l ?? {}).length, 0);
+
+test("impossible scores, days and dates are dropped", () => {
+  const clean = P.sanitize({ games: { 2048: { best: BEST_MAX[2048] + 1 }, "mind-meter": { best: 1000 }, guesswork: { best: 5 }, trail: { l: { 1: [3, 0, 0, now + 3_600_000] } } }, days: { [addDays(today, 1)]: 1, [addDays(today, 2)]: 1 } }, now);
+  assert.deepEqual(clean.games, { "mind-meter": { best: 1000 }, trail: { l: { 1: [3, 0, 0, now] } } });
+  assert.deepEqual(clean.days, { [addDays(today, 1)]: 1 }, "tomorrow has begun somewhere, the day after has not");
+});
+
+test("a streak cannot be older than the site", () => {
+  const days = Object.fromEntries(Array.from({ length: 300 }, (_, i) => [addDays("2026-12-20", -i), 1]));
+  const at = Date.parse("2026-12-20T12:00:00Z");
+  assert.deepEqual([P.streaks(days, at).current, P.streaks(days, at).best, P.longestStreak(days, "0000", at)], [16, 16, 16]);
+});
+
+test("an account takes only so many new levels at once, and nothing a real player did is lost", () => {
+  const all = P.sanitize(everything((n) => now - n * 60_000), now);
+  const nothing = P.sanitize(null);
+  const first = P.admit(nothing, all, 1000);
+  assert.deepEqual([first.added, first.held, cleared(first.profile), cleared(all)], [1000, cleared(all) - 1000, 1000, cleared(all)]);
+  const second = P.admit(P.merge(nothing, first.profile), all, 40.9);
+  assert.equal(second.added, 40, "the next sync brings more");
+  assert.equal(cleared(P.merge(first.profile, second.profile)), 1040);
+  assert.equal(P.admit(all, all, 0).held, 0, "sending what is already there needs no room");
+  assert.equal(P.roomNow(0, now - 3_600_000, now), 180, "an hour makes room for 180");
+  assert.equal(P.roomNow(990, now - 3_600_000, now), P.ROOM_MAX);
+});
+
+test("levels cleared faster than anyone plays do not count for a week", () => {
+  const p = P.sanitize({ games: { hangman: { l: Object.fromEntries(Array.from({ length: 200 }, (_, i) => [i + 1, [3, 0, 0, now - (200 - i) * 1000]])) } } }, now);
+  assert.equal(P.pace(p), 140);
+  assert.equal(P.pointsSince(p.games, now - 86_400_000), 60 * 125);
+  assert.equal(P.summarize(p, now).points, 200 * 125, "they still count for all time");
+  assert.equal(P.pace(p), 0, "doing it again changes nothing");
+  // Someone quick: a level every 15 seconds for an hour and a half.
+  const quick = P.sanitize({ games: { hangman: { l: Object.fromEntries(Array.from({ length: 360 }, (_, i) => [i + 1, [3, 0, 0, now - (360 - i) * 15_000]])) } } }, now);
+  assert.equal(P.pace(quick), 0);
+});
+
+test("a made-up profile stays behind, is marked, and an admin can hide it", async () => {
+  const mal = await makeUser(81, "Mal Ory");
+  const cookie = cookieFor(mal);
+  const fake = { ...everything(() => now), days: { [today]: 1 } };
+  fake.games[2048] = { best: 1e9 };
+  for (let i = 0; i < 3; i++) assert.equal((await put(cookie, fake)).status, 200);
+  const doc = await Profile.findOne({ userId: mal._id }).lean();
+  assert.ok(doc.clears >= 1000 && doc.clears < 1010, `syncing again and again does not help (${doc.clears})`);
+  assert.equal(doc.weekPts, 60 * 125);
+  assert.deepEqual(doc.suspect.why, ["jump", "fast", "score:2048"]);
+
+  const admin = await User.findOneAndUpdate({ email: "boss@example.com" }, { $setOnInsert: { googleId: "g-82", name: "Boss" } }, { upsert: true, returnDocument: "after" });
+  const hide = (hidden, who) => fetch(`${base}/api/players/${doc._id}/hidden`, { method: "PUT", headers: { "Content-Type": "application/json", ...(who && { Cookie: cookieFor(who) }) }, body: JSON.stringify({ hidden }) });
+  assert.deepEqual([(await hide(true)).status, (await hide(true, mal)).status, (await hide("yes", admin)).status], [401, 403, 400]);
+  const onBoard = async () => (await board("board=all")).rows.some((r) => r.name === "Mal O.");
+  const listed = async () => (await (await fetch(`${base}/api/admin/players`, { headers: { Cookie: cookieFor(admin) } })).json()).suspects.find((s) => s.name === "Mal O.");
+  assert.equal(await onBoard(), true);
+  assert.deepEqual((await listed()).why, ["jump", "fast", "score:2048"]);
+  assert.equal((await hide(true, admin)).status, 200);
+  assert.equal(await onBoard(), false);
+  await put(cookie, fake);
+  assert.equal(await onBoard(), false, "a sync does not bring them back");
+  assert.deepEqual(await (await hide(false, admin)).json(), { hidden: false, suspect: null });
+  assert.equal(await onBoard(), true);
+  await Profile.deleteOne({ userId: mal._id });
+});
+
 // ---------- a game's own save (coins, what was bought): lib/game-save.js ----------
 const S = await import("../src/lib/game-save.js");
 
