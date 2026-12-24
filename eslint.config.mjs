@@ -16,7 +16,15 @@ const eslintConfig = defineConfig([
     "games-src/**",
     "public/fuseline/game.js",
     "public/orbital-pinball/game.js",
+    // Libraries as they were published:
+    "**/*.min.js",
   ]),
+  {
+    // The standalone games are plain JavaScript without React: a function named use...() there is not a hook, and
+    // `ok && draw()` is how they are written.
+    files: ["public/**/*.js", "public/**/*.mjs"],
+    rules: { "react-hooks/rules-of-hooks": "off", "@typescript-eslint/no-unused-expressions": "off" },
+  },
 ]);
 
 export default eslintConfig;
