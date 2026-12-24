@@ -20,9 +20,10 @@ after(() => server.close());
 const post = (path, body) =>
   fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body });
 
-test("health answers", async () => {
+test("health is an error without a database", async () => {
   const response = await fetch(`${base}/api/health`);
-  assert.deepEqual(await response.json(), { ok: true, database: "disconnected" });
+  assert.equal(response.status, 503);
+  assert.deepEqual(await response.json(), { ok: false, database: "disconnected" });
 });
 
 test("me needs a session", async () => {

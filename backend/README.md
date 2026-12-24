@@ -25,7 +25,7 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 
 | Method | Path | What it does |
 | --- | --- | --- |
-| GET | `/api/health` | Server and database status |
+| GET | `/api/health` | Server and database status: 200, or 503 when the database is away. For Docker, Coolify and uptime monitors |
 | POST | `/api/auth/google` | Body `{ "credential": "<Google ID token>" }`; creates or updates the user and sets the session cookie |
 | GET | `/api/auth/me` | Current user (with `admin: true` for an address in `ADMIN_EMAILS`), or 401 |
 | POST | `/api/auth/logout` | Clears the session cookie |

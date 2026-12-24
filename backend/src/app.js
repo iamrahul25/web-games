@@ -25,8 +25,11 @@ export function createApp() {
   app.use("/api/me", meRouter);
   app.use(express.json({ limit: "20kb" }));
 
+  // 503 without the database: nearly every route needs it. Docker asks every 30 seconds (Dockerfile) and calls the
+  // container unhealthy after three misses, so a short hiccup changes nothing. Nobody restarts it: mongoose reconnects.
   app.get("/api/health", (req, res) => {
-    res.json({ ok: true, database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" });
+    const ok = mongoose.connection.readyState === 1;
+    res.set("Cache-Control", "no-store").status(ok ? 200 : 503).json({ ok, database: ok ? "connected" : "disconnected" });
   });
   app.use("/api/auth", authRouter);
   app.use("/api/events", eventsRouter);

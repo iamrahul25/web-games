@@ -52,6 +52,9 @@ Until the secret is set, one address can send at most as much as 20 visitors.
 
 ## When something is wrong on the live site
 
+- **Is it the database?** Open <https://oolo.cloud/api/health>. It answers `"ok": true`, or error 503 with
+  `"database": "disconnected"`. After about 90 seconds of that, Coolify shows the backend as unhealthy and stops sending
+  visitors to it. It comes back by itself when the database does.
 - **Site:** in Vercel, open **Deployments**, pick the last good one and choose **Promote to Production**.
 - **Backend:** in Coolify, open the app's **Deployments** and roll back to the last good one.
 - Then fix it on `main` as usual.
