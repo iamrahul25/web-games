@@ -104,7 +104,7 @@
       rocks: [{ x: 30, y: 186, r: 14 }, { x: 330, y: 186, r: 14 }, { x: 60, y: 160, r: 11 }],
       sol: dome(180, GY, 50) },
     { name: 'Long Watch', bees: 22, time: 15, hives: [hang(50), hang(310)], pets: [pet(186)], blocks: [R(40, GY, 280, 120, 'ice'), R(142, 418, 16, 62, 'stone'), R(0, 560, 40, 40, 'dirt'), R(320, 560, 40, 40, 'dirt')], hazards: [water(500, 0, 40), water(500, 320, 40)],
-      sol: arc(176, 474, 72, 86, 180, 360, 24),
+      ink: 590, sol: arc(182, 474, 72, 78, 180, 360, 24),
       tip: 'Fifteen seconds on the ice this time. Hang in there!' },
     { name: 'Grand Finale', bees: 24, speed: 1.1, hives: [hang(50), hang(310)], pets: [pet(180, 430)], blocks: [R(0, 560, 360, 40, 'stone')], hazards: [lava(500)],
       movers: [{ x: 180, y: 430, pts: [[-40, 0], [40, 0], [40, 16], [-40, 16]], dx: 50, period: 6 }],

@@ -1,6 +1,7 @@
 // Plays every Buzz Off level headlessly with its stored solution stroke over many bee seeds, and checks that
 // (1) the solution is a legal stroke within the ink budget, (2) it survives almost every seed, and
 // (3) doing nothing loses, so the level is not trivial.
+// A level that comes out close to the limit is played on more seeds: 16 are too few to tell 87% from 96%.
 // Usage: node scripts/check-buzz-off.mjs [levelNumber] [--seeds N] [--verbose]
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +15,7 @@ const args = process.argv.slice(2);
 const only = args.find((a, i) => /^\d+$/.test(a) && args[i - 1] !== '--seeds');
 const si = args.indexOf('--seeds');
 const SEEDS = si >= 0 ? +args[si + 1] : 16;
+const LIMIT = 0.9, CLOSE = 0.12, MORE = 4; // within CLOSE of the limit: MORE times the seeds
 const verbose = args.includes('--verbose');
 
 function run(L, stroke, seed) {
@@ -59,15 +61,20 @@ LEVELS.forEach((L, i) => {
   const len = E.strokeLength(L.sol);
   const err = legal(L, L.sol);
   let wins = 0; const fails = {};
-  for (let s = 1; s <= SEEDS; s++) {
-    const r = run(L, L.sol, s * 7919);
-    if (r.state === 'won') wins++; else fails[r.why] = (fails[r.why] || 0) + 1;
-  }
+  let seeds = 0;
+  const play = (n) => {
+    while (seeds < n) {
+      const r = run(L, L.sol, ++seeds * 7919);
+      if (r.state === 'won') wins++; else fails[r.why] = (fails[r.why] || 0) + 1;
+    }
+  };
+  play(SEEDS);
+  if (wins < SEEDS && Math.abs(wins / SEEDS - LIMIT) < CLOSE) play(SEEDS * MORE);
   let empty = 0; const ew = {};
   for (let s = 1; s <= 6; s++) { const r = run(L, null, s * 104729); if (r.state === 'lost') { empty++; ew[r.why] = (ew[r.why] || 0) + 1; } }
-  const ok = !err && wins / SEEDS >= 0.9 && empty === 6 && len <= L.ink;
+  const ok = !err && wins / seeds >= LIMIT && empty === 6 && len <= L.ink;
   if (!ok) bad++;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} ${String(id).padStart(2)} ${L.name.padEnd(20)} solution ${wins}/${SEEDS}  ink ${Math.round(len)}/${L.ink} (${Math.round((len / L.ink) * 100)}%)  empty-loses ${empty}/6` +
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${String(id).padStart(2)} ${L.name.padEnd(20)} solution ${wins}/${seeds}  ink ${Math.round(len)}/${L.ink} (${Math.round((len / L.ink) * 100)}%)  empty-loses ${empty}/6` +
     `  naive-dome ${naive(L)}` + (err ? `  ILLEGAL: ${err}` : '') + (Object.keys(fails).length ? `  fails ${JSON.stringify(fails)}` : '') + (verbose ? `  empty ${JSON.stringify(ew)}` : ''));
 });
 console.log(bad ? `\n${bad} level(s) need work.` : '\nAll levels pass.');
