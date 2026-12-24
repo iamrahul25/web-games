@@ -10,6 +10,8 @@ const profileSchema = new Schema(
     /** Name shown on leaderboards: first name and last initial. */
     display: { type: String, default: "Player" },
     data: { type: Schema.Types.Mixed, default: {} },
+    /** Goes up with every sync, so two at once can't overwrite each other (routes/me.js). Missing before the first one that counts. */
+    rev: Number,
     points: { type: Number, default: 0 },
     clears: { type: Number, default: 0 },
     stars: { type: Number, default: 0 },

@@ -38,8 +38,12 @@ const now = Date.now();
 const today = dayOf(now);
 const cookieFor = (user) => `oolo_session=${jwt.sign({ sub: user.id }, process.env.JWT_SECRET, { algorithm: "HS256" })}`;
 const makeUser = (n, name) => User.create({ googleId: `g-${n}`, email: `p${n}@example.com`, name });
-const put = (cookie, profile) =>
-  fetch(`${base}/api/me/profile`, { method: "PUT", headers: { "Content-Type": "application/json", Cookie: cookie }, body: JSON.stringify({ profile }) });
+const put = (cookie, profile, address) =>
+  fetch(`${base}/api/me/profile`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json", Cookie: cookie, ...(address && { "x-vercel-forwarded-for": address }) },
+    body: JSON.stringify({ profile }),
+  });
 const board = (query, cookie) => fetch(`${base}/api/leaderboard?${query}`, { headers: cookie ? { Cookie: cookie } : {} }).then((r) => r.json());
 
 test("sanitize drops anything a game could not produce", () => {
@@ -395,4 +399,28 @@ test("sync keeps a game's save for every device, and the player page does not sh
   assert.equal(page.profile.games["hill-hopper"].best, 900);
   assert.equal(page.profile.games["hill-hopper"].s, undefined, "coins and purchases stay private");
   await Profile.deleteOne({ userId: cara._id });
+});
+
+test("devices that save at the same moment all keep their play", async () => {
+  // The first save of an account creates its profile, the later ones change it: both can meet another save.
+  for (const [n, saved] of [[91, false], [92, true]]) {
+    const user = await makeUser(n, "Two Devices");
+    const cookie = cookieFor(user);
+    // An account from before profiles had a revision number.
+    if (saved) await Profile.create({ userId: user._id, data: {} });
+    if (saved) await put(cookie, { games: { trail: { l: { 20: [1, 9000, 0, now] } } } }, "203.0.113.1");
+    for (let round = 0; round < 3; round++) {
+      const save = async (device) => {
+        const res = await put(cookie, { games: { trail: { l: { [round * 4 + device]: [3, 5000, 0, now] } } }, days: { [addDays(today, -round * 4 - device)]: 1 } }, `203.0.113.${n * 2 + device}`);
+        const { profile } = await res.json();
+        return [res.status, Boolean(profile?.games.trail.l[round * 4 + device])];
+      };
+      assert.deepEqual(await Promise.all([1, 2, 3, 4].map(save)), Array(4).fill([200, true]), "each device gets its own play back");
+    }
+    const doc = await Profile.findOne({ userId: user._id }).lean();
+    assert.deepEqual(Object.keys(doc.data.games.trail.l).map(Number).filter((l) => l < 20), Array.from({ length: 12 }, (_, i) => i + 1));
+    assert.equal(Object.keys(doc.data.days).length, 12);
+    assert.equal(doc.clears, saved ? 13 : 12, "and the leaderboard's numbers match");
+    assert.equal(await Profile.countDocuments({ userId: user._id }), 1);
+  }
 });

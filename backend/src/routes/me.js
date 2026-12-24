@@ -12,6 +12,9 @@ meRouter.use(limiter(60 * 1000, 30));
 meRouter.use(express.json({ limit: "256kb" }), express.text({ type: "text/plain", limit: "256kb" }));
 meRouter.use(requireAuth);
 
+/** How often a sync starts over when another device's got in between. Each round lets at least one through. */
+const TRIES = 10;
+
 /** "Rahul Kumar" → "Rahul K." */
 export function displayName(name) {
   const parts = String(name ?? "").trim().split(/\s+/).filter(Boolean);
@@ -40,27 +43,42 @@ meRouter.put("/profile", async (req, res) => {
   const user = await User.findById(req.userId);
   if (!user) return res.status(401).json({ error: "Not signed in" });
 
+  for (let i = 0; i < TRIES; i++) {
+    const merged = await saveMerged(user, body?.profile);
+    if (merged) return res.json({ profile: merged });
+    await new Promise((resolve) => setTimeout(resolve, Math.random() * 20 * (i + 1)));
+  }
+  res.status(503).json({ error: "Busy, try again" });
+});
+
+/** Merges a device's profile into the stored one. Null when another sync changed that one meanwhile: nothing is written then. */
+async function saveMerged(user, raw) {
   const now = Date.now();
   const doc = await Profile.findOne({ userId: user._id }).lean();
   const stored = sanitize(doc?.data, now);
   const room = roomNow(doc?.room ?? ROOM_MAX, doc?.roomAt ?? now, now);
-  const { profile, added, held } = admit(stored, sanitize(body?.profile, now), room);
+  const { profile, added, held } = admit(stored, sanitize(raw, now), room);
   const merged = merge(stored, profile);
-  const why = [...(held ? ["jump"] : []), ...(pace(merged) ? ["fast"] : []), ...impossibleBests(body?.profile).map((g) => `score:${g}`)];
+  const why = [...(held ? ["jump"] : []), ...(pace(merged) ? ["fast"] : []), ...impossibleBests(raw).map((g) => `score:${g}`)];
   if (!merged.since) merged.since = user.createdAt?.getTime() ?? now;
-  await Profile.updateOne(
-    { userId: user._id },
-    {
-      $set: {
-        data: merged,
-        display: displayName(user.name),
-        ...summarize(merged, now),
-        room: room - added,
-        roomAt: now,
-        ...(why.length && { suspect: { at: now, why } }),
-      },
-    },
-    { upsert: true },
-  );
-  res.json({ profile: merged });
-});
+  const next = {
+    data: merged,
+    display: displayName(user.name),
+    ...summarize(merged, now),
+    room: room - added,
+    roomAt: now,
+    ...(why.length && { suspect: { at: now, why } }),
+  };
+  try {
+    if (doc) {
+      // Only the profile that was read above; `null` also finds one from before `rev`.
+      const { matchedCount } = await Profile.updateOne({ userId: user._id, rev: doc.rev ?? null }, { $set: { ...next, rev: (doc.rev ?? 0) + 1 } });
+      return matchedCount ? merged : null;
+    }
+    await Profile.create({ userId: user._id, ...next, rev: 1 });
+    return merged;
+  } catch (error) {
+    if (error.code === 11000) return null; // another device's first sync made the profile just now
+    throw error;
+  }
+}
