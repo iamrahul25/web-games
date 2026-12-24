@@ -4,6 +4,7 @@
  * README.md and docs/site-flow.mmd. Add a node here when you add a page; `npm run check:sitemap` fails until you do.
  */
 import { LIVE_GAMES } from "@/games/registry";
+import { REACT_GAMES } from "@/games/saves";
 
 export type NodeKind = "group" | "page" | "file" | "hash" | "redirect" | "rewrite" | "static" | "api";
 export type Access = "signed-in" | "admin";
@@ -27,9 +28,6 @@ export interface SiteNode {
   folded?: boolean;
   children?: SiteNode[];
 }
-
-/** Games with a React app under src/games/<slug>/ and their own play page. Every other game is framed from public/. */
-export const REACT_GAMES = ["dig-drop", "parcel", "stardrop", "trail", "twofold", "wordwind"];
 
 const api = (method: SiteNode["method"], path: string, note: string, access?: Access): SiteNode => ({ path, kind: "api", method, note, access });
 

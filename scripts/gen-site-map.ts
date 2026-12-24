@@ -8,7 +8,8 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { REACT_GAMES, SITE_FLOW, allNodes, treeText } from "../src/app/developer/site-map";
+import { SITE_FLOW, allNodes, treeText } from "../src/app/developer/site-map";
+import { REACT_GAMES } from "../src/games/saves";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK = process.argv.includes("--check");

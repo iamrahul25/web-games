@@ -5,8 +5,8 @@
  *
  * The new game is a draft: it shows in `npm run dev`, not on the live site. scripts/publish-game.mjs makes it live.
  *
- * It goes in front of the newest one, in: registry.ts, pages.ts, seo.ts, guides.ts, search.ts, developer/games.ts, previews.ts,
- * game-saves.ts (endless games), categories.json, backend/src/games.js, package.json and README.md. Nothing is written when a list can't be changed.
+ * It goes in front of the newest one, in: registry.ts, pages.ts, seo.ts, guides.ts, search.ts, previews.ts,
+ * categories.json, backend/src/games.js, package.json and README.md. Nothing is written when a list can't be changed.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -23,7 +23,7 @@ const keyOf = (slug) => (/^[a-z][a-z0-9]*$/.test(slug) ? slug : q(slug));
 const missing = ["slug", "title", "tagline", "description", "tags", "categories", "accent", "page", "howTo", "faq", "share", "seo", "guide", "search", "readme"].filter((k) => !g[k]);
 if (missing.length) throw new Error(`missing: ${missing.join(", ")}`);
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(g.slug)) throw new Error(`"${g.slug}" can't be an address: use small letters, digits and hyphens`);
-if (!g.levels && !g.best) throw new Error("an endless game needs `best`: how the site reads its best score");
+if (!g.levels && !g.best) throw new Error("an endless game needs `best`: where its save keeps the best score, like \"best\"");
 
 const files = new Map();
 const text = (file) => files.get(file) ?? readFileSync(file, "utf8").replaceAll("\r\n", "\n");
@@ -46,14 +46,12 @@ if (text("src/games/registry.ts").includes(`slug: ${q(g.slug)}`)) throw new Erro
 const lines = (list) => list.map((x) => `      ${q(x)},\n`).join("");
 const object = (o) => JSON.stringify(o, null, 2).replace(/^(\s*)"([A-Za-z]+)":/gm, "$1$2:").replaceAll("\n", "\n  ");
 
-before("src/games/registry.ts", `  {\n    slug: "${next}",`, `  {\n    slug: ${q(g.slug)},\n    title: ${q(g.title)},\n    tagline: ${q(g.tagline)},\n    description:\n      ${q(g.description)},\n    tags: [${g.tags.map(q).join(", ")}],\n    status: "draft",\n    accent: ${q(g.accent)},\n${g.levels ? `    levels: ${g.levels},\n` : ""}  },\n`);
+before("src/games/registry.ts", `  {\n    slug: "${next}",`, `  {\n    slug: ${q(g.slug)},\n    title: ${q(g.title)},\n    tagline: ${q(g.tagline)},\n    description:\n      ${q(g.description)},\n    tags: [${g.tags.map(q).join(", ")}],\n    status: "draft",\n    accent: ${q(g.accent)},\n${g.levels ? `    levels: ${g.levels},\n` : ""}${g.best ? `    best: ${q(g.best)},\n` : ""}  },\n`);
 before("src/games/pages.ts", `  ${nextKey}: {\n    slug:`, `  ${key}: ${object({ slug: g.slug, name: g.title, ...g.page, src: `/${g.slug}/index.html`, howTo: g.howTo, faq: g.faq, share: g.share })},\n`);
 before("src/games/seo.ts", `  ${nextKey}: {\n    kind:`, `  ${key}: {\n    kind: ${q(g.seo.kind)},\n    intro: [\n${lines(g.seo.intro)}    ],\n    features: [\n${lines(g.seo.features)}    ],\n    tips: [\n${lines(g.seo.tips)}    ],\n    faq: [\n${g.seo.faq.map(([a, b]) => `      { q: ${q(a)}, a: ${q(b)} },\n`).join("")}    ],\n  },\n`);
 before("src/games/guides.ts", `  ${nextKey}: {\n    heading:`, `  ${key}: {\n    heading: ${q(g.guide[0])},\n    paragraphs: [\n${lines(g.guide.slice(1))}    ],\n  },\n`);
 before("src/games/search.ts", `  ${nextKey}: "`, `  ${key}: ${q(g.search)},\n`);
-before("src/app/developer/games.ts", `  { slug: "${next}"`, `  { slug: ${q(g.slug)}, title: ${q(g.title)}, key: ${q(`${g.slug}-v1`)} },\n`);
 before("src/components/home/previews.ts", `  ${nextKey}: dynamic(`, `  ${key}: dynamic(() => import("@/components/${component}")),\n`);
-if (!g.levels) before("src/lib/player/game-saves.ts", "  // the furthest in any scene;", `  if (slug === ${q(g.slug)}) return ${g.best}\n`);
 swap("backend/src/games.js", /(LEVELS = \{[\s\S]*?,)\n\};/, (_, list) => `${list} ${key}: ${g.levels || 0},\n};`);
 if (!g.levels) swap("backend/src/games.js", /(ENDLESS = new Set\(\[[^\]]*)\]/, (_, list) => `${list}, ${q(g.slug)}]`);
 if (!g.levels) swap("backend/src/games.js", /(BEST_MAX = \{[\s\S]*?,)\n\};/, (_, list) => `${list}\n  ${key}: 1_000_000,\n};`);

@@ -9,7 +9,21 @@ export interface GameEntry {
   status: "live" | "draft" | "soon";
   /** Tailwind gradient classes for the card. */
   accent: string;
+  /** Left out for a game without levels. */
   levels?: number;
+  /**
+   * Where the game's save keeps its best score, for a game without levels and for one that also has an endless run: "best",
+   * or "stats.*.score", where * stands for each of them and the highest counts.
+   */
+  best?: string;
+  /** Has neither levels nor a score that counts. */
+  noScore?: true;
+  /** A React app under src/games/<slug>/ with a play page of its own. The other games are framed from public/. */
+  react?: true;
+  /** The save counts its levels from 0. */
+  zeroBased?: true;
+  /** The localStorage key of the save, when it isn't the usual one (saves.ts). */
+  saveKey?: string;
 }
 
 export const GAMES: GameEntry[] = [
@@ -22,6 +36,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "Action", "Casual"],
     status: "live",
     accent: "from-amber-200 via-red-500 to-stone-900",
+    best: "bests.*", // meters, on each difficulty
   },
   {
     slug: "orbital-pinball",
@@ -32,6 +47,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "3D", "Physics", "Skill"],
     status: "live",
     accent: "from-cyan-400 via-indigo-700 to-pink-600",
+    best: "best",
   },
   {
     slug: "pen-fight",
@@ -43,6 +59,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-amber-400 via-orange-700 to-emerald-900",
     levels: 50,
+    best: "endless",
   },
   {
     slug: "full-send-racing",
@@ -54,6 +71,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-orange-500 via-red-600 to-slate-900",
     levels: 10,
+    best: "endless",
   },
   {
     slug: "fuseline",
@@ -75,6 +93,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "Action", "Casual", "3D"],
     status: "live",
     accent: "from-emerald-300 via-orange-400 to-indigo-800",
+    best: "best.*", // rows, on each difficulty
   },
   {
     slug: "dunefall",
@@ -85,6 +104,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Puzzle", "Block", "Arcade", "Relaxing"],
     status: "live",
     accent: "from-amber-300 via-rose-500 to-violet-800",
+    best: "best",
   },
   {
     slug: "gulpington",
@@ -106,6 +126,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Cards", "Classic", "Relaxing", "Brain"],
     status: "live",
     accent: "from-emerald-400 via-emerald-700 to-rose-600",
+    best: "stats.*.score", // draw one and draw three
   },
   {
     slug: "dockfall",
@@ -116,6 +137,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Puzzle", "Block", "Arcade", "Classic"],
     status: "live",
     accent: "from-amber-300 via-rose-500 to-indigo-700",
+    best: "best.endless", // the other modes keep their own bests
   },
   {
     slug: "knuckle-riot",
@@ -137,6 +159,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Racing", "Adventure", "3D", "Relaxing"],
     status: "live",
     accent: "from-teal-400 via-amber-300 to-orange-500",
+    best: "best", // points, the most in any journey
   },
   {
     slug: "bumper-cup",
@@ -169,6 +192,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Strategy", "Logic", "Brain"],
     status: "live",
     accent: "from-amber-300 via-sky-500 to-slate-700",
+    best: "best",
   },
   {
     slug: "mind-meter",
@@ -179,6 +203,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Brain", "Puzzle", "Casual"],
     status: "live",
     accent: "from-fuchsia-400 via-violet-400 to-sky-400",
+    best: "brainBest",
   },
   {
     slug: "coil-clash",
@@ -189,6 +214,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "Action", "Casual"],
     status: "live",
     accent: "from-emerald-300 via-sky-400 to-fuchsia-400",
+    best: "best",
   },
   {
     slug: "snake-fill",
@@ -199,6 +225,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "Classic", "Casual"],
     status: "live",
     accent: "from-lime-300 via-emerald-400 to-sky-400",
+    best: "best.*.score",
   },
   {
     slug: "knife-toss",
@@ -210,6 +237,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-indigo-400 via-rose-300 to-amber-300",
     levels: 100,
+    best: "endless",
   },
   {
     slug: "stack-tower",
@@ -221,6 +249,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-sky-300 via-rose-300 to-amber-300",
     levels: 100,
+    best: "endless",
   },
   {
     slug: "helix-drop",
@@ -232,6 +261,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-violet-400 via-fuchsia-400 to-amber-300",
     levels: 100,
+    best: "endless",
   },
   {
     slug: "fickle-floor",
@@ -298,6 +328,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-amber-300 via-orange-400 to-rose-500",
     levels: 50,
+    react: true,
   },
   {
     slug: "pipe-bloom",
@@ -375,6 +406,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-teal-300 via-sky-500 to-violet-600",
     levels: 20,
+    react: true,
   },
   {
     slug: "twofold",
@@ -386,6 +418,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-fuchsia-400 via-violet-500 to-indigo-600",
     levels: 20,
+    react: true,
   },
   {
     slug: "wordwind",
@@ -397,6 +430,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-emerald-300 via-teal-500 to-cyan-600",
     levels: 20,
+    react: true,
   },
   {
     slug: "parcel",
@@ -408,6 +442,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-amber-300 via-orange-500 to-rose-500",
     levels: 20,
+    react: true,
   },
   {
     slug: "lumen-board",
@@ -419,6 +454,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-emerald-400 via-teal-600 to-emerald-900",
     levels: 20,
+    zeroBased: true,
   },
   {
     slug: "tumble-brick",
@@ -430,6 +466,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-orange-200 via-orange-300 to-rose-400",
     levels: 25,
+    zeroBased: true,
   },
   {
     slug: "glaze",
@@ -441,6 +478,7 @@ export const GAMES: GameEntry[] = [
     status: "live",
     accent: "from-sky-200 via-blue-400 to-blue-800",
     levels: 25,
+    zeroBased: true,
   },
   {
     slug: "sprout-splash",
@@ -561,6 +599,9 @@ export const GAMES: GameEntry[] = [
     tags: ["Casual", "Physics", "Relaxing"],
     status: "live",
     accent: "from-amber-400 via-orange-500 to-rose-500",
+    best: "*.score",
+    react: true,
+    saveKey: "oolo.stardrop.scores.v1",
   },
   {
     slug: "snapfit",
@@ -582,6 +623,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Puzzle", "Numbers", "Relaxing"],
     status: "live",
     accent: "from-amber-300 via-rose-500 to-indigo-600",
+    best: "best",
   },
   {
     slug: "sunpane",
@@ -592,6 +634,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Puzzle", "Block", "Relaxing"],
     status: "live",
     accent: "from-amber-300 via-rose-500 to-violet-600",
+    best: "best",
   },
   {
     slug: "jigsaw",
@@ -613,6 +656,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Cards", "Strategy", "Casual"],
     status: "live",
     accent: "from-rose-400 via-amber-400 to-blue-600",
+    best: "best",
   },
   {
     slug: "chess",
@@ -744,6 +788,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Racing", "Physics", "Arcade", "Skill"],
     status: "live",
     accent: "from-sky-300 via-lime-400 to-orange-600",
+    best: "best.*", // the furthest in each scene
   },
   {
     slug: "ninefold",
@@ -787,6 +832,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Puzzle", "Words", "Brain"],
     status: "live",
     accent: "from-emerald-300 via-teal-500 to-amber-400",
+    noScore: true, // it keeps a streak
   },
   {
     slug: "marble-mosaic",
@@ -808,6 +854,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "Skill", "Casual"],
     status: "live",
     accent: "from-sky-300 via-cyan-500 to-indigo-700",
+    best: "best",
   },
   {
     slug: "hedgerow-run",
@@ -818,6 +865,7 @@ export const GAMES: GameEntry[] = [
     tags: ["Arcade", "Action", "Skill", "Casual"],
     status: "live",
     accent: "from-sky-300 via-lime-400 to-amber-500",
+    best: "best",
   },
   {
     slug: "snakes-and-ladders",

@@ -34,5 +34,12 @@ export const BEST_MAX = {
   farwheel: 50_000_000, // one journey keeps adding up for as long as it is played
   "orbital-pinball": 500_000_000,
 };
+/**
+ * Games whose own save also holds the best score of the day and of the week, so that their boards for those show runs
+ * of that time, with the number every score is a multiple of. The save packs them so that the highest value is always
+ * the newest period: day number * PERIOD_STEP + score / multiple (games-src/orbital-pinball/main.ts writes them).
+ */
+export const PERIOD_BEST = { "orbital-pinball": 50 };
+export const PERIOD_STEP = 20_000_001;
 /** For the level games that keep a record of an extra mode (shown on the profile, never ranked). */
 export const BEST_MAX_OTHER = 1_000_000;

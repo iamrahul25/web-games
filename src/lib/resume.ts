@@ -6,7 +6,10 @@
  *   `{ stars: { [level]: n } }`. A game opens at its first unsolved level.
  * - Glaze, Lumen Board, Tumble Brick: "<slug>-v1" holds `{ unlocked, stars, last }` with `last` counted from 0.
  * - The other standalone games: "<slug>-v1" holds `{ unlocked, stars, last }` with `last` counted from 1.
+ * Which game has which is in its entry in src/games/registry.ts.
  */
+import { firstLevel, isReact, saveKey } from "@/games/saves";
+
 export interface Resume {
   /** The level the game will open at (1-based). */
   level: number;
@@ -16,24 +19,17 @@ export interface Resume {
   stars: number;
 }
 
-const REACT_GAMES = new Set(["dig-drop", "trail", "twofold", "wordwind", "parcel", "stardrop"]);
-const ZERO_BASED = new Set(["glaze", "lumen-board", "tumble-brick"]);
-
 interface Saved {
   stars?: Record<string, number>;
   unlocked?: number;
   last?: number;
 }
 
-/**
- * Stars saved in this browser for one level (1-based), 0 when unsolved or unknown. Glaze, Lumen Board and Tumble
- * Brick key their stars by 0-based index.
- */
+/** Stars saved in this browser for one level (1-based), 0 when unsolved or unknown. */
 export function savedStars(slug: string, level: number): number {
   try {
-    const react = REACT_GAMES.has(slug);
-    const saved: Saved = JSON.parse(localStorage.getItem(react ? `oolo.${slug}.progress.v1` : `${slug}-v1`) || "{}") ?? {};
-    const n = saved.stars?.[String(ZERO_BASED.has(slug) ? level - 1 : level)];
+    const saved: Saved = JSON.parse(localStorage.getItem(saveKey(slug)) || "{}") ?? {};
+    const n = saved.stars?.[String(level - 1 + firstLevel(slug))];
     return typeof n === "number" ? n : 0;
   } catch {
     return 0;
@@ -41,10 +37,9 @@ export function savedStars(slug: string, level: number): number {
 }
 
 export function readResume(slug: string, total: number): Resume {
-  const react = REACT_GAMES.has(slug);
   let saved: Saved = {};
   try {
-    saved = JSON.parse(localStorage.getItem(react ? `oolo.${slug}.progress.v1` : `${slug}-v1`) || "{}") ?? {};
+    saved = JSON.parse(localStorage.getItem(saveKey(slug)) || "{}") ?? {};
   } catch {
     /* no saved progress */
   }
@@ -53,12 +48,12 @@ export function readResume(slug: string, total: number): Resume {
   const clamp = (n: number) => Math.max(1, Math.min(total, Math.floor(n)));
 
   let level: number;
-  if (react) {
+  if (isReact(slug)) {
     level = 1;
     while (level < total && (starMap[level] ?? 0) > 0) level++;
   } else {
     const unlocked = clamp(saved.unlocked ?? 1);
-    const last = typeof saved.last === "number" ? (ZERO_BASED.has(slug) ? saved.last + 1 : saved.last) : 1;
+    const last = typeof saved.last === "number" ? saved.last + 1 - firstLevel(slug) : 1;
     level = Math.min(clamp(last), unlocked);
   }
   return { level, total, solved: earned.length, stars: earned.reduce((a, b) => a + b, 0) };

@@ -5,8 +5,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadFrameRatio, loadUnlockAll, saveFrameRatio, saveUnlockAll, type FrameRatio } from "@/lib/dev-mode";
-import { HIDDEN_DRAFTS } from "@/games/registry";
-import { GAMES } from "../../games";
+import { LIVE_GAMES } from "@/games/registry";
+import { saveKey } from "@/games/saves";
 import { GameIcon } from "../meta";
 
 const FRAME_OPTIONS: [FrameRatio, string][] = [
@@ -42,17 +42,17 @@ export function ToolsView() {
     setNote(r === "off" ? "Games show normally again." : `Games now show in a ${r.replace("x", ":")} frame in this browser.`);
   };
 
-  const reset = (g: (typeof GAMES)[number]) => {
+  const reset = (g: (typeof LIVE_GAMES)[number]) => {
     if (!window.confirm(`Erase all saved ${g.title} stars and times in this browser? This can't be undone.`)) return;
     try {
-      localStorage.removeItem(g.key);
+      localStorage.removeItem(saveKey(g.slug));
       setNote(`${g.title} progress was reset.`);
     } catch {
       setNote("Browser storage is not available.");
     }
   };
 
-  const games = GAMES.filter((g) => !HIDDEN_DRAFTS.includes(g.slug) && g.title.toLowerCase().includes(q.toLowerCase())).toSorted((a, b) => a.title.localeCompare(b.title));
+  const games = LIVE_GAMES.filter((g) => g.title.toLowerCase().includes(q.toLowerCase())).toSorted((a, b) => a.title.localeCompare(b.title));
 
   return (
     <div className="grid gap-5 xl:grid-cols-12">

@@ -5,7 +5,7 @@
 // shown under System, so it can be told apart from the game's.
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { GAMES } from "@/app/developer/games";
+import { GAMES } from "@/games/registry";
 import { getGpuInfo, type GpuInfo } from "@/lib/perf/gpu";
 import { drawCounts } from "@/lib/perf/probe";
 import {

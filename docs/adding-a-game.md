@@ -56,7 +56,7 @@ A game is one of two kinds:
 - **Endless**: no `levels`, and `GS.score`.
 
 A game with both is a level game: say `GS.level(0)` when an endless run, a practice round or a two-player match starts, and `GS.score(n)` when the endless
-run ends. Keep its best as `endless` in the save and add the slug to `ENDLESS_MODE` in `src/lib/player/game-saves.ts` (`new:game` doesn't).
+run ends. Keep its best as `endless` in the save and give the game `best: "endless"` ([part 2](#2-the-texts-and-lists)).
 
 What a level is depends on the game: bot strengths (Fuseline), tracks (Full Send Racing), the first fifty rungs of a ladder (Pen Fight). Two things have to
 hold: a level never changes its number, so new ones go at the end, and every open level can be **played again**, or its missing stars can never be won.
@@ -67,7 +67,7 @@ Keep it in `localStorage` under **`<slug>-v1`**. The site reads and writes that 
 
 - A level game keeps `stars` (level number, from 1, to 1–3) and `unlocked`. The site puts stars from the player's account into the same save
   while the game may be open, so **merge** `stars` with what is stored before you save. Don't overwrite it.
-- An endless game keeps its best there, and `readEndlessBest` in `src/lib/player/game-saves.ts` says where to find it.
+- An endless game keeps its best there, and `best` in its entry says where to find it (part 2).
 - Leave out a "reset everything" button, or make it clear that a signed-in player's account brings the progress back.
 
 ### Coins, unlocks and choices in the player's account
@@ -110,8 +110,8 @@ export default {
   tags: ["Arcade", "3D"],                                  // reuse tags from registry.ts: they group the games on /games
   categories: ["arcade"],                                  // its row on the home page, one is best: an id from src/games/categories.json
   accent: "from-emerald-300 via-orange-400 to-indigo-800", // Tailwind gradient of the card
-  levels: 12,                                              // leave out for an endless game, and give `best` instead:
-  best: "n(saved.best);",                                  // what readEndlessBest returns ("saved" is the game's save)
+  levels: 12,                                              // leave out for an endless game
+  best: "best",                                            // where the save keeps the best score: "best", or "stats.*.score" for the highest of several
   page: {
     heading: "My Game: the what-it-is game",               // 25 to 64 characters
     title: "My Game: Free What People Search For Online",  // up to about 60: longer is cut off in Google
@@ -136,14 +136,12 @@ The game starts with `status: "draft"`. What the command changes, if you need to
 | File | What is in it |
 |---|---|
 | `src/games/categories.json` | The original rows of the home page: which games each has, in which order. A new game goes to the front of "New" and third in its categories; `publish:game` takes the oldest one out of "New" |
-| `src/games/registry.ts` | The list of games, newest first. `/games`, the sitemap and the share images come from it |
+| `src/games/registry.ts` | The list of games, newest first. `/games`, the sitemap and the share images come from it. Also how the game saves: `best` is where its save keeps the best score |
 | `src/games/pages.ts` | Guide page: titles, how to play, FAQ, share image texts, and `src`, the page in the frame |
 | `src/games/seo.ts` | About, features, tips and more FAQ on the guide page |
 | `src/games/guides.ts` | The longer how-to-get-better text |
 | `src/games/search.ts` | Extra words for the search box. Players never see them, so other games' names go **here and nowhere else** |
-| `src/app/developer/games.ts` | The game in the developer tools, with its save key |
 | `src/components/home/previews.ts` | The card scene |
-| `src/lib/player/game-saves.ts` | Endless games: where the best score is |
 | `backend/src/games.js` | **The database's list**: `LEVELS` (0 for endless), `ENDLESS`, and for an endless game `BEST_MAX`, a score far above any real run (`new:game` writes 1,000,000: change it when real scores can come near). Anything from a game that isn't here is dropped, and so are higher scores |
 | `package.json` | `check:<slug>` |
 | `README.md` | What a developer should know |

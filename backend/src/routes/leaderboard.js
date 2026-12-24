@@ -4,7 +4,7 @@ import { limiter } from "../lib/limiter.js";
 import { addDays, dayOf } from "../lib/day.js";
 import { dayStart, longestStreak, monthStart, pointsSince, weekStart } from "../lib/profile.js";
 import { Profile, statsReady, statsUserId } from "../lib/stats-source.js";
-import { BEST_MAX, GAME_SLUGS, LEVELS } from "../games.js";
+import { BEST_MAX, GAME_SLUGS, LEVELS, PERIOD_BEST, PERIOD_STEP } from "../games.js";
 import { optionalUserId } from "../middleware/session.js";
 
 export const leaderboardRouter = Router();
@@ -67,13 +67,13 @@ async function gameBoardSince(game, start, limit, me, period) {
     : [{ $set: { c: { $literal: 0 }, s: { $literal: 0 }, v: `$data.games.${game}.best` } }];
   // A level cleared since then was also synced since then.
   const active = LEVELS[game] ? { updatedAt: { $gte: new Date(start) } } : { [`data.games.${game}.p`]: { $gte: start } };
-  // Orbital Pinball syncs two rolling records. The UTC day number sorts
-  // ahead of score / 50, so a max merge also works across period resets.
-  if (game === "orbital-pinball" && (period === "day" || period === "week")) {
+  // Some games also save the best of the day and of the week (PERIOD_BEST in games.js).
+  const unit = PERIOD_BEST[game];
+  if (unit && (period === "day" || period === "week")) {
     const field = `data.games.${game}.s.max.${period}`;
-    const base = Math.floor(start / 86_400_000) * 20_000_001;
-    active[field] = { $gt: base, $lte: base + BEST_MAX[game] / 50 };
-    values[0].$set.v = { $multiply: [{ $subtract: ["$" + field, base] }, 50] };
+    const base = Math.floor(start / 86_400_000) * PERIOD_STEP;
+    active[field] = { $gt: base, $lte: base + BEST_MAX[game] / unit };
+    values[0].$set.v = { $multiply: [{ $subtract: ["$" + field, base] }, unit] };
   }
   const [{ top, count, mine }] = await Profile.aggregate([
     { $match: { hidden: false, "boards.g": game, ...active } },

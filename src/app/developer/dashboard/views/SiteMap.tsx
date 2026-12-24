@@ -5,7 +5,8 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { currentTheme, THEME_EVENT, type Theme } from "@/lib/theme";
 import { LIVE_GAMES } from "@/games/registry";
-import { REACT_GAMES, SITE_FLOW, SITE_TREE, allNodes, treeText, type SiteNode } from "../../site-map";
+import { SITE_FLOW, SITE_TREE, allNodes, treeText, type SiteNode } from "../../site-map";
+import { REACT_GAMES } from "@/games/saves";
 import { Stat } from "./common";
 
 const METHOD_STYLE: Record<NonNullable<SiteNode["method"]>, string> = {
