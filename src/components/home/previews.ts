@@ -9,6 +9,7 @@
 import dynamic from "next/dynamic";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
+  "low-fuel": dynamic(() => import("@/components/LowFuelPreview")),
   "dead-on-delivery": dynamic(() => import("@/components/DeadOnDeliveryPreview")),
   potshot: dynamic(() => import("@/components/PotshotPreview")),
   "ronin-rush": dynamic(() => import("@/components/RoninRushPreview")),

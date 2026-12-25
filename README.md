@@ -33,7 +33,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (80): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (81): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -43,7 +43,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 80 live games  Every guide page, from src/games/entries/.
+│   │   └── 81 live games  Every guide page, from src/games/entries/.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -296,6 +296,7 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Low Fuel** (`/game/low-fuel`): 2D jetpack arena shooter against bots, plain modules in `public/low-fuel/js/`, all drawn on a canvas. The six levels are the arenas, the stars come from how good the beaten bots were, and the wave reached in Last tank is the endless score. `sideways`: phones held upright get a turned frame. `data.js` holds the balance; `world.js`, `bots.js` and `terrain.js` never touch the page, so `npm run check:low-fuel` plays whole matches in Node. `#dev` in the address gives `window.lowFuel`.
 - **Dead on Delivery** (`/game/dead-on-delivery`): third-person 3D zombie shooter. Source in `games-src/dead-on-delivery/` (JavaScript and three.js, everything drawn in code); `npm run build:dead-on-delivery` writes `public/dead-on-delivery/`. The ten levels are the routes, Overtime is the endless score, and it is `sideways`: phones held upright get a turned frame. `data.js` holds the balance. `npm run check:dead-on-delivery` tests the rules, the save and the bundle. `#dev` in the address gives `window.__dod`, and `await __dod.bot.career()` in the console plays through the routes and spends the tips.
 - **Potshot** (`/game/potshot`): 2D tank artillery with 66 weapons on ground that crumbles, in `public/potshot/` (plain modules, no build). The ten levels are the tour's rivals. `weapons.js` and `data.js` hold the balance; `terrain.js`, `sim.js` and `brain.js` never touch the page. `npm run check:potshot` fires every weapon, plays the rivals and tests the save. `#dev` in the address gives `window.potshot`.
 - **Ronin Rush** (`/game/ronin-rush`): an endless rooftop runner with jumps, slides, dashes and Oni fights. Standalone page in `public/ronin-rush/`.

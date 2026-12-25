@@ -59,4 +59,34 @@ const deadOnDelivery = {
   good: `G.stat.kills - K >= 4`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery];
+// A match in Mosswork seen from close by, with the game's own bot in the player's suit and rivals who keep dropping in.
+const lowFuel = {
+  slug: "low-fuel",
+  length: 4,
+  fps: 12,
+  url: "/low-fuel/index.html#dev",
+  early: NO_TEXT,
+  save: { "low-fuel-v1": { taught: true, set: { sfx: 0, music: 0, shake: 0.3 }, last: { map: "mosswork", mode: "ffa", diff: "easy", bots: 7, target: 2, minutes: 5 }, owned: { "trail.stars": 1 }, eq: { weapon: "rattler" } } },
+  ready: `window.lowFuel?.state === "menu"`,
+  canvas: "#view",
+  css: `#ui, #hud, #shade, #load { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const L = lowFuel, { Brain } = await import("/low-fuel/js/bots.js");
+    const media = window.matchMedia.bind(window); window.matchMedia = (q) => (q.includes("coarse") ? { matches: true } : media(q)); // the closer view phones get
+    await L.start(); L.input.touch.on = false;
+    const w = window.w = L.world, me = w.me, near = (lo, hi) => w.terrain.grounds.filter((g) => { const d = Math.hypot(g.x - me.x, g.y - me.y); return d > lo && d < hi && g.y < 960; });
+    Object.assign(me, { x: 1700, y: 780, safe: 0 }); me.slots[1] = w.newSlot("kettle"); me.cur = 1;
+    me.brain = new Brain(w, me); Object.defineProperty(me.brain, "skill", { get: () => 0.95 });
+    const step = w.update.bind(w); let t = 0, k = 0;
+    w.update = (dt) => {
+      me.hp = me.maxHp; me.fuel = Math.max(me.fuel, 45);
+      const foes = w.fighters.filter((f) => f !== me && f.alive);
+      if ((t -= dt) < 0) { t = 0.5; const far = foes.filter((f) => Math.hypot(f.x - me.x, f.y - me.y) > 520)[0], s = near(220, 430); if (far && s.length) { const g = s[(k += 7) % s.length]; Object.assign(far, { x: g.x, y: g.y - 60, vx: 0, vy: 0, safe: 0 }); } }
+      step(dt);
+    };
+    await run(1.5); window.K = me.kills;`),
+  good: `w.me.kills - K >= 3`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery, lowFuel];

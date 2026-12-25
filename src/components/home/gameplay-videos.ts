@@ -44,6 +44,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "last-card": "94ade7d917",
   "loop-line": "0ee29a0bea",
   "loot-lasso": "30aae95972",
+  "low-fuel": "2eae4965b3",
   "ludo": "3dc1974188",
   "lumen-board": "6cb29c9538",
   "lumo-leap": "e7274f8be2",

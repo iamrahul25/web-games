@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "dead-on-delivery", "potshot", "ronin-rush", "orbital-pinball", "pen-fight"
+        "low-fuel", "dead-on-delivery", "potshot", "ronin-rush", "orbital-pinball"
       ]
     },
     {
@@ -77,8 +77,8 @@
       "icon": "bolt",
       "color": "#E11D48",
       "games": [
-        "fuseline", "knuckle-riot", "dead-on-delivery", "kettle-corps", "patchlands",
-        "coil-clash", "gulpington"
+        "fuseline", "knuckle-riot", "low-fuel", "dead-on-delivery", "kettle-corps",
+        "patchlands", "coil-clash", "gulpington"
       ]
     },
     {

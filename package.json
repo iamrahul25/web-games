@@ -86,7 +86,8 @@
     "check:orbital-pinball": "tsx scripts/check-orbital-pinball.ts",
     "check:ronin-rush": "node scripts/check-ronin-rush.mjs",
     "check:potshot": "node scripts/check-potshot.mjs",
-    "check:dead-on-delivery": "node scripts/check-dead-on-delivery.mjs"
+    "check:dead-on-delivery": "node scripts/check-dead-on-delivery.mjs",
+    "check:low-fuel": "node scripts/check-low-fuel.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
