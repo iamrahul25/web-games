@@ -155,3 +155,9 @@ h1,h2 { font-family:var(--head); font-weight:800; line-height:.95; text-wrap:bal
 @media (max-height:520px) and (orientation:landscape) { #battle header > div:not(#pips) { flex:1 0 110px; } #pips { flex:1 0 100%; } #pips em { font-size:12px; padding:2px 8px; } #pips:empty { display:none; } }
 @media (max-width:820px) and (orientation:portrait) and (max-height:600px) { #home { gap:5px; grid-template-rows:40px minmax(60px,1fr) auto auto auto; } .about h2 { font-size:32px; } .facts { display:none; } #tiles button { min-height:78px; } #tiles canvas { height:50px; } .setup { gap:5px; } .setup .go { min-height:44px; font-size:24px; padding:6px; } }
 @media (max-height:520px) and (orientation:landscape) { .sheet:has(.stats) { width:min(660px,100%); grid-template-columns:1fr 1fr; column-gap:26px; } .sheet:has(.stats) > * { grid-column:1; } .sheet:has(.stats) > .stats { grid-column:2; grid-row:1/5; align-self:start; } .sheet:has(.stats) > .row { grid-column:1/-1; } .sheet .won { font-size:28px; } }
+
+/* The room for playing with a friend (/shared/online.css), in the colours of the board. */
+dialog#onlineSheet { --on-panel:var(--panel); --on-raise:var(--tint); --on-line:var(--line); --on-text:var(--ink); --on-muted:var(--soft); --on-go:var(--accent); --on-ink:var(--on); --on-low:color-mix(in srgb,var(--accent) 78%,#000); --on-display:var(--head); }
+dialog#onlineSheet h2 { font-size:32px; font-weight:800; line-height:1; } dialog#onlineSheet .on-go { font-size:24px; font-weight:800; } dialog#onlineSheet .on-plain { font-family:var(--body); }
+/* On a phone the line about the connection and the clock keeps clear of whose turn it is. */
+@media (max-width:820px) and (orientation:portrait) { button#onlineNote { left:auto; right:12px; translate:none; max-width:56vw; } }

@@ -7,7 +7,7 @@ export const game: GameEntry = {
   slug: "blind-salvo",
   title: "Blind Salvo",
   tagline: "Ten seas. Find their fleet first.",
-  description: "Hide your fleet, then hunt the one you can't see. Ten boards, each with its own look and its own rule: islands that stop torpedoes, ice that takes the first shell, hidden mines, a volcano, a rubber duck decoy. Ten weapons, five bot levels, or two players on one device.",
+  description: "Hide your fleet, then hunt the one you can't see. Ten boards, each with its own look and its own rule: islands that stop torpedoes, ice that takes the first shell, hidden mines, a volcano, a rubber duck decoy. Ten weapons, five bot levels, or a friend: online in your own room, or on one device.",
   tags: [
     "Strategy",
     "Logic",
@@ -22,7 +22,7 @@ export const game: GameEntry = {
 export const page: GamePage = {
   heading: "Blind Salvo: hunt a hidden fleet on ten seas",
   title: "Blind Salvo: Free Naval Strategy Game Online",
-  description: "Play Blind Salvo free in your browser. Hide your ships and sink a hidden fleet on ten boards with their own rules, from pack ice to low orbit. Five bot levels, ten weapons, or two players on one device. Works on phones. No download.",
+  description: "Play Blind Salvo free in your browser. Hide your ships and sink a hidden fleet on ten boards with their own rules, from pack ice to low orbit. Play a friend online with a link, share one device, or face five bot levels. No download.",
   short: "A hidden-fleet battle on ten themed boards, each with a rule of its own.",
   summary: "A turn-based hidden-fleet game: place your ships on a grid, fire at squares you cannot see into, and sink the other fleet first on ten boards with different rules.",
   genre: [
@@ -37,6 +37,7 @@ export const page: GamePage = {
     "sink the ships game",
     "sea battle online",
     "2 player ship game",
+    "sea battle with friends online",
     "turn based naval game",
     "grid guessing game",
     "Oolo Games"
@@ -57,7 +58,15 @@ export const page: GamePage = {
     },
     {
       q: "Can two people play?",
-      a: "Yes. Choose Two players and pass one device back and forth. The screen hides both fleets between turns."
+      a: "Yes. Choose Friends online, create a room and send the link: you both play at once, each on your own phone or computer. Or choose Two players and pass one device back and forth, with a screen that hides both fleets between turns."
+    },
+    {
+      q: "Does my friend need an account?",
+      a: "No. They open your link or type the room code, enter a name and place their fleet. If someone loses the connection, a bot plays for them until they are back."
+    },
+    {
+      q: "Can my friend see my ships by cheating?",
+      a: "Not in an online room. Our server keeps both fleets and only sends each player what their own shots and scans have found."
     },
     {
       q: "Does it work on a phone?",
@@ -95,6 +104,7 @@ export const seo: GameSeo = {
     "Ten weapons, such as torpedoes, depth charges, sonar and flares",
     "Straight ships and odd ones, in 14 different shapes",
     "Bots on Easy, Medium, Hard and Elite, and an adaptive one that settles at your level",
+    "Play a friend online: create a room, send the link, no account needed",
     "Two players on one device, with a cover screen between turns",
     "Three stars to earn on every board",
     "Islands, ice floes and asteroids that move with every new map"
@@ -128,4 +138,7 @@ export const guide: GameGuide = {
 };
 
 /** Words players may type into the search box. Never shown, so other games' names go here and nowhere else. */
-export const search = "battleship battle ship battleships sea battle warship navy naval fleet submarine torpedo sonar radar salvo guess grid two player 2 player hotseat pass and play same screen friend local multiplayer board turn based war ocean boats sink";
+export const search = "battleship battle ship battleships sea battle warship navy naval fleet submarine torpedo sonar radar salvo guess grid two player 2 player hotseat pass and play same screen friend online room local multiplayer board turn based war ocean boats sink";
+
+/** Playing with friends online: the files the server needs. See docs/multiplayer.md. */
+export const online = { rules: ["js/boards.js", "js/util.js", "js/engine.js", "js/brain.js", "js/pack.js"] };

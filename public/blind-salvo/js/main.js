@@ -1,6 +1,7 @@
 // Match flow, controls and screens.
 import { BOARDS, LEVELS, boardById, orient } from './boards.js';
 import { Match, makeTerrain, randomFleet, fits } from './engine.js';
+import { unpack } from './pack.js';
 import { think, adaptiveSkill, adaptAfter, skillName } from './brain.js';
 import { Scene } from './scene.js';
 import { THEMES } from './themes.js';
@@ -51,24 +52,28 @@ function tiles() {
 }
 const stars = n => '★'.repeat(n) + '☆'.repeat(3 - n);
 function options() {
-  $('modes').innerHTML = [['bot', 'Against the bot'], ['duo', 'Two players']].map(([k, t]) => `<button role="radio" data-mode="${k}" aria-checked="${save.mode === k}">${t}</button>`).join('');
+  if (!net && save.mode === 'net') save.mode = 'bot';
+  $('modes').innerHTML = [['bot', net ? 'Bot' : 'Against the bot'], ['duo', 'Two players'], ...(net ? [['net', 'Friends online']] : [])].map(([k, t]) => `<button role="radio" data-mode="${k}" aria-checked="${save.mode === k}">${t}</button>`).join('');
   $('levels').innerHTML = LEVELS.map(l => `<button role="radio" data-level="${l.id}" aria-checked="${save.level === l.id}">${l.name}</button>`).join('');
-  const duo = save.mode === 'duo'; $('levels').hidden = duo;
+  const duo = save.mode === 'duo', far = save.mode === 'net'; $('levels').hidden = duo || far;
   const l = LEVELS.find(l => l.id === save.level);
-  $('levelText').textContent = duo ? 'Take turns on this device. The screen hides between turns.' : (l.id === 'adaptive' ? `${l.text} Now at ${skillName(save.adapt)}. ` : `${l.text} `) + stars(starsFor(l.skill ?? save.adapt));
+  $('levelText').textContent = far ? 'You and a friend, each on your own device. Send them a link.' : duo ? 'Take turns on this device. The screen hides between turns.' : (l.id === 'adaptive' ? `${l.text} Now at ${skillName(save.adapt)}. ` : `${l.text} `) + stars(starsFor(l.skill ?? save.adapt));
 }
 
 /* ---------- laying out the fleet ---------- */
 
-function setup(player = 0, keepMap = false) {
+const HINT = 'Drag a ship to move it. Tap it to turn it.';
+function setup(player = 0, keepMap = false, far = false) {
+  const mode = far ? 'net' : save.mode;
   if (!keepMap) terrain = makeTerrain(board);
-  lay = { player, places: randomFleet(board, terrain, Math.random, 1), pick: 0, drag: null, fleets: player ? lay.fleets : [] };
+  lay = { player, far, places: randomFleet(board, terrain, Math.random, 1), pick: 0, drag: null, fleets: player ? lay.fleets : [] };
   scene.setBoard(board, terrain); scene.setView(0, { places: lay.places, show: true }); scene.setSlots($('slotPlace'), null); scene.views[0].pick = 0;
   show('place');
-  $('pTitle').textContent = save.mode === 'duo' ? `Player ${player + 1}, place your fleet` : 'Place your fleet';
-  $('pHint').textContent = 'Drag a ship to move it. Tap it to turn it.';
-  $('readyBtn').textContent = save.mode === 'duo' && !player ? 'Done' : 'Start battle';
-  $('newmap').hidden = player > 0 || !(board.rocks || board.ice);
+  $('pTitle').textContent = mode === 'duo' ? `Player ${player + 1}, place your fleet` : 'Place your fleet';
+  $('pHint').textContent = HINT;
+  $('readyBtn').textContent = far ? 'Ready' : mode === 'duo' && !player ? 'Done' : 'Start battle';
+  for (const b of $('place').querySelectorAll('aside button')) b.disabled = false;
+  $('newmap').hidden = far || player > 0 || !(board.rocks || board.ice);
   list();
 }
 function list() { $('pShips').innerHTML = board.fleet.map((d, k) => `<button data-pick="${k}" aria-pressed="${lay.pick === k}">${d.name}${shipIcon(d, 9)}</button>`).join(''); }
@@ -91,6 +96,7 @@ function twist(k, turn, mirror, about) {
 }
 function shipAt(x, y) { return lay.places.findIndex((p, k) => orient(board.fleet[k].shape, p.rot, p.flip).some(([a, b]) => a + p.x === x && b + p.y === y)); }
 function grab(at) {
+  if (lay.sent) return;
   const k = shipAt(at.x, at.y); if (k < 0) return;
   pickShip(k); const p = lay.places[k];
   lay.drag = { k, ox: at.fx - p.x, oy: at.fy - p.y, from: at, moved: false }; sfx.lift();
@@ -110,6 +116,7 @@ function letGo(cancel) {
   else if (v?.ok) { lay.places[d.k] = { ...lay.places[d.k], x: v.sx, y: v.sy }; sfx.drop(); } else sfx.no();
 }
 function readyUp() {
+  if (lay.far) { lay.sent = true; waitForFriend(); return net.act({ fleet: lay.places }); }
   lay.fleets[lay.player] = lay.places;
   if (save.mode === 'duo' && lay.player === 0) {
     scene.clear();
@@ -124,8 +131,9 @@ function readyUp() {
 let serial = 0, opener = 1;
 const duo = () => game.mode === 'duo';
 const foe = () => 1 - game.viewer;
-const human = () => duo() || game.m.turn === 0;
-const nameOf = p => duo() ? `Player ${p + 1}` : p ? 'The bot' : 'You';
+const far = () => game.mode === 'net';
+const human = () => duo() || game.m.turn === game.viewer;
+const nameOf = p => duo() ? `Player ${p + 1}` : p === game.viewer ? 'You' : far() ? names[p] : 'The bot';
 
 function begin(fleets) {
   opener = 1 - opener; // the first shot changes hands each match
@@ -149,11 +157,11 @@ function layout() {
 }
 function caption(k) {
   const mine = k === game.viewer, sea = game.m.seas[k], open = mine || game.over || !board.rules.silent;
-  return `<b>${mine ? 'Your fleet' : duo() ? `${nameOf(k)}’s fleet` : 'Enemy fleet'}</b><span class="fleet">${sea.ships.map(s => shipIcon(s.def, 7, mine && !s.sunk ? s.cells.length - s.left : 0, open && s.sunk ? 'gone' : '')).join('')}</span>`;
+  return `<b>${mine ? 'Your fleet' : duo() || far() ? `${nameOf(k)}’s fleet` : 'Enemy fleet'}</b><span class="fleet">${sea.ships.map(s => shipIcon(s.def, 7, mine && !s.sunk ? s.cells.length - s.left : 0, open && s.sunk ? 'gone' : '')).join('')}</span>`;
 }
 function header(note) {
   const { m } = game, r = board.rules;
-  $('who').textContent = game.over ? 'Battle over' : duo() ? `${nameOf(m.turn)}’s turn` : m.turn ? 'Bot’s turn' : 'Your turn';
+  $('who').textContent = game.over ? 'Battle over' : !duo() && m.turn === game.viewer ? 'Your turn' : duo() || far() ? `${nameOf(m.turn)}’s turn` : 'Bot’s turn';
   if (note !== undefined) $('note').textContent = note;
   $('pips').innerHTML = game.over ? '' : r.salvo ? `<em>${m.shotsLeft} ${m.shotsLeft === 1 ? 'shot' : 'shots'} left</em>` : r.erupt ? `<em>${m.eruptIn === 1 ? 'Eruption after this round' : `Eruption in ${m.eruptIn} rounds`}</em>` : '';
 }
@@ -185,6 +193,10 @@ async function fire() {
   if (!game || game.busy || game.over || !human() || !game.aim) return;
   const { x, y } = game.aim, W = board.arms[game.wid];
   if (!game.m.seas[foe()].canAim(game.wid, x, y, game.dir)) { sfx.no(); say('Nothing new to hit there', 'quiet', 900, $('slotA')); return; }
+  if (far()) { // the server fires, and step() shows it
+    game.busy = true; scene.aim = { k: foe(), wid: game.wid, x, y, dir: W.dirs ? game.dir : 0, ok: true, locked: true }; $('fireBtn').disabled = true;
+    return net.act({ wid: game.wid, x, y, dir: W.dirs ? game.dir : 0 });
+  }
   const out = game.m.shoot(game.wid, x, y, W.dirs ? game.dir : 0);
   if (!out) return;
   game.wid = 'cannon'; // back to the plain gun, so a special is never spent by accident
@@ -242,7 +254,7 @@ async function turnStart() {
   layout(); header(m.turn === g.viewer ? 'Pick a square and fire' : 'Taking aim');
   if (g.busy && upright.matches) await pause(420);
   arms();
-  if (g.busy) return bot(g);
+  if (g.busy) return far() ? undefined : bot(g);
   sfx.turn(); aimAt();
 }
 async function bot(g) {
@@ -257,24 +269,85 @@ async function bot(g) {
   play(m.shoot(s.wid, s.x, s.y, s.dir));
 }
 async function finish(p) {
-  const g = game, { m } = g, won = duo() || p === 0; g.over = true; g.busy = true; scene.aim = null;
+  const g = game, { m } = g, won = duo() || p === g.viewer; g.over = true; g.busy = true; scene.aim = null;
   for (const v of scene.views) v.show = true;
   header('The whole sea is revealed'); layout(); $('fireBtn').disabled = true;
   await pause(500); won ? sfx.win() : sfx.lose(); await pause(1300); if (game !== g) return;
   let extra = '';
-  if (!duo()) {
+  if (g.mode === 'bot') {
     if (won) { const n = keepWin(board, g.level, g.skill); extra = `<p class="won">${stars(n)}</p>`; GS?.win(n, { moves: m.stats[0].shots }); } else GS?.fail('sunk');
     if (g.level === 'adaptive') { const was = save.adapt, now = adaptAfter(was, won, m.seas[p].health); keep({ adapt: now }); extra += `<p>${won ? 'The bot steps up' : 'The bot eases off'}: next time it plays at ${skillName(now)}, ${Math.round(now * 100)} out of 100.</p>`; }
   }
-  const [a, b] = m.stats, acc = s => s.shots ? Math.round(100 * s.hits / s.shots) + '%' : '0%', left = m.seas[p].afloat;
-  sheet(`<h3>${duo() ? `Player ${p + 1} wins` : won ? 'You won' : 'Your fleet is gone'}</h3>
-    <p>${duo() || won ? `${left} ${left === 1 ? 'ship' : 'ships'} still afloat on ${board.name}.` : `The bot had ${left} ${left === 1 ? 'ship' : 'ships'} left.`}</p>${extra}
-    <div class="stats"><span></span><span class="h">${duo() ? 'Player 1' : 'You'}</span><span class="h">${duo() ? 'Player 2' : 'Bot'}</span>
+  const [a, b] = far() && g.viewer ? [m.stats[1], m.stats[0]] : m.stats, acc = s => s.shots ? Math.round(100 * s.hits / s.shots) + '%' : '0%', left = m.seas[p].afloat;
+  sheet(`<h3>${duo() ? `Player ${p + 1} wins` : won ? 'You won' : far() ? `${nameOf(p)} won` : 'Your fleet is gone'}</h3>
+    <p>${duo() || won ? `${left} ${left === 1 ? 'ship' : 'ships'} still afloat on ${board.name}.` : `${nameOf(p)} had ${left} ${left === 1 ? 'ship' : 'ships'} left.`}</p>${extra}
+    <div class="stats"><span></span><span class="h">${duo() ? 'Player 1' : 'You'}</span><span class="h">${duo() ? 'Player 2' : far() ? nameOf(foe()) : 'Bot'}</span>
     <span>Shots fired</span><b>${a.shots}</b><b>${b.shots}</b><span>Shots that hit</span><b>${acc(a)}</b><b>${acc(b)}</b><span>Ships sunk</span><b>${a.sunk}</b><b>${b.sunk}</b></div>
-    <button class="go" data-do="again">Play again</button><div class="row"><button data-do="peek">See the boards</button><button data-do="home">Change board</button></div>`);
+    <button class="go" data-do="${far() ? 'room' : 'again'}">Play again</button><div class="row"><button data-do="peek">See the boards</button>${far() ? '<button data-do="leave">Leave</button>' : '<button data-do="home">Change board</button>'}</div>`);
 }
 function cover(title, text, then) { coverNext = then; sheet(`<h3>${title}</h3><p>${text}</p><button class="go" data-do="uncover">Ready</button>`, { solid: true }); }
 let coverNext = null;
+
+/* ---------- with a friend online ---------- */
+
+// The server has both fleets and fires every shot. This page is told what it may know: the seas after each step.
+let names = ['', ''];
+const BOAT = '<path d="M7 19h20l-3 6H10z"/><path d="M16 17V8l8 9zM14 17h-5l5-6z"/>';
+const net = window.Online?.game({
+  slug: 'blind-salvo', title: 'Blind Salvo',
+  options: [{ key: 'board', label: 'Board', values: BOARDS.map(b => [b.id, `${b.name}, ${b.w} × ${b.h}`]) }],
+  preset: () => ({ board: save.board }),
+  face: i => `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="var(${i ? '--ink' : '--accent'})"/><g fill="var(--panel)">${BOAT}</g></svg>`,
+  async start({ me, chairs, state, fresh }) {
+    names = chairs.map(c => c.name); press = null; coverNext = null; game = null; lay = null;
+    closeSheet(); scene.aim = null;
+    board = boardById(state.board); terrain = state.terrain; dress(); GS?.level(0);
+    if (state.match) return battle(me, state.match);
+    setup(0, true, true);
+    lay.ready = state.placed[1 - me]; lay.friend = names[1 - me];
+    if (state.fleets[me]) { lay.places = scene.views[0].places = state.fleets[me]; lay.sent = true; }
+    waitForFriend();
+    if (fresh && !save.met) { keep({ met: true }); help(); }
+  },
+  async step(s, { me }) {
+    if (s.battle) { closeSheet(); return battle(me, s.match, true); }
+    if (s.placed !== undefined) { if (s.placed === me) lay.sent = true; else lay.ready = true; return waitForFriend(); }
+    const g = game, { p, shot } = s;
+    if (p !== g.viewer) { // show where they aim, as the bot does
+      g.botAim = true; scene.aim = { k: g.viewer, wid: shot.wid, x: shot.x, y: shot.y, dir: shot.dir, ok: true, locked: true };
+      if (shot.wid !== 'cannon') header(`Using ${board.arms[shot.wid].name}`);
+      await pause(480); if (game !== g) return;
+    }
+    const now = unpack(s.match, board, terrain), seas = g.m.seas;
+    seas.forEach((sea, k) => Object.assign(sea, now.seas[k]));
+    Object.assign(g.m, now, { seas });
+    if (p === g.viewer) g.wid = 'cannon';
+    await play(s);
+  },
+  ask(match) {
+    if (game) { game.busy = false; arms(); return; }
+    // The other one was ready a moment earlier, so this fleet has to be sent again.
+    if (lay.sent) return void net.act({ fleet: lay.places });
+    // When the time is up, the fleet goes out as it lies.
+    const mine = lay; clearTimeout(timeUp);
+    timeUp = setTimeout(() => { if (lay === mine && !lay.sent) { if (lay.drag) letGo(true); readyUp(); } }, Math.max(0, match.until - performance.now() - 1500));
+  },
+  seats({ chairs }) { names = chairs.map(c => c.name); },
+  end: () => { if (game && !game.over) finish(game.m.winner); },
+  home: () => { board = boardById(save.board); home(); },
+});
+let timeUp;
+function waitForFriend() {
+  $('pHint').textContent = lay.sent ? `Waiting for ${lay.friend} to place their fleet` : lay.ready ? `${lay.friend} is ready. ${HINT}` : HINT;
+  if (lay.sent) for (const b of $('place').querySelectorAll('aside button')) b.disabled = true;
+}
+async function battle(me, data, opening) {
+  const g = game = { id: ++serial, m: unpack(data, board, terrain), mode: 'net', viewer: me, busy: true, wid: 'cannon', dir: 0, aim: null, over: false };
+  lay = null; scene.setBoard(board, terrain); pace(); look(); show('battle');
+  $('fireBtn').textContent = 'Fire'; $('fireBtn').dataset.do = 'fire';
+  if (opening) { layout(); header(''); arms(); say(g.m.turn === me ? 'You go first' : `${nameOf(g.m.turn)} goes first`, 'quiet', 1200, $('slotA')); await pause(1200); if (game !== g) return; }
+  if (g.m.winner < 0) turnStart();
+}
 
 /* ---------- sheets ---------- */
 
@@ -287,16 +360,20 @@ function help() {
     <button class="go" data-do="close">Got it</button>`);
 }
 function menu() {
-  sheet(`<h3>Paused</h3><label>Sound<input type="checkbox" id="optSound" ${save.sound ? 'checked' : ''}></label><label>Aim first, then press Fire<input type="checkbox" id="optConfirm" ${save.confirm ? 'checked' : ''}></label><label>Faster battles<input type="checkbox" id="optFast" ${save.fast ? 'checked' : ''}></label>
-    <button class="go" data-do="close">Keep playing</button><div class="row"><button data-do="help">Rules and weapons</button><button data-do="home">Leave match</button></div>`);
+  const friend = !!net?.match;
+  sheet(`<h3>${friend ? 'Menu' : 'Paused'}</h3><label>Sound<input type="checkbox" id="optSound" ${save.sound ? 'checked' : ''}></label><label>Aim first, then press Fire<input type="checkbox" id="optConfirm" ${save.confirm ? 'checked' : ''}></label><label>Faster battles<input type="checkbox" id="optFast" ${save.fast ? 'checked' : ''}></label>
+    <button class="go" data-do="close">Keep playing</button><div class="row"><button data-do="help">Rules and weapons</button><button data-do="home">${friend ? 'Room' : 'Leave match'}</button></div>`);
 }
 function soundIcon() { document.querySelector('[data-do=sound]').innerHTML = icon(save.sound ? 'sound' : 'mute'); }
 
 /* ---------- controls ---------- */
 
 const doIt = {
-  play: () => { setup(0); if (!save.met) { keep({ met: true }); help(); } },
-  help, menu, home, fire, close: () => closeSheet(), peek: () => { closeSheet(); $('fireBtn').disabled = false; $('fireBtn').textContent = 'Again'; $('fireBtn').dataset.do = 'again'; },
+  play: () => { if (save.mode === 'net') return net.open(); setup(0); if (!save.met) { keep({ met: true }); help(); } },
+  help, menu, fire, close: () => closeSheet(), peek: () => { closeSheet(); $('fireBtn').disabled = false; $('fireBtn').textContent = 'Again'; $('fireBtn').dataset.do = net?.match ? 'room' : 'again'; },
+  // With a friend on the other side, the way out leads through the room.
+  home: () => { if (net?.match) doIt.room(); else home(); },
+  room: () => { closeSheet(); net.open(); }, leave: () => { closeSheet(); net.leave(); },
   sound: () => { keep({ sound: !save.sound }); setSound(save.sound); soundIcon(); sfx.tap(); },
   again: () => { closeSheet(); game = null; setup(0); },
   uncover: () => { const f = coverNext; coverNext = null; closeSheet(); f?.(); },
@@ -348,10 +425,12 @@ view.addEventListener('pointercancel', () => { press = null; if (lay?.drag) letG
 view.addEventListener('contextmenu', e => { e.preventDefault(); if (game && !game.busy) turnAim(); });
 addEventListener('keydown', e => {
   const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], k = e.key.toLowerCase(), onBtn = e.target.closest?.('button,input');
+  if (document.querySelector('#onlineSheet[open]')) return;
   if (!$('veil').hidden) { if (k === 'escape' && $('veil').querySelector('[data-do=close]')) closeSheet(); return; }
   wake();
   if (screen === 'home') { if (step && !onBtn?.closest('.seg')) { const i = BOARDS.indexOf(board) + (step[0] || step[1]); e.preventDefault(); choose(BOARDS[(i + BOARDS.length) % BOARDS.length]); } return; }
   if (screen === 'place') {
+    if (lay.sent) return;
     if (step) { const p = lay.places[lay.pick], all = lay.places.slice(); all[lay.pick] = { ...p, x: p.x + step[0], y: p.y + step[1] }; e.preventDefault(); if (fits(board, terrain, all, lay.pick)) { lay.places[lay.pick] = all[lay.pick]; sfx.tap(); } else sfx.no(); }
     if (k === 'r') doIt.turn(); if (k === 'f') doIt.flip(); if (k === 'n') pickShip((lay.pick + 1) % board.fleet.length);
     return;
@@ -373,4 +452,4 @@ Promise.all(['600 18px "Hanken Grotesk"', '18px "Gochi Hand"', '700 18px "Baloo 
 // Progress came in from the account.
 box.onAccount(() => { if (screen === 'home') { options(); tiles(); } });
 // For the checks and the clip on the home page.
-if (location.hash === '#dev') window.blindSalvo = { scene, Match, think, makeTerrain, randomFleet, save, get screen() { return screen; }, get game() { return game; }, doIt, choose, fire, aimAt, arm, boardById };
+if (location.hash === '#dev') window.blindSalvo = { scene, net, Match, think, makeTerrain, randomFleet, save, get screen() { return screen; }, get game() { return game; }, doIt, choose, fire, aimAt, arm, boardById };

@@ -14,7 +14,7 @@ export const box = openSave({
   clean(d) {
     if (!has(BOARDS, d.board)) d.board = 'open';
     if (!has(LEVELS, d.level)) d.level = 'medium';
-    if (d.mode !== 'duo') d.mode = 'bot';
+    if (!['duo', 'net'].includes(d.mode)) d.mode = 'bot';
     if (!(d.adapt >= 0 && d.adapt <= 1)) d.adapt = .32;
     d.beat = [...new Set(d.beat.filter(id => WINS.includes(id)))];
   },

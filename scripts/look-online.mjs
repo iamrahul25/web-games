@@ -3,10 +3,10 @@
  * open the invitation, and all of them click through a whole game. Fails when a page has an error, when the players don't
  * see the same end, or when a player sees something they shouldn't.
  *
- *   npm run look:online -- <pictures> <game> [players] [sizes]
+ *   npm run look:online -- <pictures> <game> [players] [sizes] [options]
  *   npm run look:online -- C:/tmp/ludo ludo 3 1280x760,390x780m
  *
- * pictures: where they go, without the ending. sizes: as for `npm run look`, one for each player, the last one for the rest.
+ * options: the room's settings as JSON, if not the usual ones. pictures: where they go, without the ending. sizes: as for `npm run look`, one for each player, the last one for the rest.
  * Animations are off, so a game takes under a minute. Needs the site (npm run dev) and the local backend
  * (npm run dev:local --prefix backend). A new online game gets its entry in PLAY.
  */
@@ -40,6 +40,39 @@ export const PLAY = {
       return "line";
     },
     end: () => document.querySelector("#overSheet[open]") && { title: document.getElementById("overTitle").textContent, table: [...document.querySelectorAll("#overCard tbody tr")].map((r) => [...r.cells].slice(1).map((c) => c.textContent).join()).join(" / ") },
+  },
+  "blind-salvo": {
+    options: { board: "page" },
+    friends: () => { document.querySelector('[data-mode="net"]').click(); document.querySelector('[data-do="play"]').click(); },
+    /** Places the fleet as it lies, then fires with the keyboard: anywhere, and next to its last hit. */
+    move: () => {
+      const rules = document.querySelector('#veil:not([hidden]) [data-do="close"]'), ready = document.querySelector("#place:not([hidden]) #readyBtn:not(:disabled)");
+      if (rules || ready) { (rules ?? ready).click(); return "ready"; }
+      if (document.getElementById("battle").hidden || document.getElementById("who").textContent !== "Your turn" || !document.getElementById("veil").hidden) return "";
+      const key = (k, times = 1) => { for (let i = 0; i < times; i++) window.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true })); };
+      window.squares ??= [];
+      if (!window.squares.length) for (let i = 0; i < 14 * 14; i++) window.squares.splice(Math.floor(Math.random() * (i + 1)), 0, [i % 14, Math.floor(i / 14)]);
+      if (window.shot && /hit/i.test(document.getElementById("note").textContent + document.getElementById("say").textContent)) {
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) window.squares.push([Math.max(0, window.shot[0] + dx), Math.max(0, window.shot[1] + dy)]);
+      }
+      window.shot = null;
+      const [x, y] = window.squares.at(-1);
+      key("ArrowLeft", 14); key("ArrowUp", 14); key("ArrowRight", x); key("ArrowDown", y);
+      const fire = document.getElementById("fireBtn");
+      // Not yet, because the last shot is still on its way, or nothing new to hit there.
+      if (fire.disabled && (window.tries = (window.tries ?? 0) + 1) < 4) return "";
+      window.tries = 0;
+      window.squares.pop();
+      if (fire.disabled) return "";
+      window.shot = [x, y];
+      key("Enter");
+      return "shot";
+    },
+    /** Each player sees their own numbers first, so they are put in order to compare them. */
+    end: () => {
+      const cells = [...document.querySelectorAll("#veil:not([hidden]) .stats b")].map((b) => b.textContent);
+      return cells.length ? { title: document.querySelector("#veil h3").textContent, table: [0, 1].map((k) => cells.filter((_, i) => i % 2 === k).join()).sort().join(" / ") } : null;
+    },
   },
 };
 
@@ -115,8 +148,8 @@ export async function browsers() {
   };
 }
 
-/** The games' own short waits pass four times as fast, so that a whole game doesn't take minutes. The server's clocks are its own. */
-const hurry = () => { const real = window.setTimeout; if (!window.hurried) { window.hurried = true; window.setTimeout = (f, ms, ...a) => real(f, ms <= 1500 ? ms / 4 : ms, ...a); } return true; };
+/** The games' own short waits pass eight times as fast, so that a whole game doesn't take minutes. The server's clocks are its own. */
+const hurry = () => { const real = window.setTimeout; if (!window.hurried) { window.hurried = true; window.setTimeout = (f, ms, ...a) => real(f, ms <= 1500 ? ms / 8 : ms, ...a); } return true; };
 
 /** The first player makes a room, the others open the link. Returns its code. */
 export async function gather(slug, players, options = PLAY[slug].options) {
@@ -128,7 +161,11 @@ export async function gather(slug, players, options = PLAY[slug].options) {
   await host.type("#onlineSheet [name=name]", names[0]);
   await host.click('[data-on="create"]');
   const code = await host.until("the room", () => document.querySelector(".on-code")?.textContent);
-  for (const [k, v] of Object.entries(options)) await host.click(`#onlineSheet [data-key="${k}"][data-v="${v}"]`);
+  for (const [k, v] of Object.entries(options)) {
+    // A long list of choices is a menu, a short one is buttons.
+    const menu = await host.game((key, value) => { const s = document.querySelector(`#onlineSheet select[data-key="${key}"]`); if (s) { s.value = value; s.dispatchEvent(new Event("change", { bubbles: true })); } return !!s; }, k, v);
+    if (!menu) await host.click(`#onlineSheet [data-key="${k}"][data-v="${v}"]`);
+  }
   for (const [i, p] of friends.entries()) {
     await p.open(`game/${slug}/play?room=${code}`);
     await p.until("the invitation", () => /invites you/.test(document.querySelector("#onTitle")?.textContent));
@@ -155,12 +192,12 @@ export async function playOut(slug, players, ms = 100_000) {
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [out, slug, count = "2", sizes = "1280x760"] = process.argv.slice(2), size = sizes.split(","), started = Date.now();
+  const [out, slug, count = "2", sizes = "1280x760", options] = process.argv.slice(2), size = sizes.split(","), started = Date.now();
   if (!PLAY[slug]) throw new Error(`npm run look:online -- <pictures> <game> [players] [sizes]. The games: ${Object.keys(PLAY).join(", ")}`);
   const chrome = await browsers(), players = [];
   try {
     for (let i = 0; i < Number(count); i++) players.push(await chrome.player({ size: size[Math.min(i, size.length - 1)] }));
-    console.log(`room ${await gather(slug, players)}`);
+    console.log(`room ${await gather(slug, players, options && JSON.parse(options))}`);
     await Promise.all(players.map((p, i) => p.picture(`${out}-room${i + 1}.jpg`)));
     await players[0].click('[data-on="start"]');
     for (const p of players) await p.until("the game to start", () => !document.querySelector("dialog[open]"));

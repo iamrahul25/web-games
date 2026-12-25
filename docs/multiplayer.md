@@ -50,7 +50,7 @@ The checks fail when the copy is older than the original.
 
 ### 2. The server part
 
-Write `backend/src/rooms/games/<slug>.js` and add it to `games/index.js`. `ludo.js` is the example. "Who" and "chair" are numbers from 0; people come first, bots after them.
+Write `backend/src/rooms/games/<slug>.js` and add it to `games/index.js`. `dots-and-boxes.js` is the shortest example. "Who" and "chair" are numbers from 0; people come first, bots after them.
 
 | | |
 |---|---|
@@ -68,7 +68,8 @@ Write `backend/src/rooms/games/<slug>.js` and add it to `games/index.js`. `ludo.
 | `intro` | Time for the opening, in ms |
 
 **Secrets.** If a player must not know something (cards, ships, mines), `view` and `seen` must leave it out. Hiding it on the page is not enough:
-anyone can read what the server sent. Write a test that looks for the secret in the messages.
+anyone can read what the server sent. Write a test that looks for the secret in the messages. Blind Salvo is the example: `hide()` and `hideShot()` in
+`public/blind-salvo/js/pack.js`, and `backend/test/rooms-secrets.test.js`.
 
 ### 3. The page
 
@@ -78,6 +79,7 @@ Load `/shared/online.js` after `gshell.js`, add a "Play with friends online" but
 - The page shows steps, it doesn't decide. Don't roll a die or run a bot there while online.
 - `start` must be able to show any moment of a game, not only the first: that is what a reload gets.
 - Keep the player's own unfinished game against bots. It has to be there when they leave the room.
+- When several players act at the same time, a move can arrive just after another one's and is refused as late. `ask` is then called again: send it again.
 - No `GS.win`, stars or coins online. Call `GS.level(0)` in `start`.
 - Use the players' names. They come cleaned from the server.
 - At boot, don't open the game's own first popup when `net.invited` is true: the invitation opens by itself.

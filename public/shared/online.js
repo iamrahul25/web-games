@@ -6,6 +6,7 @@
  *   const net = Online.game({ slug, title, options, face, start, step, ask, seats, end, home });
  *
  *   options  [{ key, label, values: [[value, text, small]] }], as the game's server part knows them
+ *   preset   () => options: how a new room starts, if not with the server's own choice (optional)
  *   face     (i, bot, n) => html: a picture for the i-th of n players in the waiting room
  *   start    async (match) => {}: puts this game on the board. match: { me, chairs: [{ name, bot, left, away }], state,
  *            options, fresh }. Also called in the middle of a game, after the page was loaded again; `fresh` tells
@@ -360,6 +361,7 @@
       sheet.classList.add('waiting');
       try { await fn(); } catch (e) { trouble = says(e.message); }
       waiting = false;
+      sheet.classList.remove('waiting');
       if (sheet.open) draw();
     }
     function takeName() {
@@ -391,7 +393,7 @@
     }
     const DO = {
       close: () => { hide(); if (!seat) { markAddress(''); def.home(); } },
-      create: () => { const name = takeName(); return doing(() => enter('create', { game: def.slug, name })); },
+      create: () => { const name = takeName(); return doing(() => enter('create', { game: def.slug, name, options: def.preset?.() })); },
       join: () => join(sheet.querySelector('[name=code]').value),
       last: (b) => join(b.dataset.code),
       accept: () => join(invite?.code ?? codeInAddress()),
