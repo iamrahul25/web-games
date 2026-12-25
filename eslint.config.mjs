@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
@@ -14,8 +15,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Games with a build of their own (npm run check:<slug> checks them), and what it makes:
     "games-src/**",
-    "public/fuseline/game.js",
-    "public/orbital-pinball/game.js",
+    ...readdirSync(new URL("games-src", import.meta.url)).map((slug) => `public/${slug}/game.js`),
     // Libraries as they were published:
     "**/*.min.js",
   ]),
