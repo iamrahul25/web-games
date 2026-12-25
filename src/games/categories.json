@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "low-fuel", "dead-on-delivery", "potshot", "ronin-rush", "orbital-pinball"
+        "stirred", "low-fuel", "dead-on-delivery", "potshot", "ronin-rush"
       ]
     },
     {
@@ -135,8 +135,8 @@
       "icon": "leaf",
       "color": "#059669",
       "games": [
-        "water-sort", "jigsaw", "double-take", "pipe-bloom", "marble-mosaic",
-        "sticker-slide", "tile-tales", "glaze"
+        "water-sort", "jigsaw", "stirred", "double-take", "pipe-bloom",
+        "marble-mosaic", "sticker-slide", "tile-tales", "glaze"
       ]
     }
   ]

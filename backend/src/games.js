@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  stirred: 50,
   "low-fuel": 6,
   "dead-on-delivery": 10,
   potshot: 10,

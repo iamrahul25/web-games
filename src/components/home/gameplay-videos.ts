@@ -75,6 +75,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "stardrop": "cc54fea69a",
   "sticker-slide": "bc9ff7ed92",
   "still-bug": "efcb7f4fab",
+  "stirred": "b5b5cac5b1",
   "sunpane": "0ad3c85cc7",
   "tile-tales": "14d1921c21",
   "tiltwood": "f53453deb1",

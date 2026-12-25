@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#c6c7c8">
+<meta name="description" content="Pour, stir and match 50 paint colors.">
+<title>Stirred</title>
+<link rel="icon" href="/icons/stirred.svg" type="image/svg+xml">
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="view" aria-label="Mixing tin. Hold a tube to pour, then stir."></canvas>
+<main id="ui">
+  <header>
+    <button id="wall-open" class="brand" aria-label="Stirred. Open all levels"><span>Stirred</span></button>
+    <button id="level-open" class="pill"></button>
+    <span class="gap"></span>
+    <button id="sound" class="icon" aria-label="Sound"></button>
+    <button id="help-open" class="icon" aria-label="How to play"></button>
+  </header>
+
+  <section id="target" aria-live="polite">
+    <div id="swatch"><i id="yours"></i><b id="veil"></b><span id="tag-a">Target</span><span id="tag-b">Yours</span></div>
+    <div class="cap"><h1 id="name"></h1><p id="meta"></p></div>
+  </section>
+
+  <div id="stage"><div id="toast" role="status"></div></div>
+
+  <section id="bench">
+    <div id="tubes"></div>
+    <div id="actions">
+      <button id="empty" class="icon" aria-label="Empty the tin"></button>
+      <button id="undo" class="icon" aria-label="Undo last pour"></button>
+      <button id="stir" class="main"><i></i><span>Stir</span></button>
+      <div id="gauge" role="img"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19"/><circle id="arc" cx="22" cy="22" r="19" pathLength="100"/></svg><b></b></div>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="top"><div id="score"></div><div><div id="drops"></div><p id="verdict"></p></div></div>
+    <p id="hint"></p>
+    <div id="tries"></div>
+    <div id="choices"></div>
+  </section>
+</main>
+
+<dialog id="wall"><div class="sheet"><div class="bar"><h2>Color wall</h2><p id="total"></p><button class="icon close" aria-label="Close"></button></div><div id="chips"></div></div></dialog>
+<dialog id="help"><div class="sheet"><div class="bar"><h2>How to play</h2><button class="icon close" aria-label="Close"></button></div>
+  <ol>
+    <li><b>Hold a tube to pour.</b> A quick tap lets one drop fall. The longer you hold, the faster it flows.</li>
+    <li><b>Stir.</b> The paddle works by itself, or drag in the tin to stir by hand.</li>
+    <li><b>Match the target.</b> 60 points or more opens the next level, 78 earns two drops and 92 all three. After three tries the next level opens anyway.</li>
+    <li><b>Beat your best.</b> Tries are unlimited and only your best score counts. You can start over, or keep the tin and add more paint.</li>
+  </ol>
+  <p>Paint mixes by absorbing light, so it behaves like the real thing: blue and yellow make green, black is strong, and white cools and softens a color.</p>
+  <p class="keys">Keyboard: 1 to 7 pour, Space stirs, Z undoes, Enter continues.</p></div></dialog>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

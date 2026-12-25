@@ -13,6 +13,7 @@
     "lint": "eslint",
     "build:fuseline": "node scripts/build-fuseline.mjs",
     "build:dead-on-delivery": "node scripts/build-game.mjs dead-on-delivery",
+    "build:stirred": "node scripts/build-game.mjs stirred",
     "check:levels": "tsx scripts/check-levels.ts",
     "gen:games": "tsx scripts/gen-games.ts",
     "check:games": "tsx scripts/gen-games.ts --check",
@@ -87,7 +88,8 @@
     "check:ronin-rush": "node scripts/check-ronin-rush.mjs",
     "check:potshot": "node scripts/check-potshot.mjs",
     "check:dead-on-delivery": "node scripts/check-dead-on-delivery.mjs",
-    "check:low-fuel": "node scripts/check-low-fuel.mjs"
+    "check:low-fuel": "node scripts/check-low-fuel.mjs",
+    "check:stirred": "node scripts/check-stirred.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

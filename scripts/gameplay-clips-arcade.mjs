@@ -89,4 +89,26 @@ const lowFuel = {
   good: `w.me.kills - K >= 3`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery, lowFuel];
+// Yellow, blue and white are in the tin, and the paddle draws them into streaks until one green is left.
+const stirred = {
+  slug: "stirred",
+  length: 4.8,
+  fps: 12,
+  url: "/stirred/index.html#dev",
+  save: { "stirred-v1": { sound: false, seen: true, unlocked: 10 } },
+  ready: `window.stirred?.state === "pour"`,
+  canvas: "#view",
+  css: `#ui { display: block !important; visibility: hidden !important; } #stage { position: fixed !important; inset: 0; }`,
+  setup: play(`
+    await ready();
+    const s = stirred;
+    s.load({ ...s.levels[10], name: "Garden hose", memory: 0 }, true);
+    await run(0.4);
+    const pour = async (slot, t) => { s.press(slot); await run(t); s.release(); await run(0.35); };
+    await pour(3, 1.7); await pour(1, 1.9); await pour(2, 1.1); await pour(1, 1.2); await pour(3, 0.9); await pour(2, 0.8);
+    await run(0.8);
+    s.stir(); await run(0.5);`),
+  good: `stirred.state === "stir" || stirred.state === "result"`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred];

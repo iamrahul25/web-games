@@ -5,7 +5,8 @@
  *   await checkSave({ file: '../public/my-game/js/save.js', slug: 'my-game', check, play: (d) => { d.coins += 5; }, all: (d) => { ... } })
  *
  * The module has to export `box`, what openSave() returned. play(d, i): what a player does on device i, 0 or 1. all(d): everything won
- * and bought, to test the server's limits. same(d): what two devices have to agree on after they synced.
+ * and bought, to test the server's limits. counters: false for a save without coins or totals.
+ * same(d): what two devices have to agree on after they synced.
  */
 import assert from 'node:assert/strict';
 import { mergeSave, sanitizeSave } from '../backend/src/lib/game-save.js';
@@ -20,7 +21,7 @@ export async function openDevice(file, b = new Map()) {
   return { d: box.save, b, store: on(box.store), absorb: on(box.absorb), star: on(box.star), form: () => { storage = b; box.store(); return J(box.form()); } };
 }
 
-export async function checkSave({ file, slug, check, play, all, same, levels = 0 }) {
+export async function checkSave({ file, slug, check, play, all, same, levels = 0, counters = true }) {
   const KEY = `${slug}-v1`, open = (b) => openDevice(file, b);
   const t = async (name, fn) => { try { await fn(); check(`save: ${name}`, true); } catch (e) { check(`save: ${name}`, false, e.message); } };
   await t('a new device sends nothing that could undo the account', async () => {
@@ -51,7 +52,7 @@ export async function checkSave({ file, slug, check, play, all, same, levels = 0
     const f = a.form(), kept = sanitizeSave(J(f));
     f.has.sort();
     assert.deepEqual(kept, J(Object.fromEntries(Object.entries(f).filter(([, part]) => Object.keys(part).length))));
-    assert.ok(Object.keys(f.cnt).length);
+    if (counters) assert.ok(Object.keys(f.cnt).length);
   });
   if (levels) await t('keeps the stars the site put in the save', async () => {
     const a = await open(); a.store();
