@@ -14,7 +14,7 @@ import { SPRITES, spriteUrl, VB } from "./sprites";
 import { PADB, PADT, PADX, Renderer, toWorld } from "./renderer";
 
 /** Power-ups per run. */
-const HAMMERS = 3;
+const HAMMERS = 10;
 const SWAPS = 3;
 const WIDTH = 420;
 const MAX_SPAWN = 4;

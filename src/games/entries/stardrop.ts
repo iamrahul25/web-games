@@ -43,7 +43,7 @@ export const page: GamePage = {
     "When two veggies of the same kind touch, they merge into the next one in the chain: Pea, Radish, Garlic, Pattypan squash, Red onion, Mushroom, Tomato, Turnip, Bell pepper, Beetroot, Potato, Kohlrabi, Round brinjal, Lotus root, Broccoli, Purple cabbage, Cauliflower, Cabbage, Kabocha and the crowned Pumpkin.",
     "There are no levels. Keep dropping and merging to fill the jar to the brim. Every merge adds to your score.",
     "Veggies may touch or cross the dotted line, but if one rests wholly above it for a moment, the jar is full and the game ends.",
-    "Stuck? Each run gives you 3 Hammers to smash any piece and 3 Swaps to trade the current piece with the next one.",
+    "Stuck? Each run gives you 10 Hammers to smash any piece and 3 Swaps to trade the current piece with the next one.",
     "When the game ends you see your top scores, and you can share a picture of your score with the link to play."
   ],
   faq: [
@@ -57,7 +57,7 @@ export const page: GamePage = {
     },
     {
       q: "What do the Hammer and Swap do?",
-      a: "The Hammer smashes one veggie of your choice out of the jar, handy when a small one is stuck under big ones or the pile is close to the line. Swap trades the veggie you are holding with the next one. You get 3 of each per run."
+      a: "The Hammer smashes one veggie of your choice out of the jar, handy when a small one is stuck under big ones or the pile is close to the line. Swap trades the veggie you are holding with the next one. You get 10 Hammers and 3 Swaps per run."
     },
     {
       q: "Does Veggie Drop save my progress?",
@@ -87,7 +87,7 @@ export const seo: GameSeo = {
     "Endless play with a saved top-5 high score table",
     "Share a picture of your score and the link to play",
     "Real physics with chunky, bouncy pieces and juicy splashes",
-    "3 Hammers and 3 Swaps per run",
+    "10 Hammers and 3 Swaps per run",
     "Soft, bubbly sounds and a light music-box tune",
   ],
   tips: [
