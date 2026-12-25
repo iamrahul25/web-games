@@ -92,7 +92,11 @@ counters each; texts in `pick` up to 48 characters, numbers rounded. Things that
 - XP that starts from zero at every level can't go into a counter as it is. Count all XP ever earned, and work out the level from it.
 - After `put`, read the merged copy back into the game, so two devices agree.
 
-`public/pen-fight/js/save.js` is a complete example for a level game with a shop, `public/lumo-leap/store.js` for an endless game.
+**`public/shared/account.js` does all of this for a game written as modules**: `openSave({ slug, fresh, levels, purses, adds, tops, lists, picks })` keeps the
+save and the account's form. Say which fields are balances, totals, records, purchases and choices, and it counts, merges and repairs. `public/potshot/js/save.js`
+is a small example. Load `gshell.js` before it. `checkSave()` in `scripts/save-check.mjs` tests a save made with it; the game's own check calls it (`scripts/check-potshot.mjs`).
+
+Without modules, `public/pen-fight/js/save.js` is a complete example for a level game with a shop, `public/lumo-leap/store.js` for an endless game.
 
 ### A way in for tests
 
