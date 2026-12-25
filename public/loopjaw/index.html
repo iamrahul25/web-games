@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loopjaw</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#150c14">
+<link rel="icon" href="/icons/loopjaw.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=VT323&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<aside id="left" class="side"><h2>Missions</h2><div id="sideMissions"></div></aside>
+<main id="app">
+  <header id="hud">
+    <button id="pause" class="key" aria-label="Pause"><i></i><i></i></button>
+    <div id="scoreBox"><small>Score</small><b id="score">0</b></div>
+    <div id="bestBox"><small>Best</small><b id="best">0</b><span class="money"><canvas class="coin"></canvas><span data-coins>0</span></span></div>
+  </header>
+  <div id="bar"><span id="lv">LV 1</span><span id="tag">BRICKS</span><div id="segs"><i></i><i></i><i></i><i></i><i></i></div><span id="todo">5 to level up</span></div>
+  <div id="stage"><canvas id="view"></canvas><div id="count" aria-live="polite"></div><div id="hint"></div></div>
+  <div id="fx"></div>
+  <div id="pad" hidden><button data-d="left" aria-label="Left">◀︎</button><div><button data-d="up" aria-label="Up">▲︎</button><button data-d="down" aria-label="Down">▼︎</button></div><button data-d="right" aria-label="Right">▶︎</button></div>
+</main>
+<aside id="right" class="side"><h2>High scores</h2><div id="sideScores"></div></aside>
+
+<section id="home" class="screen">
+  <h1>Loopjaw</h1>
+  <p id="pick"></p>
+  <nav>
+    <button class="go" id="play">Play</button>
+    <button data-open="boards">Boards</button><button data-open="snakes">Snakes</button>
+    <button data-open="themes">Themes</button><button data-open="missions">Missions</button>
+    <button data-open="settings">Settings</button><button data-open="help">How to play</button>
+  </nav>
+</section>
+
+<section id="sheet" class="screen" hidden>
+  <header><button id="back" class="key" aria-label="Back">◀︎</button><h2 id="sheetTitle"></h2><span class="money"><canvas class="coin"></canvas><span data-coins>0</span></span></header>
+  <div id="sheetBody"></div>
+</section>
+
+<section id="paused" class="screen modal" hidden><div>
+  <h2>Paused</h2><p id="pausedRule"></p>
+  <button class="go" id="resume">Resume</button><button id="restart">Restart</button>
+  <div class="row"><button id="pMusic"></button><button id="pSfx"></button></div>
+  <button id="quit">Quit to menu</button>
+</div></section>
+
+<section id="over" class="screen modal" hidden><div>
+  <h2 id="overTitle"></h2><p id="overWhy"></p>
+  <b id="overScore">0</b><p id="overBest"></p>
+  <dl id="overStats"></dl><div id="overMissions"></div>
+  <button id="revive"></button>
+  <button class="go" id="again">Play again</button>
+  <div class="row"><button id="oBoards">Boards</button><button id="oHome">Menu</button></div>
+</div></section>
+<div id="toast" role="status"></div>
+<div id="scan"></div>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

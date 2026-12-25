@@ -44,6 +44,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "knuckle-riot": "ee39d1bc72",
   "last-card": "94ade7d917",
   "loop-line": "0ee29a0bea",
+  "loopjaw": "61740541f7",
   "loot-lasso": "30aae95972",
   "low-fuel": "2eae4965b3",
   "ludo": "3dc1974188",

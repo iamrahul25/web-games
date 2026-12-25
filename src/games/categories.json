@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "rollsplash", "clackdown", "stirred", "low-fuel", "dead-on-delivery"
+        "loopjaw", "rollsplash", "clackdown", "stirred", "low-fuel"
       ]
     },
     {
@@ -28,7 +28,7 @@
       "color": "#B7791F",
       "games": [
         "stardrop", "lumo-leap", "ronin-rush", "hedgerow-run", "skyfin",
-        "snake-fill", "sunpane", "dunefall", "dockfall"
+        "loopjaw", "snake-fill", "sunpane", "dunefall", "dockfall"
       ]
     },
     {
@@ -106,8 +106,8 @@
       "icon": "joystick",
       "color": "#C026D3",
       "games": [
-        "fickle-floor", "brick-breach", "clackdown", "orbital-pinball", "knife-toss",
-        "rink-rush", "fair-slice"
+        "fickle-floor", "brick-breach", "loopjaw", "clackdown", "orbital-pinball",
+        "knife-toss", "rink-rush", "fair-slice"
       ]
     },
     {

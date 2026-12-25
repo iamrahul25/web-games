@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  loopjaw: 0,
   rollsplash: 0,
   clackdown: 30,
   stirred: 50,
@@ -93,6 +94,7 @@ export const GAME_SLUGS = new Set(Object.keys(LEVELS));
 
 /** Games without levels: one endless run per attempt, recorded as level 0 with a score. */
 export const ENDLESS = new Set([
+  "loopjaw",
   "rollsplash",
   "ronin-rush",
   "orbital-pinball",
@@ -119,6 +121,7 @@ export const ENDLESS = new Set([
  * impossible: far above any real run, or the exact top where a game has one. 0: it keeps no score.
  */
 export const BEST_MAX = {
+  loopjaw: 2_000_000,
   rollsplash: 9_998,
   clackdown: 250,
   "low-fuel": 1_000,

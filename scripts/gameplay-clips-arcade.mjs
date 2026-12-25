@@ -155,4 +155,26 @@ const rollsplash = {
   good: `PUSHED() >= 11`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash];
+// The title screen's autopilot on Brickfall with a long snake. Food comes up in the middle rows, which is what the clip shows.
+const loopjaw = {
+  slug: "loopjaw",
+  length: 5,
+  fps: 12,
+  url: "/loopjaw/index.html#dev",
+  save: { "loopjaw-v1": { board: "bricks", seenHelp: true, opt: { sfx: false, music: false, pad: false, scan: false, buzz: false, calm: false } } },
+  ready: `window.loopjaw?.mode === "home"`,
+  canvas: "#view",
+  css: `#hud, #bar, #fx, #count, #hint, .side, #toast, .screen { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const L = loopjaw; L.start("bricks");
+    const G = L.G, cell = G.randomCell;
+    G.randomCell = (ok) => cell.call(G, (x, y) => ok(x, y) && y > 5 && y < 14) || cell.call(G, ok);
+    G.items = []; G.fillFood(); G.level = 6; G.grow = 14;
+    setInterval(() => { if (L.mode === "play") G.autopilot(); }, 10);
+    await run(6.5);
+    window.ATE = G.stats.food;`),
+  good: `!loopjaw.G.dead && loopjaw.G.stats.food >= ATE + 3`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw];
