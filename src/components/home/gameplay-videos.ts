@@ -33,7 +33,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "fuseline": "4e9ccb77eb",
   "glaze": "cb00a5a5b4",
   "guesswork": "815fad3d05",
-  "gulpington": "68317a5a81",
+  "gulpington": "2ca36befde",
   "hangman": "efafd0d8ba",
   "hedgerow-run": "71c7add79a",
   "helix-drop": "6c7a66fed6",

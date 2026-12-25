@@ -1,7 +1,7 @@
 /* Gulpington: the picture. One painted material for every toy, drawn in batches; the ground is cut away wherever a hole is. */
 import * as THREE from './three.min.js';
 import { PI, sin, cos, abs, min, max, floor, round, ceil, random, pow, TAU, clamp, rng, rgb, TOWNS, geo, tri, poly, box, lathe, cyl, ball, TYPES, KIND } from './models.js';
-import { HALF, INNER, BOARD, LINE, RAILWAY, railAt } from './town.js';
+import { HALF, INNER, SIDE, EDGE, BOARD, LINE, RAILWAY, railAt } from './town.js';
 import { FOV, PITCH_CAM } from './sim.js';
 
 const MAXH = 8, DEEP = 'vec3(.0065, .003, .016)';
@@ -132,16 +132,16 @@ void main() { float a = fract(atan(vA.x, -vA.y) / 6.28318), dash = step(.28, fra
     const span = (a, b, c, d, y, hex) => flat(min(a, c), min(b, d), max(a, c), max(b, d), y, hex);
     const disc = (x, z, r, y, hex, n = 20) => { const c = rgb(hex); for (let i = 0; i < n; i++) { const a = i * TAU / n, b = a + TAU / n; tri(g, [x, y, z], [x + cos(b) * r, y, z + sin(b) * r], [x + cos(a) * r, y, z + sin(a) * r], up, up, up, c, 0); } };
     flat(-BOARD, -BOARD, BOARD, BOARD, -.01, W.verge);
-    for (let i = 0; i < 70; i++) { const s = floor(R() * 4), u = (R() - .5) * 220, v = 107 + R() * 2, [x, z] = [[u, v], [v, u], [u, -v], [-v, u]][s]; disc(x, z, 1 + R() * 2, -.002 + i * .0001, W.grass2, 12); }
-    for (let i = 0; i < 6; i++) { flat(LINE(i) - 5, -105, LINE(i) + 5, 105, .012, W.road); for (let j = 0; j < 5; j++) flat(LINE(j) + 5, LINE(i) - 5, LINE(j + 1) - 5, LINE(i) + 5, .012, W.road); }
-    for (const s of [-1, 1]) { span(s * 105, -105.5, s * 105.6, 105.5, .03, W.pave); span(-105.5, s * 105, 105.5, s * 105.6, .031, W.pave); }
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
+    for (let i = 0; i < 95; i++) { const s = floor(R() * 4), u = (R() - .5) * (EDGE * 2 + 20), v = EDGE + 7 + R() * 2, [x, z] = [[u, v], [v, u], [u, -v], [-v, u]][s]; disc(x, z, 1 + R() * 2, -.002 + i * .0001, W.grass2, 12); }
+    const RIM = EDGE + 5; for (let i = 0; i <= SIDE; i++) { flat(LINE(i) - 5, -RIM, LINE(i) + 5, RIM, .012, W.road); for (let j = 0; j < SIDE; j++) flat(LINE(j) + 5, LINE(i) - 5, LINE(j + 1) - 5, LINE(i) + 5, .012, W.road); }
+    for (const s of [-1, 1]) { span(s * RIM, -RIM - .5, s * (RIM + .6), RIM + .5, .03, W.pave); span(-RIM - .5, s * RIM, RIM + .5, s * (RIM + .6), .031, W.pave); }
+    for (let i = 0; i <= SIDE; i++) for (let j = 0; j <= SIDE; j++) {
       const X = LINE(i), Z = LINE(j), y = .035;
       for (const [dx, dz] of [[1, 0], [0, 1]]) {
-        const a = i + dx, b = j + dz; if (a > 5 || b > 5) continue; const P = (u0, v0, u1, v1, h, c) => dx ? span(X + u0, Z + v0, X + u1, Z + v1, h, c) : span(X + v0, Z + u0, X + v1, Z + u1, h, c);
+        const a = i + dx, b = j + dz; if (a > SIDE || b > SIDE) continue; const P = (u0, v0, u1, v1, h, c) => dx ? span(X + u0, Z + v0, X + u1, Z + v1, h, c) : span(X + v0, Z + u0, X + v1, Z + u1, h, c);
         if (lay.closed.has(lay.key(i, j, a, b))) { P(11, -2.8, 29, 2.8, .024, '#8a6a4c'); P(13, -1.8, 24, 1.6, .03, '#75573d'); } else for (let k = 0; k < 6; k++) P(10.4 + k * 3.4, -.12, 12.2 + k * 3.4, .12, y, W.line);
       }
-      if ((i + j) % 2 === 0) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + dx, b = j + dz; if (a < 0 || b < 0 || a > 5 || b > 5) continue; for (let k = 0; k < 6; k++) { const v = -4.2 + k * 1.5; if (dx) span(X + dx * 6.2, Z + v, X + dx * 8.6, Z + v + .8, y, W.line); else span(X + v, Z + dz * 6.2, X + v + .8, Z + dz * 8.6, y, W.line); } }
+      if ((i + j) % 2 === 0) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const a = i + dx, b = j + dz; if (a < 0 || b < 0 || a > SIDE || b > SIDE) continue; for (let k = 0; k < 6; k++) { const v = -4.2 + k * 1.5; if (dx) span(X + dx * 6.2, Z + v, X + dx * 8.6, Z + v + .8, y, W.line); else span(X + v, Z + dz * 6.2, X + v + .8, Z + dz * 8.6, y, W.line); } }
     }
     const HARD = { cars: W.road, market: W.pave, shops: W.pave, office: W.pave, square: W.pave, cinema: W.pave, works: '#b08a62' };
     for (const b of lay.blocks) {
@@ -155,7 +155,7 @@ void main() { float a = fract(atan(vA.x, -vA.y) / 6.28318), dash = step(.28, fra
       if (b.kind === 'farm') for (let i = 0; i < 4; i++) flat(b.x - 11, b.z - 11 + i * 1.2, b.x + 11, b.z - 10.5 + i * 1.2, .15, W.grass2);
     }
     // the railway: ballast, sleepers, rails
-    const N = 560; for (let i = 0; i < N; i++) {
+    const N = round(RAILWAY / 3) * 2; for (let i = 0; i < N; i++) {
       const a = railAt(i / N * RAILWAY), b = railAt((i + 1) / N * RAILWAY), at = (p, v, y) => [p[0] - cos(p[2]) * v, y, p[1] + sin(p[2]) * v];
       const quad = (v0, v1, y, hex) => poly(g, [at(a, v0, y), at(a, v1, y), at(b, v1, y), at(b, v0, y)], rgb(hex), 0, [a[0], -50, a[1]]);
       quad(-1.9, 1.9, .04, '#a79c8f'); if (i % 2 === 0) { const m = railAt((i + .5) / N * RAILWAY); box(g, m[0], .04, m[1], 2.6, .08, .5, '#7b563a', { ry: m[2] }); } for (const s of [-.84, .84]) quad(s - .07, s + .07, .19, '#d7dbe4');
@@ -169,14 +169,14 @@ void main() { float a = fract(atan(vA.x, -vA.y) / 6.28318), dash = step(.28, fra
     for (let i = 0; i < 40; i++) { const z = -F + i * 28; strip(z, z + 27.4, W.table[(i * 7) % 4]); strip(z + 27.4, z + 28, '#3b261b'); }
     for (const s of [-1, 1]) { box(g, 0, Y, s * (BOARD + 1.6), BOARD * 2 + 6.4, 3.5, 3.2, '#2f5d50', { b: .5 }); box(g, s * (BOARD + 1.6), Y, 0, 3.2, 3.5, BOARD * 2 + .1, '#2f5d50', { b: .5 }); }
     // a mug of tea
-    const X = -176, Z = -70; lathe(g, X, Y, Z, [[17, 0], [19, 3], [20, 34], [18.6, 34.4], [17.6, 32], [16.6, 29]], '#f2efe6', 36, { soft: 1 }); cyl(g, X, Y + 28, Z, 17.2, 17.2, .8, '#7a4a2c', 32); lathe(g, X, Y + 9, Z, [[19.8, 0], [20.1, 12]], '#2f7fd0', 36);
+    const O = BOARD - 118, X = -176 - O, Z = -70; lathe(g, X, Y, Z, [[17, 0], [19, 3], [20, 34], [18.6, 34.4], [17.6, 32], [16.6, 29]], '#f2efe6', 36, { soft: 1 }); cyl(g, X, Y + 28, Z, 17.2, 17.2, .8, '#7a4a2c', 32); lathe(g, X, Y + 9, Z, [[19.8, 0], [20.1, 12]], '#2f7fd0', 36);
     for (let i = 0; i < 10; i++) { const a = -1.3 + i * .29; box(g, X + 20 + cos(a) * 9, Y + 16 + sin(a) * 10, Z, 4, 4.4, 4, '#f2efe6', { rz: a, b: .6 }); }
     // a pencil, pots of paint and a brush, spare track, a box of parts
-    cyl(g, 60, Y + 4, 150, 4, 4, 130, '#f4b92f', 6, { rz: PI / 2 }); cyl(g, 69, Y + 4, 150, 4.05, 4.05, 9, '#ef8f9f', 10, { rz: PI / 2 }); lathe(g, -70, Y + 4, 150, [[4, 0], [1, 11], [0, 14]], '#eccb9a', 6, { rz: PI / 2 });
-    [['#e2483d', 168, -96], ['#2f7fd0', 196, -52], ['#f4b92f', 160, -22]].forEach(([c, x, z], i) => { cyl(g, x, Y, z, 12, 12, 17, '#c9ced8', 28); cyl(g, x, Y + 4, z, 12.2, 12.2, 9, c, 28); cyl(g, x, Y + 17, z, 11, 11, .4, c, 28); if (!i) cyl(g, x + 2, Y + 14, z, 1.1, 1.5, 44, '#b87540', 10, { rz: -.42, rx: -.2 }); });
-    for (let i = 0; i < 3; i++) box(g, 170 + i * 4, Y + i * 1.5, 62 + i * 5, 10, 1.4, 54, '#a79c8f', { ry: .3 - i * .34, b: .2 });
-    box(g, -168, Y, 60, 46, 5, 62, '#35a878', { ry: .2, b: .6 }); box(g, -168, Y + .7, 60, 44.4, 3.7, 62.4, '#f7f1e2', { ry: .2 }); box(g, -166, Y + 5, 58, 42, 4.4, 56, '#e2483d', { ry: -.12, b: .6 });
-    ball(g, 20, Y, -168, 13, '#4b5568', { n: 8, seg: 20, sy: .9 }); return g;
+    cyl(g, 60, Y + 4, 150 + O, 4, 4, 130, '#f4b92f', 6, { rz: PI / 2 }); cyl(g, 69, Y + 4, 150 + O, 4.05, 4.05, 9, '#ef8f9f', 10, { rz: PI / 2 }); lathe(g, -70, Y + 4, 150 + O, [[4, 0], [1, 11], [0, 14]], '#eccb9a', 6, { rz: PI / 2 });
+    [['#e2483d', 168 + O, -96], ['#2f7fd0', 196 + O, -52], ['#f4b92f', 160 + O, -22]].forEach(([c, x, z], i) => { cyl(g, x, Y, z, 12, 12, 17, '#c9ced8', 28); cyl(g, x, Y + 4, z, 12.2, 12.2, 9, c, 28); cyl(g, x, Y + 17, z, 11, 11, .4, c, 28); if (!i) cyl(g, x + 2, Y + 14, z, 1.1, 1.5, 44, '#b87540', 10, { rz: -.42, rx: -.2 }); });
+    for (let i = 0; i < 3; i++) box(g, 170 + O + i * 4, Y + i * 1.5, 62 + i * 5, 10, 1.4, 54, '#a79c8f', { ry: .3 - i * .34, b: .2 });
+    box(g, -168 - O, Y, 60, 46, 5, 62, '#35a878', { ry: .2, b: .6 }); box(g, -168 - O, Y + .7, 60, 44.4, 3.7, 62.4, '#f7f1e2', { ry: .2 }); box(g, -166 - O, Y + 5, 58, 42, 4.4, 56, '#e2483d', { ry: -.12, b: .6 });
+    ball(g, 20, Y, -168 - O, 13, '#4b5568', { n: 8, seg: 20, sy: .9 }); return g;
   }
 
   /* ---------- a small picture of one toy, for the signs ---------- */

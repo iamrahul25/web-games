@@ -1,6 +1,6 @@
 /* Gulpington: signs, steering, the rounds and the save. Shared helpers: /shared/gshell.js (play reports and account sync). */
 import { PI, sin, cos, min, max, hypot, floor, round, ceil, random, atan2, clamp, TOWNS, geo, TYPES, KIND, LADDER } from './models.js';
-import { ROUND, SKILL, POWERS, Sim } from './sim.js';
+import { GOALS, SKILL, POWERS, Sim } from './sim.js';
 import { View } from './view.js';
 import { Snd } from './sound.js';
 
@@ -8,11 +8,11 @@ const $ = (id) => document.getElementById(id), body = document.body, GS = window
 const KEY = 'gulpington-v1', TOWN_IDS = Object.keys(TOWNS), SKILLS = ['easy', 'normal', 'hard'], STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.600l2.900 6 6.500.900-4.700 4.600 1.100 6.500L12 17.500l-5.800 3.100 1.100-6.500L2.600 9.500l6.500-.900z"/></svg>';
 /** name, colour, pattern, and how many things you must have swallowed in all. Saves know a hole by its place here: add new ones at the end. */
 const SKINS = [['Plum', '#9a6bff', 0, 0], ['Mint', '#37dfa6', 0, 250], ['Raspberry', '#ff4f8b', 1, 700], ['Humbug', '#ffffff', 2, 1400], ['Lagoon', '#2fb4ff', 1, 2400], ['Marmalade', '#ff8420', 0, 3800], ['Chessboard', '#ffffff', 3, 5500], ['Gold', '#ffd040', 3, 8000]];
-const SWEEP = [285, 390], POWER_NAMES = { magnet: 'Magnet', dash: 'Speed', grow: 'Big mouth' };
+const SWEEP = [350, 475], POWER_NAMES = { magnet: 'Magnet', dash: 'Speed', grow: 'Big mouth' };
 
 /* ---------- the save ---------- */
 // The site counts twelve levels: each village has Easy, Normal, Hard and Clean sweep, so village 2 on Hard is 4 + 3 = 7.
-// stars: the most on each level. best: points in a rush, seconds in a sweep. Things swallowed are counted per copy of the
+// stars: the most on each level. best: points in a rush, seconds in a sweep (sweep2: since the villages have 49 blocks). Things swallowed are counted per copy of the
 // save (eaten.l[copy]), so play on two devices adds up instead of overwriting. Every level is open from the start.
 const LEVELS = TOWN_IDS.length * 4, FAST = 1e5;
 const S = { v: 1, town: 'gulp', mode: 'rush', skill: 'easy', skin: 0, eaten: null, stars: {}, best: {}, played: 0, last: 1, unlocked: LEVELS, at: 0 };
@@ -35,32 +35,39 @@ function save(chose) {
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ }
   SYNC?.put({ max: Object.fromEntries(Object.entries(S.best).map(([k, v]) => k.startsWith('sweep') ? ['fast.' + k, FAST - round(v * 10)] : ['best.' + k, v])), cnt: Object.fromEntries(Object.entries(S.eaten.l).map(([id, n]) => [id, { ate: n }])), pick: S.at ? { at: S.at, v: { town: S.town, mode: S.mode, skill: S.skill, skin: S.skin } } : undefined });
 }
-const mmss = (t) => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`, nth = (n) => n + (['th', 'st', 'nd', 'rd'][n] || 'th'), cap = (s) => s[0].toUpperCase() + s.slice(1), metres = (r) => (r * 2).toFixed(1);
+const mmss = (t) => `${floor(t / 60)}:${String(floor(t % 60)).padStart(2, '0')}`, nth = (n) => n + (['th', 'st', 'nd', 'rd'][n] || 'th'), cap = (s) => s[0].toUpperCase() + s.slice(1), metres = (r) => (r * 2).toFixed(1), many = (n) => n.toLocaleString('en-US');
 const level = (t = S.town) => TOWN_IDS.indexOf(t) * 4 + (S.mode === 'rush' ? SKILLS.indexOf(S.skill) : 3) + 1;
-const slot = (t = S.town) => S.mode === 'rush' ? `rush.${t}.${S.skill}` : `sweep.${t}`, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slot = (t = S.town) => S.mode === 'rush' ? `rush.${t}.${S.skill}` : `sweep2.${t}`, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let view, sim, at = 'load', T = 0, clockN = 0;
+let view, sim, at = 'load', T = 0, from = null; // from: what the save held when this run began
 try { view = new View($('cv')); view.calm = calm; } catch (e) { console.error(e); $('fail').hidden = false; throw e; }
 const go = (s) => { at = s; body.dataset.at = s; };
 
 /* ---------- starting and ending ---------- */
-function attract() { sim = new Sim({ town: S.town, seed: 1 + floor(random() * 900), skill: 'normal', color: SKINS[S.skin][1], demo: true }); sim.auto = true; sim.me.m = 5.5; sim.me.r = 2.2; sim.camera(1); view.style = SKINS[S.skin][2]; sim.left = 80; view.load(sim, S.town); frameMenu(); go('menu'); drawMenu(); }
+function attract() { sim = new Sim({ town: S.town, seed: 1 + floor(random() * 900), skill: 'normal', color: SKINS[S.skin][1], demo: true }); sim.auto = true; sim.me.m = 5.5; sim.me.r = 2.2; sim.camera(1); view.style = SKINS[S.skin][2]; view.load(sim, S.town); frameMenu(); go('menu'); drawMenu(); }
 const frameMenu = () => { view.shiftTo = innerWidth > 780 || innerWidth > innerHeight ? [.17, 0] : [0, -.2]; };
 function play() {
   Snd.wake(); sim = new Sim({ town: S.town, mode: S.mode, skill: S.skill, seed: 1 + floor(random() * 9000), color: SKINS[S.skin][1], on: EVENTS }); view.style = SKINS[S.skin][2]; view.shift = [0, 0]; view.shiftTo = [0, 0]; view.load(sim, S.town);
-  go('play'); clockN = 0; plus.n = 0; mouse.on = false; stick.id = null; $('stick').classList.remove('on'); keys.clear(); tags(); $('board').hidden = S.mode !== 'rush'; $('town').hidden = S.mode === 'rush'; $('townName').textContent = TOWNS[S.town].name; $('clock').className = S.mode === 'rush' ? '' : 'long'; $('gone').classList.remove('on'); $('fits').classList.remove('on'); $('clockRing').style.strokeDasharray = '100 100'; shown.next = shown.board = shown.pows = shown.time = null;
+  go('play'); from = { best: S.best[slot()], ate: swallowed(), n: 0, stars: 0 }; plus.n = 0; mouse.on = false; stick.id = null; $('stick').classList.remove('on'); keys.clear(); tags(); $('board').hidden = S.mode !== 'rush'; $('town').hidden = S.mode === 'rush'; $('townName').textContent = TOWNS[S.town].name; $('clock').hidden = S.mode === 'rush'; $('gone').classList.remove('on'); $('fits').classList.remove('on'); $('clockRing').style.strokeDasharray = '100 100'; shown.next = shown.board = shown.pows = shown.time = null;
   S.last = level(); GS.level(S.last); S.played++; save(); Snd.go();
   say(matchMedia('(pointer: coarse)').matches ? 'Drag anywhere to move. Start with the cones.' : 'Move with the mouse or the arrow keys. Start with the cones.', 4.5);
 }
-function pause() { if (at !== 'play') return; go('pause'); Snd.hold(true); $('resumeBtn').focus({ preventScroll: true }); }
+function pause() { if (at !== 'play' || sim.over) return; if (sim.endless) bank(); go('pause'); Snd.hold(true); $('resumeBtn').focus({ preventScroll: true }); }
 function resume() { if (at !== 'pause') return; Snd.hold(false); go('play'); }
+const starsNow = () => sim.endless ? GOALS[S.skill].filter((g) => sim.me.score >= g).length : sim.t <= SWEEP[0] ? 3 : sim.t <= SWEEP[1] ? 2 : 1;
+/** Writes the run so far into the save. A rush has no end of its own, so this also happens at every pause; nothing counts twice. */
+function bank() {
+  const me = sim.me, k = slot(), lv = level(), stars = starsNow(), old = S.best[k], v = sim.endless ? me.score : round(sim.t * 10) / 10;
+  S.eaten.l[S.eaten.me] = (S.eaten.l[S.eaten.me] || 0) + me.n - from.n; from.n = me.n; if (stars) S.stars[lv] = max(S.stars[lv] || 0, stars); if (v && (!old || (sim.endless ? v > old : v < old))) S.best[k] = v; save(); return stars;
+}
+/** Leaving a rush from the pause sign keeps its points and stars. */
+function leave() { if (!sim.endless || sim.over) return; const stars = bank(); if (stars) GS.win(stars, { ms: round(sim.t * 1000) }); }
 function finish() {
-  const me = sim.me, rush = S.mode === 'rush', list = sim.rank(), rank = list.indexOf(me) + 1, stars = rush ? (rank === 1 ? 3 : rank <= 3 ? 2 : rank <= 5 ? 1 : 0) : sim.t <= SWEEP[0] ? 3 : sim.t <= SWEEP[1] ? 2 : 1, k = slot(), lv = level(), was = swallowed();
-  const old = S.best[k], record = rush ? !old || me.score > old : !old || sim.t < old; S.eaten.l[S.eaten.me] = (S.eaten.l[S.eaten.me] || 0) + me.n; if (stars) S.stars[lv] = max(S.stars[lv] || 0, stars); if (record) S.best[k] = rush ? me.score : round(sim.t * 10) / 10; save();
+  const me = sim.me, rush = sim.endless, list = sim.rank(), rank = list.indexOf(me) + 1, old = from.best, was = from.ate, stars = bank(), record = rush ? !old || me.score > old : !old || sim.t < old;
   if (stars) GS.win(stars, { ms: round(sim.t * 1000) }); else GS.fail('lost');
-  $('over').classList.toggle('solo', !rush); $('ovTitle').textContent = rush ? (rank === 1 ? 'Biggest hole in town!' : `${nth(rank)} of 8`) : 'Nothing left!';
+  $('over').classList.toggle('solo', !rush); $('ovTitle').textContent = rush ? `Swallowed by ${me.by?.name || 'a rival'}` : 'Nothing left!';
   $('ovStars').innerHTML = [1, 2, 3].map((n) => n <= stars ? STAR.replace('<svg', `<svg class="on" style="animation-delay:${n * .18}s"`) : STAR).join(''); $('ovStars').setAttribute('aria-label', `${stars} of 3 stars`);
-  const win = list[rank - 2]; $('ovWhy').textContent = rush ? `${me.score} points and ${metres(me.R)} m wide. ${rank > 1 ? `${win.score - me.score + 1} more would have passed ${win.name}.` : me.kills ? `You swallowed ${me.kills} rival${me.kills > 1 ? 's' : ''} on the way.` : record && old ? 'Your best score here.' : ''}` : `You swallowed all of ${TOWNS[S.town].name} in ${mmss(sim.t)}. ${stars < 3 ? `${stars === 2 ? 'Three' : 'Two'} stars need ${mmss(SWEEP[stars === 2 ? 0 : 1])}.` : record && old ? 'Your fastest yet.' : ''}`;
+  const next = GOALS[S.skill][stars]; $('ovWhy').textContent = rush ? `${many(me.score)} points in ${mmss(sim.t)}, ${metres(me.R)} m wide and ${nth(rank)} of ${list.length}. ${record && old ? 'Your best score here.' : next ? `${['One star needs', 'Two stars need', 'Three stars need'][stars]} ${many(next)}.` : me.kills ? `You swallowed ${me.kills} rival${me.kills > 1 ? 's' : ''} on the way.` : ''}` : `You swallowed all of ${TOWNS[S.town].name} in ${mmss(sim.t)}. ${stars < 3 ? `${stars === 2 ? 'Three' : 'Two'} stars need ${mmss(SWEEP[stars === 2 ? 0 : 1])}.` : record && old ? 'Your fastest yet.' : ''}`;
   $('ovBoard').innerHTML = rows(list); const ate = Object.entries(me.tally).map(([id, n]) => [KIND[id], n]).sort((a, b) => b[0].need * (b[0].id === 'duck' ? 9 : 1) - a[0].need * (a[0].id === 'duck' ? 9 : 1)).slice(0, rush ? 15 : 30);
   $('ovAteTitle').textContent = `You swallowed ${me.n} things`; $('ovAte').innerHTML = ate.map(([t, n]) => `<li><img src="${view.thumb(t.id)}" alt="${cap(n > 1 ? t.many : t.one)}" title="${cap(n > 1 ? t.many : t.one)}">${n}</li>`).join('');
   const fresh = SKINS.filter((s) => s[3] > was && s[3] <= swallowed()); $('ovNew').hidden = !fresh.length; if (fresh.length) $('ovNew').textContent = `New hole${fresh.length > 1 ? 's' : ''}: ${fresh.map((s) => s[0]).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Pick ${fresh.length > 1 ? 'one' : 'it'} in the menu.`;
@@ -80,8 +87,8 @@ const plus = { n: 0, t: 0 }, near = (o, m = 1.1) => sim.seen(o, m), EVENTS = {
   gift() { if (sim.gifts === 1) say('Special delivery: something to grow into', 2.6); Snd.gift(); },
   land(o) { if (near(o)) { view.puff(o.x, .3, o.z, 12, { r: o.f, v: 3 + o.f, up: 4, s: .12 + o.f * .09, c: '#e9e2d4' }); Snd.land(o.f); } },
   power(p, h) { if (!h.me) return; Snd.power(); say({ magnet: 'Magnet: things slide towards you', dash: 'Speed: you move faster for a while', grow: 'Big mouth: a size bigger for a while' }[p.k], 2); view.puff(p.x, 1, p.z, 16, { v: 5, up: 6, s: .2 + h.r * .04, c: ['#ffffff', '#0b5fb8', '#ffc51f'] }); },
-  gulp(a, b, p) { if (a.me) { Snd.rival(true); say(`You swallowed ${b.name}. +${p}`, 2.2); view.shake = .8; view.puff(b.x, .4, b.z, 30, { r: b.r, v: 7 + a.r, up: 9, s: .3 + a.r * .05, d: 1, c: [b.col, '#ffffff'] }); navigator.vibrate?.(40); } else if (b.me) { Snd.rival(false); view.shake = 1; $('goneBy').textContent = `Swallowed by ${a.name}`; $('gone').classList.add('on'); navigator.vibrate?.([60, 40, 80]); } },
-  back() { $('gone').classList.remove('on'); }, over() { setTimeout(finish, sim.mode === 'sweep' ? 900 : 500); },
+  gulp(a, b, p) { if (a.me) { Snd.rival(true); say(`You swallowed ${b.name}. +${p}`, 2.2); view.shake = .8; view.puff(b.x, .4, b.z, 30, { r: b.r, v: 7 + a.r, up: 9, s: .3 + a.r * .05, d: 1, c: [b.col, '#ffffff'] }); navigator.vibrate?.(40); } else if (b.me) { Snd.rival(false); view.shake = 1; $('goneBy').textContent = `Swallowed by ${a.name}`; $('goneIn').textContent = `${many(b.score)} points`; $('gone').classList.add('on'); shown.fits = sayT = 0; $('fits').classList.remove('on'); $('say').classList.remove('on'); navigator.vibrate?.([60, 40, 80]); } },
+  over() { const run = sim; setTimeout(() => { if (sim === run && at === 'play') finish(); }, run.endless ? 1500 : 900); },
 };
 let sayT = 0; function say(t, d = 2) { const e = $('say'); e.textContent = t; e.classList.toggle('down', shown.fits > 0); e.classList.add('on'); sayT = d; }
 
@@ -93,9 +100,9 @@ const set = (k, v, f) => { if (shown[k] !== v) { shown[k] = v; f(v); } };
 let boardT = 0, pointT = 0, pointTo = null;
 function signs(dt) {
   const me = sim.me, rush = sim.mode === 'rush';
-  // clock
-  set('time', mmss(rush ? ceil(sim.left) : sim.t), (v) => { $('time').textContent = v; }); if (rush) { $('clockRing').style.strokeDasharray = `${(sim.left / ROUND * 100).toFixed(1)} 100`; const n = ceil(sim.left); if (n <= 10 && n !== clockN && n > 0) { clockN = n; Snd.clock(n === 1); $('clock').classList.add('low'); } }
-  else $('clockRing').style.strokeDasharray = `${clamp(100 - sim.t / SWEEP[0] * 100, 0, 100).toFixed(1)} 100`;
+  // a sweep has a stopwatch, a rush only its stars
+  if (!rush) { set('time', mmss(sim.t), (v) => { $('time').textContent = v; }); $('clockRing').style.strokeDasharray = `${clamp(100 - sim.t / SWEEP[0] * 100, 0, 100).toFixed(1)} 100`; }
+  else { const n = starsNow(); if (n > from.stars) { from.stars = n; Snd.fits(); const g = GOALS[S.skill][n]; say(`${['One star', 'Two stars', 'Three stars'][n - 1]}! ${g ? `The next at ${many(g)} points` : 'Now see how far you get'}`, 3); } }
   if ((boardT -= dt) <= 0) {
     boardT = .25; if (rush) set('board', rows(sim.rank(), false), (v) => { $('board').innerHTML = v; }); else { const k = sim.eaten / sim.total; $('townBar').style.transform = `scaleX(${k})`; const left = sim.total - sim.eaten; $('townPct').textContent = left <= 60 && left ? `${left} to go` : `${floor(k * 100)}% swallowed`; }
     const top = sim.rank()[0]; sim.holes.forEach((h, i) => { if (tagEls[i]) tagEls[i].className = `tag${h.r > me.r * 1.12 ? ' big' : me.r > h.r * 1.12 ? ' food' : ''}${h === top ? ' lead' : ''}`; });
@@ -104,7 +111,7 @@ function signs(dt) {
   const m = sim.mark; if (m) { set('next', m.T.id + m.need.toFixed(2), () => { const n = $('next'); $('nextPic').src = view.thumb(m.T.id); $('nextName').textContent = cap(m.T.one); $('nextLead').textContent = 'Next bite'; n.classList.remove('full', 'pop'); void n.offsetWidth; n.classList.add('pop'); }); $('nextBar').style.transform = `scaleX(${sim.near(m).toFixed(3)})`; set('size', `${metres(me.r)} of ${metres(m.need)} m wide`, (v) => { $('nextSize').textContent = v; }); shown.full = 0; }
   else if (me.dead <= 0 && (shown.full = (shown.full || 0) + dt) > .8) set('next', 'all', () => { $('next').classList.add('full'); $('nextLead').textContent = `${metres(me.r)} m wide`; $('nextName').textContent = 'Everything fits'; $('nextPic').src = view.thumb('duck'); });
   const pw = Object.entries(me.pow).filter(([, t]) => t > 0); set('pows', pw.map(([k]) => k).join(), () => { $('pows').innerHTML = pw.map(([k]) => `<span data-k="${k}">${POWER_NAMES[k]}</span>`).join(''); }); for (const e of $('pows').children) e.style.setProperty('--k', me.pow[e.dataset.k] / POWERS[e.dataset.k]);
-  if (shown.fits > 0 && (shown.fits -= dt) <= 0) $('fits').classList.remove('on'); if (sayT > 0 && (sayT -= dt) <= 0) $('say').classList.remove('on'); if (me.dead > 0) $('goneIn').textContent = `Back in ${ceil(me.dead)}`;
+  if (shown.fits > 0 && (shown.fits -= dt) <= 0) $('fits').classList.remove('on'); if (sayT > 0 && (sayT -= dt) <= 0) $('say').classList.remove('on');
   // names over the rivals, and how close danger is
   let risk = 0; sim.holes.forEach((h, i) => { const e = tagEls[i]; if (!e) return; if (h.dead > 0) { e.style.opacity = 0; return; } const [x, y] = view.at(h.x, 0, h.z - h.r - .5); put(e, clamp(x, -200, view.w + 200), y - 13); if (h.r > me.r * 1.12 && me.dead <= 0) risk = max(risk, 1 - (hypot(h.x - me.x, h.z - me.z) - h.r) / (h.r * 1.2 + 5)); }); $('edge').style.opacity = clamp(risk) * .75;
   // points
@@ -140,14 +147,14 @@ function drawMenu() {
   pick('modes', S.mode); pick('towns', S.town); pick('skills', S.skill); pick('skins', S.skin); $('skillRow').hidden = S.mode !== 'rush';
   for (const b of $('towns').children) { b.querySelector('em').innerHTML = starsOf(b.dataset.v); if (townPics[b.dataset.v]) b.querySelector('img').src = townPics[b.dataset.v]; }
   [...$('skins').children].forEach((b, i) => { const shut = swallowed() < SKINS[i][3]; b.classList.toggle('shut', shut); b.setAttribute('aria-label', SKINS[i][0] + (shut ? `, opens after ${SKINS[i][3]} things swallowed` : '')); }); $('skinNote').textContent = SKINS[S.skin][0];
-  const b = S.best[slot()]; $('bestNote').textContent = b ? (S.mode === 'rush' ? `Your best here: ${b} points` : `Your fastest here: ${mmss(b)}`) : '';
+  const b = S.best[slot()], g = GOALS[S.skill].map(many); $('bestNote').textContent = S.mode === 'rush' ? `Stars at ${g[0]}, ${g[1]} and ${g[2]} points.${b ? ` Your best: ${many(b)}` : ''}` : `Three stars within ${mmss(SWEEP[0])}, two within ${mmss(SWEEP[1])}.${b ? ` Your fastest: ${mmss(b)}` : ''}`;
 }
 /** The landmark of each village, drawn once at the start. */
 function picture() { const was = view.town; for (const t of TOWN_IDS) { const W = TOWNS[t], g = geo(), T = KIND[DOTS[t]]; T.make(g, W); const keep = [view.geos[T.id], view.town]; view.geos[T.id] = view.toGeo(g); view.town = 'pic-' + t; const src = view.thumb(T.id); view.geos[T.id].dispose(); [view.geos[T.id], view.town] = keep; townPics[t] = src; } view.town = was; for (const b of $('towns').children) b.querySelector('img').style.background = TOWNS[b.dataset.v].grass; drawMenu(); }
 const choose = (box, f) => { $(box).addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { Snd.wake(); Snd.click(); f(b.dataset.v); save(true); drawMenu(); } }); $(box).addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const l = [...$(box).children], i = l.indexOf(document.activeElement), n = l[(i + d + l.length) % l.length]; n.focus(); n.click(); }); };
 choose('modes', (v) => { S.mode = v; }); choose('skills', (v) => { S.skill = v; }); choose('towns', (v) => { if (v !== S.town) { S.town = v; attract(); } });
 choose('skins', (v) => { const s = SKINS[v]; if (swallowed() < s[3]) { $('skinNote').dataset.hold = 1; setTimeout(() => { $('skinNote').textContent = `${s[0]}: ${s[3] - swallowed()} more things to swallow`; }); return; } S.skin = +v; sim.me.col = s[1]; view.style = s[2]; });
-$('goBtn').onclick = play; $('againBtn').onclick = play; $('resumeBtn').onclick = resume; $('restartBtn').onclick = () => { Snd.hold(false); play(); }; $('quitBtn').onclick = () => { Snd.hold(false); attract(); }; $('homeBtn').onclick = attract; $('pauseBtn').onclick = pause;
+$('goBtn').onclick = play; $('againBtn').onclick = play; $('resumeBtn').onclick = resume; $('restartBtn').onclick = () => { leave(); Snd.hold(false); play(); }; $('quitBtn').onclick = () => { leave(); Snd.hold(false); attract(); }; $('homeBtn').onclick = attract; $('pauseBtn').onclick = pause;
 const sounds = () => { $('muteBtn').classList.toggle('off', Snd.muted); $('muteBtn').setAttribute('aria-label', Snd.muted ? 'Turn sound on' : 'Turn sound off'); $('musicBtn').classList.toggle('off', !Snd.music); $('musicBtn').setAttribute('aria-label', Snd.music ? 'Turn music off' : 'Turn music on'); };
 $('muteBtn').onclick = () => { Snd.wake(); Snd.mute(!Snd.muted); sounds(); }; $('musicBtn').onclick = () => { Snd.wake(); Snd.setMusic(!Snd.music); sounds(); }; sounds(); for (const b of document.querySelectorAll('.disc')) b.addEventListener('click', () => b.blur());
 
@@ -156,7 +163,7 @@ let last = 0, fpsN = 0, fpsS = 0, prep = 0, held = false;
 function step(dt) {
   T += dt; if (at === 'pause') return; const run = at === 'play' || at === 'menu';
   if (run) { if (at === 'play') steer(); const n = ceil(dt / .0168); for (let i = 0; i < n && !sim.over; i++) sim.tick(dt / n); if (at === 'menu' && sim.over) attract(); }
-  view.draw(dt); if (at === 'play') signs(dt); Snd.tick(sim.left < 20 && at === 'play');
+  view.draw(dt); if (at === 'play') signs(dt); Snd.tick();
   if (at === 'menu' && prep < LADDER.length && T > .6) { const id = LADDER[prep++].id; view.thumb(id); } if (at === 'menu' && prep === LADDER.length) { prep++; view.thumb('duck'); }
 }
 function frame(now) {

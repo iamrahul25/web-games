@@ -385,7 +385,7 @@ const mindMeter = {
 
 const gulpington = {
   slug: "gulpington",
-  length: 4.2,
+  length: 3.6,
   fps: 12,
   url: "/gulpington/index.html#debug",
   early: NO_TEXT,
@@ -396,7 +396,7 @@ const gulpington = {
     GG.play();
     GG.sim.auto = true;
     await ready();
-    await run(78);`, 1500),
+    await run(52);`, 1500),
 };
 
 /** The moves that turn over the last hidden cards, then everything goes home by itself. Of many deals, the one with the liveliest end. */

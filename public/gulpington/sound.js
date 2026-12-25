@@ -24,8 +24,8 @@ const Snd = (() => {
     mute(v) { muted = v; store(KEY, v); if (ac) out.gain.setTargetAtTime(v ? 0 : .8, ac.currentTime, .02); },
     setMusic(v) { music = v; store(MUS, v); if (ac) mus.gain.setTargetAtTime(v ? .34 : 0, ac.currentTime, .05); },
     hold(v) { if (ac) (v ? ac.suspend() : ac.resume()).catch(() => {}); },
-    tick(fast) {
-      if (!ok() || !music) return; const beat = fast ? .19 : .235; if (nextT < ac.currentTime) nextT = ac.currentTime + .06;
+    tick() {
+      if (!ok() || !music) return; const beat = .235; if (nextT < ac.currentTime) nextT = ac.currentTime + .06;
       while (nextT < ac.currentTime + .18) {
         const w = nextT - ac.currentTime, c = CH[floor(step / 8) % 8], s = step % 8, m = TUNE[step % 64], bass = hz(c[s ? 2 : 0] - 24);
         if (s % 4 === 0) tone(bass, bass * .99, .3, .5, 'triangle', w, mus); if (s % 4 === 2) for (const n of c) tone(hz(n), hz(n), .11, .11, 'square', w, mus);
@@ -44,7 +44,6 @@ const Snd = (() => {
     land(s) { if (ok()) { tone(140, 45, .2, min(.45, .12 + s * .04)); hiss(.12, .12, 700, 200); } },
     power() { if (ok()) run([12, 19, 24, 28, 31], .04, .16, .14, 'square'); },
     rival(mine) { if (!ok()) return; if (mine) { tone(620, 70, .5, .4, 'sawtooth'); [12, 16, 19, 24].forEach((n, i) => tone(hz(n), hz(n), .25, .22, 'triangle', .22 + i * .07)); } else { tone(420, 40, .9, .5, 'sawtooth'); hiss(.8, .4, 900, 60); } },
-    clock(last) { if (ok()) tone(last ? 1320 : 880, last ? 1320 : 880, last ? .5 : .08, .2, 'square'); },
     go() { if (ok()) { hiss(.3, .2, 300, 3000, 2); tone(392, 784, .25, .3, 'triangle'); } },
     end(win) { if (ok()) { const n = win ? [0, 4, 7, 12, 7, 12, 16] : [7, 4, 0, -5]; run(n.map((v) => v + 12), .12, .34, .24, 'triangle'); run(n, .12, .34, .12, 'square'); } },
     click() { if (ok()) tone(700, 900, .05, .12, 'triangle'); },

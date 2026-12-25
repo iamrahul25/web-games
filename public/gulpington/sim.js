@@ -1,8 +1,12 @@
 /* Gulpington: the rules. No drawing here, so whole games can be played in Node to check the pacing (scripts/check-gulpington.mjs). */
 import { PI, sin, cos, abs, min, max, hypot, sqrt, floor, round, atan2, pow, sign, TAU, clamp, rng, rgb, TOWNS, KIND, LADDER } from './models.js';
-import { BOARD, LINE, groundY, layTown, railAt } from './town.js';
+import { SIDE, EDGE, BOARD, LINE, groundY, layTown, railAt } from './town.js';
 
-const P_GROW = 2.15, FOV = 38 * PI / 180, PITCH_CAM = 57 * PI / 180, ROUND = 120, BAND = 1.36;
+const P_GROW = 2.15, FOV = 38 * PI / 180, PITCH_CAM = 57 * PI / 180, DEMO = 80, BAND = 1.36;
+/** Stars in a rush: the points for one, two and three. */
+const GOALS = { easy: [2000, 8000, 20000], normal: [1500, 5000, 12000], hard: [1000, 3000, 6000] };
+/** An endless rush: what was swallowed is back after REGROW seconds, a wide hole slowly shrinks, and rivals get hungrier by HUNGER each minute. */
+const REGROW = [45, 80], SHRINK = 6, HUNGER = .06;
 const NAMES = ['Mabel', 'Otis', 'Pip', 'Dot', 'Rufus', 'Agnes', 'Bert', 'Wilf', 'Nell', 'Hattie', 'Gus', 'Olive', 'Stan', 'Queenie', 'Fergus', 'Elsie'];
 const RIVAL_COLS = ['#ff5a3c', '#37b6ff', '#a5e34b', '#9b6bff', '#25c795', '#ff5fa8', '#ffa02e', '#e9ecf5'];
 /** Seven colours for the rivals: the one most like yours is left out. */
@@ -16,15 +20,15 @@ class Sim {
     this.world = TOWNS[town]; this.mode = mode; this.skill = SKILL[skill]; this.R = rng(seed * 7919 + 3); this.on = on; this.demo = demo;
     const lay = this.lay = layTown(this.world, mode === 'rush' ? seed : this.world.seed);
     this.objs = lay.objs.map((e) => this.make(e)); this.train = this.objs.filter((o) => o.go?.kind === 'rail'); this.total = this.objs.length; this.eaten = 0;
-    this.t = 0; this.left = mode === 'rush' ? ROUND : Infinity; this.over = false; this.gift = .6; this.wait = 2; this.combo = 0; this.comboT = 0; this.next = null; this.mark = null; this.shown = 0; this.want = 0; this.gifts = 0;
+    this.t = 0; this.left = demo ? DEMO : Infinity; this.endless = mode === 'rush'; this.gone = []; this.over = false; this.gift = .6; this.wait = 2; this.combo = 0; this.comboT = 0; this.next = null; this.mark = null; this.shown = 0; this.want = 0; this.gifts = 0;
     this.holes = []; this.pows = []; this.powT = 6; this.gk = mode === 'rush' ? .056 : .046;
-    const names = NAMES.slice().sort(() => this.R() - .5), start = [[2, 2], [0, 0], [5, 5], [0, 5], [5, 0], [5, 2], [0, 3], [3, 5]];
+    const names = NAMES.slice().sort(() => this.R() - .5), start = [[3, 3], [1, 1], [6, 6], [1, 6], [6, 1], [6, 3], [0, 4], [4, 7]];
     const n = mode === 'rush' ? 8 : 1, cols = rivals(color);
     for (let i = 0; i < n; i++) this.holes.push({ i, me: i === 0, name: i ? names[i] : 'You', col: i ? cols[i - 1] : color, x: LINE(start[i][0]) + (i ? 0 : 2.4), z: LINE(start[i][1]), vx: 0, vz: 0, ix: 0, iz: 0, m: 1, r: 1, R: 1, score: 0, dead: 0, safe: 2, pow: {}, n: 0, kills: 0, tally: {}, best: null, gf: i ? this.skill.g : 1, sf: i ? this.skill.v : 1, think: this.R() * .5, tx: 0, tz: 0, pulse: 0 });
     this.me = this.holes[0]; this.cam = { x: this.me.x, z: this.me.z, d: 30, asp: 1.6 }; this.camera(1);
     for (const o of this.objs) if (o.go) this.travel(o, 0);
   }
-  make(e) { const T = e.T; return { T, x: e.x, y: e.y, z: e.z, ry: e.ry, c: e.c, go: e.go || null, gy: e.y, st: 0, vy: 0, ax: 1, az: 0, ti: 0, vt: 0, sc: e.sc || 1, need: T.need * (e.sc || 1), f: T.f * (e.sc || 1), h: T.h * (e.sc || 1), hole: null, hop: 0, vh: 0, glow: 0, fade: 0, sh: 0, done: false, gift: e.gift || false }; }
+  make(e) { const T = e.T; return { T, x: e.x, y: e.y, z: e.z, ry: e.ry, c: e.c, go: e.go || null, gy: e.y, st: 0, vy: 0, ax: 1, az: 0, ti: 0, vt: 0, sc: e.sc || 1, need: T.need * (e.sc || 1), f: T.f * (e.sc || 1), h: T.h * (e.sc || 1), hole: null, hop: 0, vh: 0, glow: 0, fade: 0, sh: 0, done: false, gift: e.gift || false, hx: e.x, hz: e.z, hr: e.ry, s0: e.go?.s, back: 0 }; }
 
   /* ---------- the camera's numbers live here, because what is on screen decides what is delivered ---------- */
   camera(dt) {
@@ -45,11 +49,13 @@ class Sim {
     this.t += dt; if (this.left !== Infinity) { this.left -= dt; if (this.left <= 0) { this.left = 0; return this.finish(); } }
     for (const h of this.holes) this.move(h, dt);
     for (const o of this.objs) if (o.st === 0 && o.go) this.travel(o, dt); this.brakes(dt);
-    this.eat(dt); if (this.holes.length > 1) this.fight(dt); this.powers(dt); this.camera(dt); this.tempt(dt);
+    this.eat(dt); if (this.endless) this.regrow(dt); if (this.holes.length > 1) this.fight(dt); this.powers(dt); this.camera(dt); this.tempt(dt);
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.combo = 0;
     if (this.mode === 'sweep' && this.eaten >= this.total) this.finish();
   }
   finish() { if (this.over) return; this.over = true; this.on.over?.(); }
+  /** Rivals grow faster the longer a rush lasts. */
+  get hunger() { return this.endless ? 1 + this.t / 60 * HUNGER : 1; }
   rank() { return this.holes.slice().sort((a, b) => b.score - a.score || a.i - b.i); }
 
   /* ---------- holes ---------- */
@@ -61,12 +67,13 @@ class Sim {
     const l = hypot(h.ix, h.iz), s = this.speed(h) / max(1, l), k = 1 - Math.exp(-dt * 11);
     h.vx += (h.ix * s - h.vx) * k; h.vz += (h.iz * s - h.vz) * k; h.x += h.vx * dt; h.z += h.vz * dt;
     h.R = pow(h.m, 1 / P_GROW); const want = h.R * (h.pow.grow > 0 ? 1.36 : 1), was = h.r; h.r += (want - h.r) * (1 - Math.exp(-dt * 6));
+    if (this.endless) h.m -= h.m * dt * 1e-3 * (h.R / SHRINK) ** 3;
     const lim = BOARD - .6 - h.r; h.x = clamp(h.x, -lim, lim); h.z = clamp(h.z, -lim, lim);
     if (h.me && h.r > was) this.unlock(was, h.r);
   }
   /** You have grown past something's size: it fits from now on. */
   unlock(a, b) { let T = null; for (const L of LADDER) if (L.need > a && L.need <= b && L.need > (this.top || 1)) { T = L; this.top = L.need; } if (!T) return; let n = 0; for (const o of this.objs) if (o.T === T && o.st === 0 && this.seen(o, 1.05)) { o.vh = 5.5 + o.h * .16; o.glow = 1.5; n++; } this.on.fits?.(T, n); }
-  revive(h) { let best = null, bd = -1; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { const x = LINE(i), z = LINE(j); let d = 99; for (const o of this.holes) if (o !== h && o.dead <= 0) d = min(d, hypot(o.x - x, o.z - z) - o.r * 2); d = min(d, 45) + this.R() * 14; let food = 0; for (const o of this.objs) if (o.st === 0 && o.need <= h.R && hypot(o.x - x, o.z - z) < 16 + h.R) food++; d += min(food, 14) * 2.4; if (d > bd) { bd = d; best = [x, z]; } } h.x = best[0]; h.z = best[1]; h.vx = h.vz = 0; h.dead = 0; h.safe = 3; h.r = .2; if (h.me) { this.top = h.R; this.camera(1); this.on.back?.(); } }
+  revive(h) { let best = null, bd = -1; for (let i = 0; i <= SIDE; i++) for (let j = 0; j <= SIDE; j++) { const x = LINE(i), z = LINE(j); let d = 99; for (const o of this.holes) if (o !== h && o.dead <= 0) d = min(d, hypot(o.x - x, o.z - z) - o.r * 2); d = min(d, 45) + this.R() * 14; let food = 0; for (const o of this.objs) if (o.st === 0 && o.need <= h.R && hypot(o.x - x, o.z - z) < 16 + h.R) food++; d += min(food, 14) * 2.4; if (d > bd) { bd = d; best = [x, z]; } } h.x = best[0]; h.z = best[1]; h.vx = h.vz = 0; h.dead = 0; h.safe = 3; h.r = .2; if (h.me) { this.top = h.R; this.camera(1); this.on.back?.(); } }
 
   /* ---------- traffic, walkers and the train ---------- */
   travel(o, dt) {
@@ -75,7 +82,7 @@ class Sim {
       const A = [LINE(g.i), LINE(g.j)], lx = g.dz, lz = -g.dx; g.v += ((g.stop > 0 ? 0 : g.top) - g.v) * min(1, dt * 4); g.s += g.v * dt;
       if (!g.turn) {
         if (g.s >= 30) { // at the crossing: pick a way out
-          const i = g.i + g.dx, j = g.j + g.dz, ways = []; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (dx === -g.dx && dz === -g.dz) continue; const a = i + dx, b = j + dz; if (a < 0 || b < 0 || a > 5 || b > 5 || this.lay.closed.has(this.lay.key(i, j, a, b))) continue; ways.push([dx, dz]); }
+          const i = g.i + g.dx, j = g.j + g.dz, ways = []; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (dx === -g.dx && dz === -g.dz) continue; const a = i + dx, b = j + dz; if (a < 0 || b < 0 || a > SIDE || b > SIDE || this.lay.closed.has(this.lay.key(i, j, a, b))) continue; ways.push([dx, dz]); }
           g.to = ways.length ? ways[floor(this.R() * ways.length)] : [-g.dx, -g.dz]; g.turn = 1; g.s -= 30;
         } else { o.x = A[0] + g.dx * (5 + g.s) + lx * 2.4; o.z = A[1] + g.dz * (5 + g.s) + lz * 2.4; }
       }
@@ -126,7 +133,24 @@ class Sim {
       // a duck you have outgrown and left standing lets its air out
       if (o.gift && o.T.id === 'duck' && (o.need <= this.me.r || o.age)) { o.age = (o.age || 0) + dt; if (o.age > 4) { o.full ||= o.sc; o.sc = o.full * max(0, 1 - (o.age - 4) / .5); if (o.sc <= 0) { o.st = 2; this.on.land?.(o); } } }
     }
-    if ((this.sweepT = (this.sweepT || 0) + dt) > 5) { this.sweepT = 0; this.objs = this.objs.filter((o) => o.st !== 2); }
+    if ((this.sweepT = (this.sweepT || 0) + dt) > 5) { this.sweepT = 0; this.objs = this.objs.filter((o) => { if (o.st === 2 && this.endless && !o.gift) { o.back = this.t + REGROW[0] + this.R() * (REGROW[1] - REGROW[0]); this.gone.push(o); } return o.st !== 2; }); }
+  }
+  /** Puts swallowed things back where they stood, never while you are looking. The train comes back whole. */
+  regrow(dt) {
+    if ((this.growT = (this.growT || 0) - dt) > 0) return; this.growT = .5; const put = (o) => { o.st = 0; o.y = o.gy; o.vy = o.ti = o.hop = o.vh = o.glow = o.fade = o.sh = 0; o.hole = null; o.done = false; this.objs.push(o); };
+    const clear = (o) => !this.seen(o, 1.3) && this.holes.every((h) => h.dead > 0 || hypot(h.x - o.x, h.z - o.z) > h.r + o.f + 3);
+    const stay = []; let rail = false; for (const o of this.gone) {
+      if (o.go?.kind === 'rail') { rail = true; stay.push(o); continue; } if (o.back > this.t) { stay.push(o); continue; }
+      if (!o.go) { o.x = o.hx; o.z = o.hz; o.ry = o.hr; } else { if (o.go.kind === 'walk') { o.go.off = false; o.go.flee = 0; o.x = o.go.bx; o.z = o.go.bz; } this.travel(o, 0); }
+      if (clear(o)) put(o); else stay.push(o);
+    }
+    this.gone = stay;
+    if (rail && this.gone.every((o) => o.go?.kind !== 'rail' || o.back <= this.t)) {
+      const now = this.train.map((o) => [o, o.go.s, o.x, o.z, o.ry]); if (!this.train.every((o) => o.st === 2 || clear(o))) return;
+      for (const o of this.train) { o.go.s = o.s0; this.travel(o, 0); }
+      if (!this.train.every(clear)) { for (const [o, s, x, z, ry] of now) { o.go.s = s; o.x = x; o.z = z; o.ry = ry; } return; }
+      this.gone = this.gone.filter((o) => o.go?.kind !== 'rail'); for (const o of this.train) if (o.st === 2) put(o);
+    }
   }
   fall(o, dt) {
     const h = o.hole, g = 30; o.vy -= g * dt; o.y += o.vy * dt; o.ti = min(1.5, o.ti + o.vt * dt * (o.y < -.2 ? 1.5 : 1)); o.hop = 0;
@@ -135,7 +159,7 @@ class Sim {
     if (o.y < -(o.h + h.r * 1.5 + 2)) { o.st = 2; }
   }
   score(o, h) {
-    o.done = true; const T = o.T, big = o.gift && T.id === 'duck', pts = big ? round(pow(o.need, 1.75)) : T.pts; h.score += pts; h.n++; h.m += pow(o.need, 2.15) * this.gk * h.gf * (big ? .45 : 1); h.tally[T.id] = (h.tally[T.id] || 0) + 1; if (!h.best || o.need > h.best.need) h.best = { T, need: o.need }; h.pulse = 1;
+    o.done = true; const T = o.T, big = o.gift && T.id === 'duck', pts = big ? round(pow(o.need, 1.75)) : T.pts; h.score += pts; h.n++; h.m += pow(o.need, 2.15) * this.gk * h.gf * (h.me ? 1 : this.hunger) * (big ? .45 : 1); h.tally[T.id] = (h.tally[T.id] || 0) + 1; if (!h.best || o.need > h.best.need) h.best = { T, need: o.need }; h.pulse = 1;
     if (!o.gift) this.eaten++;
     if (h.me) { this.combo++; this.comboT = 1.3; if (o === this.mark) this.mark = null; }
     if (o.h > 5) for (const b of this.objs) if (b.st === 0 && !b.hop) { const d = hypot(b.x - o.x, b.z - o.z); if (d < 13 + o.h) b.vh = (2.6 + o.h * .1) * (1 - d / (13 + o.h)); }
@@ -144,13 +168,13 @@ class Sim {
   fight() {
     for (const a of this.holes) for (const b of this.holes) {
       if (a === b || a.dead > 0 || b.dead > 0 || b.safe > 0 || a.r < b.r * 1.12) continue;
-      if (hypot(a.x - b.x, a.z - b.z) < a.r - b.r * .3) { b.dead = 3; b.by = a; b.pow = {}; const p = 12 + round(b.score * .18); a.score += p; a.kills++; a.m += pow(b.R, 2.15) * .22; b.m = max(1, b.m * .6); a.pulse = 1; this.on.gulp?.(a, b, p); }
+      if (hypot(a.x - b.x, a.z - b.z) < a.r - b.r * .3) { b.dead = 3; b.by = a; b.pow = {}; const p = 12 + round(b.score * .18); a.score += p; a.kills++; a.m += pow(b.R, 2.15) * .22; b.m = max(1, b.m * .6); a.pulse = 1; this.on.gulp?.(a, b, p); if (b.me && this.endless && !this.demo) return this.finish(); }
     }
   }
 
   /* ---------- power signs ---------- */
   powers(dt) {
-    if ((this.powT -= dt) <= 0 && this.pows.length < 5) { this.powT = 8 + this.R() * 4; const k = Object.keys(POWERS)[floor(this.R() * 3)], near = this.R() < .6, m = this.me; for (let i = 0; i < 30; i++) { const x = LINE(floor(this.R() * 6)) + (this.R() < .5 ? 0 : (this.R() - .5) * 60), z = LINE(floor(this.R() * 6)); const d = hypot(x - m.x, z - m.z); if (abs(x) > 98 || d < m.r + 8 || (near && d > 34 + m.r * 4)) continue; this.pows.push({ k, x, z, t: 0 }); break; } }
+    if ((this.powT -= dt) <= 0 && this.pows.length < 7) { this.powT = 8 + this.R() * 4; const k = Object.keys(POWERS)[floor(this.R() * 3)], near = this.R() < .6, m = this.me; for (let i = 0; i < 30; i++) { const x = LINE(floor(this.R() * (SIDE + 1))) + (this.R() < .5 ? 0 : (this.R() - .5) * 60), z = LINE(floor(this.R() * (SIDE + 1))); const d = hypot(x - m.x, z - m.z); if (abs(x) > EDGE - 2 || d < m.r + 8 || (near && d > 34 + m.r * 4)) continue; this.pows.push({ k, x, z, t: 0 }); break; } }
     for (const p of this.pows) { p.t += dt; for (const h of this.holes) if (h.dead <= 0 && !p.got && hypot(p.x - h.x, p.z - h.z) < h.r + .7) { p.got = true; h.pow[p.k] = POWERS[p.k]; this.on.power?.(p, h); } }
     this.pows = this.pows.filter((p) => !p.got && p.t < 34);
   }
@@ -185,11 +209,11 @@ class Sim {
     for (const o of this.holes) if (o !== h && o.dead <= 0 && o.r > h.r * 1.12 && h.safe <= 0) { const dx = h.x - o.x, dz = h.z - o.z, d = hypot(dx, dz) || 1, near = o.r * 1.7 + 3.5 - d; if (near > 0) { scared = true; fx += dx / d * near; fz += dz / d * near; } }
     if (scared) { const e = BOARD - 8; if (abs(h.x) > e - h.r) fx -= sign(h.x) * 4; if (abs(h.z) > e - h.r) fz -= sign(h.z) * 4; const l = hypot(fx, fz) || 1; h.ix = fx / l; h.iz = fz / l; h.think = 0; return; }
     if (h.think <= 0 || (h.goal && h.goal.st !== 0 && h.goal.st !== undefined)) {
-      h.think = S.think * (.7 + this.R() * .6); h.goal = null; const N = 12, W = 20, cell = h.cell ||= new Float32Array(N * N); cell.fill(0);
-      for (const o of this.objs) if (o.st === 0 && o.need <= h.r) cell[floor(clamp((o.x + 120) / W, 0, N - 1)) * N + floor(clamp((o.z + 120) / W, 0, N - 1))] += o.T.val;
-      let bc = -1, bs = 0; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const v = cell[i * N + j]; if (!v) continue; const x = i * W - 110, z = j * W - 110, s = v / (hypot(x - h.x, z - h.z) + 9) * (1 + (this.R() - .5) * S.wild * 2); if (s > bs) { bs = s; bc = i * N + j; } }
-      let best = null, b2 = 0; for (const o of this.objs) if (o.st === 0 && o.need <= h.r) { const d = max(.5, hypot(o.x - h.x, o.z - h.z) - h.r), c = floor(clamp((o.x + 120) / W, 0, N - 1)) * N + floor(clamp((o.z + 120) / W, 0, N - 1)), s = o.T.val / (d * d + 10) * (c === bc ? 1 : .6) * (1 + (this.R() - .5) * S.wild); if (s > b2) { b2 = s; best = o; } }
-      const near = best && hypot(best.x - h.x, best.z - h.z) < 24 + h.r * 2; h.goal = near ? best : bc >= 0 ? { x: floor(bc / N) * W - 110, z: (bc % N) * W - 110 } : best || { x: (this.R() - .5) * 160, z: (this.R() - .5) * 160 };
+      h.think = S.think * (.7 + this.R() * .6); h.goal = null; const N = 16, W = 20, O = N * W / 2, cell = h.cell ||= new Float32Array(N * N); cell.fill(0);
+      for (const o of this.objs) if (o.st === 0 && o.need <= h.r) cell[floor(clamp((o.x + O) / W, 0, N - 1)) * N + floor(clamp((o.z + O) / W, 0, N - 1))] += o.T.val;
+      let bc = -1, bs = 0; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const v = cell[i * N + j]; if (!v) continue; const x = i * W - O + 10, z = j * W - O + 10, s = v / (hypot(x - h.x, z - h.z) + 9) * (1 + (this.R() - .5) * S.wild * 2); if (s > bs) { bs = s; bc = i * N + j; } }
+      let best = null, b2 = 0; for (const o of this.objs) if (o.st === 0 && o.need <= h.r) { const d = max(.5, hypot(o.x - h.x, o.z - h.z) - h.r), c = floor(clamp((o.x + O) / W, 0, N - 1)) * N + floor(clamp((o.z + O) / W, 0, N - 1)), s = o.T.val / (d * d + 10) * (c === bc ? 1 : .6) * (1 + (this.R() - .5) * S.wild); if (s > b2) { b2 = s; best = o; } }
+      const near = best && hypot(best.x - h.x, best.z - h.z) < 24 + h.r * 2; h.goal = near ? best : bc >= 0 ? { x: floor(bc / N) * W - O + 10, z: (bc % N) * W - O + 10 } : best || { x: (this.R() - .5) * EDGE * 1.6, z: (this.R() - .5) * EDGE * 1.6 };
       if (S.hunt && h.r > 2) for (const o of this.holes) if (o !== h && o.dead <= 0 && o.safe <= 0 && h.r > o.r * 1.2 && hypot(o.x - h.x, o.z - h.z) < h.r * 2.2 + 5 && this.R() < S.hunt * .6) h.goal = o;
       for (const p of this.pows) if (hypot(p.x - h.x, p.z - h.z) < 16 + h.r && this.R() < .5) h.goal = p;
     }
@@ -197,4 +221,4 @@ class Sim {
   }
 }
 
-export { FOV, PITCH_CAM, ROUND, SKILL, POWERS, Sim };
+export { FOV, PITCH_CAM, GOALS, SKILL, POWERS, Sim };

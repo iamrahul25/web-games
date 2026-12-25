@@ -1,8 +1,9 @@
-/* Gulpington: lays out a village on the tabletop. Five by five blocks, roads between them, a railway round the edge. */
+/* Gulpington: lays out a village on the tabletop. Seven by seven blocks, roads between them, a railway round the edge. */
 import { PI, sin, cos, hypot, floor, TAU, lerp, rng, TOWNS, KIND } from './models.js';
 
-const PITCH = 40, HALF = 15, INNER = 12.5, BOARD = 118, RAIL = 111, LINE = (i) => -100 + PITCH * i, MID = (i) => (i - 2) * PITCH;
-const inBlock = (v) => { const m = ((v + 100) % PITCH + PITCH) % PITCH; return v > -100 && v < 100 && m > 5 && m < 35; };
+// SIDE blocks each way, so SIDE + 1 roads each way: the outer ones run EDGE from the middle, the railway lies outside them
+const PITCH = 40, HALF = 15, INNER = 12.5, SIDE = 7, EDGE = SIDE * PITCH / 2, BOARD = EDGE + 18, RAIL = EDGE + 11, LINE = (i) => -EDGE + PITCH * i, MID = (i) => (i - (SIDE - 1) / 2) * PITCH;
+const inBlock = (v) => { const m = ((v + EDGE) % PITCH + PITCH) % PITCH; return v > -EDGE && v < EDGE && m > 5 && m < 35; };
 const groundY = (x, z) => inBlock(x) && inBlock(z) ? .13 : .02;
 
 function layTown(world, seed) {
@@ -32,11 +33,11 @@ function layTown(world, seed) {
     cinema() { at('cinema', -4.6, -5.4, 0); at('bus', 4, 8.6, PI / 2); at('taxi', -8.6, 8.4, PI / 2); at('cafe', 5.6, -9.4); at('cafe', 9.8, -6); at('phone', 4.6, -4.6); at('sapling', 10.6, 0); strew('peg', 8); strew('pot', 8); strew('bin', 2); strew('pigeon', 6); strew('crate', 2); },
     square() { at(world.mark, 0, -1.6, 0); for (const x of [-1, 1]) { at('sapling', x * 11.4, 9); at('lamp', x * 11.6, 4.6); at('lamp', x * 11.6, -5); at('bench', x * 6, 10.8, PI); at('pot', x * 2, 10); at('pot', x * 3.4, 10); at('phone', x * 11.4, -11); } strew('pigeon', 9); strew('peg', 8); strew('pot', 7); },
   };
-  const deck = ['homes', 'homes', 'homes', 'homes', 'homes', 'terrace', 'terrace', 'terrace', 'shops', 'shops', 'shops', 'market', 'market', 'park', 'park', 'flats', 'flats', 'office', 'office', 'works', 'cars', 'church', 'farm', 'farm', 'green', 'cinema'].sort(() => R() - .5).slice(0, 25);
+  const half = ['homes', 'homes', 'homes', 'homes', 'homes', 'terrace', 'terrace', 'terrace', 'shops', 'shops', 'shops', 'market', 'market', 'park', 'park', 'flats', 'flats', 'office', 'office', 'works', 'cars', 'church', 'farm', 'farm', 'green', 'cinema'], deck = [...half, ...half].sort(() => R() - .5).slice(0, SIDE * SIDE);
   if (!deck.includes('cinema')) deck[0] = 'cinema';
   let di = 0;
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) {
-    const kind = i === 2 && j === 2 ? 'square' : deck[di++], q = kind === 'square' ? 0 : floor(R() * 4);
+  for (let i = 0; i < SIDE; i++) for (let j = 0; j < SIDE; j++) {
+    const kind = MID(i) === 0 && MID(j) === 0 ? 'square' : deck[di++], q = kind === 'square' ? 0 : floor(R() * 4);
     cur = { kind, q, x: MID(i), z: MID(j), c: [1, 0, -1, 0][q], s: [0, 1, 0, -1][q], in: [] }; blocks.push(cur); RECIPE[kind]();
     // street furniture along the kerb
     for (let side = 0; side < 4; side++) for (let k = 0; k < 6; k++) {
@@ -48,11 +49,11 @@ function layTown(world, seed) {
   cur = null;
 
   // the strip between the last road and the railway
-  for (let s = 0; s < 4; s++) for (let k = 0; k < 24; k++) { const u = -104 + k * 9 + rnd(-2, 2), v = 107.2, [x, z] = [[u, v], [v, u], [u, -v], [-v, u]][s]; put(pick(['sapling', 'bush', 'pot', 'sheep', 'bush', 'tree', chew ? 'bale' : 'pot', little]), x, z, rnd(0, TAU)); }
+  for (let s = 0; s < 4; s++) for (let u0 = -EDGE - 4; u0 < EDGE + 4; u0 += 9) { const u = u0 + rnd(-2, 2), v = EDGE + 7.2, [x, z] = [[u, v], [v, u], [u, -v], [-v, u]][s]; put(pick(['sapling', 'bush', 'pot', 'sheep', 'bush', 'tree', chew ? 'bale' : 'pot', little]), x, z, rnd(0, TAU)); }
 
-  // roadworks close a few roads to traffic: nodes are crossings 0..5 by 0..5
+  // roadworks close a few roads to traffic: nodes are crossings, 0 to SIDE each way
   const closed = new Set(), key = (a, b, c, d) => a < c || b < d ? `${a},${b},${c},${d}` : `${c},${d},${a},${b}`, works = [];
-  for (const [a, b, dx, dz] of [[1, 1, 1, 0], [3, 1, 0, 1], [1, 3, 0, 1], [3, 4, 1, 0], [2, 2, 1, 0], [0, 2, 1, 0], [4, 2, 0, 1], [2, 4, 0, 1], [2, 0, 0, 1]]) {
+  for (const [a, b, dx, dz] of [[3, 3, 1, 0], [2, 2, 1, 0], [4, 2, 0, 1], [2, 4, 0, 1], [4, 5, 1, 0], [1, 1, 1, 0], [5, 3, 0, 1], [3, 5, 0, 1], [3, 1, 0, 1], [0, 3, 1, 0], [6, 1, 0, 1], [1, 5, 1, 0], [5, 6, 1, 0], [6, 4, 1, 0], [1, 6, 0, 1], [4, 0, 1, 0], [0, 5, 0, 1]]) {
     closed.add(key(a, b, a + dx, b + dz)); const X = LINE(a), Z = LINE(b), P = (u, v) => [X + dx * u + dz * v, Z + dz * u + dx * v], ry = dx ? 0 : PI / 2; works.push({ x: X + dx * 20, z: Z + dz * 20, dx, dz });
     for (const u of [6.4, 33.6]) for (const v of [-3.2, -.9, 1.4, 3.6]) put('barrier', ...P(u, v - .2), dx ? PI / 2 : 0);
     for (let i = 0; i < 12; i++) for (const v of [-4, 4]) put('cone', ...P(8.6 + i * 2.1, v), 0);
@@ -61,10 +62,10 @@ function layTown(world, seed) {
   }
 
   // traffic, one lane each way, on the left
-  const open = []; for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) { if (i < 5 && !closed.has(key(i, j, i + 1, j))) open.push([i, j, 1, 0]); if (j < 5 && !closed.has(key(i, j, i, j + 1))) open.push([i, j, 0, 1]); }
+  const open = []; for (let i = 0; i <= SIDE; i++) for (let j = 0; j <= SIDE; j++) { if (i < SIDE && !closed.has(key(i, j, i + 1, j))) open.push([i, j, 1, 0]); if (j < SIDE && !closed.has(key(i, j, i, j + 1))) open.push([i, j, 0, 1]); }
   const lanes = open.flatMap(([i, j, dx, dz]) => [[i, j, dx, dz], [i + dx, j + dz, -dx, -dz]]).sort(() => R() - .5);
   const FLEET = ['bus', 'car', 'car', 'taxi', 'van', 'car', 'lorry', 'ice', 'car', 'taxi', 'bus', 'van', 'car'];
-  lanes.slice(0, 46).forEach((l, n) => { const e = put(FLEET[n % FLEET.length], 0, 0, 0); e.y = .02; e.go = { kind: 'drive', i: l[0], j: l[1], dx: l[2], dz: l[3], s: rnd(0, 24), turn: 0, v: 0, top: rnd(4.6, 7) }; });
+  lanes.slice(0, 88).forEach((l, n) => { const e = put(FLEET[n % FLEET.length], 0, 0, 0); e.y = .02; e.go = { kind: 'drive', i: l[0], j: l[1], dx: l[2], dz: l[3], s: rnd(0, 24), turn: 0, v: 0, top: rnd(4.6, 7) }; });
 
   // people out for a walk round their block
   for (const b of blocks) for (let k = 0; k < 3; k++) { const e = put('peg', b.x, b.z, 0); e.go = { kind: 'walk', bx: b.x, bz: b.z, s: rnd(0, 115), d: R() < .5 ? 1 : -1, v: rnd(1, 1.7), flee: 0, ph: rnd(0, 6) }; e.y = .13; }
@@ -76,4 +77,4 @@ function layTown(world, seed) {
 const RC = 16, RS = (RAIL - RC) * 2, RA = RC * PI / 2, RAILWAY = 4 * (RS + RA);
 function railAt(s) { s = ((s % RAILWAY) + RAILWAY) % RAILWAY; const side = floor(s / (RS + RA)), u = s - side * (RS + RA); let x, z, a; if (u < RS) { x = -RS / 2 + u; z = RAIL; a = PI / 2; } else { const t = (u - RS) / RC; x = RS / 2 + sin(t) * RC; z = RS / 2 + cos(t) * RC; a = PI / 2 + t; } const c = [1, 0, -1, 0][side], d = [0, -1, 0, 1][side]; return [x * c - z * d, x * d + z * c, a + side * PI / 2]; }
 
-export { HALF, INNER, BOARD, LINE, groundY, layTown, RAILWAY, railAt };
+export { HALF, INNER, SIDE, EDGE, BOARD, LINE, groundY, layTown, RAILWAY, railAt };

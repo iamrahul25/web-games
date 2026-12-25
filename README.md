@@ -350,10 +350,12 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
     `game.js` draws the glass grain by grain and has the controls, screens and the saved best; `sound.js` makes every sound.
   - The glass is 10 x 20 blocks of 8 x 8 grains. Three colors to start, a fourth from level 3 and a fifth from level 6; five sweeps a level.
   - `/dunefall/index.html#test` adds `window.DN`. `design/dunefall.html` is the first cut, in one file.
-- **Gulpington** (`/game/gulpington`): a hole that swallows a model village, cones first, then cars, then buildings: two minutes against seven
-  bots, or the whole village alone. Standalone page in `public/gulpington/`.
+- **Gulpington** (`/game/gulpington`): a hole that swallows a model village, cones first, then cars, then buildings: endless against
+  seven bots until one swallows you, or the whole village alone. Standalone page in `public/gulpington/`.
   - `models.js` builds every toy in code and says how wide a hole must be to swallow it. `town.js` lays out a village, and `sim.js` has the
     rules, the bots and the next bite (`tempt` and `deliver`), all without a DOM: `npm run check:gulpington` plays whole games.
+    In a rush what was swallowed comes back out of sight (`regrow`), wide holes shrink and rivals get hungrier, so it never runs dry.
+    `SIDE` in `town.js` is the number of blocks each way.
   - `view.js` draws it with three.js, `sound.js` makes every sound, and `game.js` has the signs, steering, menus and the save.
   - The site counts twelve levels: Easy, Normal, Hard and Clean sweep in each village. `/gulpington/index.html#debug` adds `window.GG`.
     `design/gulpington.html` is the first cut, in one file.
