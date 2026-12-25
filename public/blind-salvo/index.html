@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blind Salvo</title>
+<meta name="description" content="Hunt a hidden fleet on ten very different seas, against a bot or a friend.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#cfe6ea">
+<link rel="icon" href="/icons/blind-salvo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Big+Shoulders+Stencil:wght@800&family=Gochi+Hand&family=Hanken+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game board"></canvas>
+
+<main id="home" class="screen">
+  <h1>Blind Salvo</h1>
+  <div class="tools"><button class="round" data-do="help" aria-label="How to play"></button><button class="round" data-do="sound" aria-label="Sound"></button></div>
+  <div class="slot" id="slotHome"></div>
+  <div class="about"><h2 id="bName"></h2><p class="twist" id="bTwist"></p><p id="bText"></p><div class="facts" id="bFacts"></div></div>
+  <nav id="tiles" aria-label="Choose a board"></nav>
+  <div class="setup">
+    <div class="seg" id="modes" role="radiogroup" aria-label="Opponent"></div>
+    <div class="seg" id="levels" role="radiogroup" aria-label="Bot level"></div>
+    <p id="levelText"></p>
+    <button class="go" data-do="play">Play</button>
+  </div>
+</main>
+
+<main id="place" class="screen" hidden>
+  <header><button class="round" data-do="home" aria-label="Back to boards"></button><div><b id="pTitle"></b><span id="pHint"></span></div></header>
+  <div class="slot" id="slotPlace"></div>
+  <aside>
+    <div id="pShips"></div>
+    <div class="row"><button data-do="turn">Turn</button><button data-do="flip">Mirror</button><button data-do="shuffle">Shuffle ships</button><button data-do="newmap" id="newmap">New map</button></div>
+    <button class="go" data-do="ready" id="readyBtn"></button>
+  </aside>
+</main>
+
+<main id="battle" class="screen" hidden>
+  <header><button class="round" data-do="menu" aria-label="Menu"></button><div><b id="who"></b><span id="note"></span></div><div id="pips"></div></header>
+  <section class="big"><div class="cap" id="capA"></div><div class="slot" id="slotA"></div></section>
+  <section class="small"><div class="cap" id="capB"></div><div class="slot" id="slotB"></div></section>
+  <div id="arms" role="radiogroup" aria-label="Weapons"></div>
+  <div class="trigger"><p id="armText"></p><button id="turnBtn" data-do="aimturn">Turn</button><button class="go" id="fireBtn" data-do="fire">Fire</button></div>
+</main>
+
+<div id="say" role="status" aria-live="polite"></div>
+<div id="veil" hidden></div>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

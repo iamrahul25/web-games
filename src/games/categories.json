@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "loopjaw", "rollsplash", "clackdown", "stirred", "low-fuel"
+        "blind-salvo", "loopjaw", "rollsplash", "clackdown", "stirred"
       ]
     },
     {
@@ -47,8 +47,8 @@
       "icon": "rook",
       "color": "#0F766E",
       "games": [
-        "chess", "beasts-vs-aliens", "potshot", "broadside", "hop-and-crown",
-        "deedhaven"
+        "chess", "beasts-vs-aliens", "blind-salvo", "potshot", "broadside",
+        "hop-and-crown", "deedhaven"
       ]
     },
     {
@@ -97,7 +97,8 @@
       "icon": "players",
       "color": "#C2410C",
       "games": [
-        "carrom", "pen-fight", "crater-duel", "dots-and-boxes", "oak-and-ivory"
+        "carrom", "pen-fight", "blind-salvo", "crater-duel", "dots-and-boxes",
+        "oak-and-ivory"
       ]
     },
     {

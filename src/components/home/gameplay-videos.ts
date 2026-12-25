@@ -5,6 +5,7 @@
 export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "2048": "65a172c015",
   "beasts-vs-aliens": "93be421b6b",
+  "blind-salvo": "e7daffa78e",
   "brick-breach": "ef48ef50ea",
   "broadside": "0c86eea07d",
   "bumper-cup": "6fdca8102c",

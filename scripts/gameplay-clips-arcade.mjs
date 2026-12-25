@@ -177,4 +177,36 @@ const loopjaw = {
   good: `!loopjaw.G.dead && loopjaw.G.stats.food >= ATE + 3`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw];
+// The enemy sea on Coral Keys, close up: a torpedo finds a ship, two shells finish it, and a cluster shell opens the next one.
+const blindSalvo = {
+  slug: "blind-salvo",
+  length: 4.4,
+  fps: 12,
+  url: "/blind-salvo/index.html#dev",
+  save: { "blind-salvo-v1": { board: "keys", met: true, sound: false } },
+  ready: `window.blindSalvo?.screen === "home"`,
+  canvas: "#view",
+  css: `.screen, #say, #veil { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const B = blindSalvo, S = B.scene, b = B.boardById("keys"), no = Array(100).fill(false), rock = no.slice();
+    for (const i of [11, 12, 21, 27, 28, 38, 72, 73, 86, 87]) rock[i] = true;
+    const fleet = [{ x: 3, y: 5, rot: 0, flip: false }, { x: 6, y: 7, rot: 0, flip: false }, { x: 4, y: 3, rot: 0, flip: false }, { x: 0, y: 8, rot: 0, flip: false }, { x: 8, y: 0, rot: 0, flip: false }];
+    const land = { w: 10, h: 10, void: no, rock, ice: no }, m = new B.Match(b, land, [fleet, fleet], Math.random, 0), sea = m.seas[1];
+    const slot = document.createElement("div"); slot.style.cssText = "position:fixed;left:-150px;top:-330px;width:1340px;height:1340px"; document.body.append(slot);
+    const web = S.web.bind(S); S.web = (g, w, h) => web(g, w, h, 0); // still water keeps the file small
+    S.setBoard(b, land);
+    for (const [x, y] of [[2, 4], [6, 2], [8, 6], [4, 4], [5, 5], [6, 5]]) sea.fire("cannon", x, y);
+    S.setView(1, { sea }); S.setSlots(null, slot); S.active = 1;
+    window.SEA = sea;
+    const aim = (s, wid, x, y, dir = 0) => at(s, () => { S.aim = { k: 1, wid, dir, x, y, ok: true }; });
+    const shoot = (s, wid, x, y, dir = 0) => at(s, () => { S.aim = null; S.playShot(0, sea.fire(wid, x, y, dir)); });
+    await run(1);
+    aim(0, "cannon", 7, 5); shoot(0.2, "cannon", 7, 5);
+    aim(0.85, "torpedo", 0, 5, 0); shoot(1.15, "torpedo", 0, 5, 0);
+    aim(1.95, "cannon", 4, 5); shoot(2.2, "cannon", 4, 5);
+    aim(2.95, "cluster", 5, 3); shoot(3.25, "cluster", 5, 3);`),
+  good: `SEA.ships[0].sunk && SEA.ships[2].cells.length > SEA.ships[2].left`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo];

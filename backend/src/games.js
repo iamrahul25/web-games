@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  "blind-salvo": 10,
   loopjaw: 0,
   rollsplash: 0,
   clackdown: 30,

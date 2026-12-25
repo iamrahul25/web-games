@@ -93,7 +93,8 @@
     "check:stirred": "node scripts/check-stirred.mjs",
     "check:clackdown": "node scripts/check-clackdown.mjs",
     "check:rollsplash": "node scripts/check-rollsplash.mjs",
-    "check:loopjaw": "node scripts/check-loopjaw.mjs"
+    "check:loopjaw": "node scripts/check-loopjaw.mjs",
+    "check:blind-salvo": "node scripts/check-blind-salvo.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
