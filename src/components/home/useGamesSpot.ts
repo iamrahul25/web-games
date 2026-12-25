@@ -61,7 +61,7 @@ interface Options {
   onRestore: (category: string | null, query: string, sort: HomeSort) => void;
 }
 
-/** Returns the click handler for the element around the whole page (its header too: "Play Random" also opens a game). */
+/** Returns the click handler for the element around the whole page. */
 export function useGamesSpot({ category, query, sort, onRestore }: Options) {
   /** The spot being returned to. */
   const pending = useRef<Spot | null>(null);
@@ -86,18 +86,14 @@ export function useGamesSpot({ category, query, sort, onRestore }: Options) {
 
   return useCallback(
     (e: MouseEvent<HTMLElement>) => {
-      const hit = (e.target as Element).closest(`${GAME_LINK}, .home-random`);
-      if (!hit) return;
-      // "Play Random" is not a place in the list: keep the first card on screen instead.
-      const link = hit.matches(GAME_LINK)
-        ? hit
-        : [...document.querySelectorAll(`#games ${GAME_LINK}`)].find((a) => a.getBoundingClientRect().top > 0);
+      const link = (e.target as Element).closest(GAME_LINK);
+      if (!link) return;
       save({
-        section: link?.closest("section")?.id ?? "",
-        href: link?.getAttribute("href") ?? "",
-        top: link?.getBoundingClientRect().top ?? 0,
+        section: link.closest("section")?.id ?? "",
+        href: link.getAttribute("href") ?? "",
+        top: link.getBoundingClientRect().top,
         y: window.scrollY,
-        slid: link?.closest(".home-strip")?.scrollLeft,
+        slid: link.closest(".home-strip")?.scrollLeft,
         category,
         query,
         sort,

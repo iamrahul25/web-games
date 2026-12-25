@@ -99,7 +99,7 @@ export const SITE_TREE: SiteNode = {
             { path: "#players/<id>", kind: "hash", href: "/developer#players", access: "admin", note: "Players, then one player's history." },
             { path: "#live", kind: "hash", href: "/developer#live", access: "admin", note: "Who is playing right now." },
             { path: "#health", kind: "hash", href: "/developer#health", access: "admin", note: "Database size and data checks." },
-            { path: "#order", kind: "hash", href: "/developer#order", access: "admin", note: "Order games: the home page's categories and their games." },
+            { path: "#order", kind: "hash", href: "/developer#order", access: "admin", note: "Order games: the home page's categories and their games, and which games are hidden there." },
             { path: "#feedback", kind: "hash", href: "/developer#feedback", access: "admin", note: "Approve, answer and delete feedback." },
             { path: "#tools", kind: "hash", href: "/developer#tools", access: "admin", note: "Testing switches for this browser." },
             { path: "#site", kind: "hash", href: "/developer#site", access: "admin", note: "This site map." },

@@ -41,7 +41,7 @@ beforeEach(() => HomeLayout.deleteMany({}));
 
 const trending = { id: "trending", title: "Trending", icon: "flame", color: "#EA580C", games: ["trail", "chess"] };
 const puzzle = { id: "puzzle", title: "Puzzle games", label: "Puzzle", icon: "jigsaw", color: "#4F46E5", games: ["chess", "2048"] };
-const layout = { categories: [puzzle, trending], unplaced: ["ludo"] };
+const layout = { categories: [puzzle, trending], unplaced: ["ludo"], hidden: ["chess"] };
 const UNSET = { layout: null, updatedAt: null };
 
 const read = () => fetch(url).then((r) => r.json());
@@ -68,7 +68,7 @@ test("a saved layout is there for everyone straight away, in the admin's order",
   assert.deepEqual(shown.layout, layout);
   assert.ok(shown.updatedAt);
 
-  const next = { categories: [trending, { ...puzzle, games: [] }], unplaced: [] };
+  const next = { categories: [trending, { ...puzzle, games: [] }], unplaced: [], hidden: [] };
   assert.equal((await put(next, boss)).status, 200);
   assert.deepEqual((await read()).layout, next, "it replaces the one before, and a category can be empty");
   assert.equal(await HomeLayout.countDocuments(), 1);
@@ -76,7 +76,7 @@ test("a saved layout is there for everyone straight away, in the admin's order",
 
 test("fields that don't belong are dropped, and names are trimmed", async () => {
   await put({ categories: [{ ...trending, title: " Hot ", extra: 1 }], evil: true }, boss);
-  assert.deepEqual((await read()).layout, { categories: [{ ...trending, title: "Hot" }], unplaced: [] });
+  assert.deepEqual((await read()).layout, { categories: [{ ...trending, title: "Hot" }], unplaced: [], hidden: [] });
 });
 
 test("a layout with a mistake is refused and changes nothing", async () => {
@@ -87,9 +87,15 @@ test("a layout with a mistake is refused and changes nothing", async () => {
     bad({ title: " " }), bad({ title: "x".repeat(41) }), bad({ id: "Puzzle!" }), bad({ id: "games" }), bad({ label: "" }), bad({ icon: "" }), bad({ icon: "<svg>" }),
     bad({ color: "red" }), bad({ games: ["nope"] }), bad({ games: ["chess", "chess"] }), bad({ games: [{ $ne: "" }] }), bad({ games: undefined }),
     { ...layout, unplaced: ["nope"] }, { ...layout, unplaced: "ludo" },
+    { ...layout, hidden: ["nope"] }, { ...layout, hidden: ["chess", "chess"] }, { ...layout, hidden: "chess" },
   ];
   for (const body of wrong) assert.equal((await put(body, boss)).status, 400, JSON.stringify(body)?.slice(0, 200));
   assert.deepEqual(await read(), UNSET);
+});
+
+test("a layout saved before games could be hidden hides none", async () => {
+  await HomeLayout.collection.insertOne({ _id: "home", categories: [trending], unplaced: [] });
+  assert.deepEqual((await read()).layout, { categories: [trending], unplaced: [], hidden: [] });
 });
 
 test("a reset brings the site's own layout back", async () => {

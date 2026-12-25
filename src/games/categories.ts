@@ -25,7 +25,12 @@ export interface HomeLayout {
   categories: CategoryData[];
   /** Games without a category on purpose. A game that is neither here nor in a category is newer than the layout. */
   unplaced: string[];
+  /** Games the home page doesn't show. They keep their place in the categories, and are everywhere else on the site. */
+  hidden: string[];
 }
+
+/** As it comes from the API or a copy: one saved before games could be hidden has no list of them. */
+export type SavedLayout = Omit<HomeLayout, "hidden"> & { hidden?: string[] };
 
 export interface Category extends Omit<CategoryData, "label" | "games"> {
   label: string;
@@ -38,15 +43,18 @@ export const PASSING = new Set(["trending", "new"]);
 /** Parts of the home page that already use these names in its links. Same as in backend/src/routes/home-layout.js. */
 export const TAKEN_IDS = new Set(["games", "categories", "recent", "about"]);
 
-export const ORIGINAL_LAYOUT: HomeLayout = { categories: data.categories, unplaced: [] };
+export const ORIGINAL_LAYOUT: HomeLayout = { categories: data.categories, unplaced: [], hidden: [] };
 
 const bySlug = new Map(LIVE_GAMES.map((g) => [g.slug, g]));
+
+/** These games in the order of the registry, without the ones that left the site. */
+export const inListOrder = (slugs: Set<string>) => LIVE_GAMES.map((g) => g.slug).filter((slug) => slugs.has(slug));
 
 /**
  * A saved layout made to fit the games there are now: ones that left the site are gone, and new ones are where
  * categories.json puts them, or without a category if theirs was removed.
  */
-export function upToDate(saved: HomeLayout | null): HomeLayout {
+export function upToDate(saved: SavedLayout | null): HomeLayout {
   if (!saved) return ORIGINAL_LAYOUT;
   const known = new Set([...saved.categories.flatMap((c) => c.games), ...saved.unplaced]);
   const categories = saved.categories.map((c) => ({ ...c, games: c.games.filter((slug) => bySlug.has(slug)) }));
@@ -67,12 +75,17 @@ export function upToDate(saved: HomeLayout | null): HomeLayout {
     }
     if (!placed) unplaced.push(slug);
   }
-  return { categories, unplaced };
+  return { categories, unplaced, hidden: inListOrder(new Set(saved.hidden)) };
 }
 
-/** The categories as the home page shows them. One without games is left out. */
-export const toCategories = (layout: HomeLayout): Category[] =>
-  layout.categories.map((c) => ({ ...c, label: c.label ?? c.title, games: c.games.flatMap((slug) => bySlug.get(slug) ?? []) })).filter((c) => c.games.length > 0);
+/** The categories as the home page shows them: without the hidden games. One without games is left out. */
+export function toCategories({ categories, hidden }: HomeLayout): Category[] {
+  const away = new Set(hidden);
+  return categories
+    .map((c) => ({ ...c, label: c.label ?? c.title, games: c.games.flatMap((slug) => (away.has(slug) ? [] : (bySlug.get(slug) ?? []))) }))
+    .filter((c) => c.games.length > 0);
+}
 
-/** Every live game once, in the order the home page shows them. */
-export const inHomeOrder = (categories: Category[]): GameEntry[] => [...new Set([...categories.flatMap((c) => c.games), ...LIVE_GAMES])];
+/** Every game of the home page once, in the order it shows them. */
+export const inHomeOrder = (layout: HomeLayout): GameEntry[] =>
+  [...new Set([...toCategories(layout).flatMap((c) => c.games), ...LIVE_GAMES])].filter((g) => !layout.hidden.includes(g.slug));

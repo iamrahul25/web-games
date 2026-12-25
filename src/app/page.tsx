@@ -1,6 +1,6 @@
 import { Figtree } from "next/font/google";
 import HomeView from "@/components/home/HomeView";
-import { inHomeOrder, toCategories } from "@/games/categories";
+import { inHomeOrder } from "@/games/categories";
 import { homeLayout } from "@/games/home-layout";
 import { gamePath } from "@/games/links";
 import { FAQ, SITE } from "@/lib/site";
@@ -45,7 +45,7 @@ export default async function Home() {
       {
         "@type": "ItemList",
         name: "Games on Oolo",
-        itemListElement: inHomeOrder(toCategories(layout)).map((g, i) => ({
+        itemListElement: inHomeOrder(layout).map((g, i) => ({
           "@type": "ListItem",
           position: i + 1,
           name: g.title,

@@ -20,8 +20,8 @@ try {
   const res = await fetch(`${API}/api/home-layout`, { signal: AbortSignal.timeout(10_000) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const { layout } = await res.json();
-  if (layout && !(Array.isArray(layout.categories) && layout.categories.length && layout.categories.every((c) => c.id && c.title && c.icon && c.color && areSlugs(c.games)) && areSlugs(layout.unplaced))) throw new Error("the answer is not a list of rows");
-  const text = layout ? categoriesText({ categories: layout.categories, unplaced: layout.unplaced }) : "null\n";
+  if (layout && !(Array.isArray(layout.categories) && layout.categories.length && layout.categories.every((c) => c.id && c.title && c.icon && c.color && areSlugs(c.games)) && areSlugs(layout.unplaced) && areSlugs(layout.hidden ?? []))) throw new Error("the answer is not a list of rows");
+  const text = layout ? categoriesText({ categories: layout.categories, unplaced: layout.unplaced, hidden: layout.hidden ?? [] }) : "null\n";
   const now = existsSync(FILE) ? readFileSync(FILE, "utf8") : "";
   if (now.replaceAll("\r\n", "\n") === text) console.log(`${FILE} is up to date`);
   else {

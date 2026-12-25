@@ -18,7 +18,13 @@ const file = (c: (typeof CLIPS)[number], ext: string) => `/hero/${c.slug}.${ext}
  * downloaded while the one before it plays. People who ask for less motion or less data get the first still picture,
  * and no video is downloaded.
  */
-export default function HeroClip() {
+export default function HeroClip({ hidden }: { /** Slugs of games the home page doesn't show. */ hidden: string[] }) {
+  const clips = CLIPS.filter((c) => !hidden.includes(c.slug));
+  // The key starts over when the clips change: the videos are wired up once.
+  return <Clips key={clips.map((c) => c.slug).join()} clips={clips} />;
+}
+
+function Clips({ clips }: { clips: typeof CLIPS }) {
   const box = useRef<HTMLDivElement>(null);
   const [now, setNow] = useState(0);
 
@@ -78,12 +84,12 @@ export default function HeroClip() {
     };
   }, []);
 
-  const game = CLIPS[now];
+  const game = clips[now];
   if (!game) return null;
   return (
     <>
       <div ref={box} aria-hidden className="absolute inset-0 -z-10">
-        {CLIPS.map((c, i) => (
+        {clips.map((c, i) => (
           <video
             key={c.slug}
             muted

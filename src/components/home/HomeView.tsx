@@ -31,7 +31,7 @@ function CategoryInAddress({ onChange }: { onChange: (id: string | null) => void
   return null;
 }
 
-/** Games that match a search, then the games of a category that is named in it ("card" also means "Board & Card"). */
+/** Games that match a search (by name also the ones the home page hides), then the games of a category that is named in it ("card" also means "Board & Card"). */
 function findGames(query: string, categories: Category[]): GameEntry[] {
   const typed = query.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   const named = categories.filter((c) => typed.length > 0 && typed.every((w) => c.title.toLowerCase().split(/[^a-z0-9]+/).includes(w)));
@@ -54,7 +54,7 @@ const PILL =
 
 export default function HomeView({ fontClass, layout, children }: { fontClass: string; /** The rows and their games. */ layout: HomeLayout; children?: React.ReactNode }) {
   const categories = useMemo(() => toCategories(layout), [layout]);
-  const allGames = useMemo(() => inHomeOrder(categories), [categories]);
+  const allGames = useMemo(() => inHomeOrder(layout), [layout]);
   const newGames = useMemo(() => new Set(categories.find((c) => c.id === "new")?.games.map((g) => g.slug)), [categories]);
   const [categoryId, setCategoryId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -130,7 +130,7 @@ export default function HomeView({ fontClass, layout, children }: { fontClass: s
 
   // Empty during server rendering: what was played is only known in the browser.
   const recentSlugs = useSyncExternalStore(noopSubscribe, readRecent, nothing);
-  const recent = useMemo(() => recentSlugs.split(",").flatMap((slug) => LIVE_GAMES.find((g) => g.slug === slug) ?? []), [recentSlugs]);
+  const recent = useMemo(() => recentSlugs.split(",").flatMap((slug) => allGames.find((g) => g.slug === slug) ?? []), [recentSlugs, allGames]);
   const notes = useMemo(() => levelNotes(recent), [recent]);
 
   const collapsedIds = useSyncExternalStore(onCollapsedChange, readCollapsed, nothing);
@@ -160,7 +160,7 @@ export default function HomeView({ fontClass, layout, children }: { fontClass: s
       <main>
         {/* Always dark, in both themes: gameplay clips run behind the text. Phones show the clip below the text and buttons. */}
         <section className="home-hero relative isolate flex items-end overflow-hidden px-4 pt-7 pb-[302px] sm:px-8 md:min-h-[440px] md:items-center md:py-10 lg:min-h-[480px] lg:px-[60px]">
-          <HeroClip />
+          <HeroClip hidden={layout.hidden} />
           <div className="flex flex-col gap-[18px]">
             <HeroHeadline />
             <p style={{ "--d": "620ms" } as React.CSSProperties} className="home-rise home-sub max-w-[30rem] text-base leading-snug sm:text-xl">
@@ -285,7 +285,7 @@ export default function HomeView({ fontClass, layout, children }: { fontClass: s
                 <GameRow key={c.id} {...c} newGames={newGames} eager={i === 0} collapsed={collapsed.has(c.id)} onToggle={() => toggle(c.id)} />
               ))}
               <Link href="/games" className="home-outline home-press mt-2 self-center rounded-[10px] border-2 px-5 py-2 text-base font-semibold">
-                See all {allGames.length} games
+                See all {LIVE_GAMES.length} games
               </Link>
             </div>
           )}

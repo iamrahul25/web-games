@@ -24,7 +24,7 @@
   color: #f26a0c;
   font-variant-numeric: tabular-nums;
 }
-/* In the main header it is as tall as the Play Random button beside it. */
+/* In the main header it is as tall as the group of buttons beside it. */
 .home-header .pl-profile-streak { height: 40px; padding: 0 11px 0 9px; }
 .pl-profile-avatar {
   display: grid;

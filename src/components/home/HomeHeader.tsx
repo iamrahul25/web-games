@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import ProfileButton from "@/components/player/ProfileButton";
 import SettingsButton from "@/components/settings/SettingsButton";
@@ -9,8 +9,6 @@ import FullscreenToggle from "@/components/FullscreenToggle";
 import InstallAppButton from "@/components/pwa/InstallAppButton";
 import SearchButton from "@/components/search/SearchButton";
 import { useAccount } from "@/lib/player/hooks";
-import { playPath } from "@/games/links";
-import { LIVE_GAMES } from "@/games/registry";
 import { SITE } from "@/lib/site";
 
 /** A menu icon in its own colour; small holes in the shapes show the background. */
@@ -22,20 +20,14 @@ function NavIcon({ color, children }: { color: string; children: ReactNode }) {
   );
 }
 
-/** The site's main header: logo, section links, search, settings / full screen / install, profile and Play Random. */
+/** The site's main header: logo, section links, search, settings / full screen / install and profile. */
 export default function HomeHeader() {
-  const router = useRouter();
   const account = useAccount();
   const admin = account.status === "signed-in" && account.user.admin;
   const path = usePathname();
   const home = path === "/";
   // On the home page the sections are on this page; elsewhere the links lead back to them.
   const section = (id: string) => (home ? `#${id}` : `/#${id}`);
-
-  const playRandom = () => {
-    const g = LIVE_GAMES[Math.floor(Math.random() * LIVE_GAMES.length)];
-    router.push(playPath(g.slug));
-  };
 
   const onBoard = path === "/leaderboard";
   // The list of all games and every game's guide belong to "Games".
@@ -109,22 +101,6 @@ export default function HomeHeader() {
           <FullscreenToggle size={19} className={ICON} />
           <InstallAppButton size={19} labelClassName="sr-only" className={`${ICON} hidden! sm:grid!`} />
         </div>
-
-        <button
-          type="button"
-          onClick={playRandom}
-          aria-label="Play a random game"
-          title="Play a random game"
-          className="home-press home-random flex h-9 w-9 flex-none cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#FDD535] text-[15px] font-semibold whitespace-nowrap text-[#0B0B0F] hover:brightness-95 sm:h-10 sm:w-auto sm:px-4"
-        >
-          <svg className="home-dice" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden>
-            <rect x="3.5" y="3.5" width="17" height="17" rx="4" />
-            <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
-            <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
-            <circle cx="12" cy="12" r="1.2" fill="currentColor" />
-          </svg>
-          <span className="hidden sm:inline">Play Random</span>
-        </button>
 
         {/* The player's own corner, last: where people look for their account. */}
         {/* From tablet up the margin takes back the button's own side padding, so every gap in this row is the same. */}

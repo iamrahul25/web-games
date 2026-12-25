@@ -23,6 +23,8 @@ const homeLayoutSchema = new Schema(
     categories: { type: [categorySchema], required: true },
     /** Games without a category on purpose. A game that is neither here nor in a category is newer than this layout. */
     unplaced: { type: [String], default: [] },
+    /** Games the home page doesn't show. They keep their place in the categories, for when they are shown again. */
+    hidden: { type: [String], default: [] },
   },
   { timestamps: true, versionKey: false },
 );

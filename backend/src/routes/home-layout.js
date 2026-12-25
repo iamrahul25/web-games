@@ -1,4 +1,4 @@
-// The rows of the home page: which categories there are, which games are in them and in what order. Admins change it on
+// The rows of the home page: which categories there are, which games are in them, in what order, and which are hidden there. Admins change it on
 // /developer#order. The site reads it when it builds the home page (src/games/home-layout.ts), and uses its own
 // src/games/categories.json while nothing is saved here.
 import { Router } from "express";
@@ -19,7 +19,7 @@ const areGames = (v) => Array.isArray(v) && v.every((g) => typeof g === "string"
 
 /** What is wrong with a layout, or null. */
 export function problemWith(body) {
-  const { categories, unplaced = [] } = body ?? {};
+  const { categories, unplaced = [], hidden = [] } = body ?? {};
   if (!Array.isArray(categories) || categories.length === 0 || categories.length > MAX_CATEGORIES) return "Send a list of categories";
   for (const c of categories) {
     if (!isText(c?.title, 40)) return "Every category needs a name of up to 40 characters";
@@ -33,12 +33,13 @@ export function problemWith(body) {
   // The site's menu has a link to it.
   if (!categories.some((c) => c.id === "trending")) return "The Trending category has to stay";
   if (!areGames(unplaced)) return "A game without a category is unknown or listed twice";
+  if (!areGames(hidden)) return "A hidden game is unknown or listed twice";
   return null;
 }
 
 async function read() {
   const doc = await HomeLayout.findById("home").lean();
-  return { layout: doc ? { categories: doc.categories, unplaced: doc.unplaced } : null, updatedAt: doc?.updatedAt ?? null };
+  return { layout: doc ? { categories: doc.categories, unplaced: doc.unplaced, hidden: doc.hidden ?? [] } : null, updatedAt: doc?.updatedAt ?? null };
 }
 
 homeLayoutRouter.use(limiter(60 * 1000, 120));
@@ -48,17 +49,17 @@ homeLayoutRouter.use((req, res, next) => {
   next();
 });
 
-/** GET /api/home-layout: { layout: { categories, unplaced } | null, updatedAt }. The site keeps the answer, so this is rarely asked. */
+/** GET /api/home-layout: { layout: { categories, unplaced, hidden } | null, updatedAt }. The site keeps the answer, so this is rarely asked. */
 homeLayoutRouter.get("/", async (req, res) => {
   res.json(await read());
 });
 
-/** PUT /api/home-layout { categories, unplaced }: sets the whole layout. Admins only. */
+/** PUT /api/home-layout { categories, unplaced, hidden }: sets the whole layout. Admins only. */
 homeLayoutRouter.put("/", requireAdmin, async (req, res) => {
   const problem = problemWith(req.body);
   if (problem) return res.status(400).json({ error: problem });
   const categories = req.body.categories.map(({ id, title, label, icon, color, games }) => ({ id, title: title.trim(), ...(label && { label: label.trim() }), icon, color, games }));
-  await HomeLayout.updateOne({ _id: "home" }, { $set: { categories, unplaced: req.body.unplaced ?? [] } }, { upsert: true, runValidators: true });
+  await HomeLayout.updateOne({ _id: "home" }, { $set: { categories, unplaced: req.body.unplaced ?? [], hidden: req.body.hidden ?? [] } }, { upsert: true, runValidators: true });
   res.json(await read());
 });
 

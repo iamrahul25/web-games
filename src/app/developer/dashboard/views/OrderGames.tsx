@@ -1,13 +1,14 @@
 "use client";
 
 // The rows of the home page: categories and their games, arranged by dragging or by ticking games and picking a category.
+// The eye on a game hides it on the home page.
 // Nothing changes on the site until it is saved.
 import Link from "next/link";
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import CardPreview from "@/components/home/CardPreview";
 import CategoryIcon from "@/components/home/CategoryIcon";
-import { PASSING, type CategoryData, type HomeLayout, upToDate } from "@/games/categories";
+import { inListOrder, PASSING, type CategoryData, type SavedLayout, upToDate } from "@/games/categories";
 import { refreshHomePage } from "../../home-actions";
 import type { ViewProps } from "../DeveloperApp";
 import { ApiError, api } from "../api";
@@ -20,12 +21,18 @@ import { CategoryDialog, type CategoryLook } from "./order/CategoryDialog";
 import { type Held, type Target, useDrag } from "./order/useDrag";
 
 interface Saved {
-  layout: HomeLayout | null;
+  layout: SavedLayout | null;
   updatedAt: string | null;
+}
+/** What is arranged here. */
+interface Step {
+  board: Board;
+  /** Slugs of the games the home page doesn't show, in the order of the registry. */
+  hidden: string[];
 }
 /** Every state since the page was opened, for undo and redo. */
 interface History {
-  steps: Board[];
+  steps: Step[];
   at: number;
 }
 
@@ -33,7 +40,7 @@ interface History {
 const LINE = 5;
 const PLACE = "“Without a category”";
 const count = (n: number) => `${n} ${n === 1 ? "game" : "games"}`;
-const same = (a: Board, b: Board) => JSON.stringify(a) === JSON.stringify(b);
+const same = (a: Step, b: Step) => JSON.stringify(a) === JSON.stringify(b);
 
 /** How the games are shown: small with their icon, or with the picture they have on the home page. */
 type View = "icons" | "cards";
@@ -65,9 +72,15 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
   const [error, setError] = useState("");
   const lastTick = useRef<TileKey | null>(null);
 
-  const base = useMemo(() => (saved ? upToDate(saved.layout).categories : []), [saved]);
-  const board = history?.steps[history.at] ?? base;
-  const changed = saved !== null && !same(board, base);
+  const base = useMemo<Step>(() => {
+    if (!saved) return { board: [], hidden: [] };
+    const { categories, hidden } = upToDate(saved.layout);
+    return { board: categories, hidden };
+  }, [saved]);
+  const now = history?.steps[history.at] ?? base;
+  const { board, hidden } = now;
+  const isHidden = useMemo(() => new Set(hidden), [hidden]);
+  const changed = saved !== null && !same(now, base);
   const pool = useMemo(() => poolOf(board), [board]);
   const tiles = useMemo(() => tilesOf(board), [board]);
   const ticked = tiles.filter((k) => ticks.has(k));
@@ -101,13 +114,23 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
 
   // ---- Changes ----------------------------------------------------------------------------------------------------
 
-  const change = (next: Board, message: string, lit: TileKey[] = []) => {
+  const go = (next: Step, message: string, lit: TileKey[] = []) => {
     setError("");
-    if (same(next, board)) return;
-    const steps = history ? history.steps.slice(0, history.at + 1) : [board];
+    if (same(next, now)) return;
+    const steps = history ? history.steps.slice(0, history.at + 1) : [now];
     setHistory({ steps: [...steps, next], at: steps.length });
     setNote(message);
     setMoved(new Set(lit));
+  };
+  const change = (next: Board, message: string, lit?: TileKey[]) => go({ board: next, hidden }, message, lit);
+  /** On the home page only: a hidden game keeps its place here. */
+  const hide = (slugs: string[], on: boolean) => {
+    if (saving) return;
+    const next = new Set(hidden);
+    for (const slug of slugs) if (on) next.add(slug);
+    else next.delete(slug);
+    const what = slugs.length === 1 ? gameTitle(slugs[0]) : count(slugs.length);
+    go({ board, hidden: inListOrder(next) }, on ? `Hid ${what} on the home page.` : `The home page shows ${what} again.`);
   };
   const step = (by: 1 | -1) => {
     if (saving || !history?.steps[history.at + by]) return;
@@ -236,11 +259,11 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
   };
   const save = () =>
     send(
-      changed ? { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ categories: board, unplaced: pool }) } : null,
+      changed ? { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ categories: board, unplaced: pool, hidden }) } : null,
       "Saved. The home page shows this now.",
     );
   const reset = () => {
-    if (confirm("Go back to the original categories and order? What you saved here is removed.")) send({ method: "DELETE" }, "The home page shows the original order again.");
+    if (confirm("Go back to the original categories and order? What you saved here is removed, and hidden games show again.")) send({ method: "DELETE" }, "The home page shows the original order again.");
   };
 
   useEffect(() => {
@@ -270,6 +293,16 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
     if (first) document.querySelector(`[data-tile="${CSS.escape(first)}"]`)?.scrollIntoView({ block: "center" });
   };
 
+  /** Each hidden game once, also when it is in more than one category. */
+  const tickHidden = () => {
+    const keys = hidden.map((slug) => tiles.find((k) => partsOf(k).slug === slug)!);
+    setTicks(new Set(keys));
+    const first = tiles.find((k) => keys.includes(k))!;
+    document.querySelector(`[data-tile="${CSS.escape(first)}"]`)?.scrollIntoView({ block: "center" });
+  };
+  const tickedSlugs = [...new Set(ticked.map((k) => partsOf(k).slug))];
+  const allHidden = tickedSlugs.every((slug) => isHidden.has(slug));
+
   const heldKeys = new Set(drag?.held.kind === "games" ? drag.held.keys : []);
   const target = drag?.target;
   const grid = (category: string, games: string[], empty: string) => {
@@ -282,6 +315,23 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
         {games.map((slug, at) => {
           const key = tileKey(category, slug);
           const on = ticks.has(key);
+          const off = isHidden.has(slug);
+          const eye = (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!wasDrag()) hide([slug], !off);
+              }}
+              disabled={saving}
+              aria-pressed={off}
+              aria-label={`Hide ${gameTitle(slug)} on the home page`}
+              title={off ? "Hidden on the home page. Click to show it" : "Hide on the home page"}
+              className={`-mr-1 flex h-7 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md hover:bg-(--d-hover) hover:text-(--d-ink) ${off ? "text-(--d-ink)" : "text-(--d-faint) pointer-coarse:hidden"}`}
+            >
+              <Mark path={off ? EYE_OFF : EYE} />
+            </button>
+          );
           const box = (
             <input
               type="checkbox"
@@ -300,25 +350,31 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
               onDragStart={(e) => e.preventDefault()}
               onClick={(e) => tick(key, e.shiftKey)}
               title={gameTitle(slug)}
-              className={`relative min-w-0 cursor-grab rounded-lg border select-none ${view === "cards" ? "p-1" : "flex h-11 items-center gap-1.5 px-1.5 sm:gap-2 sm:px-2"} ${on ? "border-(--d-accent) bg-(--d-accent-wash)" : "border-(--d-line) bg-(--d-card) hover:border-(--d-axis)"} ${heldKeys.has(key) ? "opacity-35" : wanted && !isFound(slug) ? "opacity-30" : ""} ${moved.has(key) ? "dash-moved" : ""}`}
+              className={`relative min-w-0 cursor-grab rounded-lg border select-none ${view === "cards" ? "p-1" : "flex h-11 items-center gap-1.5 px-1.5 sm:gap-2 sm:px-2"} ${on ? "border-(--d-accent) bg-(--d-accent-wash)" : `${off ? "border-dashed border-(--d-axis) bg-(--d-page)" : "border-(--d-line) bg-(--d-card)"} hover:border-(--d-axis)`} ${heldKeys.has(key) ? "opacity-35" : wanted && !isFound(slug) ? "opacity-30" : ""} ${moved.has(key) ? "dash-moved" : ""}`}
             >
               {here && target.mark === key && <span aria-hidden className={`absolute -inset-y-0.5 w-[3px] rounded-full bg-(--d-accent) ${target.after ? "-right-[5px]" : "-left-[5px]"}`} />}
               {view === "cards" ? (
                 <>
                   <span className="relative block aspect-[13/10] overflow-hidden rounded-md bg-(--d-hover)">
-                    <CardPreview slug={slug} />
+                    <span className={`block h-full ${off ? "opacity-35 grayscale" : ""}`}>
+                      <CardPreview slug={slug} />
+                    </span>
                     <span className="absolute top-1.5 left-1.5 rounded-md bg-(--d-card) p-1 shadow-sm">{box}</span>
                   </span>
                   <span className="flex h-8 items-center gap-1 px-1">
-                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{gameTitle(slug)}</span>
+                    <span className={`min-w-0 flex-1 truncate text-[13px] font-medium ${off ? "text-(--d-faint)" : ""}`}>{gameTitle(slug)}</span>
+                    {eye}
                     <Grip />
                   </span>
                 </>
               ) : (
                 <>
                   {box}
-                  <GameIcon slug={slug} size={26} />
-                  <span className="line-clamp-2 min-w-0 flex-1 text-[12.5px] leading-[1.2] font-medium">{gameTitle(slug)}</span>
+                  <span className={`shrink-0 ${off ? "opacity-40 grayscale" : ""}`}>
+                    <GameIcon slug={slug} size={26} />
+                  </span>
+                  <span className={`line-clamp-2 min-w-0 flex-1 text-[12.5px] leading-[1.2] font-medium ${off ? "text-(--d-faint)" : ""}`}>{gameTitle(slug)}</span>
+                  {eye}
                   <Grip />
                 </>
               )}
@@ -355,6 +411,11 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
             Open the home page ↗
           </Link>
         </p>
+        {hidden.length > 0 && (
+          <button type="button" onClick={tickHidden} title="Tick the hidden games" className={BUTTON}>
+            <Mark path={EYE_OFF} /> {hidden.length} hidden
+          </button>
+        )}
         {wanted && (
           <>
             <span role="status" className="text-xs text-(--d-sub)">
@@ -441,6 +502,7 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
           {board.map((c, i) => {
             const keys = c.games.map((slug) => tileKey(c.id, slug));
             const on = keys.filter((k) => ticks.has(k)).length;
+            const shown = c.games.filter((slug) => !isHidden.has(slug)).length;
             return (
               <section key={c.id} data-drop={c.id} aria-label={c.title} className={`dash-card scroll-mt-32 lg:scroll-mt-12 px-3 pt-2 pb-3 ${drag?.held.kind === "games" && target?.category === c.id ? "ring-2 ring-(--d-accent)" : ""}`}>
                 <header className="mb-1.5 flex min-h-8 items-center gap-2">
@@ -459,8 +521,9 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
                   <CategoryIcon icon={c.icon} color={c.color} size={24} />
                   <h2 className="min-w-0 truncate text-sm font-semibold">{c.title}</h2>
                   <span className="shrink-0 truncate text-xs text-(--d-faint)">
-                    {c.games.length === 0 ? "empty, not on the home page" : c.games.length}
-                    {c.games.length > 0 && c.games.length < LINE && <span className="max-sm:hidden"> · {LINE - c.games.length} more fill the line</span>}
+                    {c.games.length === 0 ? "empty, not on the home page" : shown === 0 ? "all hidden, not on the home page" : shown}
+                    {shown > 0 && shown < c.games.length && ` · ${c.games.length - shown} hidden`}
+                    {shown > 0 && shown < LINE && <span className="max-sm:hidden"> · {LINE - shown} more fill the line</span>}
                   </span>
                   <div className="ml-auto flex shrink-0 items-center">
                     <IconButton label={`Move ${c.title} up`} disabled={saving || i === 0} onClick={(e) => shiftRow(e, c.id, -1)} path="M12 19V5M6 11l6-6 6 6" />
@@ -504,6 +567,18 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
             <button type="button" onClick={() => place(ticked, POOL)} disabled={saving} className={BUTTON}>
               Take out
             </button>
+            <button
+              type="button"
+              onClick={() => {
+                hide(tickedSlugs, !allHidden);
+                setTicks(new Set());
+              }}
+              disabled={saving}
+              title={allHidden ? "Show them on the home page again" : "On the home page only: players still find them under All games and in search"}
+              className={BUTTON}
+            >
+              <Mark path={allHidden ? EYE : EYE_OFF} /> {allHidden ? "Show on home" : "Hide on home"}
+            </button>
             <button type="button" onClick={() => setTicks(new Set())} className={`${BUTTON} ring-0!`}>
               Clear
             </button>
@@ -517,7 +592,7 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
           <IconButton label="Undo (Ctrl+Z)" disabled={saving || !history || history.at === 0} onClick={() => step(-1)} path="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" />
           <IconButton label="Redo (Ctrl+Y)" disabled={saving || !history || history.at === history.steps.length - 1} onClick={() => step(1)} path="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3" />
           {changed && (
-            <button type="button" onClick={() => change(base, "Back to what is saved. Undo brings your changes back.")} disabled={saving} className={`${BUTTON} ring-0!`}>
+            <button type="button" onClick={() => go(base, "Back to what is saved. Undo brings your changes back.")} disabled={saving} className={`${BUTTON} ring-0!`}>
               Discard
             </button>
           )}
@@ -572,6 +647,9 @@ const Grip = () => (
     </svg>
   </span>
 );
+
+const EYE = "M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z";
+const EYE_OFF = "M10 5.7a9 9 0 0 1 2-.2c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.4M6.6 7.4A16.5 16.5 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.7-1.3M10 10a3 3 0 0 0 4.1 4.1M4 4l16 16";
 
 const Mark = ({ path }: { path: string }) => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden>

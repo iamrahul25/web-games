@@ -34,8 +34,8 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | POST | `/api/events` | Play telemetry batch from the site (`src/lib/telemetry`); anyone, rate-limited |
 | GET | `/api/ratings` | Every game's average rating and number of ratings, plus the signed-in player's own ratings |
 | PUT | `/api/ratings/:game` | Body `{ "stars": 1-5 }`; sets the signed-in player's rating and returns the new average; 401 signed out |
-| GET | `/api/home-layout` | The home page's rows, set on /developer#order: `{ layout: { categories, unplaced }, updatedAt }`; `layout` is null while the site's own `src/games/categories.json` is in use |
-| PUT | `/api/home-layout` | Body `{ categories: [{ id, title, label?, icon, color, games: [slugs] }], unplaced: [slugs] }`; replaces the whole layout; admins only. The site keeps the layout for up to an hour, and the dashboard refreshes it right after a save |
+| GET | `/api/home-layout` | The home page's rows, set on /developer#order: `{ layout: { categories, unplaced, hidden }, updatedAt }`; `layout` is null while the site's own `src/games/categories.json` is in use |
+| PUT | `/api/home-layout` | Body `{ categories: [{ id, title, label?, icon, color, games: [slugs] }], unplaced: [slugs], hidden: [slugs] }`; replaces the whole layout; admins only. The site keeps the layout for up to an hour, and the dashboard refreshes it right after a save |
 | DELETE | `/api/home-layout` | Back to the site's own categories; admins only |
 | GET | `/api/leaderboard?board=&period=&game=&limit=` | Top players, and `you` with the signed-in player's own rank. `board`: `week` (default), `month`, `all`, `day`, `streak`, or `game` with a `game` slug; `period`, for `streak` and `game`: `day`, `week`, `month` or `all`; `limit` up to 100, 50 by default |
 | GET | `/api/players/:id` | A player's public profile and ranks; 404 for a hidden player. Admins also see the account and hidden players |
