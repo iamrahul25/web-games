@@ -8,19 +8,19 @@ export const game: GameEntry = {
   title: "Ludo",
   tagline: "Roll a six. Run for home.",
   description:
-    "The classic board game for two to four players. Play against computer players on three levels, or pass one device round with friends. Roll a six to leave the yard, capture whoever is in your way, rest on the stars and bring all four tokens home. One fair die for everyone, a quick game for short breaks, and unfinished games are saved.",
-  tags: ["Board", "Classic", "Casual"],
+    "The classic board game for two to four players. Play against computer players on three levels, or with friends: online in your own room, or on one device. Roll a six to leave the yard, capture whoever is in your way, rest on the stars and bring all four tokens home. One fair die for everyone, a quick game for short breaks, and unfinished games are saved.",
+  tags: ["Board", "Classic", "Casual", "Multiplayer"],
   status: "live",
   accent: "from-red-400 via-amber-300 to-blue-500",
   levels: 3,
 };
 
 export const page: GamePage = {
-  heading: "Ludo: play against the computer or with friends on one device",
+  heading: "Ludo: play with friends online or against the computer",
   title: "Ludo Online: Play vs Computer or Friends, Free",
-  description: "Play Ludo free in your browser, for 2 to 4 players. Race against computer players on three levels or pass one device round with friends. Fair dice, captures, safe stars, a quick game and saved games. No download, no sign-up.",
-  short: "The classic race for 2 to 4 players, against bots or with friends on one device.",
-  summary: "The classic race for 2 to 4 players, against bots or with friends on one device.",
+  description: "Play Ludo free in your browser, for 2 to 4 players. Make a room and send friends the link, share one device, or race bots on three levels. Fair dice, safe stars and a quick game. No download, no sign-up.",
+  short: "The classic race for 2 to 4 players, with friends online or against bots.",
+  summary: "The classic race for 2 to 4 players, with friends online or against bots.",
   genre: [
     "Board",
     "Family",
@@ -32,6 +32,8 @@ export const page: GamePage = {
     "play ludo",
     "ludo vs computer",
     "ludo with friends",
+    "ludo online with friends",
+    "ludo private room",
     "ludo 2 player",
     "ludo 4 player",
     "free ludo game",
@@ -53,7 +55,11 @@ export const page: GamePage = {
     },
     {
       q: "Can I play Ludo with friends?",
-      a: "Yes, with up to four people on one device. Set how many people play and pass the phone or tablet round. Bots can take the empty seats."
+      a: "Yes, two to four of you. Press \"Play with friends online\", create a room and send them the link; everyone plays on their own phone or computer. Or share one device and pass it round. Bots can take the empty seats."
+    },
+    {
+      q: "Do my friends need an account to join?",
+      a: "No. They open your link or type the room code, enter a name and play. If someone loses the connection, a bot plays for them until they are back."
     },
     {
       q: "Are the dice fair?",
@@ -80,9 +86,10 @@ export const seo: GameSeo = {
   kind: "board game for one to four players",
   intro: [
     "Ludo is the board game of four colours, four tokens each and one die. A six brings a token out of your yard. It then runs once round the board and up its own coloured column to the middle. Land on someone else's token and it has to start again from its yard. The first player with all four tokens home wins.",
-    "Here you can play alone against one, two or three computer players, or with up to four people who pass one phone, tablet or laptop round. You can also mix the two and let bots fill the empty seats. The die moves to whoever's turn it is, and every token carries a heart, a clover, a sun or a diamond, so you can tell the players apart without seeing the colours.",
+    "Here you can play alone against one, two or three computer players, or with up to four people: online, each on their own device in a room you create, or round one phone, tablet or laptop. You can also mix the two and let bots fill the empty seats. The die moves to whoever's turn it is, and every token carries a heart, a clover, a sun or a diamond, so you can tell the players apart without seeing the colours.",
   ],
   features: [
+    "Play with friends online: create a room, send the link, no account needed",
     "Two to four players: people, bots or both at one board",
     "Easy, Normal and Hard bots that play in clearly different ways",
     "One fair die for everyone. The result shows how many sixes each player rolled",
@@ -115,4 +122,7 @@ export const guide: GameGuide = {
 };
 
 /** Words players may type into the search box. Never shown, so other games' names go here and nowhere else. */
-export const search = "parchisi parcheesi pachisi dice die token pawn race king computer bots friends two three four player party multiplayer kids";
+export const search = "parchisi parcheesi pachisi dice die token pawn race king computer bots friends two three four player party multiplayer online room kids";
+
+/** Playing with friends online: the files the server needs. See docs/multiplayer.md. */
+export const online = { rules: ["engine.js"] };

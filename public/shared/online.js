@@ -1,0 +1,474 @@
+/*
+ * Playing a game with friends, each on their own device: the invitation, the waiting room, the connection and the order of
+ * things during a game. A game loads this after gshell.js and calls Online.game(). It brings its own board and says what a
+ * player does; the server (backend/src/rooms) decides what happens. How to connect a game: docs/multiplayer.md.
+ *
+ *   const net = Online.game({ slug, title, options, face, start, step, ask, seats, end, home });
+ *
+ *   options  [{ key, label, values: [[value, text, small]] }], as the game's server part knows them
+ *   face     (i, bot, n) => html: a picture for the i-th of n players in the waiting room
+ *   start    async (match) => {}: puts this game on the board. match: { me, chairs: [{ name, bot, left, away }], state,
+ *            options, fresh }. Also called in the middle of a game, after the page was loaded again; `fresh` tells
+ *   step     async (step, match) => {}: shows one thing that happened. The next one waits until it is done
+ *   ask      (match) => {}: it is this player's turn. Answer with net.act(move). May be called again for the same turn
+ *   seats    (match) => {}: a player left, lost the connection or came back
+ *   end      (match) => {}: the game is over; match.over has each chair's place, 0 for the winner
+ *   home     () => {}: the player is no longer in a room; show the game as it opens without friends
+ *
+ *   net.open()    the waiting room, or the way to it          net.active    a game with friends is on the board
+ *   net.act(m)    what this player does                       net.invited   the page was opened with an invitation
+ */
+(function () {
+  'use strict';
+  const VERSION = 1, STORE = 'oolo.online.v1', SEAT = 'oolo.online.seat';
+  const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // The site passes /api on to the server, but not a connection that stays open: that one goes there directly.
+  const API = LOCAL ? 'http://localhost:4000' : '', LIVE = LOCAL ? 'http://localhost:4000' : 'https://oolo.cloud';
+  const sheetCss = document.createElement('link');
+  sheetCss.rel = 'stylesheet';
+  sheetCss.href = '/shared/online.css';
+  document.head.append(sheetCss);
+
+  const SAYS = {
+    gone: 'This room is closed. Ask for a new link, or create a room yourself.',
+    'no-seat': 'The game started without you. Ask your friends for a link to the next one.',
+    playing: 'They are in the middle of a game. You can join when it is over.',
+    full: 'This room is full.',
+    alone: 'You need at least one friend in the room to start.',
+    busy: 'Too many people are playing right now. Try again in a few minutes.',
+    'too-many': 'That was a lot of tries. Wait a few minutes, then try again.',
+    'old-page': 'There is a newer version of this game. Load the page again.',
+    replaced: 'You are playing in another window now.',
+    offline: 'No connection to the server. Check your internet and try again.',
+  };
+  const says = (error) => SAYS[error] || 'Something went wrong. Try again.';
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const read = (box, key) => { try { return JSON.parse(box().getItem(key)) || {}; } catch (e) { return {}; } };
+  const write = (box, key, value) => { try { box().setItem(key, JSON.stringify(value)); } catch (e) { /* storage is full or off */ } };
+  const forever = () => localStorage, thisTab = () => sessionStorage;
+
+  // The page around the game's frame has the address that people share.
+  const page = (() => { try { return parent.location.origin === location.origin ? parent : window; } catch (e) { return window; } })();
+  const codeInAddress = () => (new URL(page.location.href).searchParams.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+  function markAddress(code) {
+    const url = new URL(page.location.href);
+    if (code) url.searchParams.set('room', code); else url.searchParams.delete('room');
+    if (url.href !== page.location.href) page.history.replaceState(null, '', url);
+  }
+
+  function game(def) {
+    let sock = null, seat = null; // { code, secret }: the place in a room, also while the connection is away
+    let room = null, match = null, queue = [], run = 0, busy = false, asked = false, live = false;
+    let view = 'start', trouble = '', waiting = false, invite = null, suggested = '';
+
+    // ---------- remembering ----------
+    const memory = () => { const m = read(forever, STORE); return { name: typeof m.name === 'string' ? m.name : '', seats: m.seats && typeof m.seats === 'object' ? m.seats : {} }; };
+    function remember(code, secret) {
+      const m = memory(), now = Date.now();
+      for (const [k, s] of Object.entries(m.seats)) if (!(now - s.at < 2 * 3600e3)) delete m.seats[k];
+      if (secret) m.seats[code] = { secret, game: def.slug, at: now }; else delete m.seats[code];
+      write(forever, STORE, m);
+      write(thisTab, SEAT, secret ? { code, secret } : {});
+    }
+    /** This browser's place in a room. In another tab only when nobody sits there: two tabs can be two players. */
+    function placeIn(code) {
+      const own = read(thisTab, SEAT);
+      if (own.code === code) return { secret: own.secret };
+      const kept = memory().seats[code];
+      return kept ? { secret: kept.secret, soft: true } : null;
+    }
+    /** A room of this game that the player was in not long ago. */
+    const lastRoom = () => Object.entries(memory().seats).filter(([, s]) => s.game === def.slug && Date.now() - s.at < 30 * 60e3).sort((a, b) => b[1].at - a[1].at)[0]?.[0];
+
+    // ---------- the connection ----------
+    let loading = null;
+    const library = () => loading ||= new Promise((done, fail) => {
+      if (window.io) return done();
+      const s = document.createElement('script');
+      s.src = '/shared/socket.io.min.js';
+      s.onload = done;
+      s.onerror = () => { loading = null; s.remove(); fail(new Error('offline')); };
+      document.head.append(s);
+    });
+    async function ticket() {
+      const r = await fetch(`${API}/api/rooms/ticket`, { method: 'POST', credentials: 'include' });
+      if (!r.ok) throw new Error(r.status === 429 ? 'too-many' : 'offline');
+      const { ticket: t, name } = await r.json();
+      suggested = suggested || name;
+      return t;
+    }
+    let again = 0;
+    /** Connects, once. Rejects with a word for `says` when that doesn't work now. */
+    async function connect() {
+      await library();
+      if (sock?.connected) return;
+      if (!sock) {
+        sock = window.io(LIVE, {
+          path: '/api/live', transports: ['websocket'], autoConnect: false, reconnectionDelay: 500, reconnectionDelayMax: 4000,
+          auth: (put) => ticket().then((t) => put({ ticket: t, v: VERSION }), () => put({ v: VERSION })),
+        });
+        sock.on('connect', comeBack);
+        sock.on('disconnect', () => { setLive(false); retry(); });
+        sock.on('connect_error', (e) => { if (e.message === 'old-page' && seat) return over('old-page'); retry(); });
+        sock.on('room', (r) => { if (seat && r.code === seat.code) gotRoom(r); });
+        sock.on('match', (m) => { if (seat) load(m); });
+        sock.on('step', gotStep);
+        sock.on('gone', () => over('gone'));
+        sock.on('replaced', () => over('replaced', true));
+      }
+      await new Promise((done, fail) => {
+        const end = (f, v) => { clearTimeout(timer); sock.off('connect', ok); sock.off('connect_error', no); f(v); };
+        const ok = () => end(done), no = (e) => end(fail, new Error(SAYS[e.message] ? e.message : 'offline'));
+        const timer = setTimeout(() => no({}), 12000);
+        sock.on('connect', ok);
+        sock.on('connect_error', no);
+        sock.connect();
+      });
+    }
+    /** Socket.IO tries again by itself, but not after the server ended the connection or refused it. */
+    function retry() {
+      clearTimeout(again);
+      if (!seat || !sock || sock.active) return;
+      again = setTimeout(() => { if (seat && !sock.connected) sock.connect(); }, 1500 + Math.random() * 1500);
+    }
+    async function call(name, data) {
+      if (!sock?.connected) return { error: 'offline' };
+      try { return await sock.timeout(8000).emitWithAck(name, data || {}); } catch (e) { return { error: 'offline' }; }
+    }
+    function setLive(on) { if (live !== on) { live = on; note(); } }
+    /** Connected again while in a room: take the seat again, and catch up. */
+    async function comeBack() {
+      if (!seat || live) return;
+      const mine = seat, r = await call('join', { code: mine.code, secret: mine.secret, seen: match ? match.n : undefined });
+      if (seat !== mine) return;
+      if (r.ok) entered(r);
+      else if (r.error === 'offline' || r.error === 'failed' || r.error === 'too-many') { setTimeout(comeBack, 2000); }
+      else over(r.error);
+    }
+    /** In a room now, or again. */
+    function entered(r) {
+      seat = { code: r.room.code, secret: r.secret };
+      remember(seat.code, seat.secret);
+      markAddress(seat.code);
+      setLive(true);
+      gotRoom(r.room);
+      if (!r.match) return;
+      // Nothing was missed: the board stays as it is, and a move that got lost is asked for again.
+      if (match && !match.over && r.match.n === match.n) { clock(r.match); asked = false; next(); } else load(r.match);
+    }
+    /** No longer in a room, and why. */
+    function over(why, quiet) {
+      const code = seat?.code;
+      seat = null; room = null; invite = null;
+      stop();
+      // The other window goes on with this place.
+      if (!quiet) { if (code) remember(code, null); markAddress(''); } else write(thisTab, SEAT, {});
+      setLive(false);
+      sock?.disconnect();
+      view = 'start';
+      trouble = why ? says(why) : '';
+      if (why) { def.home(); show(); } else { hide(); def.home(); }
+    }
+
+    // ---------- the game ----------
+    function stop() { run++; match = null; queue = []; busy = false; asked = false; }
+    function clock(t) {
+      const now = performance.now();
+      match.turn = t.turn;
+      match.readyAt = now + t.ready;
+      match.until = now + t.left;
+    }
+    /** Puts a whole game on the board: a new one, or one we come back to. */
+    async function load(m) {
+      stop();
+      const mine = run;
+      match = m;
+      match.playing = true;
+      clock(m);
+      if (m.fresh) hide(); else if (view === 'room') hide();
+      busy = true;
+      note();
+      await def.start(match);
+      if (mine !== run) return;
+      busy = false;
+      next();
+    }
+    function gotStep(s) {
+      if (!match) return;
+      // A step is missing, or many wait because this tab was in the background: start again from how it stands.
+      if (s.n !== match.n + 1 || queue.length > 5) { sync(); return; }
+      match.n = s.n;
+      queue.push(s);
+      asked = false;
+      next();
+    }
+    let syncing = false;
+    async function sync() {
+      if (syncing) return;
+      syncing = true;
+      const r = await call('sync');
+      syncing = false;
+      if (r.ok && r.match && seat) load(r.match);
+    }
+    async function next() {
+      if (busy || !match) return;
+      const mine = run;
+      while (queue.length) {
+        const s = queue.shift();
+        busy = true;
+        clock(s);
+        note();
+        await def.step(s.step, match);
+        if (mine !== run) return;
+        busy = false;
+        match.over = s.over;
+      }
+      if (match.over) { if (match.playing) { match.playing = false; note(); def.end(match); } return; }
+      if (match.turn.includes(match.me) && !asked && live) { asked = true; def.ask(match); }
+      note();
+    }
+    async function act(move) {
+      const m = match;
+      if (!m) return;
+      const r = await call('act', { n: m.n, move });
+      // "late": a bot was quicker, and its step is on the way. Without a connection it is asked again afterwards.
+      if (m !== match || r.ok || r.error === 'late') return;
+      if (live) sync();
+    }
+
+    // ---------- who is there ----------
+    function gotRoom(r) {
+      const before = room;
+      room = r;
+      if (match?.playing && r.chairs) {
+        r.chairs.forEach((c, i) => {
+          const was = match.chairs[i];
+          if (!was || i === match.me) return;
+          if (c.left && !was.left) tell(`${c.name} left. A bot plays on.`);
+          else if (c.away && !was.away) tell(`${c.name} is away. A bot plays for them.`);
+          else if (!c.away && was.away && !c.left) tell(`${c.name} is back.`);
+        });
+        match.chairs = r.chairs;
+        def.seats?.(match);
+      } else if (before && r.players.length > before.players.length && !sheet.open) tell(`${r.players.at(-1).name} joined the room.`);
+      note();
+      if (view === 'room') draw();
+    }
+
+    // ---------- the line at the top ----------
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.id = 'onlineNote';
+    pill.hidden = true;
+    pill.setAttribute('aria-live', 'polite');
+    document.body.append(pill);
+    let told = '', toldTo = 0;
+    function tell(text) { told = text; toldTo = performance.now() + 3500; note(); }
+    function note() {
+      const now = performance.now(), chairs = match?.playing ? match.chairs : null, left = chairs ? Math.ceil((match.until - now) / 1000) : 99;
+      const missing = chairs && match.turn.find((i) => i !== match.me && !chairs[i].bot && !chairs[i].online && !chairs[i].away);
+      let text = '';
+      if (seat && !live) text = 'Connection lost. Trying again…';
+      else if (chairs?.[match.me]?.away) text = 'A bot is playing for you. Tap to play yourself';
+      else if (told && now < toldTo) text = told;
+      else if (chairs && !busy && match.turn.includes(match.me) && left <= 10) text = `${Math.max(0, left)} seconds left`;
+      else if (missing !== undefined && missing !== null && chairs) text = `Waiting for ${chairs[missing].name} to connect again…`;
+      if (pill.textContent !== text) pill.textContent = text;
+      pill.hidden = !text;
+    }
+    setInterval(note, 500);
+    const here = () => { if (match?.playing && match.chairs[match.me]?.away && live) call('here'); };
+    for (const type of ['pointerdown', 'keydown']) addEventListener(type, here, true);
+    // Back from another tab or app: the connection may be dead without knowing it, and the board may be behind.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && seat) { if (!live) retry(); else if (queue.length > 1) sync(); } });
+
+    // ---------- the waiting room ----------
+    const sheet = document.createElement('dialog');
+    sheet.id = 'onlineSheet';
+    sheet.tabIndex = -1;
+    sheet.setAttribute('aria-labelledby', 'onTitle');
+    document.body.append(sheet);
+    function show() {
+      draw();
+      if (sheet.open) return;
+      sheet.showModal();
+      // The main button, not the cross. Not the name field either: that would open a phone's keyboard over the sheet.
+      (sheet.querySelector('.on-go:not(:disabled)') || sheet).focus({ preventScroll: true, focusVisible: false });
+    }
+    function hide() { if (sheet.open) sheet.close(); }
+    const inviteLink = () => `${location.origin}/game/${def.slug}/play?room=${room.code}`;
+    const canShare = () => !!navigator.share && matchMedia('(pointer: coarse)').matches;
+    const nameField = () => `<label class="on-field"><span>Your name</span><input name="name" maxlength="14" autocomplete="nickname" spellcheck="false" enterkeyhint="done" value="${esc(sheet.querySelector('[name=name]')?.value ?? (memory().name || suggested))}"></label>`;
+    const close = (label) => `<button type="button" class="on-x" data-on="close" aria-label="${label}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
+    const problem = () => (trouble ? `<p class="on-bad" role="alert">${esc(trouble)}</p>` : '');
+
+    function draw() {
+      const at = document.activeElement?.closest?.('#onlineSheet') && (document.activeElement.name || document.activeElement.dataset.on || (document.activeElement.dataset.key && `${document.activeElement.dataset.key} ${document.activeElement.dataset.v}`));
+      const code = sheet.querySelector('[name=code]')?.value ?? '';
+      sheet.innerHTML = `<form class="on-card" novalidate>${view === 'room' && room ? drawRoom() : view === 'invite' ? drawInvite() : drawStart(code)}</form>`;
+      sheet.classList.toggle('waiting', waiting);
+      const back = at && [...sheet.querySelectorAll('input, button')].find((b) => at === b.name || at === b.dataset.on || at === `${b.dataset.key} ${b.dataset.v}`);
+      if (back && !back.disabled) back.focus({ preventScroll: true });
+    }
+    function drawStart(code) {
+      const last = lastRoom();
+      return `${close('Close')}<h2 id="onTitle">Play with friends</h2>
+        <p class="on-note">Everyone plays on their own device. No account needed.</p>${problem()}${nameField()}
+        ${last ? `<button type="button" class="on-plain" data-on="last" data-code="${esc(last)}">Go back to room ${esc(last)}</button>` : ''}
+        <button type="submit" class="on-go" data-on="create">Create a room</button>
+        <div class="on-or"><span>or join one</span></div>
+        <div class="on-join"><input name="code" aria-label="Room code" placeholder="Room code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" value="${esc(code)}"><button type="button" class="on-plain" data-on="join">Join</button></div>`;
+    }
+    function drawInvite() {
+      return `${close('Not now')}<h2 id="onTitle">${invite?.host ? `${esc(invite.host)} invites you` : 'You are invited'}</h2>
+        <p class="on-note">${esc(def.title)} with friends, room ${esc(invite?.code ?? codeInAddress())}. No account needed.</p>${problem()}${nameField()}
+        <button type="submit" class="on-go" data-on="accept">Join the game</button>`;
+    }
+    function drawRoom() {
+      const playing = room.state === 'playing', host = room.host === room.you, people = room.players, ready = people.filter((p) => p.online).length;
+      const bots = Math.min(room.options.bots || 0, room.max - people.length), open = room.max - people.length - bots;
+      const all = playing ? room.chairs.length : people.length + bots;
+      const row = (i, name, tag, cls = '') => `<li class="${cls}"><span class="on-face">${def.face(i, cls === 'bot', all)}</span><b>${esc(name)}</b><small>${tag}</small></li>`;
+      const hostName = people.find((p) => p.id === room.host)?.name ?? '';
+      const list = playing
+        ? room.chairs.map((c, i) => row(i, c.name || 'Bot', c.bot ? (c.left ? 'left, a bot plays' : '') : c.away ? 'away, a bot plays' : c.online ? (i === match?.me ? 'you' : '') : 'connecting…', c.bot ? 'bot' : c.online ? '' : 'off'))
+        : [
+          ...people.map((p, i) => row(i, p.name, [p.id === room.you && 'you', p.id === room.host && 'host', !p.online && 'connecting…'].filter(Boolean).join(', '), p.online ? '' : 'off')),
+          ...Array.from({ length: bots }, (_, k) => row(people.length + k, 'Bot', '', 'bot')),
+          ...(open > 0 ? [`<li class="free"><span class="on-face"></span><b>${open === 1 ? 'Room for one more' : `Room for ${open} more`}</b></li>`] : []),
+        ];
+      const options = def.options.filter((o) => o.key !== 'bots' || people.length < room.max).map((o) => {
+        const now = room.options[o.key], text = o.values.find(([v]) => v === now);
+        if (!host) return `<div class="on-opt"><span>${o.label}</span><b>${text?.[1] ?? ''}</b></div>`;
+        if (o.values.length > 5) return `<label class="on-opt"><span>${o.label}</span><select name="opt-${o.key}" data-key="${o.key}">${o.values.map(([v, t]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+        return `<div class="on-opt"><span>${o.label}</span><div class="on-seg" role="group" aria-label="${o.label}">${o.values.map(([v, t, small]) => `<button type="button" data-key="${o.key}" data-v="${esc(v)}" aria-pressed="${v === now}"${o.key === 'bots' && v > room.max - people.length ? ' disabled' : ''}>${t}${small ? `<small>${small}</small>` : ''}</button>`).join('')}</div></div>`;
+      }).join('');
+      const head = `<h2 id="onTitle">${playing ? `Room ${esc(room.code)}` : `Room <span class="on-code">${esc(room.code)}</span>`}</h2>`;
+      if (playing) return `${close('Back to the game')}${head}<ul class="on-people">${list.join('')}</ul><div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave game</button><button type="button" class="on-go" data-on="close">Keep playing</button></div>`;
+      return `${head}<p class="on-note">${people.length < room.max ? 'Send your friends the link, or tell them the code.' : 'Everyone is here.'}</p>${problem()}
+        ${people.length < room.max ? `<div class="on-row on-share"><button type="button" class="on-plain" data-on="copy">Copy link</button>${canShare() ? '<button type="button" class="on-plain" data-on="share">Share</button>' : ''}</div>` : ''}
+        <ul class="on-people">${list.join('')}</ul>${options ? `<div class="on-opts">${options}</div>` : ''}
+        <div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave</button>${host
+    ? `<button type="submit" class="on-go" data-on="start"${ready < 2 ? ' disabled' : ''}>${ready < 2 ? 'Waiting for a friend' : room.state === 'over' ? 'Play again' : 'Start'}</button>`
+    : `<p class="on-wait">Waiting for ${esc(hostName)} to start</p>`}</div>`;
+    }
+
+    /** One thing at a time, with the buttons off meanwhile. */
+    async function doing(fn) {
+      if (waiting) return;
+      waiting = true; trouble = '';
+      sheet.classList.add('waiting');
+      try { await fn(); } catch (e) { trouble = says(e.message); }
+      waiting = false;
+      if (sheet.open) draw();
+    }
+    function takeName() {
+      const m = memory(), name = (sheet.querySelector('[name=name]')?.value ?? m.name).trim();
+      if (name) { m.name = name; write(forever, STORE, m); }
+      return name || m.name || suggested || 'Guest';
+    }
+    async function enter(name, data) {
+      await connect();
+      const r = await call(name, data);
+      if (!r.ok) throw new Error(r.error);
+      // The view first: a game that is already on closes the sheet again.
+      view = 'room';
+      entered(r);
+      if (r.match) hide();
+    }
+    async function join(code) {
+      code = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 5) { trouble = 'A room code has five letters and numbers.'; draw(); return; }
+      const name = takeName();
+      await doing(async () => {
+        await connect();
+        const { ok, room: r, error } = await call('peek', { code });
+        if (!ok) throw new Error(error);
+        // The code of another game's room leads there.
+        if (r.game !== def.slug) { page.location.href = `/game/${r.game}/play?room=${code}`; return; }
+        await enter('join', { code, name, ...placeIn(code) });
+      });
+    }
+    const DO = {
+      close: () => { hide(); if (!seat) { markAddress(''); def.home(); } },
+      create: () => { const name = takeName(); return doing(() => enter('create', { game: def.slug, name })); },
+      join: () => join(sheet.querySelector('[name=code]').value),
+      last: (b) => join(b.dataset.code),
+      accept: () => join(invite?.code ?? codeInAddress()),
+      start: () => doing(async () => { const r = await call('start'); if (!r.ok) throw new Error(r.error); }),
+      leave: async () => { await call('leave'); over(''); },
+      copy: async (b) => {
+        const link = inviteLink();
+        try { await navigator.clipboard.writeText(link); } catch (e) {
+          const t = document.createElement('textarea');
+          t.value = link; sheet.append(t); t.select();
+          try { document.execCommand('copy'); } finally { t.remove(); }
+        }
+        b.textContent = 'Copied';
+        setTimeout(() => { if (b.isConnected) b.textContent = 'Copy link'; }, 1800);
+      },
+      share: () => navigator.share({ title: `${def.title} with friends`, text: `Play ${def.title} with me`, url: inviteLink() }).catch(() => {}),
+    };
+    sheet.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (e.target === sheet) { if (match?.playing) hide(); return; }
+      if (!b || b.disabled || waiting) return;
+      if (b.type === 'button') e.preventDefault();
+      if (b.dataset.on && b.type === 'button') DO[b.dataset.on](b);
+      else if (b.dataset.key) option(b.dataset.key, b.dataset.v);
+    });
+    async function option(key, text) {
+      const value = def.options.find((o) => o.key === key).values.find(([v]) => String(v) === text)?.[0];
+      room.options = { ...room.options, [key]: value };
+      draw();
+      const r = await call('options', { options: { [key]: value } });
+      if (!r.ok) { trouble = says(r.error); draw(); }
+    }
+    sheet.addEventListener('change', (e) => { if (e.target.dataset.key) option(e.target.dataset.key, e.target.value); });
+    sheet.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (waiting) return;
+      if (sheet.querySelector('[name=code]')?.value && document.activeElement?.name === 'code') return void DO.join();
+      const go = sheet.querySelector('.on-go[type=submit]');
+      if (go && !go.disabled) DO[go.dataset.on](go);
+    });
+    sheet.addEventListener('cancel', (e) => { if (seat && !match?.playing) e.preventDefault(); else if (!seat) { e.preventDefault(); DO.close(); } });
+    // Letters typed here must not steer the game behind.
+    for (const type of ['keydown', 'keyup', 'keypress']) sheet.addEventListener(type, (e) => e.stopPropagation());
+
+    const net = {
+      open() { trouble = ''; view = seat ? 'room' : 'start'; show(); },
+      act,
+      leave: () => DO.leave(),
+      get active() { return !!match; },
+      get room() { return room; },
+      get match() { return match; },
+      invited: !!codeInAddress(),
+    };
+
+    // ---------- opened with an invitation, or again after a reload ----------
+    if (net.invited) {
+      const code = codeInAddress(), own = placeIn(code);
+      view = 'invite';
+      // After the game's own script has run to its end.
+      setTimeout(() => {
+        show();
+        doing(async () => {
+          if (own) {
+            try { await enter('join', { code, ...own }); return; } catch (e) { if (!['no-seat', 'playing', 'full'].includes(e.message)) throw e; }
+          }
+          await connect();
+          const r = await call('peek', { code });
+          if (!r.ok) throw new Error(r.error);
+          if (r.room.game !== def.slug) { page.location.replace(`/game/${r.room.game}/play?room=${code}`); return; }
+          invite = r.room;
+          if (r.room.state === 'playing') throw new Error('playing');
+          if (r.room.players >= r.room.max) throw new Error('full');
+        }).then(() => { if (!seat && trouble === SAYS.gone) { view = 'start'; remember(code, null); markAddress(''); draw(); } });
+      }, 0);
+    }
+    return net;
+  }
+
+  window.Online = { game };
+})();

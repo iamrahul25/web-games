@@ -15,7 +15,7 @@ export const metadata: Metadata = pageMetadata(PAGE);
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="15 December 2026">
+    <LegalPage title="Privacy Policy" updated="25 December 2026">
       <JsonLd graph={pageLd(PAGE)} />
       <p>
         {SITE.name} ({SITE.url.replace("https://", "")}) is a website of free browser games. This page explains what we
@@ -35,6 +35,13 @@ export default function PrivacyPage() {
         We use this to improve the games, to show results such as &quot;faster than 80% of players&quot;, and to count
         how many people play. Detailed records are deleted after 45 days, daily activity after 90 days; after that we
         keep only totals that cannot identify anyone.
+      </p>
+
+      <h2>When you play with friends online</h2>
+      <p>
+        The name you type is shown to the people in your room and saved in your browser for next time. A room, with the
+        names and the game in it, is deleted within a few hours. We keep a record of each finished game without names: which game it was, how
+        long it took and who won. If you are signed in, your place in it is linked to your account.
       </p>
 
       <h2>When you sign in with Google</h2>

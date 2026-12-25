@@ -21,6 +21,7 @@
     "new:game": "tsx scripts/new-game.mjs",
     "publish:game": "tsx scripts/publish-game.mjs",
     "look": "node scripts/look.mjs",
+    "look:online": "node scripts/look-online.mjs",
     "check:wiring": "tsx scripts/check-wiring.mjs",
     "check:categories": "tsx scripts/check-categories.mjs",
     "check:game-save": "tsx scripts/check-game-save.ts",

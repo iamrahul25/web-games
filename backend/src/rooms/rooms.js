@@ -1,0 +1,339 @@
+// Rooms where friends play together: who is in one, whose turn it is, the clocks, and who takes over for a player who
+// is gone. No network and no database here: live.js brings the messages, store.js keeps the rooms over a restart, and
+// games/ has what is special to each game. Everything a player sends is checked here or by the game's own rules.
+import { randomBytes, randomInt } from "node:crypto";
+
+export const TIMES = {
+  /** How long a player who lost the connection keeps playing for themselves. After that a bot plays, until they are back. */
+  grace: 60_000,
+  /** A player who is gone from a waiting room this long loses the place in it. */
+  lobbyGrace: 90_000,
+  /** A room without anyone in it is closed. */
+  empty: 15 * 60_000,
+  /** A room where nothing happens is closed, also with people in it. */
+  idle: 2 * 60 * 60_000,
+  /** How long a bot seems to think. */
+  think: 700,
+};
+/** Turns a player may let pass before a bot plays for them. */
+const MISSES = 2;
+const MAX_ROOMS = 2000;
+// No 0 and O, 1, I and L: codes are read out loud and typed.
+const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const CODE_LENGTH = 5;
+
+export const cleanCode = (code) => (typeof code === "string" ? code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) : "");
+/** A name for others to see. The games write names into their pages, so nothing in it may be markup. */
+export function cleanName(name) {
+  const text = typeof name === "string" ? name.normalize("NFC").replace(/[<>&"`\\]|\p{C}/gu, "").replace(/\s+/g, " ").trim() : "";
+  return [...text].slice(0, 14).join("").trim() || "Guest";
+}
+const token = (bytes) => randomBytes(bytes).toString("base64url");
+
+/** What went wrong, as a short word that the page turns into a sentence. */
+export class RoomError extends Error {}
+
+export class Rooms {
+  /**
+   * @param games  the rules by slug (games/index.js)
+   * @param store  { load(code), save(room), remove(code), result(record) }, or null to keep rooms in memory only
+   * @param send   (playerId, name, data) => void: a message to one player, if they are connected
+   * @param moved  (playerIds) => void: another server has these players' room now
+   */
+  constructor({ games, store = null, send = () => {}, moved = () => {}, times = {}, now = Date.now, random = Math.random }) {
+    Object.assign(this, { games, store, send, moved, now, random });
+    this.times = { ...TIMES, ...times };
+    this.rooms = new Map();
+    this.timers = new Map();
+    this.loading = new Map();
+  }
+
+  // ---------- finding ----------
+  /** The room with this code, from memory or, after a restart, from the store. */
+  async find(code) {
+    code = cleanCode(code);
+    if (code.length !== CODE_LENGTH) throw new RoomError("gone");
+    if (!this.rooms.has(code) && this.store) {
+      if (!this.loading.has(code)) this.loading.set(code, this.load(code).finally(() => this.loading.delete(code)));
+      await this.loading.get(code);
+    }
+    const room = this.rooms.get(code);
+    if (!room) throw new RoomError("gone");
+    return room;
+  }
+  async load(code) {
+    const room = await this.store.load(code);
+    if (!room || !this.games[room.game] || this.rooms.has(code)) return;
+    const now = this.now();
+    for (const p of room.players) { p.online = false; p.since = now; }
+    room.touched = now;
+    if (room.state === "playing") this.clock(room, 1000);
+    this.rooms.set(code, room);
+  }
+  newCode() {
+    for (;;) {
+      const code = Array.from({ length: CODE_LENGTH }, () => LETTERS[randomInt(LETTERS.length)]).join("");
+      if (!this.rooms.has(code)) return code;
+    }
+  }
+
+  // ---------- coming and going ----------
+  create({ game, name, options, user = null }) {
+    const rules = this.games[game];
+    if (!rules) throw new RoomError("no-game");
+    if (this.rooms.size >= MAX_ROOMS) throw new RoomError("busy");
+    const room = { code: this.newCode(), game, state: "lobby", options: rules.options(options ?? {}), host: "", players: [], match: null, rounds: 0, touched: this.now() };
+    this.rooms.set(room.code, room);
+    const player = this.addPlayer(room, name, user);
+    room.host = player.id;
+    this.changed(room);
+    return { room, player };
+  }
+  addPlayer(room, name, user) {
+    const clean = cleanName(name);
+    let own = clean;
+    for (let n = 2; room.players.some((p) => p.name === own); n++) own = `${[...clean].slice(0, 12).join("").trim()} ${n}`;
+    const player = { id: token(6), secret: token(18), name: own, user, online: true, since: this.now() };
+    room.players.push(player);
+    return player;
+  }
+  /** What someone with the link may know before they join. */
+  async peek({ code }) {
+    const room = await this.find(code);
+    return { code: room.code, game: room.game, state: room.state, host: room.players.find((p) => p.id === room.host)?.name ?? "", players: room.players.length, max: this.games[room.game].max };
+  }
+  /**
+   * Takes a place in a room, or the player's own place again with its `secret`. `soft`: only when nobody sits there right
+   * now, so a second tab with the same link becomes a second player.
+   */
+  async join({ code, name, secret, soft, user = null }) {
+    const room = await this.find(code);
+    const own = typeof secret === "string" && room.players.find((p) => p.secret === secret);
+    if (own && !(soft && own.online)) {
+      own.online = true;
+      own.since = this.now();
+      this.back(room, own.id);
+      this.changed(room);
+      if (room.state === "playing") this.schedule(room);
+      return { room, player: own };
+    }
+    if (typeof name !== "string") throw new RoomError("no-seat");
+    if (room.state === "playing") throw new RoomError("playing");
+    if (room.players.length >= this.games[room.game].max) throw new RoomError("full");
+    const player = this.addPlayer(room, name, user);
+    this.changed(room);
+    return { room, player };
+  }
+  /** The connection is gone, the place stays. */
+  offline(code, id) {
+    const room = this.rooms.get(code), player = room?.players.find((p) => p.id === id);
+    if (!player) return;
+    player.online = false;
+    player.since = this.now();
+    this.changed(room);
+    if (room.state === "playing") this.schedule(room);
+  }
+  /** The player gives up the place for good. In a game, a bot plays on for them. */
+  leave(code, id) {
+    const room = this.rooms.get(code);
+    if (!room?.players.some((p) => p.id === id)) return;
+    room.players = room.players.filter((p) => p.id !== id);
+    if (!room.players.length) return this.close(room);
+    if (room.host === id) room.host = (room.players.find((p) => p.online) ?? room.players[0]).id;
+    const chair = room.state === "playing" && room.match.chairs.find((c) => c.pid === id);
+    if (chair) Object.assign(chair, { pid: null, bot: true, left: true });
+    this.changed(room);
+    if (chair) this.schedule(room);
+  }
+  close(room, tell = false) {
+    clearTimeout(this.timers.get(room.code));
+    this.timers.delete(room.code);
+    this.rooms.delete(room.code);
+    if (tell) for (const p of room.players) this.send(p.id, "gone", {});
+    this.store?.remove(room.code);
+  }
+
+  // ---------- the waiting room ----------
+  settings(room, id, options) {
+    if (room.host !== id) throw new RoomError("not-host");
+    if (room.state === "playing") throw new RoomError("playing");
+    room.options = this.games[room.game].options({ ...room.options, ...options });
+    this.changed(room);
+  }
+  start(room, id) {
+    const rules = this.games[room.game];
+    if (room.host !== id) throw new RoomError("not-host");
+    if (room.state === "playing") throw new RoomError("playing");
+    // Whoever is not here now would only hold up the others.
+    const here = room.players.filter((p) => p.online);
+    if (here.length < 2) throw new RoomError("alone");
+    room.players = here;
+    const people = here.map((p) => ({ pid: p.id, name: p.name, user: p.user, bot: false, left: false, misses: 0 }));
+    const bots = Math.max(0, Math.min(room.options.bots ?? 0, rules.max - people.length));
+    const chairs = [...people, ...Array.from({ length: bots }, () => ({ pid: null, name: "", user: null, bot: true, left: false, misses: 0 }))];
+    room.match = { chairs, g: rules.start({ chairs: chairs.length, options: room.options, round: room.rounds, random: this.random }), n: 0, startedAt: this.now(), readyAt: 0, deadline: 0 };
+    room.rounds++;
+    room.state = "playing";
+    this.clock(room, rules.intro ?? 1500);
+    this.changed(room);
+    for (const p of room.players) this.send(p.id, "match", this.matchFor(room, p.id, true));
+    this.schedule(room);
+  }
+
+  // ---------- the game ----------
+  /** A bot plays this chair right now. */
+  auto(room, chair) {
+    if (chair.bot || chair.misses >= MISSES) return true;
+    const p = room.players.find((x) => x.id === chair.pid);
+    return !p || (!p.online && this.now() - p.since >= this.times.grace);
+  }
+  /** Sets the clock for whoever is to act now. `pause` is how long the last step takes on the screens. */
+  clock(room, pause) {
+    const m = room.match, rules = this.games[room.game];
+    m.readyAt = this.now() + pause;
+    m.deadline = m.readyAt + (this.times.turn ?? rules.time(m.g));
+  }
+  act(room, id, { n, move } = {}) {
+    const m = room.match;
+    if (room.state !== "playing") throw new RoomError("not-playing");
+    const who = m.chairs.findIndex((c) => c.pid === id);
+    if (who < 0) throw new RoomError("no-seat");
+    this.back(room, id);
+    // Something else happened meanwhile, such as a bot that played when the time was up.
+    if (n !== m.n) throw new RoomError("late");
+    if (!this.games[room.game].turn(m.g).includes(who) || !this.play(room, who, move)) throw new RoomError("illegal");
+  }
+  /** One step of the game, from a player or a bot. False when the rules don't allow it. */
+  play(room, who, move) {
+    const m = room.match, rules = this.games[room.game];
+    const step = rules.act(m.g, who, move, { person: (i) => !m.chairs[i].bot, random: this.random });
+    if (!step) return false;
+    m.n++;
+    this.clock(room, rules.pause(step));
+    const over = rules.over(m.g);
+    if (over) this.finish(room, over);
+    for (const p of room.players) {
+      const me = m.chairs.findIndex((c) => c.pid === p.id);
+      this.send(p.id, "step", { n: m.n, step: rules.seen ? rules.seen(m.g, step, me) : step, ...this.turnOf(room) });
+    }
+    if (over) this.changed(room);
+    else { this.touch(room); this.schedule(room); }
+    return true;
+  }
+  /** The player is there again, so the bot stops playing for them. */
+  back(room, id) {
+    const chair = room.state === "playing" && room.match.chairs.find((c) => c.pid === id);
+    if (!chair || !chair.misses) return;
+    const was = this.auto(room, chair);
+    chair.misses = 0;
+    if (!was) return;
+    this.clock(room, 0);
+    this.changed(room);
+    this.schedule(room);
+  }
+  /** Waits for the next thing that happens without a message: a bot's move, or the end of someone's time. */
+  schedule(room) {
+    clearTimeout(this.timers.get(room.code));
+    this.timers.delete(room.code);
+    // With nobody watching, the game waits.
+    if (room.state !== "playing" || !room.players.some((p) => p.online)) return;
+    const m = room.match, now = this.now();
+    let next = Infinity;
+    for (const who of this.games[room.game].turn(m.g)) {
+      const chair = m.chairs[who], p = room.players.find((x) => x.id === chair.pid);
+      let at = m.deadline;
+      if (this.auto(room, chair)) at = m.readyAt + this.times.think;
+      else if (p && !p.online) at = Math.min(at, Math.max(m.readyAt, p.since + this.times.grace));
+      next = Math.min(next, at);
+    }
+    if (next === Infinity) return;
+    const timer = setTimeout(() => this.wake(room), Math.max(0, next - now));
+    timer.unref?.();
+    this.timers.set(room.code, timer);
+  }
+  wake(room) {
+    if (this.rooms.get(room.code) !== room || room.state !== "playing") return;
+    const m = room.match, rules = this.games[room.game], now = this.now(), late = now >= m.deadline;
+    for (const who of rules.turn(m.g)) {
+      const chair = m.chairs[who], auto = this.auto(room, chair);
+      if (!auto && !late) continue;
+      if (!auto && ++chair.misses >= MISSES) this.changed(room);
+      if (auto && !late && now < m.readyAt + this.times.think) continue;
+      if (this.play(room, who, rules.auto(m.g, who, this.random))) return;
+      console.error(`${room.game}: the bot's move was refused in room ${room.code}`);
+      return this.close(room, true);
+    }
+    this.changed(room); // someone was gone for too long: the others see that a bot plays now
+    this.schedule(room);
+  }
+  finish(room, places) {
+    const m = room.match;
+    m.over = places;
+    room.state = "over";
+    clearTimeout(this.timers.get(room.code));
+    this.store?.result({
+      game: room.game, at: new Date(this.now()), ms: this.now() - m.startedAt, steps: m.n,
+      players: m.chairs.map((c, i) => ({ user: c.user, bot: c.bot && !c.left, left: c.left, place: places[i] })),
+    });
+  }
+
+  // ---------- what the players see ----------
+  /** Everyone sees the room as it is now. */
+  changed(room) {
+    this.touch(room);
+    for (const p of room.players) this.send(p.id, "room", this.roomFor(room, p.id));
+  }
+  touch(room) {
+    room.touched = this.now();
+    if (this.rooms.get(room.code) === room) this.store?.save(room);
+  }
+  roomFor(room, id) {
+    const rules = this.games[room.game];
+    return {
+      code: room.code, game: room.game, state: room.state, options: room.options, min: 2, max: rules.max, host: room.host, you: id,
+      players: room.players.map((p) => ({ id: p.id, name: p.name, online: p.online })),
+      chairs: room.match && room.state === "playing" ? this.chairs(room) : null,
+    };
+  }
+  chairs(room) {
+    return room.match.chairs.map((c) => ({ name: c.name, bot: c.bot, left: c.left, away: !c.bot && this.auto(room, c), online: c.bot || !!room.players.find((p) => p.id === c.pid)?.online }));
+  }
+  /** Whose turn it is, and the milliseconds until they can act and until their time is up. */
+  turnOf(room) {
+    const m = room.match, now = this.now();
+    return { turn: m.over ? [] : this.games[room.game].turn(m.g), ready: Math.max(0, m.readyAt - now), left: Math.max(0, m.deadline - now), over: m.over ?? null };
+  }
+  /** The whole game as one player may see it. `fresh`: it starts right now. */
+  matchFor(room, id, fresh = false) {
+    const m = room.match, me = m.chairs.findIndex((c) => c.pid === id);
+    return { n: m.n, me, fresh, options: room.options, chairs: this.chairs(room), state: this.games[room.game].view(m.g, me), ...this.turnOf(room) };
+  }
+
+  // ---------- keeping house ----------
+  /** Every now and then: who waits for nobody, and which rooms are empty. */
+  sweep() {
+    const now = this.now();
+    for (const room of [...this.rooms.values()]) {
+      if (room.state !== "playing") {
+        for (const p of room.players.filter((x) => !x.online && now - x.since > this.times.lobbyGrace)) {
+          if (room.players.some((x) => x.online)) this.leave(room.code, p.id);
+        }
+      }
+      const empty = !room.players.some((p) => p.online) && room.players.every((p) => now - p.since > this.times.empty);
+      if (empty || now - room.touched > this.times.idle) this.close(room, true);
+    }
+  }
+  /** Another server has taken this room over: its players connect again and land there. */
+  handOver(code) {
+    const room = this.rooms.get(code);
+    if (!room) return;
+    clearTimeout(this.timers.get(code));
+    this.timers.delete(code);
+    this.rooms.delete(code);
+    this.moved(room.players.map((p) => p.id));
+  }
+  stop() {
+    for (const timer of this.timers.values()) clearTimeout(timer);
+    this.timers.clear();
+  }
+}

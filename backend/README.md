@@ -42,6 +42,7 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | PUT | `/api/players/:id/hidden` | Body `{ "hidden": true }`; hides a player from every leaderboard, or shows them again; admins only |
 | GET | `/api/bench?anonId=` | Mind Meter: per brain test how everyone's bests spread, the top ten, and this player's best and rank |
 | POST | `/api/bench` | Body `{ anonId, test, score }`; keeps the player's best. Anyone, rate-limited; scores from local pages are not stored |
+| POST | `/api/rooms/ticket` | A pass for the live connection of games with friends, good for two minutes, and the signed-in player's first name. Anyone, rate-limited |
 | GET | `/api/feedback?kind=&before=` | Approved messages with replies, newest first, 20 at a time (`before` is the last id), plus the signed-in player's own |
 | POST | `/api/feedback` | Body `{ kind, message, game? }`; `kind`: `suggestion`, `bug`, `feedback`, `game-idea` or `other`; 10 to 2000 characters. 429 after 10 messages a day from one address |
 | GET | `/api/feedback/admin?status=pending\|approved\|all&kind=&before=` | Every message with the sender's email, and how many wait; admins only |
@@ -63,6 +64,12 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 All `/api/admin/*` routes need a signed-in user whose email is in `ADMIN_EMAILS`. The site shows them on `/developer`.
 
 Call these from the website with `fetch(url, { credentials: "include" })`.
+
+## Games with friends
+
+Rooms run over Socket.IO at `/api/live` (`src/rooms/`), WebSocket only, for the origins in `CORS_ORIGINS`. The server plays the game and the
+pages show it. Rooms are saved in the `onlinerooms` collection, so they outlive a deploy, and go away two hours after the last move. Finished games
+are counted in `onlinematches`. Run one copy of the server. How to connect a game: `../docs/multiplayer.md`.
 
 ## One player per account
 

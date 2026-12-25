@@ -4,10 +4,13 @@
  *   npm run gen:games       after a change to `added`, `levels`, `bestMax` or `periodBest`, or a new game or card scene
  *   npm run check:games     fails when a list is out of date (part of the build)
  *
+ * It also copies the rules of the games that friends can play online to the backend, which has only its own folder when it
+ * runs: run it after a change to such a file too (`online` in the game's entry; docs/multiplayer.md).
+ *
  * The lists are apart so that the browser only gets what it needs: the texts of the guide pages stay on the server.
  */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { GameEntry, GameFile } from "../src/games/types";
 
@@ -98,6 +101,13 @@ export const PERIOD_STEP = 20_000_001;
 `,
   };
 
+  // The browser's own rules, run by the server. The backend's files are modules, so a script that isn't one gets the ending .cjs.
+  for (const { slug, file } of games) for (const path of file.online?.rules ?? []) {
+    const code = readFileSync(`public/${slug}/${path}`, "utf8").replaceAll("\r\n", "\n");
+    const name = /\bmodule\.exports\b/.test(code) ? basename(path).replace(/\.js$/, ".cjs") : basename(path);
+    out[`backend/src/rooms/rules/${slug}/${name}`] = `// Copied by \`npm run gen:games\` from public/${slug}/${path}: do not edit here.\n${code}`;
+  }
+
   const now = (file: string) => (existsSync(file) ? readFileSync(file, "utf8") : "");
   const old = Object.keys(out).filter((file) => now(file).replaceAll("\r\n", "\n") !== out[file]);
   if (process.argv.includes("--check")) {
@@ -105,6 +115,7 @@ export const PERIOD_STEP = 20_000_001;
     console.log(`PASS  the lists have all ${games.length} games`);
     return;
   }
+  for (const file of old) mkdirSync(dirname(file), { recursive: true });
   for (const file of old) writeFileSync(file, now(file).includes("\r\n") ? out[file].replaceAll("\n", "\r\n") : out[file]);
   console.log(old.length ? `Written:\n  ${old.join("\n  ")}` : "Nothing to change.");
 }

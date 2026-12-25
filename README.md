@@ -111,6 +111,8 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
     │   ├── GET /api/feedback/admin [admin]  Every message, with the sender's email.
     │   ├── PATCH /api/feedback/admin/:id [admin]  Approve or reply.
     │   └── DELETE /api/feedback/admin/:id [admin]  Delete a message.
+    ├── /api/rooms  Games with friends. The games themselves run over a live connection (/api/live).
+    │   └── POST /api/rooms/ticket  A two-minute pass for the live connection.
     ├── /api/bench  Mind Meter scores.
     │   ├── GET /api/bench  Score spread and top ten per brain test.
     │   └── POST /api/bench  Save a result.

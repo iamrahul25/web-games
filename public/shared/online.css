@@ -1,0 +1,68 @@
+/* The waiting room and the line at the top while friends play together (online.js). The colours are the game's own where it
+   has them under these names, so the sheet looks like the game's other popups. */
+#onlineSheet {
+  --on-panel: var(--panel, #fff); --on-raise: var(--raise, #f1f2f7); --on-line: var(--line, #dcdfe8); --on-text: var(--text, #1f2233); --on-muted: var(--muted, #61667c);
+  --on-go: var(--go, #4a3fc4); --on-low: var(--go-low, color-mix(in srgb, var(--on-go) 76%, #000)); --on-ink: var(--go-text, #fff); --on-display: var(--display, var(--head, inherit));
+  box-sizing: border-box; width: min(400px, 100vw - 20px); max-width: none; max-height: calc(100dvh - 16px); margin: auto; padding: 0; border: 0; border-radius: 22px;
+  background: var(--on-panel); color: var(--on-text); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--on-line); overflow: auto; scrollbar-width: none; text-align: left; outline: none;
+}
+#onlineSheet[open] { animation: on-rise 0.3s cubic-bezier(0.2, 1.1, 0.4, 1); }
+#onlineSheet::backdrop { background: rgba(14, 15, 28, 0.55); }
+@keyframes on-rise { from { opacity: 0; transform: translateY(20px) scale(0.96); } }
+#onlineSheet * { box-sizing: border-box; }
+#onlineSheet .on-card { position: relative; display: grid; gap: 12px; margin: 0; padding: 18px; }
+#onlineSheet h2 { margin: 0; padding: 0 30px; font: 600 23px/1.2 var(--on-display); text-align: center; color: inherit; overflow-wrap: anywhere; }
+#onlineSheet p { margin: 0; }
+#onlineSheet .on-code { letter-spacing: 0.12em; color: color-mix(in srgb, var(--on-go) 75%, var(--on-text)); user-select: all; -webkit-user-select: all; }
+#onlineSheet .on-note { margin-top: -8px; font-size: 14px; line-height: 1.35; color: var(--on-muted); text-align: center; text-wrap: balance; }
+#onlineSheet .on-bad { padding: 9px 12px; border-radius: 12px; background: color-mix(in srgb, #e5484d 15%, var(--on-panel)); font-size: 14px; line-height: 1.35; text-align: center; }
+#onlineSheet button { min-width: 0; margin: 0; border: 0; cursor: pointer; touch-action: manipulation; }
+#onlineSheet button:disabled { cursor: default; }
+#onlineSheet button:focus-visible, #onlineSheet input:focus-visible, #onlineSheet select:focus-visible { outline: 3px solid var(--on-go); outline-offset: 2px; }
+#onlineSheet .on-x { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; padding: 9px; border-radius: 50%; background: none; color: var(--on-muted); }
+#onlineSheet .on-x svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+#onlineSheet .on-go, #onlineSheet .on-plain { height: 46px; padding: 0 14px; border-radius: 13px; font: 600 17px/1 var(--on-display); white-space: nowrap; transition: transform 0.1s, filter 0.15s; }
+#onlineSheet .on-go { background: var(--on-go); color: var(--on-ink); box-shadow: inset 0 -4px 0 var(--on-low); padding-bottom: 3px; }
+#onlineSheet .on-go:disabled { background: var(--on-raise); color: var(--on-muted); box-shadow: inset 0 0 0 1px var(--on-line); padding-bottom: 0; }
+#onlineSheet .on-plain { background: var(--on-raise); color: inherit; box-shadow: inset 0 0 0 1px var(--on-line); font-size: 16px; }
+#onlineSheet button:not(:disabled):active { transform: scale(0.97); }
+@media (hover: hover) { #onlineSheet .on-go:not(:disabled):hover { filter: brightness(1.08); } #onlineSheet .on-plain:hover { filter: brightness(0.96); } }
+#onlineSheet.waiting .on-go, #onlineSheet.waiting .on-plain { opacity: 0.55; pointer-events: none; }
+/* 16px, or phones zoom in on the field */
+#onlineSheet input, #onlineSheet select { width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 12px; background: var(--on-raise); color: inherit; box-shadow: inset 0 0 0 1px var(--on-line); font: 600 16px/1.2 var(--font, inherit); user-select: text; -webkit-user-select: text; }
+#onlineSheet .on-field, #onlineSheet .on-opt { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px; align-items: center; font-weight: 600; font-size: 14.5px; }
+#onlineSheet .on-or { display: flex; align-items: center; gap: 10px; color: var(--on-muted); font-size: 13px; }
+#onlineSheet .on-or::before, #onlineSheet .on-or::after { content: ""; flex: 1; height: 1px; background: var(--on-line); }
+#onlineSheet .on-join { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+#onlineSheet .on-join input { text-transform: uppercase; letter-spacing: 0.1em; }
+#onlineSheet .on-join input::placeholder { text-transform: none; letter-spacing: 0; font-weight: 500; color: var(--on-muted); }
+#onlineSheet .on-join .on-plain { height: 44px; padding: 0 22px; }
+#onlineSheet .on-row { display: flex; gap: 8px; align-items: center; }
+#onlineSheet .on-row > * { flex: 1; }
+#onlineSheet .on-row [data-on="leave"] { flex: 0 1 auto; }
+#onlineSheet .on-share .on-plain { height: 40px; }
+#onlineSheet .on-wait { font-weight: 600; font-size: 15px; text-align: center; color: var(--on-muted); overflow-wrap: anywhere; }
+#onlineSheet .on-people { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#onlineSheet .on-people li { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: 0; padding: 3px 10px 3px 5px; border-radius: 12px; background: var(--on-raise); }
+#onlineSheet .on-people b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
+#onlineSheet .on-people small { flex: none; font-size: 13px; color: var(--on-muted); }
+#onlineSheet .on-people .off { opacity: 0.55; }
+#onlineSheet .on-people .free { background: none; box-shadow: inset 0 0 0 1.5px var(--on-line); }
+#onlineSheet .on-people .free b, #onlineSheet .on-people .bot b { color: var(--on-muted); }
+#onlineSheet .on-face { flex: none; display: grid; place-items: center; width: 36px; height: 36px; }
+#onlineSheet .on-face svg { display: block; width: 34px; height: 34px; }
+#onlineSheet .free .on-face { width: 24px; height: 24px; margin: 6px; border-radius: 50%; border: 2px dashed var(--on-line); }
+#onlineSheet .on-opts { display: grid; gap: 6px; }
+#onlineSheet .on-seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--on-raise); box-shadow: inset 0 0 0 1px var(--on-line); }
+#onlineSheet .on-seg button { flex: 1 1 0; min-height: 36px; padding: 2px 4px; border-radius: 10px; background: none; color: var(--on-muted); font: 600 14px/1.1 var(--font, inherit); }
+#onlineSheet .on-seg small { display: block; margin-top: 2px; font-size: 11px; font-weight: 500; opacity: 0.85; }
+#onlineSheet .on-seg [aria-pressed="true"] { background: var(--on-go); color: var(--on-ink); }
+#onlineSheet .on-seg button:disabled { opacity: 0.3; }
+
+#onlineNote { position: fixed; z-index: 90; left: 50%; top: max(8px, env(safe-area-inset-top)); translate: -50% 0; max-width: calc(100vw - 24px); margin: 0; padding: 7px 14px; border: 0; border-radius: 99px; background: #1f2233; color: #fff; box-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.14); font: 600 14px/1.25 var(--font, system-ui, sans-serif); text-align: center; cursor: default; }
+#onlineNote[hidden] { display: none; }
+
+@media (max-height: 640px) { #onlineSheet .on-card { gap: 8px; padding: 14px; } #onlineSheet .on-people li { min-height: 36px; } #onlineSheet .on-face svg { width: 28px; height: 28px; } }
+/* a phone on its side */
+@media (orientation: landscape) and (max-height: 520px) { #onlineSheet { width: min(560px, 100vw - 16px); } #onlineSheet .on-people { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { #onlineSheet[open] { animation: none; } }

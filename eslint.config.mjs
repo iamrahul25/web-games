@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     // Games with a build of their own (npm run check:<slug> checks them), and what it makes:
     "games-src/**",
     ...readdirSync(new URL("games-src", import.meta.url)).map((slug) => `public/${slug}/game.js`),
+    // Copies of the games' rules, which are checked where they come from (npm run gen:games):
+    "backend/src/rooms/rules/**",
     // Libraries as they were published:
     "**/*.min.js",
   ]),

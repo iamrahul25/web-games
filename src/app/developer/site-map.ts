@@ -212,6 +212,13 @@ export const SITE_TREE: SiteNode = {
           ],
         },
         {
+          path: "/api/rooms",
+          kind: "api",
+          file: "backend/src/routes/rooms.js",
+          note: "Games with friends. The games themselves run over a live connection (/api/live).",
+          children: [api("POST", "/api/rooms/ticket", "A two-minute pass for the live connection.")],
+        },
+        {
           path: "/api/bench",
           kind: "api",
           file: "backend/src/routes/bench.js",

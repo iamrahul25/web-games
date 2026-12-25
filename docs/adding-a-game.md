@@ -2,6 +2,8 @@
 
 Everything a new game plugs into, in the order that works. Written while Lumo Leap, Fuseline, Full Send Racing and Pen Fight were added.
 
+Should friends play it together, each on their own device? That comes after this guide, in [multiplayer.md](multiplayer.md).
+
 `npm run check:wiring -- <slug>` tells you what is still missing at any point.
 
 ## The short version
