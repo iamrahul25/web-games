@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import jwt from "jsonwebtoken";
-import { getTicket, ludoMoves, mine, playOut, serve, startAll, table, until, visitor } from "./helpers/rooms.js";
+import { dotsMoves, getTicket, ludoMoves, mine, playOut, serve, startAll, table, until, visitor } from "./helpers/rooms.js";
 
 const { OnlineMatch } = await import("../src/models/OnlineMatch.js");
 const { User } = await import("../src/models/User.js");
@@ -57,4 +57,30 @@ test("four people, and two with two bots, play to the end", async () => {
   assert.equal(two[0].match.chairs.length, 4);
   await playOut(two, ludoMoves);
   assert.deepEqual([...two[1].match.over].sort(), [0, 1, 2, 3]);
+});
+
+test("Dots and Boxes: every page works out the same board, and wrong lines are refused", async () => {
+  const at = await serve();
+  const { default: E } = await import("../src/rooms/rules/dots-and-boxes/engine.cjs");
+  const all = await startAll(await table(at, 3, { game: "dots-and-boxes", options: { size: "small", bots: 7 } }));
+  assert.deepEqual(all[0].match.options, { size: "small", bots: 0 }, "a setting that doesn't exist is ignored");
+  const board = structuredClone(all[2].match.state), active = all.find(mine), off = all.find((v) => !mine(v));
+  assert.equal(board.w, 3);
+  for (const move of [{ edge: -1 }, { edge: 24 }, { edge: "1" }, { edge: 1.5 }, {}, null, "1"]) assert.equal((await active.call("act", { n: 0, move })).error, "illegal", JSON.stringify(move));
+  assert.equal((await off.call("act", { n: 0, move: { edge: 0 } })).error, "illegal", "not out of turn");
+  assert.ok((await active.call("act", { n: 0, move: { edge: 5 } })).ok);
+  const next = await until("the next player", () => all.find((v) => v !== active && v.match.n === 1 && mine(v)));
+  assert.equal((await next.call("act", { n: 1, move: { edge: 5 } })).error, "illegal", "a line is drawn once");
+  await playOut(all, dotsMoves);
+  for (const { step } of all[2].steps) assert.equal(E.play(board, step.edge).got.length, step.got);
+  assert.ok(board.over && E.valid(board));
+  assert.deepEqual(all[0].match.over, [0, 1, 2].map((s) => [0, 1, 2].filter((o) => board.score[o] > board.score[s]).length));
+  // the next game starts with the next player, and bots can join
+  const first = all[0].steps.length;
+  assert.ok((await all[0].call("options", { options: { bots: 1 } })).ok);
+  for (const v of all) v.match = null;
+  await startAll(all);
+  assert.ok(first === 24 && all[0].match.chairs.length === 4 && all[0].match.chairs[3].bot);
+  assert.notEqual(all[0].match.turn[0], active.match.me, "the start moves on");
+  await playOut(all, dotsMoves);
 });

@@ -27,6 +27,20 @@ export const PLAY = {
     move: () => { const t = document.querySelector(".token.can"), d = document.querySelector("#die.ask"); (t || d)?.click(); return t ? "token" : d ? "die" : ""; },
     end: () => document.querySelector("#overSheet[open]") && { title: document.getElementById("overTitle").textContent, table: [...document.querySelectorAll("#overCard tbody tr")].map((r) => [...r.cells].slice(1).map((c) => c.textContent).join()).join(" / ") },
   },
+  "dots-and-boxes": {
+    options: { size: "small", bots: "0" },
+    before: () => { const save = JSON.parse(localStorage.getItem("dots-and-boxes-v1") || "{}"); localStorage.setItem("dots-and-boxes-v1", JSON.stringify({ ...save, fast: true, sound: false })); },
+    // A tap in the middle of a free line, as a finger does it.
+    move: () => {
+      const board = document.querySelector("#board.mine"), free = board && [...board.querySelectorAll(".edge:not(.on)")];
+      if (!free?.length) return "";
+      const r = free[Math.floor(Math.random() * free.length)].getBoundingClientRect(), at = { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, pointerId: 1, pointerType: "touch" };
+      board.dispatchEvent(new PointerEvent("pointerdown", at));
+      board.dispatchEvent(new PointerEvent("pointerup", at));
+      return "line";
+    },
+    end: () => document.querySelector("#overSheet[open]") && { title: document.getElementById("overTitle").textContent, table: [...document.querySelectorAll("#overCard tbody tr")].map((r) => [...r.cells].slice(1).map((c) => c.textContent).join()).join(" / ") },
+  },
 };
 
 /** Chrome with separate browsers in it, each with its own storage. */

@@ -1,5 +1,6 @@
 /*
  * Dots and Boxes: the board on screen, the players and the flow of a game. Rules and bots live in engine.js, drawings in art.js.
+ * With friends online (shared/online.js) the server checks every line, and this page shows it.
  */
 (function () {
   'use strict';
@@ -35,10 +36,14 @@
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* storage is full or off */ } };
 
   // ---------- the game and its time ----------
-  /** The game on the board: { g: the engine's game, human: [bool per seat], level, size }. */
+  /**
+   * The game on the board: { g: the engine's game, human: [bool per seat], level, size }. With friends online `human` is
+   * only this player, and `net` has the others: { names, bots } per seat.
+   */
   let G = null, on = false, life = 0;
   const going = () => on && !G.g.over;
-  const keep = () => { save.game = going() ? G : null; store(); };
+  // A game with friends is kept by the server. The one against bots stays saved meanwhile.
+  const keep = () => { if (!G.net) { save.game = going() ? G : null; store(); } };
   // Everything that waits belongs to one game. When another game starts, the waits of the old one never finish, so its
   // half-played turn simply stops.
   const hold = (start) => { const mine = life; return new Promise((done) => start((v) => { if (mine === life) done(v); })); };
@@ -51,7 +56,8 @@
   const seats = () => G.g.seats;
   const solo = () => G.human.filter(Boolean).length === 1;
   const colour = (s) => A.COLOURS[s];
-  const nameOf = (s) => (!G.human[s] ? A.BOTS[colour(s)] : solo() ? 'You' : A.NAMES[colour(s)]);
+  const isBot = (s) => (G.net ? G.net.bots[s] : !G.human[s]);
+  const nameOf = (s) => (G.net?.names[s] && !G.human[s] ? G.net.names[s] : !G.human[s] ? A.BOTS[colour(s)] : solo() ? 'You' : A.NAMES[colour(s)]);
   const you = (s) => G.human[s] && solo();
   const tag = (s) => `<b class="p${colour(s)}">${nameOf(s)}</b>`;
   const say = (text) => { $('say').textContent = text; };
@@ -107,7 +113,7 @@
     g.line.forEach((v, e) => { if (v) drawEdge(e, v - 1, false); });
     g.box.forEach((v, b) => { if (v >= 0) claim(b, v, false); });
     if (g.last >= 0) lastMark(g.last);
-    playersEl.innerHTML = seats().map((s) => `<div class="seat p${colour(s)}" id="seat${s}"><div class="avatar">${A.face(colour(s), !G.human[s])}</div><div class="who"><p>${nameOf(s)}</p></div><div class="pts" id="pts${s}">${A.markIcon(colour(s))}<span>${g.score[s]}</span></div></div>`).join('');
+    playersEl.innerHTML = seats().map((s) => `<div class="seat p${colour(s)}" id="seat${s}"><div class="avatar">${A.face(colour(s), isBot(s))}</div><div class="who"><p>${nameOf(s)}</p></div><div class="pts" id="pts${s}">${A.markIcon(colour(s))}<span>${g.score[s]}</span></div></div>`).join('');
   }
   function lastMark(e) {
     const [x1, y1, x2, y2] = ends(e);
@@ -248,15 +254,18 @@
     boardEl.className = `board p${colour(s)}`;
     return fresh;
   }
+  /** Asks for a line. */
+  function askLine(s, fresh, again) {
+    if (fresh) S.play('turn');
+    status(again ? (solo() ? 'Go again: draw a line' : `${tag(s)}, go again`) : solo() ? 'Your turn: draw a line' : `${tag(s)}, draw a line`);
+    say(`${you(s) ? 'Your turn' : `${nameOf(s)}'s turn`}. Use the arrow keys and Enter, or tap a line.`);
+    return askMove(s);
+  }
   async function turn() {
     const g = G.g, s = g.turn, human = G.human[s], fresh = showTurn(s), again = g.run > 0;
     let e;
-    if (human) {
-      if (fresh) S.play('turn');
-      status(again ? (solo() ? 'Go again: draw a line' : `${tag(s)}, go again`) : solo() ? 'Your turn: draw a line' : `${tag(s)}, draw a line`);
-      say(`${you(s) ? 'Your turn' : `${nameOf(s)}'s turn`}. Use the arrow keys and Enter, or tap a line.`);
-      e = await askMove(s);
-    } else {
+    if (human) e = await askLine(s, fresh, again);
+    else {
       status(again ? `${tag(s)} goes again` : `${tag(s)} is thinking`);
       await wait(again ? 380 : 620);
       await calm();
@@ -310,11 +319,14 @@
     reset();
     keep();
     report();
+    await opening();
+    loop();
+  }
+  async function opening() {
     const first = G.g.turn;
     status(`${tag(first)} ${you(first) ? 'go' : 'goes'} first`);
     S.play('turn');
     await wait(900);
-    loop();
   }
   function resume() {
     G = save.game;
@@ -323,18 +335,72 @@
     report();
     loop();
   }
+
+  // ---------- with friends online ----------
+  function seatNames(chairs) {
+    G.net = { names: chairs.map((c) => c.name || ''), bots: chairs.map((c) => !!(c.bot || c.away)) };
+  }
+  /** Shows whose turn it is, when it is somebody else's. */
+  function watch() {
+    const s = G.g.turn;
+    if (G.g.over || G.human[s]) return;
+    showTurn(s);
+    status(G.g.run > 0 ? `${tag(s)} goes again` : `${tag(s)} is playing`);
+  }
+  const net = window.Online?.game({
+    slug: 'dots-and-boxes', title: 'Dots and Boxes',
+    options: [
+      { key: 'size', label: 'Board', values: SIZES },
+      { key: 'bots', label: 'Add bots', values: [[0, 'None'], [1, '1'], [2, '2']] },
+    ],
+    face: (i, bot) => A.face(A.COLOURS[i], bot),
+    async start({ me, chairs, state, options, fresh }) {
+      G = { g: state, human: [0, 1, 2, 3].map((s) => s === me), level: 'medium', size: options.size };
+      seatNames(chairs);
+      on = true;
+      for (const d of document.querySelectorAll('dialog.sheet[open]')) d.close();
+      reset();
+      GS.level(0);
+      if (fresh) await opening();
+      watch();
+    },
+    async step({ edge }) {
+      stopAsking();
+      await place(edge);
+      watch();
+    },
+    async ask() {
+      const mine = G, s = G.g.turn;
+      stopAsking();
+      const edge = await askLine(s, showTurn(s), G.g.run > 0);
+      if (G !== mine) return;
+      // The line stays marked until the server has it.
+      aimTo(edge);
+      net.act({ edge });
+    },
+    seats({ chairs }) {
+      seatNames(chairs);
+      for (const s of seats()) {
+        const card = $('seat' + s);
+        card.querySelector('.who p').textContent = nameOf(s);
+        card.querySelector('.avatar').innerHTML = A.face(colour(s), isBot(s));
+      }
+    },
+    end: () => finish(),
+    home() { on = false; opened(); },
+  });
   const whole = (x) => x && E.valid(x.g) && E.LEVELS.includes(x.level) && E.SIZES[x.size] === x.g.w && Array.isArray(x.human) && x.human.length === 4
     && x.human.some(Boolean) && x.g.seats.every((s) => x.human[s] !== undefined) && x.human.every((h, s) => !h || x.g.seats.includes(s));
 
   async function finish() {
-    const g = G.g, alone = solo(), me = G.human.indexOf(true), top = E.winners(g), rank = (s) => g.seats.filter((o) => g.score[o] > g.score[s]).length;
+    const g = G.g, online = !!G.net, alone = solo(), me = G.human.indexOf(true), top = E.winners(g), rank = (s) => g.seats.filter((o) => g.score[o] > g.score[s]).length;
     const won = top.includes(me) && top.length === 1, tied = top.includes(me) && top.length > 1;
-    const stars = !alone ? 0 : won ? 3 : tied ? 2 : g.seats.some((o) => g.score[o] < g.score[me]) ? 1 : 0;
+    const stars = !alone || online ? 0 : won ? 3 : tied ? 2 : g.seats.some((o) => g.score[o] < g.score[me]) ? 1 : 0;
     on = false;
     for (const s of seats()) { $('seat' + s).classList.remove('now'); mood(s, top.includes(s) && top.length === 1 ? 'glad' : g.score[s] === Math.min(...seats().map((o) => g.score[o])) && top.length < seats().length ? 'hurt' : null, 0); }
     boardEl.className = 'board';
     let note = '';
-    if (alone) {
+    if (alone && !online) {
       save.played++;
       if (won) save.wins++;
       if (stars) {
@@ -348,7 +414,7 @@
         note = before === after ? `The bots stay at ${LEVEL_NAMES[after]}.` : `The bots go ${E.STRENGTH[after] > E.STRENGTH[before] ? 'up' : 'down'} to ${LEVEL_NAMES[after]}.`;
       }
     }
-    save.next = (Math.max(0, save.next) + 1) % 4;
+    if (!online) save.next = (Math.max(0, save.next) + 1) % 4;
     keep();
     const place = ['', 'Second place', 'Third place'];
     const title = top.length > 1 ? (alone && !tied ? (rank(me) < g.seats.length - 1 ? place[rank(me)] : 'Last place') : 'A tie!') : !alone ? `${nameOf(top[0])} wins!` : won ? 'You win!' : g.seats.length === 2 ? `${nameOf(top[0])} wins` : rank(me) < g.seats.length - 1 ? place[rank(me)] : 'Last place';
@@ -358,15 +424,15 @@
     else if (top.length > 1) S.play('draw2');
     else if (alone) S.play('lose');
     await wait(won ? 1500 : 1000);
-    await calm();
-    const lead = alone ? me : top[0], crown = !alone || won, glad = !alone || stars > 0;
-    const sub = alone ? (stars === 3 ? 'The most boxes. Three stars!' : stars === 2 ? 'Level with the best: two stars.' : stars === 1 ? 'Ahead of a bot: one star.' : 'Win the most boxes to earn stars.') : '';
+    if (!online) await calm();
+    const lead = alone ? me : top[0], crown = !alone || won, glad = !alone || stars > 0 || (online && (tied || rank(me) < g.seats.length - 1));
+    const sub = alone && !online ? (stars === 3 ? 'The most boxes. Three stars!' : stars === 2 ? 'Level with the best: two stars.' : stars === 1 ? 'Ahead of a bot: one star.' : 'Win the most boxes to earn stars.') : '';
     $('overCard').innerHTML = `
-      <div class="headline"><div class="champ ${glad ? 'glad' : 'hurt'}">${A.face(colour(lead), !G.human[lead])}${crown ? `<svg class="crown" viewBox="0 0 24 24">${CROWN}</svg>` : ''}</div>
+      <div class="headline"><div class="champ ${glad ? 'glad' : 'hurt'}">${A.face(colour(lead), isBot(lead))}${crown ? `<svg class="crown" viewBox="0 0 24 24">${CROWN}</svg>` : ''}</div>
       <h2 id="overTitle">${title}</h2>
-      ${alone ? starRow(stars, true) : ''}${sub || note ? `<p class="note">${[sub, note].filter(Boolean).join(' ')}</p>` : ''}</div>
-      <table class="table"><thead><tr><th>Player</th><th>Boxes</th><th>Most in a row</th></tr></thead><tbody>${E.standings(g).map((s, i) => `<tr class="p${colour(s)}${G.human[s] ? ' you' : ''}"><td><i>${i + 1}</i>${A.face(colour(s), !G.human[s])}${nameOf(s)}</td><td>${g.score[s]}</td><td>${g.best[s]}</td></tr>`).join('')}</tbody></table>
-      <div class="row"><button class="plain" type="button" data-do="new">Change players</button><button class="go" type="button" data-do="again">Play again</button></div>`;
+      ${alone && !online ? starRow(stars, true) : ''}${sub || note ? `<p class="note">${[sub, note].filter(Boolean).join(' ')}</p>` : ''}</div>
+      <table class="table"><thead><tr><th>Player</th><th>Boxes</th><th>Most in a row</th></tr></thead><tbody>${E.standings(g).map((s, i) => `<tr class="p${colour(s)}${G.human[s] ? ' you' : ''}"><td><i>${i + 1}</i>${A.face(colour(s), isBot(s))}${nameOf(s)}</td><td>${g.score[s]}</td><td>${g.best[s]}</td></tr>`).join('')}</tbody></table>
+      <div class="row">${online ? '<button class="plain" type="button" data-do="leave">Leave</button><button class="go" type="button" data-do="room">Play again</button>' : '<button class="plain" type="button" data-do="new">Change players</button><button class="go" type="button" data-do="again">Play again</button>'}</div>`;
     open('overSheet');
     for (let i = 0; i < stars; i++) setTimeout(() => $('overSheet').open && S.play('star', i), 400 + i * 220);
   }
@@ -374,7 +440,10 @@
     const what = e.target.closest('button')?.dataset.do;
     if (!what) return;
     S.play('click');
-    if (what === 'again') { $('overSheet').close(); start(); } else setup();
+    if (what === 'again') { $('overSheet').close(); start(); }
+    else if (what === 'room') { $('overSheet').close(); net.open(); }
+    else if (what === 'leave') { $('overSheet').close(); net.leave(); }
+    else setup();
   });
 
   // ---------- effects ----------
@@ -449,8 +518,9 @@
     const now = E.LEVELS[clamp(Math.round(save.skill), 0, 3)];
     $('newHint').textContent = `${pick.bots ? BLURB[pick.level] + (pick.level === 'adaptive' ? ` Now: ${LEVEL_NAMES[now]}.` : '') : 'Pass the device on after every line.'} About ${MINUTES[pick.size][players() - 2]} minutes.`;
     // before the first game, the board behind already shows the choice
-    if (!on) { G = T; reset(); status(''); }
+    if (!on) preview(T);
   }
+  function preview(T) { G = T; reset(); status(''); }
   for (const seg of document.querySelectorAll('.seg')) {
     seg.addEventListener('click', (e) => {
       const b = e.target.closest('button');
@@ -463,7 +533,8 @@
   }
   $('bPlay').onclick = () => { Object.assign(save, pick); S.play('click'); $('newSheet').close(); document.activeElement?.blur(); start(); };
   $('bBack').onclick = () => $('newSheet').close();
-  $('bNew').onclick = () => { S.play('click'); setup(); };
+  $('bNew').onclick = () => { S.play('click'); if (net?.room) net.open(); else setup(); };
+  $('bFriends').onclick = () => { S.play('click'); $('newSheet').close(); net.open(); };
   $('bRules').onclick = () => { S.play('click'); open('rulesSheet'); };
   $('bGot').onclick = () => $('rulesSheet').close();
   // a click beside a popup closes it, where there is a game to go back to
@@ -492,6 +563,12 @@
   document.addEventListener('visibilitychange', () => S.sleep(document.hidden));
 
   drawButtons();
-  if (whole(save.game)) resume();
-  else { save.game = null; setup(); }
+  /** The game as it opens: the one that was left unfinished, or a new one. */
+  function opened() {
+    if (whole(save.game)) resume();
+    else { save.game = null; setup(); }
+  }
+  if (net?.invited) preview(table(save, 0));
+  else opened();
+  $('bFriends').hidden = !net;
 })();

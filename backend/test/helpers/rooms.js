@@ -76,6 +76,8 @@ export async function startAll(all) {
 export const mine = (v) => !v.match.over && v.match.turn.includes(v.match.me);
 /** What a Ludo player may do next. The server refuses what doesn't fit, so all of it is tried. */
 export const ludoMoves = () => [{ token: 0 }, { token: 1 }, { token: 2 }, { token: 3 }, { roll: true }];
+/** A free line, a different one each time. The server says which are taken. */
+export const dotsMoves = (v) => { const all = v.match.state.line.map((_, edge) => ({ edge })), k = (v.match.n * 7) % all.length; return [...all.slice(k), ...all.slice(0, k)]; };
 /** Everyone plays, one of their `moves(v)` at a time, until the game is over. */
 export async function playOut(all, moves, guard = 6000) {
   for (let i = 0; i < guard; i++) {

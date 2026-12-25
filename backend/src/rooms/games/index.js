@@ -1,4 +1,5 @@
-// The games that friends can play together from their own devices. What each one has to bring: docs/multiplayer.md.
+// The games that friends can play together online, by slug. How to add one: docs/multiplayer.md.
+import { dotsAndBoxes } from "./dots-and-boxes.js";
 import { ludo } from "./ludo.js";
 
-export const ONLINE_GAMES = { ludo };
+export const ONLINE_GAMES = { ludo, "dots-and-boxes": dotsAndBoxes };

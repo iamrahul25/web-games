@@ -181,6 +181,7 @@ h2 { font: 600 26px/1.2 var(--display); text-align: center; }
 .go:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 var(--go-low); }
 .plain { height: 52px; border-radius: 15px; background: var(--raise); box-shadow: inset 0 0 0 1px var(--line); font: 600 17px/1 var(--display); transition: filter 0.15s, transform 0.1s; }
 .plain:active { transform: scale(0.97); }
+.friends { width: 100%; height: 44px; margin-top: 10px; font-size: 16px; }
 @media (hover: hover) { .go:hover { filter: brightness(1.1); } .plain:hover { filter: brightness(0.97); } }
 
 .rules { margin-top: 14px; list-style: none; display: grid; gap: 12px; }
@@ -216,6 +217,7 @@ h2 { font: 600 26px/1.2 var(--display); text-align: center; }
   .seg button, .seg.five button { height: 36px; }
   .row { margin-top: 8px; }
   .go, .plain { height: 46px; }
+  .friends { height: 38px; margin-top: 8px; }
   .champ { width: 72px; height: 72px; }
   .rules { gap: 7px; margin-top: 8px; }
   .rules li { grid-template-columns: 38px 1fr; gap: 10px; font-size: 13px; line-height: 1.32; }
