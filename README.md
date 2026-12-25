@@ -33,7 +33,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (86): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (87): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -43,7 +43,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 86 live games  Every guide page, from src/games/entries/.
+│   │   └── 87 live games  Every guide page, from src/games/entries/.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -298,6 +298,7 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Last Bite** (`/game/last-bite`): a battle royale of 50 monsters in a breakable city, in `public/last-bite/` (plain modules, no build). The five levels are the difficulties; the stars are how far you got. `data.js` holds every number; `game.js`, `world.js` and `ai.js` never touch the page. `npm run check:last-bite` plays whole matches in every arena and tests the rules and the save. `#dev` in the address gives `window.lastBite`.
 - **Blind Salvo** (`/game/blind-salvo`): a hidden-fleet battle on ten themed boards, in `public/blind-salvo/` (plain modules, no build). The ten levels are the boards; the stars are the strength of the bot you beat. `boards.js` holds ships, weapons and house rules; `engine.js` and `brain.js` never touch the page. `npm run check:blind-salvo` tests every rule, plays whole matches between bots and tests the save. `#dev` in the address gives `window.blindSalvo`.
 - **Loopjaw** (`/game/loopjaw`): retro pixel snake with ten boards. Plain JavaScript modules in `public/loopjaw/`, no build, all art and sound made in code. `data.js` holds the boards, snakes, themes, prices and missions, `game.js` the rules without any drawing. `npm run check:loopjaw` tests the rules and the save and lets the autopilot play every board. `#dev` in the address gives `window.loopjaw`.
 - **Rollsplash** (`/game/rollsplash`): sliding ball puzzle with endless levels. Plain JavaScript modules and WebGL 2 in `public/rollsplash/`, no build. `levels.js` holds the first boards, the generator, the solver and the slide rules, `data.js` the balls, liquids, themes and prices, `shaders.js` the drawing. `npm run check:rollsplash` solves levels 1 to 400 and tests the save. `#dev` in the address gives `window.rollsplash`.

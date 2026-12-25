@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Last Bite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b1535">
+<meta name="description" content="Fifty monsters, one city, one winner. Eat zombies, grow, and bite everyone else before the dark closes in.">
+<link rel="icon" href="/icons/last-bite.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+
+<main id="menu">
+  <header class="top">
+    <h1 class="logo"><span>Last</span> <span>Bite</span></h1>
+    <div class="wallet" id="wallet"></div>
+    <div class="tools">
+      <button class="round" data-do="help" aria-label="How to play"></button>
+      <button class="round" data-do="settings" aria-label="Settings"></button>
+    </div>
+  </header>
+  <section class="stage" aria-label="Your monster">
+    <div class="who" id="who"></div>
+    <div class="swatches" id="swatches" role="group" aria-label="Color"></div>
+    <button class="play" id="play" data-do="play"></button>
+  </section>
+  <section class="panel">
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div class="body" id="body" role="tabpanel" tabindex="-1"></div>
+  </section>
+</main>
+
+<div id="hud" hidden>
+  <div class="tally" id="tally"></div>
+  <div class="notice" id="notice" role="status"></div>
+  <div class="corner"><canvas id="map" width="300" height="300" aria-hidden="true"></canvas><button class="round" id="pauseBtn" aria-label="Pause"></button></div>
+  <ol class="feed" id="feed"></ol>
+  <div class="offer" id="offer" hidden></div>
+  <div class="growth" id="growth"><b id="sizeNum">1</b><div class="track"><i id="sizeBar"></i><span id="sizeText"></span></div><div class="buffs" id="buffs"></div></div>
+  <button id="bite" aria-label="Bite"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle id="biteRing" cx="50" cy="50" r="44" pathLength="100"/></svg><span id="biteIcon"></span></button>
+</div>
+<div id="stick" aria-hidden="true"><div id="nub"></div></div>
+<div id="veil" hidden></div>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

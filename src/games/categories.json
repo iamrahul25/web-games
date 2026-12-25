@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "blind-salvo", "loopjaw", "rollsplash", "clackdown", "stirred"
+        "last-bite", "blind-salvo", "loopjaw", "rollsplash", "clackdown"
       ]
     },
     {
@@ -78,8 +78,8 @@
       "icon": "bolt",
       "color": "#E11D48",
       "games": [
-        "fuseline", "knuckle-riot", "low-fuel", "dead-on-delivery", "kettle-corps",
-        "patchlands", "coil-clash", "gulpington"
+        "fuseline", "knuckle-riot", "last-bite", "low-fuel", "dead-on-delivery",
+        "kettle-corps", "patchlands", "coil-clash", "gulpington"
       ]
     },
     {

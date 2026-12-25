@@ -209,4 +209,26 @@ const blindSalvo = {
   good: `SEA.ships[0].sunk && SEA.ships[2].cells.length > SEA.ships[2].left`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo];
+// A match from its 25th second, with the game's own brain playing: it eats, grows and finishes off a rival.
+const lastBite = {
+  slug: "last-bite",
+  length: 4.1,
+  fps: 12,
+  url: "/last-bite/index.html#dev",
+  early: NO_TEXT,
+  save: { "last-bite-v1": { helped: true, sound: false, music: false, shake: false } },
+  ready: `window.lastBite?.mode === "menu"`,
+  canvas: "#view",
+  css: `#hud, #stick, #veil, #menu { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const L = lastBite, [{ newMind }, { rng }, { brainFor }] = await Promise.all(["ai", "util", "data"].map((f) => import("/last-bite/js/" + f + ".js")));
+    const random = Math.random; Math.random = () => 40 / 2 ** 32; L.start(); Math.random = random;
+    const P = L.match.player, S = L.scene; P.brain = brainFor(1); P.ai = newMind(rng(5));
+    L.step(23.3); S.wantScale = () => 1.6; S.cam.s = 1.6; S.cam.x = P.x; S.cam.y = P.y;
+    await run(1);
+    window.KILLS = P.kills;`),
+  good: `lastBite.match.player.alive && lastBite.match.player.kills > KILLS`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo, lastBite];
