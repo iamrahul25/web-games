@@ -59,6 +59,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "pen-fight": "6e134d6eff",
   "picto-sums": "efb9e574f1",
   "pipe-bloom": "a272dbaf7b",
+  "potshot": "ab5b1d99db",
   "rink-rush": "d10822b181",
   "ronin-rush": "ce9620f585",
   "sizzle-sort": "26c3b1aa84",

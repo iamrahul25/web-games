@@ -5,6 +5,7 @@
 
 import { engine, NO_TEXT, play, stage } from "./clip-kit.mjs";
 import { ACTION, fickleFloor } from "./gameplay-clips-action.mjs";
+import { ARCADE } from "./gameplay-clips-arcade.mjs";
 import { BOARDS } from "./gameplay-clips-boards.mjs";
 import { PUZZLES } from "./gameplay-clips-puzzles.mjs";
 import { WORDS } from "./gameplay-clips-words.mjs";
@@ -790,5 +791,5 @@ const roninRush = {
 };
 
 /** slug -> the clip, made when it is needed. */
-const FIXED = [roninRush, orbitalPinball, ...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [...ARCADE, roninRush, orbitalPinball, ...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };

@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  potshot: 10,
   "ronin-rush": 0,
   "orbital-pinball": 0,
   "pen-fight": 50,

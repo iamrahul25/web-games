@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "ronin-rush", "orbital-pinball", "pen-fight", "full-send-racing", "fuseline"
+        "potshot", "ronin-rush", "orbital-pinball", "pen-fight", "full-send-racing"
       ]
     },
     {
@@ -47,7 +47,8 @@
       "icon": "rook",
       "color": "#0F766E",
       "games": [
-        "chess", "beasts-vs-aliens", "broadside", "hop-and-crown", "deedhaven"
+        "chess", "beasts-vs-aliens", "potshot", "broadside", "hop-and-crown",
+        "deedhaven"
       ]
     },
     {
