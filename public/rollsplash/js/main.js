@@ -110,12 +110,16 @@ function flyCoins(el, from, to) {
     c.animate([{ transform: `translate(${x0}px,${y0}px) scale(.4)` }, { transform: `translate(${x0 + jx}px,${y0 + jy}px) scale(1.25)`, offset: .35, easing: 'ease-in' }, { transform: `translate(${x1}px,${y1}px) scale(.85)` }], { duration: 620 + i * 45, easing: 'ease-out', fill: 'both' }).onfinish = () => { c.remove(); play.coin(i); setCoins(Math.round(from + (to - from) * (i + 1) / n)); pop('coins'); };
   }
 }
+// Pictures for the shop. A look's first picture has to compile its shader, so they come one per frame and the shop opens at once.
+const toDraw = [];
+function drawNext() { toDraw.shift()(); if (toDraw.length) requestAnimationFrame(drawNext); }
 const thumb = (slot, item, size = 136) => {
   const c = document.createElement('canvas'), g = c.getContext('2d');
-  if (slot === 'theme') { c.width = 160; c.height = 136; const s = mini(item); c.getContext('2d').putImageData(R.sceneShot(thumbView ||= R.view(), s, 160, 136, 32), 0, 0); return c; }
-  c.width = c.height = size;
+  [c.width, c.height] = slot === 'theme' ? [160, 136] : [size, size];
   if (slot === 'trail') { drawTrail(g, item, size); return c; }
-  g.putImageData(slot === 'ball' ? R.ballThumb(item, size) : R.liquidThumb(item, size), 0, 0); return c;
+  toDraw.push(() => g.putImageData(slot === 'theme' ? R.sceneShot(thumbView ||= R.view(), mini(item), 160, 136, 32) : slot === 'ball' ? R.ballThumb(item, size) : R.liquidThumb(item, size), 0, 0));
+  if (toDraw.length === 1) requestAnimationFrame(drawNext);
+  return c;
 };
 let thumbView, miniScene;
 function mini(theme) {

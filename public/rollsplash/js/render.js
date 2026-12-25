@@ -1,5 +1,5 @@
 // WebGL2 drawing. One Renderer, any number of views (the board, the shop demo, thumbnails).
-import { QUAD_VS, STATIC_FS, FRAME_FS, SWATCH_FS, SPRITE_VS, SPRITE_FS, BALL_VS, BALL_FS } from './shaders.js';
+import { QUAD_VS, STATIC_FS, FRAME_FS, SWATCH_FS, SPRITE_VS, SPRITE_FS, BALL_VS, BALL_FS, only } from './shaders.js';
 import { drawAtlas, TILE } from './atlas.js';
 
 const WALL_RES = 24, PAINT_RES = 14, BALL_R = .52;
@@ -72,10 +72,8 @@ export class Renderer {
     if (!gl) throw new Error('WebGL2 is not available');
     this.canvas = canvas;
     this.halfFloat = !!gl.getExtension('EXT_color_buffer_float');
-    this.prog = {
-      stat: this.program(QUAD_VS, STATIC_FS), frame: this.program(QUAD_VS, FRAME_FS), swatch: this.program(QUAD_VS, SWATCH_FS),
-      sprite: this.program(SPRITE_VS, SPRITE_FS), ball: this.program(BALL_VS, BALL_FS),
-    };
+    this.sprite = this.program(SPRITE_VS, SPRITE_FS);
+    this.progs = new Map();
     this.empty = gl.createVertexArray();
     this.max = 1400;
     this.buf = new Float32Array(this.max * 11);
@@ -93,6 +91,12 @@ export class Renderer {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
     this.main = this.view();
+  }
+  /** The program for one look, compiled when it is first needed. */
+  look(kind, k) {
+    const id = kind + k, [vs, fs, name] = { stat: [QUAD_VS, STATIC_FS, 'uTop'], frame: [QUAD_VS, FRAME_FS, 'uKind'], swatch: [QUAD_VS, SWATCH_FS, 'uKind'], ball: [BALL_VS, BALL_FS, 'uPat'] }[kind];
+    if (!this.progs.has(id)) this.progs.set(id, this.program(vs, only(fs, name, k)));
+    return this.progs.get(id);
   }
   program(vs, fs) {
     const gl = this.gl, p = gl.createProgram();
@@ -164,25 +168,25 @@ export class Renderer {
   common(P, v) { const gl = this.gl; gl.useProgram(P.p); gl.uniform2f(P.u.uRes, v.w, v.h); gl.uniform2f(P.u.uOrg, v.org[0], v.org[1]); gl.uniform1f(P.u.uCell, v.cell); }
   liquid(P, q, t) {
     const gl = this.gl, u = P.u;
-    gl.uniform1i(u.uKind, q.kind); gl.uniform1f(u.uT, t % 1000); gl.uniform1f(u.uExtra, q.extra || 0);
+    gl.uniform1f(u.uT, t % 1000); gl.uniform1f(u.uExtra, q.extra || 0);
     gl.uniform3fv(u.uC1, q.c1); gl.uniform3fv(u.uC2, q.c2); gl.uniform3fv(u.uC3, q.c3); if (u.uGlow) gl.uniform3fv(u.uGlow, q.glow);
   }
   target(v) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, v.out); gl.viewport(0, 0, v.w, v.h); }
   drawStatic(v, s) {
-    const gl = this.gl, P = this.prog.stat, t = s.look.theme;
+    const gl = this.gl, t = s.look.theme, P = this.look('stat', t.wall);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, v.stat);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, v.w, v.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, v.fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, v.stat, 0);
     gl.viewport(0, 0, v.w, v.h); gl.disable(gl.BLEND);
     this.common(P, v); this.bindTex(0, v.wall, P.u.uWall);
-    gl.uniform2f(P.u.uGrid, s.L.w, s.L.h); gl.uniform1i(P.u.uTop, t.wall); gl.uniform1i(P.u.uFloor, t.floor); gl.uniform1f(P.u.uLight, t.light || 0);
+    gl.uniform2f(P.u.uGrid, s.L.w, s.L.h); gl.uniform1i(P.u.uFloor, t.floor); gl.uniform1f(P.u.uLight, t.light || 0);
     for (const [k, c] of [['uA', t.a], ['uB', t.b], ['uSide', t.side], ['uF1', t.f1], ['uF2', t.f2]]) gl.uniform3fv(P.u[k], c);
     gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   sprites(v, list) {
     const n = Math.min(list.length, this.max); if (!n) return;
-    const gl = this.gl, P = this.prog.sprite, b = this.buf;
+    const gl = this.gl, P = this.sprite, b = this.buf;
     for (let i = 0, o = 0; i < n; i++) { const s = list[i]; for (let k = 0; k < 11; k++) b[o++] = s[k]; }
     this.common(P, v); this.bindTex(0, this.atlas, P.u.uAtlas);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -190,9 +194,9 @@ export class Renderer {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
   }
   ball(v, item, x, y, rx, ry, rot, t) {
-    const gl = this.gl, P = this.prog.ball; this.common(P, v);
+    const gl = this.gl, P = this.look('ball', item.kind); this.common(P, v);
     gl.uniform2f(P.u.uPos, x, y); gl.uniform2f(P.u.uSize, rx, ry); gl.uniformMatrix3fv(P.u.uRot, false, rot);
-    gl.uniform1i(P.u.uPat, item.kind); gl.uniform3fv(P.u.uK1, item.c1); gl.uniform3fv(P.u.uK2, item.c2); gl.uniform3fv(P.u.uK3, item.c3); gl.uniform1f(P.u.uT, t % 1000);
+    gl.uniform3fv(P.u.uK1, item.c1); gl.uniform3fv(P.u.uK2, item.c2); gl.uniform3fv(P.u.uK3, item.c3); gl.uniform1f(P.u.uT, t % 1000);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   render(v, s) {
@@ -204,7 +208,7 @@ export class Renderer {
     if (v.paintV !== s.paintV) { this.buildPaint(v, s); v.paintV = s.paintV; }
     gl.bindTexture(gl.TEXTURE_2D, v.heat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, L.w, L.h, 0, gl.RED, gl.UNSIGNED_BYTE, s.heatBytes());
     this.target(v); gl.disable(gl.BLEND);
-    const P = this.prog.frame; this.common(P, v);
+    const P = this.look('frame', s.look.liquid.kind); this.common(P, v);
     this.bindTex(0, v.stat, P.u.uStatic); this.bindTex(1, v.paint, P.u.uPaint); this.bindTex(2, v.heat, P.u.uHeat);
     gl.uniform2f(P.u.uGrid, L.w, L.h); gl.uniform2f(P.u.uBall, s.bx, s.by); gl.uniform1f(P.u.uHot, s.hot); gl.uniform4fv(P.u.uRip, s.ripples);
     this.liquid(P, s.look.liquid, s.t);
@@ -241,7 +245,7 @@ export class Renderer {
     return this.grab(size, size, () => { v.org = [size / 2, size / 2]; v.cell = size / 2; this.ball(v, item, 0, 0, .94, .94, rot, t); }, v);
   }
   liquidThumb(item, size, t = 3) {
-    const gl = this.gl, v = this.tv ||= this.view(), P = this.prog.swatch;
+    const gl = this.gl, v = this.tv ||= this.view(), P = this.look('swatch', item.kind);
     return this.grab(size, size, () => { gl.disable(gl.BLEND); gl.useProgram(P.p); gl.uniform2f(P.u.uRes, size, size); this.liquid(P, item, t); gl.bindVertexArray(this.empty); gl.drawArrays(gl.TRIANGLES, 0, 3); }, v);
   }
   sceneShot(v, s, w, h, cell) {

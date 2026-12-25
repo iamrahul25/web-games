@@ -20,7 +20,7 @@ void main(){ gl_Position=vec4(vec2(gl_VertexID==1?3.:-1., gl_VertexID==2?3.:-1.)
 
 // Walls, floor and shadows. Drawn once per board. Alpha: 0 = wall, .5 to 1 = floor and how lit it is.
 export const STATIC_FS = HEAD + `
-uniform sampler2D uWall; uniform vec2 uRes,uOrg,uGrid; uniform float uCell; uniform int uTop,uFloor;
+uniform sampler2D uWall; uniform vec2 uRes,uOrg,uGrid; uniform float uCell; uniform int uTop; uniform int uFloor;
 uniform vec3 uA,uB,uSide,uF1,uF2; uniform float uLight;
 const float H=.27;
 float sd(vec2 p){ return texture(uWall,(p+2.)/(uGrid+4.)).r; }
@@ -260,3 +260,22 @@ void main(){
 export const BALL_VS = `#version 300 es
 uniform vec2 uRes,uOrg,uPos,uSize; uniform float uCell; out vec2 q; flat out vec4 vC;
 void main(){ q=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.; vC=vec4(1); vec2 px=(uPos+q*uSize)*uCell+uOrg; gl_Position=vec4(px.x/uRes.x*2.-1.,1.-px.y/uRes.y*2.,0,1); }`;
+
+/**
+ * One of a shader's looks alone. All 28 balls or 15 liquids in one program took some graphics drivers 7 seconds to compile, one look takes
+ * a tenth of a second. `name` is the uniform the looks are told apart by: its chain of `if(name==0){ … } else if …`, which starts each
+ * branch on a line of its own with two spaces, becomes #if … #elif … #else.
+ */
+export function only(src, name, k) {
+  let inside = false;
+  const first = new RegExp(`^  if\\(${name}==(\\d+)\\)\\{(.*)$`), next = new RegExp(`^  \\} else if\\(${name}==(\\d+)\\)\\{(.*)$`);
+  return src.split('\n').map(l => {
+    let m;
+    if ((m = l.match(first))) { inside = true; return `#if ${name}_IS==${m[1]}\n{${m[2]}`; }
+    if (!inside) return l;
+    if ((m = l.match(next))) return `}\n#elif ${name}_IS==${m[1]}\n{${m[2]}`;
+    if ((m = l.match(/^  \} else \{(.*)$/))) { if (!m[1].endsWith(' }')) return `}\n#else\n{${m[1]}`; inside = false; return `}\n#else\n{${m[1]}\n#endif`; }
+    if (l === '  }') { inside = false; return '}\n#endif'; }
+    return l;
+  }).join('\n').replace('#version 300 es', `#version 300 es\n#define ${name}_IS ${k}`).replace(`uniform int ${name};`, `const int ${name}=${k};`);
+}
