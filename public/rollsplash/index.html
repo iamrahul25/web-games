@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Rollsplash</title>
+<meta name="description" content="Roll a ball through a maze and paint every tile.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b7fb3a">
+<link rel="icon" href="/icons/rollsplash.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="board" aria-label="Game board. Swipe, or use the arrow keys, to roll the ball."></canvas>
+<main id="hud">
+  <h1 class="sr">Rollsplash</h1>
+  <button id="bRestart" class="sq" aria-label="Restart level"></button>
+  <button id="bCup" class="sq cup" aria-label="Weekly cup"><span id="cupIcon"></span><b id="cupTime"></b></button>
+  <button id="bFig" class="fig" aria-label="Hidden treasure"></button>
+  <div id="dots" class="dots"></div>
+  <button id="bShop" class="sq" aria-label="Shop: balls, liquids, themes and effects"></button>
+  <button id="bSet" class="sq" aria-label="Settings"></button>
+  <button id="keys" class="pill keys" aria-label="Keys"></button>
+  <div id="level" class="level"></div>
+  <button id="coins" class="pill coins" aria-label="Coins"><i></i><b id="coinNum"></b></button>
+  <button id="bCell" class="cell" aria-label="Power cell"><i></i><b id="cellNum"></b></button>
+  <button id="bGun" class="tool gun" aria-label="Paint blaster"><i></i><span class="tag"></span></button>
+  <button id="bHint" class="tool hint" aria-label="Hint"><i></i><span class="tag"></span></button>
+  <div id="tip" class="tip" role="status"></div>
+</main>
+<div id="layer"></div>
+<div id="toast" role="status"></div>
+<noscript>Rollsplash needs JavaScript.</noscript>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

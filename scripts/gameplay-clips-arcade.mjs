@@ -135,4 +135,24 @@ const clackdown = {
   good: `clackdown.s.run.words >= 2`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown];
+// The game's own solution of a level in the hedge garden, filling the floor with lava push by push.
+const rollsplash = {
+  slug: "rollsplash",
+  length: 3.5,
+  fps: 12,
+  url: "/rollsplash/index.html#dev",
+  save: { "rollsplash-v1": { sound: false, buzz: false, best: 65, level: 66, coins: 500 } },
+  ready: `window.rollsplash?.S.L`,
+  canvas: "#board",
+  css: `#hud, #layer, #toast { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const { S, solve } = rollsplash;
+    const moves = solve(S.L); let n = 0;
+    window.PUSHED = () => n;
+    setInterval(() => { if (!S.move && !S.won && n < moves.length) S.push(moves[n++]); }, 40);
+    await run(0.2);`),
+  good: `PUSHED() >= 11`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash];

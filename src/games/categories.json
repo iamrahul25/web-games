@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "clackdown", "stirred", "low-fuel", "dead-on-delivery", "potshot"
+        "rollsplash", "clackdown", "stirred", "low-fuel", "dead-on-delivery"
       ]
     },
     {
@@ -68,8 +68,8 @@
       "icon": "jigsaw",
       "color": "#4F46E5",
       "games": [
-        "buzz-off", "dig-drop", "critter-crate", "snapfit", "loot-lasso",
-        "mowbot", "sizzle-sort", "sprout-splash"
+        "buzz-off", "dig-drop", "rollsplash", "critter-crate", "snapfit",
+        "loot-lasso", "mowbot", "sizzle-sort", "sprout-splash"
       ]
     },
     {
@@ -136,8 +136,8 @@
       "icon": "leaf",
       "color": "#059669",
       "games": [
-        "water-sort", "jigsaw", "stirred", "double-take", "pipe-bloom",
-        "marble-mosaic", "sticker-slide", "tile-tales", "glaze"
+        "water-sort", "jigsaw", "rollsplash", "stirred", "double-take",
+        "pipe-bloom", "marble-mosaic", "sticker-slide", "tile-tales", "glaze"
       ]
     }
   ]

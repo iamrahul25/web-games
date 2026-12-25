@@ -91,7 +91,8 @@
     "check:dead-on-delivery": "node scripts/check-dead-on-delivery.mjs",
     "check:low-fuel": "node scripts/check-low-fuel.mjs",
     "check:stirred": "node scripts/check-stirred.mjs",
-    "check:clackdown": "node scripts/check-clackdown.mjs"
+    "check:clackdown": "node scripts/check-clackdown.mjs",
+    "check:rollsplash": "node scripts/check-rollsplash.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

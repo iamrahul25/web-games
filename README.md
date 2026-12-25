@@ -33,7 +33,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (83): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (84): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -43,7 +43,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 83 live games  Every guide page, from src/games/entries/.
+│   │   └── 84 live games  Every guide page, from src/games/entries/.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -296,6 +296,7 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Rollsplash** (`/game/rollsplash`): sliding ball puzzle with endless levels. Plain JavaScript modules and WebGL 2 in `public/rollsplash/`, no build. `levels.js` holds the first boards, the generator, the solver and the slide rules, `data.js` the balls, liquids, themes and prices, `shaders.js` the drawing. `npm run check:rollsplash` solves levels 1 to 400 and tests the save. `#dev` in the address gives `window.rollsplash`.
 - **Clackdown** (`/game/clackdown`): 3D typing game with 30 levels, Rush, Crush, a daily, Zen and drills. Source in `games-src/clackdown/` (JavaScript and three.js); `npm run build:clackdown` writes `public/clackdown/`. `content.js` holds the words and levels, `catalog.js` the shop, `game.js` the rules of a run, `save.js` coins, missions and trophies. `npm run check:clackdown` plays every level at three-star speed and tests the shop, the save and the bundle. `#dev` in the address gives `window.clackdown`.
 - **Stirred** (`/game/stirred`): 3D paint mixing puzzle with 50 levels. Source in `games-src/stirred/` (JavaScript and three.js); `npm run build:stirred` writes `public/stirred/`. `levels.js` holds the recipes, `pigments.js` how paint mixes (Kubelka-Munk at 16 wavelengths) and the score. `npm run check:stirred` tests the mixing, every level, the save and the bundle. `#dev` in the address gives `window.stirred`.
 - **Low Fuel** (`/game/low-fuel`): 2D jetpack arena shooter against bots, plain modules in `public/low-fuel/js/`, all drawn on a canvas. The six levels are the arenas, the stars come from how good the beaten bots were, and the wave reached in Last tank is the endless score. `sideways`: phones held upright get a turned frame. `data.js` holds the balance; `world.js`, `bots.js` and `terrain.js` never touch the page, so `npm run check:low-fuel` plays whole matches in Node. `#dev` in the address gives `window.lowFuel`.
