@@ -82,7 +82,7 @@ h1,h2 { font-family:var(--head); font-weight:800; line-height:.95; text-wrap:bal
 #arms button:disabled { cursor:default; } #arms button:disabled > :not(em) { opacity:.38; }
 #arms em { position:absolute; top:4px; right:5px; font-style:normal; font-weight:700; font-size:13px; min-width:19px; line-height:19px; border-radius:6px; background:var(--ink); color:var(--panel); padding:0 4px; }
 .pat rect { fill:currentColor; } .pat .o { opacity:.16; } .pat .r { fill:none; stroke:currentColor; stroke-width:1.1; } .pat .x { fill:var(--accent); }
-.trigger { grid-area:trigger; display:flex; gap:10px; align-items:center; justify-content:flex-end; }
+.trigger { grid-area:trigger; min-height:54px; display:flex; gap:10px; align-items:center; justify-content:flex-end; }
 #armText { flex:1; font-size:15px; line-height:1.3; text-wrap:pretty; }
 #turnBtn { min-height:54px; padding:0 18px; background:var(--panel); border:1.5px solid var(--line); border-radius:12px; font-weight:600; }
 #fireBtn { min-width:128px; font-size:32px; }

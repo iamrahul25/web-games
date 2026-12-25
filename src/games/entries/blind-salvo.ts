@@ -45,7 +45,8 @@ export const page: GamePage = {
   howTo: [
     "Pick one of the ten boards and an opponent, then press Play.",
     "Place your fleet: drag a ship to move it and tap it to turn it. Or press Shuffle ships.",
-    "Tap a square on the enemy sea to aim, then tap it again or press Fire. With a mouse, one click fires.",
+    "Pick a weapon and tap a square on the enemy sea: one tap or click fires.",
+    "Hit a ship and you fire again, until you miss.",
     "A red square is a hit and a white dot is a miss. Follow your hits until the ship goes down.",
     "Special weapons sit below the boards. Some hit many squares, and some only look.",
     "Every board has its own rule. The question mark explains it.",
@@ -96,7 +97,7 @@ export const page: GamePage = {
 export const seo: GameSeo = {
   kind: "naval strategy game",
   intro: [
-    "Blind Salvo is a turn-based hunt for a fleet you cannot see. Both sides hide their ships on a grid and take turns firing at the other. A hit gives you a trail to follow, a miss rules out a square, and the first to sink everything wins.",
+    "Blind Salvo is a turn-based hunt for a fleet you cannot see. Both sides hide their ships on a grid and take turns firing at the other. A hit gives you a trail to follow and another shot, a miss rules out a square and ends your turn, and the first to sink everything wins.",
     "What changes is the sea. There are ten boards, from an 8 × 8 page in a notebook to a 14 × 14 grand battle, and each has one rule that makes you play differently. Coral Keys has islands that stop torpedoes. On Pack Ice a shell must crack the floe first. In The Abyss nobody tells you when a ship has sunk. Ships are not only straight lines either: many are bent, and some look like a T, a U or a cross."
   ],
   features: [
@@ -115,7 +116,7 @@ export const seo: GameSeo = {
     "Use sonar on a patch you have not touched. If it counts zero, the whole patch is clear.",
     "Send torpedoes along rows with no islands in them. On Pack Ice they run below the floes, which shells cannot do.",
     "Do not hide your ships in a neat row. One lucky find should not lead to the next.",
-    "On Grand Fleet you fire one shot for each ship still afloat, five at most. Protect the count, not only the big ships."
+    "On Grand Fleet you get one shot for each ship still afloat, five at most, and hits are free. Protect the count, not only the big ships."
   ],
   faq: [
     {
@@ -132,7 +133,7 @@ export const seo: GameSeo = {
 export const guide: GameGuide = {
   heading: "Which sea to sail first in Blind Salvo",
   paragraphs: [
-    "Start on Open Water, which is the plain game: five straight ships, one shell a turn and no tricks. Back Page is the quickest, because every hit earns another shot. Then try Coral Keys. The islands take away places where a ship could be, and your two torpedoes and two sonar pings teach you when a special weapon is worth more than a plain shell.",
+    "Start on Open Water, which is the plain game: five straight ships, a clear sea and no tricks. Back Page is the quickest, with four ships on a small grid. Then try Coral Keys. The islands take away places where a ship could be, and your two torpedoes and two sonar pings teach you when a special weapon is worth more than a plain shell.",
     "The later boards each ask for a different habit. In Blackout, six mines lie in each sea and hitting one costs you a turn, so a flare before a guess pays off. In The Abyss you have to work out for yourself which submarines are gone, so count hits against the shapes in the enemy fleet. In Low Orbit the special weapons recharge, and holding one back for later is a waste. For three stars, beat Hard: it works out where your ships could still fit, so an odd, scattered layout holds out longest."
   ]
 };

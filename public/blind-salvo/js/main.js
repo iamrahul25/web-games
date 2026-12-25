@@ -175,7 +175,13 @@ function arms() {
   }).join('');
   const W = board.arms[game.wid];
   $('armText').textContent = !mine ? '' : W.cd ? `${W.text} Ready again after ${W.cd} turns.` : W.text;
-  $('turnBtn').hidden = !W.dirs; aimAt();
+  $('turnBtn').hidden = !W.dirs; triggers(); aimAt();
+}
+// One tap or click fires, so the Fire button is only there for players who want to aim first. Turn shows which way a shot runs.
+function triggers() {
+  const f = $('fireBtn'), n = board.arms[game.wid].dirs;
+  f.hidden = !save.confirm && f.dataset.do === 'fire';
+  if (n) $('turnBtn').textContent = `Turn ${(n === 2 ? '↔↕' : '→↓←↑')[game.dir]}`;
 }
 function aimAt(x, y) {
   if (!game) return;
@@ -187,7 +193,7 @@ function aimAt(x, y) {
   scene.aim = { k: foe(), wid: game.wid, dir: game.dir, ...game.aim, ok }; $('fireBtn').disabled = !ok;
 }
 function arm(id) { if (!game?.m.ready(game.viewer, id)) return; game.wid = id; const n = board.arms[id].dirs || 1; if (game.dir >= n) game.dir %= n; sfx.tap(); arms(); }
-function turnAim() { const n = board.arms[game.wid].dirs; if (!n) return; game.dir = (game.dir + 1) % n; sfx.tap(); aimAt(); }
+function turnAim() { const n = board.arms[game.wid].dirs; if (!n) return; game.dir = (game.dir + 1) % n; sfx.tap(); triggers(); aimAt(); }
 
 async function fire() {
   if (!game || game.busy || game.over || !human() || !game.aim) return;
@@ -251,7 +257,7 @@ function report({ p, shot }) {
 }
 async function turnStart() {
   const g = game, { m } = g; g.busy = m.turn !== g.viewer;
-  layout(); header(m.turn === g.viewer ? 'Pick a square and fire' : 'Taking aim');
+  layout(); header(m.turn === g.viewer ? (save.confirm ? 'Pick a square, then fire' : 'Pick a square to fire at') : 'Taking aim');
   if (g.busy && upright.matches) await pause(420);
   arms();
   if (g.busy) return far() ? undefined : bot(g);
@@ -352,11 +358,11 @@ async function battle(me, data, opening) {
 /* ---------- sheets ---------- */
 
 function help() {
-  sheet(`<h3>${board.name}</h3><p>Both fleets are hidden. Take turns firing at the other side’s grid, and sink every ship before yours are gone.</p>
+  sheet(`<h3>${board.name}</h3><p>Both fleets are hidden. Take turns firing at the other side’s grid, and sink every ship before yours are gone. Hit a ship and you fire again, until you miss.</p>
     <p><b>${board.twist}.</b> ${board.text}</p>
     <div class="key"><span><i></i>Hit</span><span><i class="m"></i>Miss</span></div>
     <ul>${Object.values(board.arms).map(a => `<li>${pattern(a.id)}<span><b>${a.name}</b>${a.n ? `, ${a.n} per match` : a.cd ? `, recharges in ${a.cd} turns` : ''}. ${a.text}</span></li>`).join('')}</ul>
-    <p>${matchMedia('(pointer:coarse)').matches ? 'Tap a square to aim. Tap it again, or press Fire, to shoot.' : 'Click a square to fire. Or use the arrow keys and Enter, number keys for weapons, R to turn.'}</p>
+    <p>${matchMedia('(pointer:coarse)').matches ? (save.confirm ? 'Tap a square to aim. Tap it again, or press Fire, to shoot.' : 'Pick a weapon and tap a square to fire. Keep your finger down to see what it will hit, and slide off the board to cancel.') : 'Click a square to fire. Or use the arrow keys and Enter, number keys for weapons, R to turn.'}</p>
     <button class="go" data-do="close">Got it</button>`);
 }
 function menu() {
@@ -370,7 +376,7 @@ function soundIcon() { document.querySelector('[data-do=sound]').innerHTML = ico
 
 const doIt = {
   play: () => { if (save.mode === 'net') return net.open(); setup(0); if (!save.met) { keep({ met: true }); help(); } },
-  help, menu, fire, close: () => closeSheet(), peek: () => { closeSheet(); $('fireBtn').disabled = false; $('fireBtn').textContent = 'Again'; $('fireBtn').dataset.do = net?.match ? 'room' : 'again'; },
+  help, menu, fire, close: () => closeSheet(), peek: () => { closeSheet(); $('fireBtn').hidden = $('fireBtn').disabled = false; $('fireBtn').textContent = 'Again'; $('fireBtn').dataset.do = net?.match ? 'room' : 'again'; },
   // With a friend on the other side, the way out leads through the room.
   home: () => { if (net?.match) doIt.room(); else home(); },
   room: () => { closeSheet(); net.open(); }, leave: () => { closeSheet(); net.leave(); },
@@ -394,7 +400,7 @@ addEventListener('click', e => {
 });
 addEventListener('change', e => {
   if (e.target.id === 'optSound') { keep({ sound: e.target.checked }); setSound(save.sound); soundIcon(); }
-  if (e.target.id === 'optConfirm') keep({ confirm: e.target.checked });
+  if (e.target.id === 'optConfirm') { keep({ confirm: e.target.checked }); if (game) triggers(); }
   if (e.target.id === 'optFast') { keep({ fast: e.target.checked }); pace(); }
 });
 const view = $('view');
@@ -415,11 +421,14 @@ view.addEventListener('pointermove', e => {
   const at = scene.locate(e.clientX, e.clientY, press ? 2 : .1);
   if (at && at.k === foe() && (game.aim?.x !== at.x || game.aim?.y !== at.y)) { aimAt(at.x, at.y); if (press) press.moved = true; }
 });
-view.addEventListener('pointerup', () => {
+view.addEventListener('pointerup', e => {
   if (lay?.drag) return letGo();
   const p = press; press = null; if (!p || !game) return;
-  // A mouse has hovered already, so one click fires. A finger aims first.
-  if (p.mouse ? (!save.confirm || (p.same && !p.moved)) : p.same && !p.moved) fire();
+  if (save.confirm) { if (p.same && !p.moved) fire(); return; }
+  // One tap or click fires, where the finger is let go. Sliding off the board takes it back.
+  if (scene.locate(e.clientX, e.clientY)?.k === foe()) fire();
+  // A finger leaves no aim behind for the next shot.
+  if (!p.mouse) { game.aim = null; if (!game.busy) aimAt(); }
 });
 view.addEventListener('pointercancel', () => { press = null; if (lay?.drag) letGo(true); });
 view.addEventListener('contextmenu', e => { e.preventDefault(); if (game && !game.busy) turnAim(); });

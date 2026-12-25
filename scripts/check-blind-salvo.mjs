@@ -71,11 +71,13 @@ function rules() {
   });
   test('sinking, winning and turn order', () => {
     const m = start();
-    const o = m.shoot('cannon', 0, 0); assert.equal(o.shot.events[0].t, 'hit'); assert.equal(m.turn, 1);
-    assert.equal(m.shoot('cannon', 5, 5).shot.events[0].t, 'miss');
+    assert.equal(m.shoot('cannon', 5, 5).shot.events[0].t, 'miss'); assert.equal(m.turn, 1, 'a miss passes the turn');
+    m.shoot('cannon', 5, 5); assert.equal(m.turn, 0);
+    const o = m.shoot('cannon', 0, 0); assert.equal(o.shot.events[0].t, 'hit'); assert.equal(m.turn, 0, 'a hit keeps it');
+    assert.deepEqual(o.then, [{ t: 'again', p: 0 }]);
     assert.equal(m.shoot('cannon', 0, 0), null, 'no firing twice at one square');
     assert.equal(m.shoot('cannon', 1, 0).shot.events[0].sunk, 0);
-    for (let x = 0; x < 3; x++) { m.shoot('cannon', x, 5); m.shoot('cannon', x, 2); }
+    for (let x = 0; x < 3; x++) assert.ok(m.shoot('cannon', x, 2));
     assert.equal(m.winner, 0); assert.equal(m.shoot('cannon', 5, 0), null);
   });
   test('torpedo stops at the first ship, and at rocks', () => {
@@ -108,12 +110,16 @@ function rules() {
     assert.equal(s.fire('cannon', 0, 0).events[0].t, 'crack'); assert.equal(s.fire('cannon', 0, 0).events[0].t, 'hit');
     assert.equal(s.fire('torpedo', 0, 0, 2).events.at(-1).t, 'hit');
   });
-  test('house rules: mines, hit and go again, salvo, recharge', () => {
+  test('mines, going again after a hit, salvo, recharge', () => {
     let m = start(); m.seas[1].mine[35] = true;
     m.shoot('cannon', 5, 5); m.shoot('cannon', 5, 5);
     assert.equal(m.turn, 1, 'the player who hit the mine sits out'); m.shoot('cannon', 5, 4); assert.equal(m.turn, 0);
-    m = start({ again: true }); m.shoot('cannon', 0, 0); assert.equal(m.turn, 0); m.shoot('cannon', 5, 0); assert.equal(m.turn, 1);
-    m = start({ salvo: 5 }); assert.equal(m.shotsLeft, 2); m.shoot('cannon', 0, 0); assert.equal(m.turn, 0); m.shoot('cannon', 1, 0); assert.equal(m.turn, 1); assert.equal(m.shotsLeft, 1);
+    // a special weapon that hits goes again too, a scan does not, and a mine ends the turn even when the same shot hits
+    m = start(); m.shoot('cluster', 0, 0); assert.equal(m.turn, 0); m.shoot('sonar', 1, 2); assert.equal(m.turn, 1);
+    m = start(); m.seas[1].mine[6] = true; m.shoot('cluster', 0, 0); assert.equal(m.turn, 1); m.shoot('cannon', 5, 5); assert.equal(m.turn, 1, 'and costs the next one');
+    // up to five shots a turn: only a miss uses one up
+    m = start({ salvo: 5 }); assert.equal(m.shotsLeft, 2); m.shoot('cannon', 0, 0); m.shoot('cannon', 1, 0); assert.equal(m.shotsLeft, 2);
+    m.shoot('cannon', 5, 0); assert.deepEqual([m.turn, m.shotsLeft], [0, 1]); m.shoot('cannon', 5, 1); assert.deepEqual([m.turn, m.shotsLeft], [1, 1], 'one ship left, one shot');
     m = start({}, { arms: { cannon: all.cannon, sonar: { ...all.sonar, n: undefined, cd: 2 } } });
     m.shoot('sonar', 1, 1); let gap = 0;
     for (let i = 0; !m.ready(0, 'sonar') || m.turn; i++) { if (m.turn === 0) gap++; m.shoot('cannon', i % 6, 3 + (i / 6 | 0)); }

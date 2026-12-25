@@ -29,16 +29,15 @@ const s = (shape, name, extra) => ({ shape, name, ...extra });
 export const BOARDS = [
   {
     id: 'open', name: 'Open Water', w: 10, h: 10, twist: 'The original',
-    text: 'Straight ships, clear sea, one shell a turn. The game as you know it.',
+    text: 'Straight ships and a clear sea. The game as you know it.',
     fleet: [s('I5', 'Carrier'), s('I4', 'Battleship'), s('I3', 'Cruiser'), s('I3', 'Submarine'), s('I2', 'Destroyer')],
     arms: {},
   },
   {
-    id: 'page', name: 'Back Page', w: 8, h: 8, twist: 'Hit and go again',
-    text: 'A quick one, drawn in the back of a notebook. Every hit earns another shot.',
+    id: 'page', name: 'Back Page', w: 8, h: 8, twist: 'Small and quick',
+    text: 'Drawn in the back of a notebook: four ships on the smallest grid of all.',
     fleet: [s('I4', 'Big one'), s('V3', 'Bent one'), s('I3', 'Long one'), s('I2', 'Little one')],
     arms: { cluster: { n: 1, name: 'Ink blot' }, torpedo: { n: 1, name: 'Paper plane' } },
-    rules: { again: true },
   },
   {
     id: 'bath', name: 'Bath Time', w: 9, h: 9, twist: 'Rubber duck decoy',
@@ -90,8 +89,8 @@ export const BOARDS = [
     rocks: { blobs: 7, size: [1, 2] },
   },
   {
-    id: 'grand', name: 'Grand Fleet', w: 14, h: 14, twist: 'Up to five shots a turn',
-    text: 'Nine ships a side and every weapon there is. You fire one shot for each ship you have afloat, five at most.',
+    id: 'grand', name: 'Grand Fleet', w: 14, h: 14, twist: 'A shot for every ship',
+    text: 'Nine ships a side and every weapon there is. You get one shot for each ship you have afloat, five at most, and hits are free.',
     fleet: [s('I6', 'Flagship'), s('I5', 'Carrier'), s('T5', 'Seaplane tender'), s('L4', 'Repair ship'), s('I4', 'Battleship'), s('S4', 'Frigate'), s('I3', 'Cruiser'), s('V3', 'Corvette'), s('I2', 'Destroyer')],
     arms: { torpedo: 2, broadside: 1, barrage: 1, depth: 1, cluster: 1, seeker: 1, sonar: 2, hydro: 1, flare: 1 },
     rocks: { blobs: 4, size: [1, 3] }, rules: { salvo: 5 },

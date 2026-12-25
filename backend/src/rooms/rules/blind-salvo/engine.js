@@ -246,10 +246,11 @@ export class Match {
     if (wid !== 'cannon') st.specials++;
     st.sunk += shot.events.filter(e => e.sunk !== undefined && !sea.ships[e.sunk].def.decoy).length;
     const then = [];
-    if (shot.events.some(e => e.t === 'mine')) { this.skip[p] = true; then.push({ t: 'mined', p }); }
+    const mined = shot.events.some(e => e.t === 'mine');
+    if (mined) { this.skip[p] = true; then.push({ t: 'mined', p }); }
     if (sea.dead) { this.winner = p; then.push({ t: 'win', p }); return { p, shot, then }; }
-    this.shotsLeft--;
-    if (this.board.rules.again && hits) { this.shotsLeft = 1; then.push({ t: 'again', p }); }
+    // A hit costs nothing: the player goes on until a miss, or until a mine goes off.
+    if (hits && !mined) { if (this.shotsLeft === 1) then.push({ t: 'again', p }); } else this.shotsLeft--;
     if (this.shotsLeft <= 0) this.pass(then);
     return { p, shot, then };
   }
