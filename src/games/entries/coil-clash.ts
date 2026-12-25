@@ -36,9 +36,9 @@ export const page: GamePage = {
     "Oolo Games"
   ],
   howTo: [
-    "Move your mouse to steer, or drag anywhere on a touch screen. The arrow keys or A and D also turn.",
+    "Move your mouse to steer, or drag anywhere on a touch screen. On a keyboard, the arrow keys or W A S D go left, right, up and down, and two together go diagonally.",
     "Eat glowing pellets to grow. Big pellets from fallen snakes are worth much more.",
-    "Hold click, Space or the bolt button to boost. Boosting burns a little length and leaves a trail of pellets.",
+    "Hold click, Space, Shift or the bolt button to boost. Boosting burns a little length and leaves a trail of pellets.",
     "If your head touches another snake's body you crash. Make them crash into you instead and eat what they drop.",
     "In a head-on bump the bigger snake wins. Watch the dots under each bot's name: more dots means a smarter brain.",
     "Grab power-ups: Magnet pulls pellets in from afar, Turbo makes boosting free and faster, Double counts every bite twice."

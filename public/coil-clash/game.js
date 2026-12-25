@@ -1024,11 +1024,14 @@
   }
 
   /* ---------- input ---------- */
-  const input = { mx: 0, my: 0, moved: false, down: false, keyL: false, keyR: false, keyBoost: false, keys: false, touch: false, joyId: null, joyX: 0, joyY: 0, joyA: null, two: false, btn: false };
+  const input = { mx: 0, my: 0, moved: false, down: false, keyBoost: false, touch: false, joyId: null, joyX: 0, joyY: 0, joyA: null, two: false, btn: false };
+  /** Each key pulls one way on the screen, two together go diagonally. The same keys as in Patchlands. */
+  const WAY = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] }, held = new Set();
   const joy = $('joy'), joyK = $('joyK'), bBoost = $('bBoost');
   function steerPlayer() {
-    const p = player;
-    if (input.keyL || input.keyR) p.want = p.ang + ((input.keyR ? 1 : 0) - (input.keyL ? 1 : 0)) * 1.4;
+    const p = player; let kx = 0, ky = 0;
+    for (const k of held) { kx += WAY[k][0]; ky += WAY[k][1]; }
+    if (kx || ky) p.want = Math.atan2(ky, kx);
     else if (input.touch) { if (input.joyA !== null) p.want = input.joyA; }
     else if (input.moved) {
       const hx = (p.x - cam.x) * cam.s + W / 2, hy = (p.y - cam.y) * cam.s + H / 2;
@@ -1056,7 +1059,7 @@
     } else input.two = true;
   });
   addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') { input.mx = e.clientX; input.my = e.clientY; input.moved = true; input.keys = false; return; }
+    if (e.pointerType === 'mouse') { input.mx = e.clientX; input.my = e.clientY; input.moved = true; return; }
     if (e.pointerId !== input.joyId) return;
     let dx = e.clientX - input.joyX, dy = e.clientY - input.joyY;
     const d = Math.hypot(dx, dy), max = 56;
@@ -1070,7 +1073,7 @@
   };
   addEventListener('pointerup', endPointer);
   addEventListener('pointercancel', endPointer);
-  addEventListener('blur', () => { input.down = input.keyL = input.keyR = input.keyBoost = input.btn = input.two = false; });
+  addEventListener('blur', () => { held.clear(); input.down = input.keyBoost = input.btn = input.two = false; });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   bBoost.addEventListener('pointerdown', (e) => { e.stopPropagation(); input.btn = true; bBoost.classList.add('on'); });
   const boostUp = () => { input.btn = false; bBoost.classList.remove('on'); };
@@ -1079,18 +1082,15 @@
   addEventListener('keydown', (e) => {
     if (e.target && e.target.tagName === 'INPUT') { if (e.key === 'Enter') { e.target.blur(); play(); } return; }
     const k = e.key;
-    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { input.keyL = true; input.keys = true; }
-    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { input.keyR = true; input.keys = true; }
-    else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'Shift') { input.keyBoost = true; e.preventDefault(); }
+    if (WAY[e.code]) { held.add(e.code); input.moved = false; if (state === 'play') e.preventDefault(); }
+    else if (k === ' ' || k === 'Shift') { input.keyBoost = true; e.preventDefault(); }
     else if (k === 'p' || k === 'P' || k === 'Escape') { if (state === 'play') pause(); else if (state === 'paused') resume(); }
     else if (k === 'Enter' && state === 'menu') play();
     else if (k === 'Enter' && state === 'dead' && overShown) play();
   });
   addEventListener('keyup', (e) => {
-    const k = e.key;
-    if (k === 'ArrowLeft' || k === 'a' || k === 'A') input.keyL = false;
-    else if (k === 'ArrowRight' || k === 'd' || k === 'D') input.keyR = false;
-    else if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W' || k === 'Shift') input.keyBoost = false;
+    held.delete(e.code);
+    if (e.key === ' ' || e.key === 'Shift') input.keyBoost = false;
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pause(); });
 
