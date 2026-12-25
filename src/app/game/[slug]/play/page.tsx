@@ -29,7 +29,9 @@ async function Game({ params }: Pick<PageProps<"/game/[slug]/play">, "params">) 
   if (!src) notFound();
   return (
     <PlayPage slug={slug}>
-      <ThemedFrame key={slug} src={src} title={`${GAME_PAGES[slug].name} game`} className="block h-[calc(100dvh-var(--gbar-h))] w-full border-0 bg-(--s-bg)" />
+      <div className={LIVE_GAMES.some((g) => g.slug === slug && g.sideways) ? "play-sideways" : "contents"}>
+        <ThemedFrame key={slug} src={src} title={`${GAME_PAGES[slug].name} game`} className="block h-[calc(100dvh-var(--gbar-h))] w-full border-0 bg-(--s-bg)" />
+      </div>
     </PlayPage>
   );
 }

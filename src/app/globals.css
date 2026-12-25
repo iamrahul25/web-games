@@ -1070,6 +1070,16 @@ html:has(.gbar) body {
 .gbar-btn:hover { background: var(--gbar-hover); color: inherit; }
 
 /*
+ * A game made for a screen on its side (`sideways` in its entry). A page can't turn an iPhone's screen, so on a device held
+ * upright the frame itself is turned: as wide as the page is high. The player turns the device, and the game inside
+ * sees an ordinary wide screen, touches included. Once the device's own screen has turned, nothing here applies.
+ */
+@media (orientation: portrait) and (pointer: coarse) {
+  .play-sideways { position: relative; height: calc(100dvh - var(--gbar-h)); overflow: hidden; }
+  .play-sideways iframe { position: absolute; top: 0; left: 100%; width: calc(100dvh - var(--gbar-h)); height: 100vw; transform: rotate(90deg); transform-origin: 0 0; }
+}
+
+/*
  * Immersive mode (lib/fullscreen.ts): the game gets the bar's room too, and nothing is left to scroll to. A small tab
  * on the top edge brings the bar back. It says so at first, then shrinks to a faint arrow out of the game's way.
  */

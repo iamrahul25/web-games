@@ -18,6 +18,8 @@ export interface GameEntry {
    * or "stats.*.score", where * stands for each of them and the highest counts.
    */
   best?: string;
+  /** Made for a screen on its side. On a phone or tablet held upright its frame is turned, so the player only has to turn the device. */
+  sideways?: true;
   /** Has neither levels nor a score that counts. */
   noScore?: true;
   /** A React app under src/games/<slug>/ with a play page of its own. The other games are framed from public/. */

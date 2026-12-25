@@ -35,7 +35,11 @@ own; new games don't need that.)
 - **Take out what a game of its own has**: service worker, web app manifest, "are you sure you want to leave" prompts, analytics,
   a page title with another brand.
 - **A game with a build** (TypeScript, many modules) keeps its source in `games-src/<slug>/`, and a `build:<slug>` script writes
-  `public/<slug>/`. Commit both.
+  `public/<slug>/`. Commit both. With an entry `src/main.js` that needs nothing special, `scripts/build-game.mjs` is that script (`public/dead-on-delivery/`).
+- **A game that needs a wide screen** gets `sideways: true` in its entry. On a phone or tablet held upright, the site then turns the game's frame, so the player
+  only turns the device; the game sees an ordinary wide window (about 724 × 390 on a phone, 326 high once the phone itself has turned) and needs no code or
+  "turn your phone" notice of its own. The full-screen button also turns the screen where the browser allows it (Android). Leave the setting out for a game that
+  plays well upright. Where a list scrolls inside a turned game, don't narrow `touch-action` to one direction: that is not turned with it.
 - **Write for everyone**: American spelling in the texts, readable at 390 × 780, playable by touch and by keyboard, and no sound before the first tap.
   The site gives the game the keyboard when it opens, so listen for keys on `window` or `document` and don't wait for a click.
 

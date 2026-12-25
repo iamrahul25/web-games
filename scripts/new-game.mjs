@@ -49,7 +49,7 @@ const part = (name, type, value) => `export const ${name}: ${type} = ${object(va
 files.set(file, [
   'import type { GameEntry, GameGuide, GamePage, GameSeo } from "../types";\n',
   `/** Its place in the list of games: the highest is the newest and comes first. */\nexport const added = ${newest.added + 1};\n`,
-  part("game", "GameEntry", { slug: g.slug, title: g.title, tagline: g.tagline, description: g.description, tags: g.tags, status: "draft", accent: g.accent, levels: g.levels, best: g.best }),
+  part("game", "GameEntry", { slug: g.slug, title: g.title, tagline: g.tagline, description: g.description, tags: g.tags, status: "draft", accent: g.accent, levels: g.levels, best: g.best, sideways: g.sideways }),
   part("page", "GamePage", { ...g.page, howTo: g.howTo, faq: g.faq, share: g.share }),
   part("seo", "GameSeo", { ...g.seo, faq: g.seo.faq.map(([question, a]) => ({ q: question, a })) }),
   part("guide", "GameGuide", { heading: g.guide[0], paragraphs: g.guide.slice(1) }),

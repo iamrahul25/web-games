@@ -38,7 +38,13 @@ export function onFullscreenChange(cb: () => void) {
 export function enterFullscreen() {
   if (isFullscreen()) return;
   const el = doc().documentElement as El;
-  (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+  (el.requestFullscreen ?? el.webkitRequestFullscreen)?.call(el)?.then?.(turnScreen)?.catch?.(() => {});
+}
+
+/** Android turns the screen for a game made for one on its side. Where that isn't possible, globals.css has turned the game itself. */
+function turnScreen() {
+  if (!document.querySelector(".play-sideways") || !matchMedia("(pointer: coarse)").matches) return;
+  return (screen.orientation as ScreenOrientation & { lock?: (to: string) => Promise<void> }).lock?.("landscape");
 }
 
 export function exitFullscreen() {
