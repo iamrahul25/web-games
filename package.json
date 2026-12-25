@@ -12,6 +12,7 @@
     "start": "next start",
     "lint": "eslint",
     "build:fuseline": "node scripts/build-fuseline.mjs",
+    "build:dead-on-delivery": "node scripts/build-game.mjs dead-on-delivery",
     "check:levels": "tsx scripts/check-levels.ts",
     "gen:games": "tsx scripts/gen-games.ts",
     "check:games": "tsx scripts/gen-games.ts --check",
@@ -84,7 +85,8 @@
     "check:pen-fight": "node scripts/check-pen-fight.mjs",
     "check:orbital-pinball": "tsx scripts/check-orbital-pinball.ts",
     "check:ronin-rush": "node scripts/check-ronin-rush.mjs",
-    "check:potshot": "node scripts/check-potshot.mjs"
+    "check:potshot": "node scripts/check-potshot.mjs",
+    "check:dead-on-delivery": "node scripts/check-dead-on-delivery.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

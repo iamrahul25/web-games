@@ -17,6 +17,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "crater-duel": "134434ba48",
   "critter-crate": "9d0cb2c304",
   "crowd-surge": "7dd0460947",
+  "dead-on-delivery": "4fa3d17058",
   "deedhaven": "4816ec7cbf",
   "dig-drop": "a96412f796",
   "dockfall": "b5846a1225",

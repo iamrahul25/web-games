@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#14162b">
+<title>Dead on Delivery</title>
+<link rel="icon" href="/icons/dead-on-delivery.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./game.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" hidden></div>
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button data-act="fire" class="tb fire" aria-label="Fire"></button>
+  <button data-act="jump" class="tb jump" aria-label="Jump"></button>
+  <button data-act="dash" class="tb dash" aria-label="Dash"></button>
+  <button data-act="boot" class="tb bootb" aria-label="Boot"></button>
+  <button data-act="reload" class="tb rel" aria-label="Reload"></button>
+  <button data-act="swap" class="tb swp" aria-label="Swap weapon"></button>
+  <button data-act="rush" class="tb rsh" aria-label="Express mode"></button>
+  <button data-act="pause" class="tb pse" aria-label="Pause"></button>
+</div>
+<div id="menu"></div>
+<div id="over"></div>
+<div id="wipe"><b></b><b></b><b></b><span></span></div>
+<div id="boot"><div class="bbox"><i></i></div><p>Loading the van</p></div>
+<script src="/shared/gshell.js"></script>
+<!-- Made by npm run build:dead-on-delivery from games-src/dead-on-delivery -->
+<script type="module" src="./game.js"></script>
+</body>
+</html>

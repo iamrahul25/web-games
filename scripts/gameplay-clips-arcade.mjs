@@ -31,4 +31,32 @@ const potshot = {
     at(2.3, () => shoot("bonfire", 1));`),
 };
 
-export const ARCADE = [potshot];
+// The courier stands his ground in the middle of Maple Street, and the game's own bot does the shooting.
+const deadOnDelivery = {
+  slug: "dead-on-delivery",
+  length: 4,
+  fps: 12,
+  url: "/dead-on-delivery/index.html#dev",
+  save: { "dead-on-delivery-v1": { cleared: 1, guns: { pocket: {}, knocker: { dmg: 8, rate: 4, mag: 8 } }, slots: ["knocker", null], set: { sfx: 0, music: 0, quality: "high", shake: 0, numbers: false } } },
+  ready: `window.__dod?.app?.stage`,
+  canvas: "#view",
+  css: `body > *:not(#view) { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const D = __dod, a = D.app;
+    a.loadStage(0); D.ui.hideMenu();
+    const G = window.G = a.game = new D.Game({ save: D.sv, ui: D.ui, stage: a.stage, route: 0, courier: a.courier }), p = G.player;
+    D.input.active = true; D.ui.startHud(G); G.god = true; G.updateWaves = G.offerPerks = () => {}; G.S.dmg = 1.3;
+    D.camera.setViewOffset(1040, 800, 250, 215, 650, 500);
+    p.x = 9; p.z = 0; const Y = p.yaw = p.bodyYaw = -Math.PI / 2;
+    const come = (kind, far, side) => G.horde.spawn(kind, p.x + Math.sin(Y) * far + Math.cos(Y) * side, p.z + Math.cos(Y) * far - Math.sin(Y) * side);
+    [["walker", 6, -1.2], ["walker", 7.5, 1.2], ["runner", 13, 0.4], ["walker", 9, -0.2], ["walker", 10.5, 1.9], ["runner", 20, -1], ["walker", 11.5, -1], ["runner", 27, 1], ["walker", 12.5, 0.8], ["runner", 33, 0], ["walker", 14, 1.6], ["runner", 38, 1.4]].forEach((e) => come(...e));
+    const bot = D.bot.makeBot({ turn: 2.2, react: 0.25, seed: 3 });
+    let n = 0; const more = [["walker", 0.6], ["runner", 1.8], ["walker", 2.4], ["walker", -0.6], ["runner", 1.2], ["walker", 1.6]];
+    D.live = (dt) => { if (G.horde.list.filter((e) => !e.dead).length < 9) { const [k, side] = more[n++ % 6]; come(k, 11 + (n % 3), side); } bot(dt); D.forced = [0, 0]; p.pitch = Math.max(-0.2, Math.min(0.02, p.pitch)); p.yaw = Math.max(Y - 0.35, Math.min(Y + 0.35, p.yaw)); };
+    for (let i = 0; i < 40; i++) D.step(1 / 60, false);
+    window.K = G.stat.kills;`),
+  good: `G.stat.kills - K >= 4`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery];
