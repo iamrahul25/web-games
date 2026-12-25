@@ -14,6 +14,7 @@
     "build:fuseline": "node scripts/build-fuseline.mjs",
     "build:dead-on-delivery": "node scripts/build-game.mjs dead-on-delivery",
     "build:stirred": "node scripts/build-game.mjs stirred",
+    "build:clackdown": "node scripts/build-game.mjs clackdown",
     "check:levels": "tsx scripts/check-levels.ts",
     "gen:games": "tsx scripts/gen-games.ts",
     "check:games": "tsx scripts/gen-games.ts --check",
@@ -89,7 +90,8 @@
     "check:potshot": "node scripts/check-potshot.mjs",
     "check:dead-on-delivery": "node scripts/check-dead-on-delivery.mjs",
     "check:low-fuel": "node scripts/check-low-fuel.mjs",
-    "check:stirred": "node scripts/check-stirred.mjs"
+    "check:stirred": "node scripts/check-stirred.mjs",
+    "check:clackdown": "node scripts/check-clackdown.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

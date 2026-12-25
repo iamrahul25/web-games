@@ -12,6 +12,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "buzz-off": "b867730157",
   "carrom": "64614e1919",
   "chess": "4bac5819dc",
+  "clackdown": "fbc5c04b9c",
   "coil-clash": "6d08102a51",
   "corner-pocket": "f7428e1219",
   "crater-duel": "134434ba48",

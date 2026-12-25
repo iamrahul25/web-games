@@ -14,7 +14,7 @@ const bundle = (slug, write) => build({
   minify: true,
   format: "esm",
   target: "es2022",
-  loader: { ".woff2": "file" },
+  loader: { ".woff2": "file", ".woff": "file" },
   assetNames: "fonts/[name]",
   legalComments: "none",
   banner: { js: `/* Made from games-src/${slug} by npm run build:${slug}: change it there. Contains three.js (MIT, threejs.org/license). */` },

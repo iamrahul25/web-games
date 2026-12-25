@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  clackdown: 30,
   stirred: 50,
   "low-fuel": 6,
   "dead-on-delivery": 10,
@@ -116,6 +117,7 @@ export const ENDLESS = new Set([
  * impossible: far above any real run, or the exact top where a game has one. 0: it keeps no score.
  */
 export const BEST_MAX = {
+  clackdown: 250,
   "low-fuel": 1_000,
   "dead-on-delivery": 10_000,
   "ronin-rush": 1_000_000,

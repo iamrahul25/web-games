@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Clackdown</title>
+<meta name="description" content="A typing game where every key smashes the word in front of you.">
+<meta name="theme-color" content="#f7c81e">
+<link rel="icon" href="/icons/clackdown.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="game.css">
+</head>
+<body>
+<canvas id="stage" aria-label="3D stage with a word and a keyboard"></canvas>
+<div id="pops" aria-hidden="true"></div>
+<div id="hud" hidden></div>
+<main id="ui"></main>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="boot">CLACKDOWN</div>
+<noscript>Clackdown needs JavaScript.</noscript>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>

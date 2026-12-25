@@ -111,4 +111,28 @@ const stirred = {
   good: `stirred.state === "stir" || stirred.state === "result"`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred];
+// Words typed at an even pace on the first keyboard: every key fires its letter, and the room heats up with the combo.
+const clackdown = {
+  slug: "clackdown",
+  length: 3.6,
+  fps: 12,
+  url: "/clackdown/index.html#dev",
+  save: { "clackdown-v1": { seen: true, settings: { sfx: 0, music: 0, hints: true, calm: true, pace: "normal" } } },
+  ready: `window.clackdown?.s.screen === "menu" && clackdown.s.word`,
+  canvas: "#stage",
+  css: `#ui, #hud, #pops, #boot { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const C = clackdown, words = ["SMASH", "CRUNCH", "KABOOM", "CLACK", "SPLAT"]; let n = 0;
+    C.begin({ mode: "zen" }); await run(0.3);
+    const r = C.s.run; r.next = () => words[n++ % words.length]; r.dealt = 0; r.queue = []; r.word = r.deal(); r.fill();
+    C.begin = null; C.s.word.group.removeFromParent();
+    r.combo = 14; Object.assign(C.s.stage, { heat: 0.5, heatGoal: 0.5 });
+    C.show(r.word.text);
+    await run(1.1);
+    setInterval(() => { const w = C.s.word; if (w && !w.hold && !w.dead && r.word) C.letter(r.word.text[r.i]); }, 190);
+    await run(0.1);`),
+  good: `clackdown.s.run.words >= 2`,
+};
+
+export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown];

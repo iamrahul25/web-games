@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "stirred", "low-fuel", "dead-on-delivery", "potshot", "ronin-rush"
+        "clackdown", "stirred", "low-fuel", "dead-on-delivery", "potshot"
       ]
     },
     {
@@ -58,7 +58,8 @@
       "icon": "cube",
       "color": "#0284C7",
       "games": [
-        "stack-tower", "tiltwood", "helix-drop", "crowd-surge", "tumble-brick"
+        "stack-tower", "tiltwood", "clackdown", "helix-drop", "crowd-surge",
+        "tumble-brick"
       ]
     },
     {
@@ -105,8 +106,8 @@
       "icon": "joystick",
       "color": "#C026D3",
       "games": [
-        "fickle-floor", "brick-breach", "orbital-pinball", "knife-toss", "rink-rush",
-        "fair-slice"
+        "fickle-floor", "brick-breach", "clackdown", "orbital-pinball", "knife-toss",
+        "rink-rush", "fair-slice"
       ]
     },
     {
@@ -115,8 +116,8 @@
       "icon": "letters",
       "color": "#0E7490",
       "games": [
-        "2048", "picto-sums", "ninefold", "guesswork", "hangman",
-        "wordgrove", "wordwind", "twofold"
+        "2048", "picto-sums", "clackdown", "ninefold", "guesswork",
+        "hangman", "wordgrove", "wordwind", "twofold"
       ]
     },
     {
