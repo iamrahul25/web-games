@@ -386,7 +386,8 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
     other). `view.js` draws a match, `art.js` the cars and arenas, `fx.js` particles and the WebGL lens, `sound.js` every sound.
   - Rivals, unlocks and the save are in `save.js`; add new unlocks at the end. `/bumper-cup/index.html?debug` adds `window.__bc`;
     `__bc.auto()` lets a bot play for you.
-- **Patchlands** (`/game/patchlands`): a land-grab arena against bots on Easy, Medium, Hard, Elite and Adaptive. Standalone page in
+- **Patchlands** (`/game/patchlands`): a land-grab arena against bots on Easy, Medium, Hard, Elite and Adaptive, or online with up to
+  eight friends and bots in the other places (a match in real time, see `docs/multiplayer.md`). Standalone page in
   `public/patchlands/` (three.js).
   - Who owns what is a grid of cells (`claimLoop`); `outlines` and `buildPatch` in `game.js` turn it into sewn fabric.
   - Bot levels 1 to 5 are the rows of `BOTS`, difficulties the rows of `MODES`, star goals `GOALS`, fabrics `FABRICS` (add new ones at

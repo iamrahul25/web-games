@@ -11,9 +11,10 @@ import { roomStore } from "./store.js";
 const VERSION = 1;
 /**
  * Connections, new rooms and tries at a code per visitor: whole schools share an address, so not too few. And messages at
- * once on one connection, which then may send five a second.
+ * once on one connection, which then may send five a second. In a match in real time also 40 times a second where the player
+ * steers to; what is above that is dropped.
  */
-const LIMITS = { connections: 60, create: 40, join: 120, messages: 30 };
+const LIMITS = { connections: 60, create: 40, join: 120, messages: 30, steers: 60 };
 const LIMIT_TIME = 10 * 60_000;
 
 export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, limits = {} } = {}) {
@@ -61,7 +62,7 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
   io.on("connection", (socket) => {
     const { from, user } = socket.data;
     let at = null; // { code, id }: the seat this connection has
-    let tokens = max.messages, last = Date.now();
+    let tokens = max.messages, last = Date.now(), steers = max.steers, steered = last;
     connected.set(from, (connected.get(from) ?? 0) + 1);
 
     /** The connection gives its seat back, without the player leaving the room. */
@@ -127,6 +128,14 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
     on("options", async ({ options }) => rooms.settings(await mine(), at.id, options && typeof options === "object" ? options : {}));
     on("start", async () => rooms.start(await mine(), at.id));
     on("act", async (data) => rooms.act(await mine(), at.id, data));
+    socket.on("steer", (seq, value) => {
+      const now = Date.now();
+      steers = Math.min(max.steers, steers + (now - steered) / 25);
+      steered = now;
+      if (steers < 1 || !at) return;
+      steers--;
+      rooms.steer(at.code, at.id, seq, value);
+    });
     on("here", async () => rooms.back(await mine(), at.id));
     on("leave", () => {
       if (!at) return;

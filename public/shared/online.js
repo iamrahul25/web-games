@@ -16,6 +16,12 @@
  *   end      (match) => {}: the game is over; match.over has each chair's place, 0 for the winner
  *   home     () => {}: the player is no longer in a room; show the game as it opens without friends
  *
+ *   A match in real time has no steps and turns. Instead of `step` and `ask`:
+ *   live     (frame, match) => {}: what the server says 15 times a second. Between them the game shows what it expects
+ *   hint     a line for the waiting room, such as who takes the free places (optional, for every game)
+ *   net.steer(seq, value)   what the player does now. It may get lost, so it is sent again and again. null: a bot takes over
+ *   net.sync()              the whole game again, after the page was in the background
+ *
  *   net.open()    the waiting room, or the way to it          net.active    a game with friends is on the board
  *   net.act(m)    what this player does                       net.invited   the page was opened with an invitation
  */
@@ -114,6 +120,7 @@
         sock.on('room', (r) => { if (seat && r.code === seat.code) gotRoom(r); });
         sock.on('match', (m) => { if (seat) load(m); });
         sock.on('step', gotStep);
+        sock.on('live', gotLive);
         sock.on('gone', () => over('gone'));
         sock.on('replaced', () => over('replaced', true));
       }
@@ -192,7 +199,18 @@
       await def.start(match);
       if (mine !== run) return;
       busy = false;
+      for (const f of queue.splice(0, def.live ? Infinity : 0)) gotLive(f);
       next();
+    }
+    /** A frame of a match in real time. One that is missing would leave the game wrong for good. */
+    function gotLive(f) {
+      if (!match || f.n <= match.n) return;
+      if (busy) { queue.push(f); return; }
+      if (f.n !== match.n + 1) { sync(); return; }
+      match.n = f.n;
+      match.over = f.over;
+      def.live(f.f, match);
+      if (f.over) next();
     }
     function gotStep(s) {
       if (!match) return;
@@ -244,8 +262,9 @@
       if (match?.playing && r.chairs) {
         r.chairs.forEach((c, i) => {
           const was = match.chairs[i];
-          if (!was || i === match.me) return;
-          if (c.left && !was.left) tell(`${c.name} left. A bot plays on.`);
+          if (i === match.me) return;
+          if (!was || (was.left && !c.left)) tell(`${c.name} joined.`);
+          else if (c.left && !was.left) tell(`${c.name} left. A bot plays on.`);
           else if (c.away && !was.away) tell(`${c.name} is away. A bot plays for them.`);
           else if (!c.away && was.away && !c.left) tell(`${c.name} is back.`);
         });
@@ -270,7 +289,7 @@
       const missing = chairs && match.turn.find((i) => i !== match.me && !chairs[i].bot && !chairs[i].online && !chairs[i].away);
       let text = '';
       if (seat && !live) text = 'Connection lost. Trying again…';
-      else if (chairs?.[match.me]?.away) text = 'A bot is playing for you. Tap to play yourself';
+      else if (chairs?.[match.me]?.away) text = def.live ? 'A bot is playing for you' : 'A bot is playing for you. Tap to play yourself';
       else if (told && now < toldTo) text = told;
       else if (chairs && !busy && match.turn.includes(match.me) && left <= 10) text = `${Math.max(0, left)} seconds left`;
       else if (missing !== undefined && missing !== null && chairs) text = `Waiting for ${chairs[missing].name} to connect again…`;
@@ -344,13 +363,14 @@
         if (o.values.length > 5) return `<label class="on-opt"><span>${o.label}</span><select name="opt-${o.key}" data-key="${o.key}">${o.values.map(([v, t]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
         return `<div class="on-opt"><span>${o.label}</span><div class="on-seg" role="group" aria-label="${o.label}">${o.values.map(([v, t, small]) => `<button type="button" data-key="${o.key}" data-v="${esc(v)}" aria-pressed="${v === now}"${o.key === 'bots' && v > room.max - people.length ? ' disabled' : ''}>${t}${small ? `<small>${small}</small>` : ''}</button>`).join('')}</div></div>`;
       }).join('');
+      const share = `<div class="on-row on-share"><button type="button" class="on-plain" data-on="copy">Copy link</button>${canShare() ? '<button type="button" class="on-plain" data-on="share">Share</button>' : ''}</div>`;
       const head = `<h2 id="onTitle">${playing ? `Room ${esc(room.code)}` : `Room <span class="on-code">${esc(room.code)}</span>`}</h2>`;
-      if (playing) return `${close('Back to the game')}${head}<ul class="on-people">${list.join('')}</ul><div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave game</button><button type="button" class="on-go" data-on="close">Keep playing</button></div>`;
+      if (playing) return `${close('Back to the game')}${head}${room.open ? `<p class="on-note">Friends can still come in with the link.</p>${share}` : ''}<ul class="on-people">${list.join('')}</ul><div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave game</button><button type="button" class="on-go" data-on="close">Keep playing</button></div>`;
       return `${head}<p class="on-note">${people.length < room.max ? 'Send your friends the link, or tell them the code.' : 'Everyone is here.'}</p>${problem()}
-        ${people.length < room.max ? `<div class="on-row on-share"><button type="button" class="on-plain" data-on="copy">Copy link</button>${canShare() ? '<button type="button" class="on-plain" data-on="share">Share</button>' : ''}</div>` : ''}
-        <ul class="on-people">${list.join('')}</ul>${options ? `<div class="on-opts">${options}</div>` : ''}
+        ${people.length < room.max ? share : ''}
+        <ul class="on-people">${list.join('')}</ul>${def.hint ? `<p class="on-hint">${def.hint}</p>` : ''}${options ? `<div class="on-opts">${options}</div>` : ''}
         <div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave</button>${host
-    ? `<button type="submit" class="on-go" data-on="start"${ready < 2 ? ' disabled' : ''}>${ready < 2 ? 'Waiting for a friend' : room.state === 'over' ? 'Play again' : 'Start'}</button>`
+    ? `<button type="submit" class="on-go" data-on="start"${ready < room.min ? ' disabled' : ''}>${ready < room.min ? 'Waiting for a friend' : room.state === 'over' ? 'Play again' : 'Start'}</button>`
     : `<p class="on-wait">Waiting for ${esc(hostName)} to start</p>`}</div>`;
     }
 
@@ -442,6 +462,8 @@
       open() { trouble = ''; view = seat ? 'room' : 'start'; show(); },
       act,
       leave: () => DO.leave(),
+      steer(seq, value) { if (live && match?.playing) sock.volatile.emit('steer', seq, value); },
+      sync() { if (live && match?.playing) sync(); },
       get active() { return !!match; },
       get room() { return room; },
       get match() { return match; },
@@ -464,7 +486,7 @@
           if (!r.ok) throw new Error(r.error);
           if (r.room.game !== def.slug) { page.location.replace(`/game/${r.room.game}/play?room=${code}`); return; }
           invite = r.room;
-          if (r.room.state === 'playing') throw new Error('playing');
+          if (r.room.state === 'playing' && !r.room.open) throw new Error('playing');
           if (r.room.players >= r.room.max) throw new Error('full');
         }).then(() => { if (!seat && trouble === SAYS.gone) { view = 'start'; remember(code, null); markAddress(''); draw(); } });
       }, 0);

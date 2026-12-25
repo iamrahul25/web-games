@@ -8,8 +8,8 @@ export const game: GameEntry = {
   title: "Patchlands",
   tagline: "Loop your thread. Claim the quilt.",
   description:
-    "A land-grab game on a cutting mat. Steer a spool of thread out of your patch and loop back home to sew everything inside into your land. Cross a rival's loose thread and their whole patch comes apart, but yours can be snipped too. Eight to fourteen rivals at five levels, from sleepy Rookies to Masters, on Easy, Medium, Hard, Elite or Adaptive, with power-ups, sixteen fabrics and three mats.",
-  tags: ["Arcade", "Action", "Strategy", "Casual"],
+    "A land-grab game on a cutting mat. Steer a spool of thread out of your patch and loop back home to sew everything inside into your land. Cross a rival's loose thread and their whole patch comes apart, but yours can be snipped too. Eight to fourteen rivals at five levels, from sleepy Rookies to Masters, on Easy, Medium, Hard, Elite or Adaptive, with power-ups, sixteen fabrics and three mats. Or share the mat with up to seven friends online, each on their own device, with bots in the other places.",
+  tags: ["Arcade", "Action", "Strategy", "Casual", "Multiplayer"],
   status: "live",
   accent: "from-rose-300 via-amber-300 to-teal-500",
   levels: 5,
@@ -17,14 +17,15 @@ export const game: GameEntry = {
 
 export const page: GamePage = {
   heading: "Patchlands: the land-grab game on a cutting mat",
-  title: "Patchlands: Free Land Grab Game vs Bots",
-  description: "Play Patchlands free in your browser: loop your thread to claim land, snip rivals before they get home and cover the mat in your fabric. Easy, Medium, Hard, Elite and Adaptive bots. Works on phones. No download, no sign-up.",
+  title: "Patchlands: Land Grab Game with Friends or Bots",
+  description: "Play Patchlands free in your browser: loop your thread to claim land, snip rivals before they get home and cover the mat in your fabric. Play friends online with a link, or bots at five levels. Works on phones. No download, no sign-up.",
   short: "Loop your thread to claim land and snip rivals before they get home.",
   summary: "Loop your thread to claim land on a cutting mat, and snip rivals' threads before they get home.",
   genre: [
     "Arcade",
     "Action",
-    "Strategy"
+    "Strategy",
+    "Multiplayer"
   ],
   keywords: [
     "patchlands",
@@ -33,6 +34,8 @@ export const page: GamePage = {
     "games like paper io",
     "area capture game",
     "conquer land game",
+    "io game with friends",
+    "private room io game",
     "io game with bots",
     "territory io game offline",
     "free browser game",
@@ -44,7 +47,8 @@ export const page: GamePage = {
     "Cross a rival's thread while they are out and they come apart. Watch your own thread: they can do the same to you.",
     "Don't cross your own thread. Only on Easy is that safe.",
     "Pick up Zip for speed, Waxed thread that can't be snipped and Free swatches of instant land. Buttons unlock new fabrics.",
-    "Hold 10% of the mat for one star, 20% for two and 40% for three, on each of the five difficulties."
+    "Hold 10% of the mat for one star, 20% for two and 40% for three, on each of the five difficulties.",
+    "To play with friends, press Friends, create a room and send the link. Whoever holds the most land when the time is up wins."
   ],
   faq: [
     {
@@ -56,8 +60,16 @@ export const page: GamePage = {
       a: "Yes. Drag anywhere on the screen to steer. It works upright or sideways."
     },
     {
+      q: "Can I play with friends online?",
+      a: "Yes. Press Friends, create a room and send the link or the five-letter code. Up to eight people play on one mat, each on their own device, and bots take the other places. A match lasts two, three or five minutes, and friends can also come in while it runs."
+    },
+    {
+      q: "Do my friends need an account?",
+      a: "No. They open the link, type a name and join."
+    },
+    {
       q: "Am I playing against real people?",
-      a: "No. The rivals are bots, so a game starts at once and you can pause whenever you like."
+      a: "Only when you play with friends in a room. Otherwise all rivals are bots, so a game starts at once and you can pause whenever you like."
     },
     {
       q: "How do the difficulties differ?",
@@ -80,7 +92,7 @@ export const page: GamePage = {
     alt: "Patchlands, a land-grab game where spools of thread claim fabric on a cutting mat",
     title: "Patchlands",
     subtitle: "Loop your thread. Claim the quilt.",
-    badge: "Free land-grab game"
+    badge: "Free, with friends or bots"
   }
 };
 
@@ -91,6 +103,7 @@ export const seo: GameSeo = {
     "While you are out, that thread is your weak spot. If a rival crosses it, your whole patch comes apart. The same goes for them: snip a rival's thread and their land bursts into scraps and buttons. So every trip is a choice between a safe little bite and a big greedy loop.",
   ],
   features: [
+    "Online rooms for up to eight friends: send a link, and bots fill the other places",
     "Five difficulties: Easy, Medium, Hard, Elite and an Adaptive mode that follows how you play",
     "Rivals at five levels, Rookie to Master, with pips on their name tags so you know who you are facing",
     "Three stars to earn on each difficulty, for holding 10%, 20% and 40% of the mat",
@@ -108,6 +121,8 @@ export const seo: GameSeo = {
     "Thread and rim work together: hug the edge of the mat and the sliver beside it becomes yours too.",
   ],
   faq: [
+    { q: "What happens when I come apart in a match with friends?", a: "You are back a few seconds later with a new small patch. Only the land you hold when the time is up counts. Matches with friends give no stars or buttons." },
+    { q: "What happens when a friend loses the connection?", a: "A bot steers for them until they are back, and nobody has to wait. If they leave for good, the bot plays on." },
     { q: "What happens if two spools bump into each other?", a: "Whoever is on their own land wins. If both are out, the one with the longer thread comes apart." },
     { q: "What is the golden thimble?", a: "The spool with the most land on the mat wears it, so you can always see who is in front." },
   ],
@@ -121,5 +136,8 @@ export const guide: GameGuide = {
   ],
 };
 
+/** The rules, and how a page follows a match: the server runs them too (docs/multiplayer.md). */
+export const online = { rules: ["world.js", "follow.js"] };
+
 /** Words players may type into the search box. Never shown, so other games' names go here and nowhere else. */
-export const search = "paper io paperio paper.io splix io land territory territories area grab claim capture conquer zone line trail cut fabric cloth sewing sew stitch quilt patch patchwork thread spool needle scissors arena bots bot 3d";
+export const search = "paper io paperio paper.io splix io land territory territories area grab claim capture conquer zone line trail cut fabric cloth sewing sew stitch quilt patch patchwork thread spool needle scissors arena bots bot 3d multiplayer online friends friend room invite link private together";

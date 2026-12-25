@@ -9,7 +9,8 @@ Online now: every game listed in `backend/src/rooms/games/index.js`.
 
 - **Turn by turn** (board, card and guessing games): yes. This is what the system is made for.
 - **Both at the same time, now and then** (choosing in secret, placing ships): yes, `turn` may name several players.
-- **Fast action** (racing, fighting, ball games): no. Those need many updates each second and movement that is guessed ahead. Don't build one on this.
+- **In real time, where a tenth of a second doesn't decide** (steering a spool over a mat): yes, as a match in real time. See its section below.
+- **Fast action** (racing side by side, fighting, ball games): no. There everyone must see the same thing at the same moment. Don't build one on this.
 
 The rules must run in Node without a browser and be kept apart from the drawing. If they aren't, do that first, as a change of its own.
 
@@ -20,6 +21,7 @@ The rules must run in Node without a browser and be kept apart from the drawing.
 | Rooms | `backend/src/rooms/rooms.js` | Codes, seats, turns, clocks, bots that stand in, coming back. Knows no game |
 | A game's server part | `backend/src/rooms/games/<slug>.js` | Turns the game's rules into moves and steps |
 | The rules | `backend/src/rooms/rules/<slug>/` | A copy of the game's own files, made by `npm run gen:games`. Never edit it |
+| Matches in real time | `backend/src/rooms/clockwork.js` | One clock that moves all of them |
 | The connection | `backend/src/rooms/live.js` | Socket.IO at `/api/live`: who may connect, limits, messages |
 | Keeping rooms | `backend/src/rooms/store.js` | Rooms are saved in MongoDB, so a game goes on after a deploy or a crash |
 | The page | `public/shared/online.js`, `online.css` | Invitation, waiting room, connection, the order of steps |
@@ -29,7 +31,7 @@ player the step that came out of it. So nobody can cheat by changing the page, a
 
 What happens without any work in the game:
 
-- A lost connection comes back by itself and carries on where it was. After 60 seconds a bot plays for that player until they return.
+- A lost connection comes back by itself and carries on where it was. After 60 seconds (in real time: at once) a bot plays for that player until they return.
 - A player who lets the time run out twice in a row is played by a bot until they touch the game again.
 - Someone who leaves is replaced by a bot for good. When no person is left, the room closes.
 - Two tabs of one browser are two players. A reload keeps the seat.
@@ -89,6 +91,36 @@ Load `/shared/online.js` after `gshell.js`, add a "Play with friends online" but
 
 In the game's entry: the tag "Multiplayer", the FAQ about playing with friends, the features and the search words.
 
+## A match in real time
+
+Patchlands is the example: `backend/src/rooms/games/patchlands.js`, `public/patchlands/world.js` (the rules), `public/patchlands/follow.js` (the page's side).
+The match runs on the server, 30 ticks a second, whether anybody does something or not. A page sends only where its player steers to. 15 times a second every
+page gets a *frame*: where everyone is, and what changed since the last one. Each page keeps its own copy of the world and applies the changes to it.
+
+In the game's server part, besides `max`, `options`, `start`, `view`, `over` and `time` from above, with `turn: () => []`:
+
+| | |
+|---|---|
+| `live: { tick, every }` | Marks such a game. `tick`: milliseconds, `every`: ticks to a frame |
+| `min` | Fewest people to start, if not 2. With bots and a `join`, one is enough |
+| `tick(g, auto)` | One step of the world. `auto(chair)`: a bot steers for this person now |
+| `steer(g, chair, seq, value)` | What a page sent. Return `false` for anything that isn't a proper value |
+| `frame(g)` | What the pages need to follow. The same for everyone: such a game has no secrets |
+| `join(g, chair)` | A friend comes in during the match, on a new chair or one that was left. Leave it out if that can't be |
+| `revive(data, random)` | Builds `g` again from what `JSON.stringify` made of it, after a deploy. `g` may be a class with `toJSON` |
+
+In the page, `live(frame, match)` takes the place of `step` and `ask`. What to look after:
+
+- **The copy must never drift.** Send what happened ("this loop closed"), and let both sides work out the cells with the same code. Use only arithmetic that
+  is exact in every browser for that: `Math.sin` and its like may differ in the last digit, so send rounded results of those. The check replays minutes of play and
+  compares every cell.
+- **Your own spool answers at once.** The page draws it where the server will have it after hearing the latest steering (`Follower.ahead`), and glides over small mistakes.
+- **The others are drawn a moment in the past**, between two known places. Only the server decides who was hit.
+- **Frames build on each other.** `online.js` counts them, and when one is missing it asks for the whole match again. `start` gets that too, so it has to be quick.
+- **Send steering again and again**, also when nothing changed (twice a second is enough): after three seconds without any, a bot takes over. Send `null` when a
+  menu opens or the page goes to the background, and call `net.sync()` when it comes back.
+- **It costs the server.** About 0.3% of a processor and 6 KB a second for each player. `MAX_LIVE` in `rooms.js` limits how many matches run at once.
+
 ## Testing
 
 1. **Server:** add the game to the tests in `backend/test/rooms-play.test.js` (whole games, wrong moves, secrets), then
@@ -101,6 +133,7 @@ In the game's entry: the tag "Multiplayer", the FAQ about playing with friends, 
    ```
 
    It opens a browser for every player, plays a whole game by clicking, and compares the ends. Look at the pictures.
+   A match in real time also needs a check with a slow, uneven connection: `friends()` in `scripts/check-patchlands.mjs` plays whole matches that way.
 3. **By hand:** reload in the middle of a game; leave and look at the other screen; turn the internet off for a moment; open the link in a game that has
    started; play a second game in the same room; let the time run out; open the site's own popup during the other player's turn.
 

@@ -2,6 +2,7 @@
 // is gone. No network and no database here: live.js brings the messages, store.js keeps the rooms over a restart, and
 // games/ has what is special to each game. Everything a player sends is checked here or by the game's own rules.
 import { randomBytes, randomInt } from "node:crypto";
+import { Clockwork } from "./clockwork.js";
 
 export const TIMES = {
   /** How long a player who lost the connection keeps playing for themselves. After that a bot plays, until they are back. */
@@ -14,7 +15,15 @@ export const TIMES = {
   idle: 2 * 60 * 60_000,
   /** How long a bot seems to think. */
   think: 700,
+  /** In a match in real time a bot steers for a player who has sent nothing for this long: they are in another app. */
+  silent: 3000,
 };
+/** After the start, or coming in, a page gets this much longer before a bot steers for it. */
+const LOADING = 1500;
+/** Matches in real time that run at once. Each takes about 0.3% of a processor. */
+const MAX_LIVE = 80;
+/** How often a running match is saved, in case the server stops without a word. */
+const SAVE_EVERY = 10_000;
 /** Turns a player may let pass before a bot plays for them. */
 const MISSES = 2;
 const MAX_ROOMS = 2000;
@@ -46,6 +55,8 @@ export class Rooms {
     this.rooms = new Map();
     this.timers = new Map();
     this.loading = new Map();
+    this.clockwork = new Clockwork((room) => this.beat(room), now);
+    this.clockwork.failed = (room) => this.close(room, true);
   }
 
   // ---------- finding ----------
@@ -67,7 +78,9 @@ export class Rooms {
     const now = this.now();
     for (const p of room.players) { p.online = false; p.since = now; }
     room.touched = now;
-    if (room.state === "playing") this.clock(room, 1000);
+    const rules = this.games[room.game];
+    if (room.match && rules.revive) room.match.g = rules.revive(room.match.g, this.random);
+    if (room.state === "playing") this.clock(room, rules.live ? 0 : 1000);
     this.rooms.set(code, room);
   }
   newCode() {
@@ -100,7 +113,20 @@ export class Rooms {
   /** What someone with the link may know before they join. */
   async peek({ code }) {
     const room = await this.find(code);
-    return { code: room.code, game: room.game, state: room.state, host: room.players.find((p) => p.id === room.host)?.name ?? "", players: room.players.length, max: this.games[room.game].max };
+    return { code: room.code, game: room.game, state: room.state, host: room.players.find((p) => p.id === room.host)?.name ?? "", players: room.players.length, max: this.games[room.game].max, open: this.open(room) };
+  }
+  /** A match in real time that has a place for one more: a bot's, or that of someone who left. */
+  open(room) {
+    const { join, max } = this.games[room.game];
+    return room.state === "playing" && Boolean(join) && (room.match.chairs.length < max || room.match.chairs.some((c) => c.left));
+  }
+  /** Gives a player who just came in a chair in the running match. */
+  sitIn(room, player) {
+    const { chairs, g } = room.match, chair = { pid: player.id, name: player.name, user: player.user, bot: false, left: false, misses: 0, heard: this.now() + LOADING };
+    let i = chairs.findIndex((c) => c.left);
+    if (i < 0) i = chairs.length;
+    chairs[i] = chair;
+    this.games[room.game].join(g, i);
   }
   /**
    * Takes a place in a room, or the player's own place again with its `secret`. `soft`: only when nobody sits there right
@@ -118,10 +144,12 @@ export class Rooms {
       return { room, player: own };
     }
     if (typeof name !== "string") throw new RoomError("no-seat");
-    if (room.state === "playing") throw new RoomError("playing");
+    if (room.state === "playing" && !this.open(room)) throw new RoomError("playing");
     if (room.players.length >= this.games[room.game].max) throw new RoomError("full");
     const player = this.addPlayer(room, name, user);
+    if (room.state === "playing") this.sitIn(room, player);
     this.changed(room);
+    if (room.state === "playing") this.schedule(room);
     return { room, player };
   }
   /** The connection is gone, the place stays. */
@@ -148,6 +176,7 @@ export class Rooms {
   close(room, tell = false) {
     clearTimeout(this.timers.get(room.code));
     this.timers.delete(room.code);
+    this.clockwork.remove(room);
     this.rooms.delete(room.code);
     if (tell) for (const p of room.players) this.send(p.id, "gone", {});
     this.store?.remove(room.code);
@@ -166,9 +195,10 @@ export class Rooms {
     if (room.state === "playing") throw new RoomError("playing");
     // Whoever is not here now would only hold up the others.
     const here = room.players.filter((p) => p.online);
-    if (here.length < 2) throw new RoomError("alone");
+    if (here.length < (rules.min ?? 2)) throw new RoomError("alone");
+    if (rules.live && this.clockwork.size >= MAX_LIVE) throw new RoomError("busy");
     room.players = here;
-    const people = here.map((p) => ({ pid: p.id, name: p.name, user: p.user, bot: false, left: false, misses: 0 }));
+    const people = here.map((p) => ({ pid: p.id, name: p.name, user: p.user, bot: false, left: false, misses: 0, ...(rules.live && { heard: this.now() + LOADING }) }));
     const bots = Math.max(0, Math.min(room.options.bots ?? 0, rules.max - people.length));
     const chairs = [...people, ...Array.from({ length: bots }, () => ({ pid: null, name: "", user: null, bot: true, left: false, misses: 0 }))];
     room.match = { chairs, g: rules.start({ chairs: chairs.length, options: room.options, round: room.rounds, random: this.random }), n: 0, startedAt: this.now(), readyAt: 0, deadline: 0 };
@@ -185,6 +215,8 @@ export class Rooms {
   auto(room, chair) {
     if (chair.bot || chair.misses >= MISSES) return true;
     const p = room.players.find((x) => x.id === chair.pid);
+    // A match in real time doesn't wait for anyone.
+    if (this.games[room.game].live) return !p?.online || this.now() - chair.heard > this.times.silent;
     return !p || (!p.online && this.now() - p.since >= this.times.grace);
   }
   /** Sets the clock for whoever is to act now. `pause` is how long the last step takes on the screens. */
@@ -235,8 +267,10 @@ export class Rooms {
   schedule(room) {
     clearTimeout(this.timers.get(room.code));
     this.timers.delete(room.code);
+    const { live } = this.games[room.game];
     // With nobody watching, the game waits.
-    if (room.state !== "playing" || !room.players.some((p) => p.online)) return;
+    if (room.state !== "playing" || !room.players.some((p) => p.online)) return void this.clockwork.remove(room);
+    if (live) return void this.clockwork.add(room, live.tick);
     const m = room.match, now = this.now();
     let next = Infinity;
     for (const who of this.games[room.game].turn(m.g)) {
@@ -266,11 +300,39 @@ export class Rooms {
     this.changed(room); // someone was gone for too long: the others see that a bot plays now
     this.schedule(room);
   }
+  // ---------- a match in real time ----------
+  /** One tick for everyone. Every few of them the pages hear about it. */
+  beat(room) {
+    const m = room.match, rules = this.games[room.game];
+    let flipped = false;
+    for (const c of m.chairs) { const auto = this.auto(room, c); flipped ||= auto !== Boolean(c.auto); c.auto = auto; }
+    rules.tick(m.g, (i) => m.chairs[i].auto);
+    m.ticks = (m.ticks ?? 0) + 1;
+    const over = rules.over(m.g);
+    if (over || m.ticks % rules.live.every === 0) this.news(room, over);
+    if (over) { this.finish(room, over); this.changed(room); }
+    else if (flipped) this.changed(room);
+    else if (this.now() - room.touched > SAVE_EVERY) this.touch(room);
+  }
+  news(room, over = null) {
+    const news = { n: ++room.match.n, f: this.games[room.game].frame(room.match.g), over };
+    for (const p of room.players) this.send(p.id, "live", news);
+  }
+  /** Where a player steers to. There is no answer: the next frame shows it. */
+  steer(code, id, seq, value) {
+    const room = this.rooms.get(code), rules = room && this.games[room.game];
+    if (room?.state !== "playing" || !rules.live) return;
+    const i = room.match.chairs.findIndex((c) => c.pid === id), chair = room.match.chairs[i];
+    if (!chair) return;
+    if (value === null) chair.heard = 0; // they opened a menu or went to another app: a bot steers from now on
+    else if (rules.steer(room.match.g, i, seq, value)) chair.heard = Math.max(chair.heard, this.now());
+  }
   finish(room, places) {
     const m = room.match;
     m.over = places;
     room.state = "over";
     clearTimeout(this.timers.get(room.code));
+    this.clockwork.remove(room);
     this.store?.result({
       game: room.game, at: new Date(this.now()), ms: this.now() - m.startedAt, steps: m.n,
       players: m.chairs.map((c, i) => ({ user: c.user, bot: c.bot && !c.left, left: c.left, place: places[i] })),
@@ -290,7 +352,7 @@ export class Rooms {
   roomFor(room, id) {
     const rules = this.games[room.game];
     return {
-      code: room.code, game: room.game, state: room.state, options: room.options, min: 2, max: rules.max, host: room.host, you: id,
+      code: room.code, game: room.game, state: room.state, options: room.options, min: rules.min ?? 2, max: rules.max, host: room.host, you: id, open: this.open(room),
       players: room.players.map((p) => ({ id: p.id, name: p.name, online: p.online })),
       chairs: room.match && room.state === "playing" ? this.chairs(room) : null,
     };
@@ -305,6 +367,8 @@ export class Rooms {
   }
   /** The whole game as one player may see it. `fresh`: it starts right now. */
   matchFor(room, id, fresh = false) {
+    // Whoever gets the game as it is now must not hear about the same things again with the next frame.
+    if (!fresh && room.state === "playing" && this.games[room.game].live) this.news(room);
     const m = room.match, me = m.chairs.findIndex((c) => c.pid === id);
     return { n: m.n, me, fresh, options: room.options, chairs: this.chairs(room), state: this.games[room.game].view(m.g, me), ...this.turnOf(room) };
   }
@@ -329,11 +393,13 @@ export class Rooms {
     if (!room) return;
     clearTimeout(this.timers.get(code));
     this.timers.delete(code);
+    this.clockwork.remove(room);
     this.rooms.delete(code);
     this.moved(room.players.map((p) => p.id));
   }
   stop() {
     for (const timer of this.timers.values()) clearTimeout(timer);
     this.timers.clear();
+    this.clockwork.stop();
   }
 }

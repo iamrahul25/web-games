@@ -23,6 +23,7 @@
       <button class="ib" id="bPause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
       <div class="chip"><svg viewBox="0 0 24 24"><use href="#btn"/></svg><b id="hBtn">0</b></div>
       <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><use href="#sci"/></svg><b id="hKill">0</b></div>
+      <div class="chip clock" role="timer"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9.5 2.5h5"/></svg><b id="hTime">3:00</b></div>
     </div>
     <div class="tapebox"><canvas id="tape"></canvas><div class="read" id="read"><span id="pct">0.0</span><small>%</small></div><div class="seen-tag" id="seen" hidden></div></div>
     <div class="lb"><div class="rows" id="rows"></div></div>
@@ -50,6 +51,7 @@
         <div class="go">
           <button class="play" id="bPlay" type="button">Play</button>
           <button class="wbtn" id="bWatch" type="button" aria-label="Watch a bot play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>Watch</button>
+          <button class="wbtn" id="bFriends" type="button" aria-label="Play with friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19.5c0-4 2.6-6.5 6.5-6.5s6.5 2.5 6.5 6.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 13.6c2.2.9 3.5 3 3.5 5.9" stroke-linecap="round"/></svg>Friends</button>
         </div>
         <div class="mats" id="mats"></div>
       </div>
@@ -66,9 +68,10 @@
   </div></div>
 
   <div class="sheet" id="pause" hidden><div class="label">
-    <h2>Paused</h2><p class="why" id="pWhy"></p>
+    <h2 id="pTitle">Paused</h2><p class="why" id="pWhy"></p>
     <div class="row2"><button class="tg" data-set="sound" type="button">Sound</button><button class="tg" data-set="music" type="button">Music</button></div>
     <button class="play" id="bResume" type="button">Resume</button>
+    <button class="txt" id="bRoom" type="button" hidden>Room and invitation</button>
     <button class="txt" id="bQuit" type="button">Leave this mat</button>
   </div></div>
 
@@ -87,12 +90,21 @@
     <button class="txt" id="bMenu" type="button">Change fabric</button>
   </div></div>
 
+  <div class="sheet" id="mates" role="dialog" aria-labelledby="mTitle" hidden><div class="label">
+    <h2 id="mTitle">You win!</h2><p class="why" id="mWhy"></p>
+    <div class="quilt"><canvas id="mMap"></canvas></div>
+    <ol class="ranks" id="mRanks"></ol>
+    <button class="play" id="bMore" type="button">Play again</button>
+    <button class="txt" id="bBye" type="button">Leave</button>
+  </div></div>
+
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
     <g id="btn"><circle cx="12" cy="12" r="10" fill="#f5b13d"/><circle cx="12" cy="12" r="7" fill="none" stroke="#c77f16" stroke-width="1.4"/><g fill="#7a4708"><circle cx="9.6" cy="9.6" r="1.5"/><circle cx="14.4" cy="9.6" r="1.5"/><circle cx="9.6" cy="14.4" r="1.5"/><circle cx="14.4" cy="14.4" r="1.5"/></g></g>
     <g id="sci"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="18" r="3"/><path d="M7.8 15.6L17 3M16.2 15.6L7 3"/></g>
   </defs></svg>
 </main>
 <script src="/shared/gshell.js"></script>
+<script src="/shared/online.js"></script>
 <script type="module" src="game.js"></script>
 </body>
 </html>

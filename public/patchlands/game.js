@@ -1,6 +1,9 @@
-/* Patchlands: sew land on a cutting mat, snip rivals' threads. Grid of who owns what, rendering (three.js), rivals,
-   difficulty, HUD, sound, menu and the save. Shared helpers: /shared/gshell.js (play reports and account sync). */
+/* Patchlands: sew land on a cutting mat, snip rivals' threads. The rules are in world.js. This is the rest: drawing
+   (three.js), difficulty, HUD, sound, menu and the save. Playing with friends: the match runs on the server, follow.js keeps
+   this copy of it, and /shared/online.js has the room and the connection. Shared helpers: /shared/gshell.js (play reports and account sync). */
 import * as THREE from './three.min.js';
+import { Follower, STEP } from './follow.js';
+import { BOTS, C, CELLS, LASTS, MODES, NAMES, NMAX, OFF, OUT, Path, R, STYLES, W, WORN, World, angd, brainOf, ci, cw, levelOf, toThread } from './world.js';
 
 const $ = (id) => document.getElementById(id);
 const { PI, sin, cos, hypot, atan2, min, max, abs, floor, random, round } = Math;
@@ -9,7 +12,6 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, k) => a + (b - a) * k;
 const rnd = (a, b) => a + random() * (b - a);
 const pick = (a) => a[floor(random() * a.length)];
-const angd = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d < -PI) d += TAU; return d; };
 const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* =====================================================================  saved choices  */
@@ -99,32 +101,6 @@ const MATS = [
   { name: 'Plum mat', c: '#5a3f9e', line: '#e6dcff', rim: '#ff8fc0', ui: '#3a2870' },
   { name: 'Charcoal mat', c: '#2c3548', line: '#bcd0ff', rim: '#5fe3c4', ui: '#1b2232' },
 ];
-/* ---------- difficulty ----------
-   A rival has a level (1 to 5), shown as pips on its name tag, and a style. The level is how well it plays: how fast it
-   reacts, how far it sees, whether it notices danger, how straight it steers. The style is what it likes to do.
-   A difficulty is how many rivals there are and which levels they come in. */
-const BOTS = [
-  { name: 'Rookie', c: '#8fe0a6', react: .4, notice: .3, sense: .5, hunt: .12, nerve: .6, care: .75, size: .7, wob: .42, sp: .9, raid: .6, loot: 0 },
-  { name: 'Stitcher', c: '#7cc0ff', react: .25, notice: .6, sense: .75, hunt: .45, nerve: .8, care: .9, size: .85, wob: .2, sp: .95, raid: .9, loot: .15 },
-  { name: 'Tailor', c: '#ffd23e', react: .15, notice: .88, sense: 1, hunt: 1, nerve: 1, care: 1, size: 1, wob: .07, sp: 1, raid: 1.1, loot: .4 },
-  { name: 'Snipper', c: '#ff9d45', react: .09, notice: 1, sense: 1.3, hunt: 1.7, nerve: 1.04, care: 1.05, size: 1.12, wob: 0, sp: 1.02, raid: 1.35, loot: .7 },
-  { name: 'Master', c: '#ff5f74', react: .05, notice: 1, sense: 1.6, hunt: 2.6, nerve: 1.08, care: 1.1, size: 1.25, wob: 0, sp: 1.05, raid: 1.6, loot: 1 },
-];
-const STYLES = [ // nibbler, patcher, hunter, baron
-  { d: [4, 7], w: [4, 7], care: 1.4, sense: 7, nerve: .8, hunt: .15, len: 34 },
-  { d: [6, 11], w: [5, 10], care: 1.2, sense: 10, nerve: .95, hunt: .35, len: 52 },
-  { d: [4, 9], w: [4, 8], care: 1, sense: 15, nerve: 1.05, hunt: .6, len: 46 },
-  { d: [10, 17], w: [8, 15], care: .95, sense: 10, nerve: .95, hunt: .35, len: 84 },
-];
-const brainOf = (lv, st = STYLES[floor(random() * 4)]) => { const L = BOTS[lv - 1]; return { ...st, lv, st, d: st.d.map((v) => v * L.size), w: st.w.map((v) => v * L.size), len: st.len * L.size, care: st.care * L.care, sense: st.sense * L.sense, nerve: st.nerve * L.nerve, hunt: st.hunt * L.hunt, react: L.react, notice: L.notice, wob: L.wob, sp: L.sp, raid: L.raid, loot: L.loot }; };
-// mix: how many rivals of each level. sp: their pace next to yours. vsMe: how keen they are on your thread.
-const MODES = [
-  { name: 'Easy', desc: 'Sleepy rivals. Crossing your own thread is safe.', mix: [5, 3, 0, 0, 0], sp: .86, self: false, vsMe: .35 },
-  { name: 'Medium', desc: "Rivals start to bite. Don't cross your own thread.", mix: [2, 5, 3, 0, 0], sp: .94, self: true, vsMe: .7 },
-  { name: 'Hard', desc: 'Quick rivals who watch for a loose thread.', mix: [0, 3, 5, 4, 0], sp: 1, self: true, vsMe: 1 },
-  { name: 'Elite', desc: 'Fourteen sharp rivals, and most carry scissors.', mix: [0, 0, 3, 6, 5], sp: 1.03, self: true, vsMe: 1.3 },
-  { name: 'Adaptive', desc: 'Rivals keep up with you, run after run.', self: true },
-];
 const ADAPT = 4, GOALS = [10, 20, 40]; // stars for holding this much of the mat, in %
 const skillName = (s) => MODES[min(3, floor(s * 4))].name;
 /** How strong Adaptive rivals are right now: what earlier runs taught them, plus a nudge for how this one is going. */
@@ -135,10 +111,6 @@ function modeNow(i = S.mode) { // Adaptive slides between the fixed difficulties
   return { ...MODES[ADAPT], bots: 12, sp: lerp(a.sp, b.sp, k), vsMe: lerp(a.vsMe, b.vsMe, k) };
 }
 const adaptiveLevel = () => clamp(round(1.2 + skillNow() * 3.6 + (random() + random() - 1) * 1.3), 1, 5);
-function drawLevel(i = S.mode) { // a rival coming in: its level follows the difficulty's mix
-  if (i === ADAPT) return adaptiveLevel();
-  const m = MODES[i].mix; let r = random() * m.reduce((a, b) => a + b); for (let l = 0; l < 5; l++) if ((r -= m[l]) < 0) return l + 1; return 3;
-}
 
 /* ---------- watching ----------
    A bot can play in your place, at one of the same five difficulties. Nothing from a watched run is kept or reported. */
@@ -157,57 +129,16 @@ function pilotLevel() {
   return clamp(round(avg) + (mine < top * .6 ? 1 : mine > top * 1.5 ? -1 : 0), 1, 5);
 }
 
-const NAMES = ['Bobbin', 'Moss', 'Tweed', 'Pippa', 'Nettle', 'Corduroy', 'Selvedge', 'Juno', 'Velcro', 'Biscuit', 'Felix', 'Paisley', 'Otto', 'Mango', 'Ribbon', 'Hemlock', 'Dot', 'Tassel', 'Waffle', 'Kiki', 'Bramble', 'Seamus', 'Frankie', 'Olive', 'Needles', 'Pom Pom', 'Zigzag', 'Yarnold'];
-
 /* =====================================================================  the mat: who owns which cell  */
-const R = 70, C = .3, W = Math.ceil(2 * R / C) + 10, OFF = W * C / 2, OUT = 255, NMAX = 16;
-const owner = new Uint8Array(W * W), vis = new Uint32Array(W * W), sewn = new Uint32Array(W * W), tmp = new Uint8Array(W * W);
-const stack = new Int32Array(W * W), nextE = new Int32Array(W * W * 2);
-const count = new Int32Array(NMAX), dirty = new Uint8Array(NMAX), due = new Float64Array(NMAX), bb = Array.from({ length: NMAX }, () => [0, 0, 0, 0]);
-let mark = 1, seq = 1, CELLS = 0;
-const ci = (v) => clamp(floor((v + OFF) / C), 0, W - 1), cw = (i) => (i + .5) * C - OFF;
-const at = (x, z) => owner[ci(z) * W + ci(x)];
-for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (hypot(cw(x), cw(y)) > R) owner[y * W + x] = OUT; else CELLS++;
-const pctOf = (id) => count[id] / CELLS * 100;
-function setCell(i, id) {
-  const o = owner[i]; if (o === id || o === OUT) return false;
-  if (o) { count[o]--; dirty[o] = 1; }
-  owner[i] = id;
-  if (id) { const b = bb[id], x = i % W, y = (i / W) | 0; if (!count[id]) { b[0] = b[2] = x; b[1] = b[3] = y; } else { if (x < b[0]) b[0] = x; if (x > b[2]) b[2] = x; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; } count[id]++; dirty[id] = 1; }
-  return true;
-}
-function eachDisc(x, z, r, f) { const x0 = ci(x - r), x1 = ci(x + r), y0 = ci(z - r), y1 = ci(z + r), r2 = r * r; for (let y = y0; y <= y1; y++) for (let q = x0; q <= x1; q++) { const dx = cw(q) - x, dz = cw(y) - z; if (dx * dx + dz * dz <= r2) f(y * W + q); } }
-
-/** Claims the trail and everything it closes off. Returns the cells that changed hands. */
-function claimLoop(id, X, Z) {
-  const fresh = [], lost = new Set(), tag = ++seq;
-  const take = (i) => { const o = owner[i]; if (o === id || o === OUT) return; if (o) lost.add(o); setCell(i, id); sewn[i] = tag; fresh.push(i); };
-  for (let k = 0; k < X.length; k++) {
-    // Hugging the rim also claims the sliver between thread and rim, which nobody could ever reach.
-    const r = hypot(X[k], Z[k]) > R - 1.9 ? 1.9 : .42; eachDisc(X[k], Z[k], r, take);
-    if (k) eachDisc((X[k] + X[k - 1]) / 2, (Z[k] + Z[k - 1]) / 2, r, take);
-  }
-  const b = bb[id], x0 = b[0] - 1, y0 = b[1] - 1, x1 = b[2] + 1, y1 = b[3] + 1, m = ++mark;
-  let sp = 0; const push = (i) => { if (vis[i] !== m && owner[i] !== id) { vis[i] = m; stack[sp++] = i; } };
-  for (let x = x0; x <= x1; x++) { push(y0 * W + x); push(y1 * W + x); }
-  for (let y = y0; y <= y1; y++) { push(y * W + x0); push(y * W + x1); }
-  while (sp) { const i = stack[--sp], x = i % W, y = (i / W) | 0; if (x > x0) push(i - 1); if (x < x1) push(i + 1); if (y > y0) push(i - W); if (y < y1) push(i + W); }
-  const n = fresh.length;
-  for (let k = 0; k < n; k++) for (const s of [fresh[k] - 1, fresh[k] + 1, fresh[k] - W, fresh[k] + W]) {
-    push(s); while (sp) { const i = stack[--sp]; push(i - 1); push(i + 1); push(i - W); push(i + W); take(i); }
-  }
-  return { fresh, lost, tag };
-}
-/** Scraps too small to see go back to the mat. */
-function dropScraps(id) {
-  const b = bb[id], m = ++mark;
-  for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) {
-    const s = y * W + x; if (owner[s] !== id || vis[s] === m) continue;
-    let head = 0, n = 1; stack[0] = s; vis[s] = m;
-    while (head < n) { const i = stack[head++]; for (const j of [i - 1, i + 1, i - W, i + W]) if (owner[j] === id && vis[j] !== m) { vis[j] = m; stack[n++] = j; } }
-    if (n < 30) for (let k = 0; k < n; k++) setCell(stack[k], 0);
-  }
-}
+const world = new World({ on: {} }), { owner, count, dirty, bb, players, drops, on } = world;
+// sewn: when a cell last changed hands, so that new stitches run around new land only. due: when a patch is drawn anew.
+const sewn = new Uint32Array(W * W), tmp = new Uint8Array(W * W), nextE = new Int32Array(W * W * 2), due = new Float64Array(NMAX);
+let seq = 1;
+const at = (x, z) => world.at(x, z), pctOf = (id) => world.pctOf(id);
+world.nextLevel = (i = S.mode) => { // a rival coming in: its level follows the difficulty's mix
+  if (i === ADAPT) return adaptiveLevel();
+  return levelOf(MODES[i].mix, random);
+};
 
 /* ---------- cells -> smooth outlines (marching squares, then Taubin smoothing). Inside is on the right. ---------- */
 function outlines(arr, val, b) {
@@ -360,15 +291,16 @@ const G_BTN = merge([[cyl(.5, .5, .13, 0, 20), '#fff'], [new THREE.TorusGeometry
 
 /* ---------- thread ---------- */
 const T_THREAD = tex(cv(32, 32, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 32, 32); g.strokeStyle = 'rgba(0,0,0,.42)'; g.lineWidth = 5; for (let i = -1; i < 3; i++) line(g, i * 32 - 16, -8, i * 32 + 24, 40); g.strokeStyle = 'rgba(0,0,0,.14)'; g.lineWidth = 12; for (let i = -1; i < 3; i++) line(g, i * 32 - 10, -8, i * 32 + 30, 40); }), true);
-class Thread {
-  constructor(col) { this.x = []; this.z = []; this.cap = 0; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), lam({ color: col, map: T_THREAD })); this.mesh.frustumCulled = false; this.mesh.castShadow = true; scene.add(this.mesh); this.grow(200); this.held = false; this.clear(); }
+class Thread extends Path {
+  constructor(col) { super(); this.cap = 0; this.mesh = new THREE.Mesh(new THREE.BufferGeometry(), lam({ color: col, map: T_THREAD })); this.mesh.frustumCulled = false; this.mesh.castShadow = true; scene.add(this.mesh); this.grow(200); this.held = false; this.clear(); }
   grow(n) {
     const old = this.P; this.cap = n; this.P = new Float32Array(n * 12); if (old) this.P.set(old); const N = new Float32Array(n * 12), U = new Float32Array(n * 8), I = []; if (this.N) N.set(this.N); this.N = N;
     for (let i = 0; i < n; i++) { for (let k = 0; k < 4; k++) { U[i * 8 + k * 2] = i * .62; U[i * 8 + k * 2 + 1] = k / 3; } if (i < n - 1) for (let k = 0; k < 3; k++) { const a = i * 4 + k; I.push(a, a + 1, a + 4, a + 1, a + 5, a + 4); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.P, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('normal', new THREE.BufferAttribute(this.N, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2)); g.setIndex(I); this.mesh.geometry.dispose(); this.mesh.geometry = g;
   }
-  clear() { this.x.length = this.z.length = 0; this.bx = [1e9, 1e9, -1e9, -1e9]; this.mesh.visible = false; this.held = false; this.drawn = 0; }
-  add(x, z) { if (this.held) this.clear(); this.x.push(x); this.z.push(z); const b = this.bx; b[0] = min(b[0], x); b[1] = min(b[1], z); b[2] = max(b[2], x); b[3] = max(b[3], z); }
+  // held: the thread is home and stays visible until its land has dropped in
+  clear() { super.clear(); if (this.mesh) this.mesh.visible = false; this.held = false; this.drawn = 0; }
+  add(x, z) { if (this.held) this.clear(); super.add(x, z); }
   draw(hx, hz) { // only the newest rings change; the rest of the buffer keeps its values
     const n = this.x.length; if (this.held) return; if (!n) { this.mesh.visible = false; return; }
     if (n + 2 > this.cap) this.grow(this.cap * 2);
@@ -402,91 +334,87 @@ const BN = 130, coins = [], coinMesh = new THREE.InstancedMesh(G_BTN, lam({ vert
 const COIN_C = ['#ff6b81', '#ffd23e', '#7fb2ff', '#8ff0c8', '#ffffff', '#ffa14d', '#c9a2ff'].map((c) => new THREE.Color(c));
 const addCoin = (x, z, vx = 0, vz = 0) => { if (coins.length < BN && hypot(x, z) < R - 1.5) coins.push({ x, z, vx, vz, y: vx || vz ? 2 : 0, vy: vx || vz ? 5 : 0, c: pick(COIN_C), a: random() * 6, born: T }); };
 const POWERS = {
-  zip: { name: 'Zip!', say: 'Faster for a while', c: '#ffd23e', dur: 5, icon(g) { g.beginPath(); g.moveTo(74, 22); g.lineTo(40, 70); g.lineTo(62, 70); g.lineTo(54, 106); g.lineTo(90, 56); g.lineTo(67, 56); g.closePath(); g.fill(); } },
-  wax: { name: 'Waxed thread!', say: "Nobody can snip you", c: '#5fe3c4', dur: 7, icon(g) { g.beginPath(); g.moveTo(64, 22); g.lineTo(98, 34); g.quadraticCurveTo(98, 84, 64, 106); g.quadraticCurveTo(30, 84, 30, 34); g.closePath(); g.fill(); } },
+  zip: { name: 'Zip!', say: 'Faster for a while', c: '#ffd23e', dur: LASTS.zip, icon(g) { g.beginPath(); g.moveTo(74, 22); g.lineTo(40, 70); g.lineTo(62, 70); g.lineTo(54, 106); g.lineTo(90, 56); g.lineTo(67, 56); g.closePath(); g.fill(); } },
+  wax: { name: 'Waxed thread!', say: "Nobody can snip you", c: '#5fe3c4', dur: LASTS.wax, icon(g) { g.beginPath(); g.moveTo(64, 22); g.lineTo(98, 34); g.quadraticCurveTo(98, 84, 64, 106); g.quadraticCurveTo(30, 84, 30, 34); g.closePath(); g.fill(); } },
   swatch: { name: 'Free swatch!', say: 'Instant patch of land', c: '#ff8fc0', dur: 0, icon(g) { g.fillRect(36, 36, 56, 56); g.strokeStyle = '#ff8fc0'; g.lineWidth = 5; g.setLineDash([9, 6]); g.strokeRect(45, 45, 38, 38); g.setLineDash([]); } },
 };
 for (const k in POWERS) { const p = POWERS[k]; p.mat = new THREE.SpriteMaterial({ map: tex(cv(128, 128, (g) => { g.fillStyle = p.c; g.beginPath(); for (let i = 0; i < 40; i++) { const a = i * TAU / 40, r = i % 2 ? 58 : 63; g.lineTo(64 + cos(a) * r, 64 + sin(a) * r); } g.fill(); g.strokeStyle = '#1b2340'; g.lineWidth = 3.5; g.setLineDash([8, 5]); g.beginPath(); g.arc(64, 64, 51, 0, TAU); g.stroke(); g.setLineDash([]); g.fillStyle = '#1b2340'; p.icon(g); })) }); }
-let drops = [];
-const addDrop = () => { for (let i = 0; i < 20; i++) { const a = random() * TAU, r = random() ** .5 * (R - 6), x = cos(a) * r, z = sin(a) * r; if (at(x, z)) continue; const kind = pick(Object.keys(POWERS)), s = new THREE.Sprite(POWERS[kind].mat); s.scale.setScalar(2.5); scene.add(s); drops.push({ kind, x, z, s, t: random() * 6 }); return; } };
+on.drop = (d) => { d.t = random() * 6; d.s = new THREE.Sprite(POWERS[d.kind].mat); d.s.scale.setScalar(2.5); scene.add(d.s); };
+on.take = (d) => scene.remove(d.s);
 
 /* =====================================================================  players  */
-let T = 0, players = [], me = null, state = 'menu', mode = { sp: 1, vsMe: 1, self: true }, leader = 0, slow = 1, shake = 0, run = {};
+let mate = null; // a match with friends, see further down
+let T = 0, me = null, state = 'menu', leader = 0, slow = 1, shake = 0, run = {};
 const anims = [];
 /** Name tag: the name, and under it one pip for each level the rival has. */
-function tag(name, col, lv) { const c = cv(320, 104, (g) => { for (let i = 0; i < 5; i++) { const x = 160 + (i - 2) * 22; g.fillStyle = 'rgba(17,27,54,.75)'; g.beginPath(); g.arc(x, 82, 10, 0, TAU); g.fill(); g.fillStyle = i < lv ? BOTS[lv - 1].c : 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(x, 82, 6.6, 0, TAU); g.fill(); } g.font = '800 40px "Barlow Semi Condensed",Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 11; g.strokeStyle = col; g.strokeText(name, 160, 38); g.fillStyle = '#fff'; g.fillText(name, 160, 38); }); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), depthTest: false, transparent: true })); s.scale.set(5.6, 1.82, 1); s.renderOrder = 20; return s; }
-function makePlayer(id, fab, name, brain) {
-  const F = FABRICS[fab], p = { id, F, fab, name, brain, alive: false, x: 0, z: 0, a: 0, ta: 0, y: H, kills: 0, out: false, back: 0, hd: 0, zip: 0, wax: 0, safe: 0, think: 0, plan: 'idle', way: [], flash: 0, sew: null, btn: 0, lean: 0 };
+function tag(name, col, lv) { const c = cv(320, 104, (g) => { if (!lv) return friendTag(g, name, col); for (let i = 0; i < 5; i++) { const x = 160 + (i - 2) * 22; g.fillStyle = 'rgba(17,27,54,.75)'; g.beginPath(); g.arc(x, 82, 10, 0, TAU); g.fill(); g.fillStyle = i < lv ? BOTS[lv - 1].c : 'rgba(255,255,255,.22)'; g.beginPath(); g.arc(x, 82, 6.6, 0, TAU); g.fill(); } g.font = '800 40px "Barlow Semi Condensed",Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = 11; g.strokeStyle = col; g.strokeText(name, 160, 38); g.fillStyle = '#fff'; g.fillText(name, 160, 38); }); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(c), depthTest: false, transparent: true })); s.scale.set(5.6, 1.82, 1); s.renderOrder = 20; return s; }
+/** A friend's tag stands out: a label in their colour. */
+function friendTag(g, name, col) { g.font = '800 42px "Barlow Semi Condensed",Arial'; const w = min(312, g.measureText(name).width + 48); g.fillStyle = '#fff'; g.beginPath(); g.roundRect(160 - w / 2, 14, w, 64, 32); g.fill(); g.fillStyle = col; g.beginPath(); g.roundRect(165 - w / 2, 19, w - 10, 54, 27); g.fill(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 5; g.lineJoin = 'round'; g.strokeText(name, 160, 48, w - 30); g.fillText(name, 160, 48, w - 30); }
+/** A spool on the mat, with everything it is drawn with. `is`: what world.add takes. */
+function makePlayer(fab, is) {
+  const F = FABRICS[fab], p = world.add({ ...is, th: new Thread(F.t) }); dress(p, F, fab); return p;
+}
+function dress(p, F, fab) {
+  Object.assign(p, { F, fab, y: H, flash: 0, sew: null, btn: 0 });
   p.mat = lam({ map: F.map });
   p.land = new THREE.Mesh(new THREE.BufferGeometry(), p.mat); p.land.castShadow = p.land.receiveShadow = true; p.land.visible = false;
   p.st = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); p.st.visible = false; p.st.renderOrder = 2;
-  p.th = new Thread(F.t);
   p.g = new THREE.Group(); const b = new THREE.Mesh(G_SPOOL, M_PAINT); p.core = new THREE.Mesh(G_CORE, lam({ color: F.t, map: T_WIND, emissive: F.t, emissiveIntensity: .3 })); p.hat = new THREE.Mesh(G_THIMBLE, M_GOLD); p.hat.position.set(-.2, 1.47, 0); p.hat.rotation.z = .1; p.hat.scale.setScalar(1.12); p.hat.visible = false;
   p.g.add(b, p.core, p.hat); p.g.traverse((o) => { o.castShadow = true; }); p.g.scale.setScalar(1.12); p.g.visible = false;
-  p.tag = null; if (brain) retag(p, false);
-  scene.add(p.land, p.st, p.g); return p;
+  p.tag = null; if (p.brain || p.id > 1) retag(p, false);
+  scene.add(p.land, p.st, p.g);
 }
-function retag(p, on) { if (p.tag) { scene.remove(p.tag); p.tag.material.map.dispose(); p.tag.material.dispose(); } p.tag = tag(p.name, p.F.t, p.brain.lv); p.tag.visible = on; scene.add(p.tag); }
-function setLevel(p, lv, st) { if (p.brain?.lv === lv) return; p.brain = brainOf(lv, st); retag(p, p.alive); }
+function retag(p, on) { if (p.tag) { scene.remove(p.tag); p.tag.material.map.dispose(); p.tag.material.dispose(); } p.tag = tag(p.name, p.F.t, p.person ? 0 : p.brain.lv); p.tag.visible = on; scene.add(p.tag); }
+on.level = (p) => retag(p, p.alive);
 function killMesh(p) { p.land.geometry.dispose(); p.st.geometry.dispose(); p.mat.dispose(); p.st.material.dispose(); p.core.material.dispose(); p.th.mesh.geometry.dispose(); p.th.mesh.material.dispose(); scene.remove(p.land, p.st, p.g, p.th.mesh); if (p.tag) { scene.remove(p.tag); p.tag.material.map.dispose(); p.tag.material.dispose(); } }
-function spawn(p, x, z) {
-  if (x === undefined) {
-    let ok = false;
-    for (let i = 0; i < 70 && !ok; i++) { const a = random() * TAU, r = random() ** .5 * (R - 7); x = cos(a) * r; z = sin(a) * r; ok = players.every((q) => q === p || !q.alive || hypot(q.x - x, q.z - z) > 13); for (let k = 0; ok && k < 12; k++) if (at(x + cos(k * TAU / 12) * 4.4, z + sin(k * TAU / 12) * 4.4)) ok = false; if (ok && at(x, z)) ok = false; }
-    if (!ok) return false;
-  }
-  Object.assign(p, { x, z, alive: true, out: false, plan: 'idle', way: [], safe: T + 3, zip: 0, wax: 0, y: H, a: random() * TAU, hd: 0, think: 0 }); p.ta = p.a; p.th.clear();
-  ++seq; eachDisc(x, z, 3.5, (i) => { if (setCell(i, p.id)) sewn[i] = seq; }); p.tag2 = seq; due[p.id] = 0; p.g.visible = true; p.g.scale.setScalar(.01); p.pop = 0; if (p.tag) p.tag.visible = true; return true;
-}
+on.spawn = (p, fresh) => { ++seq; for (const i of fresh) sewn[i] = seq; p.tag2 = seq; due[p.id] = 0; p.y = H; p.g.visible = true; p.g.scale.setScalar(.01); p.pop = 0; if (p.tag) p.tag.visible = true; };
 const near = (x, z) => hypot(x - look.x, z - look.z) < viewR;
 const isLive = () => state === 'play';
 
-function die(p, by, how) {
-  if (!p.alive) return; p.alive = false; { const k = how + (p.brain?.lv || ''); deaths[k] = (deaths[k] || 0) + 1; } const pct = pctOf(p.id), vis = near(p.x, p.z), F = p.F, b = bb[p.id].slice();
+on.dying = (p) => {
+  const pct = pctOf(p.id), vis = near(p.x, p.z), F = p.F, b = bb[p.id];
   if (p === me) { run.cells = []; for (let y = b[1]; y <= b[3]; y += 2) for (let x = b[0]; x <= b[2]; x += 2) if (owner[y * W + x] === p.id) run.cells.push(x, y); }
   // the patch comes apart: the fabric sinks away while squares of it fly up
-  const cells = []; for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) { const i = y * W + x; if (owner[i] === p.id) { setCell(i, 0); if (random() < .02) cells.push(i); } }
-  const ghost = new THREE.Mesh(p.land.geometry, lam({ map: F.map, transparent: true })); p.land.geometry = new THREE.BufferGeometry(); p.land.visible = p.st.visible = false; scene.add(ghost); anims.push({ k: 'sink', m: ghost, t: 0, d: .7 }); dirty[p.id] = 0; p.sew = null;
+  const cells = []; for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) { const i = y * W + x; if (owner[i] === p.id && random() < .02) cells.push(i); }
+  const ghost = new THREE.Mesh(p.land.geometry, lam({ map: F.map, transparent: true })); p.land.geometry = new THREE.BufferGeometry(); p.land.visible = p.st.visible = false; scene.add(ghost); anims.push({ k: 'sink', m: ghost, t: 0, d: .7 }); p.sew = null;
   const cols = [F.t, '#' + F.rgb.map((v) => v.toString(16).padStart(2, '0')).join(''), '#fff'];
   const shown = cells.filter((i) => near(cw(i % W), cw((i / W) | 0))); const n = min(shown.length, 90); for (let k = 0; k < n; k++) { const i = shown[floor(k * shown.length / n)], x = cw(i % W), z = cw((i / W) | 0), s = rnd(.35, .8); puff(x, H, z, { vx: rnd(-3, 3), vz: rnd(-3, 3), vy: rnd(5, 13), life: rnd(.8, 1.5), sx: s, sz: s, c: pick(cols) }); }
   if (vis) { for (let k = 0; k < 26; k++) { const a = random() * TAU, v = rnd(4, 13); puff(p.x, 1.4, p.z, { vx: cos(a) * v, vz: sin(a) * v, vy: rnd(5, 14), life: rnd(.6, 1.2), sx: rnd(.3, .7), sz: .1, sy: .1, c: pick(cols) }); } ring(p.x, p.z, 6, '#fff', .45); }
   const X = p.th.x, Z = p.th.z; if (vis) for (let i = 0; i < X.length; i += max(1, floor(X.length / 50))) puff(X[i], H + .2, Z[i], { vx: rnd(-2, 2), vz: rnd(-2, 2), vy: rnd(2, 7), life: rnd(.5, 1), sx: rnd(.5, 1), sy: .12, sz: .12, c: F.t });
-  p.th.clear(); p.out = false; p.g.visible = false; if (p.tag) p.tag.visible = false; p.back = T + rnd(2.5, 6);
+  p.g.visible = false; if (p.tag) p.tag.visible = false;
+  if (mate) return;
   const drop = min(18, 3 + (p.brain?.lv || 1) + floor(pct * 1.5)); for (let k = 0; k < drop; k++) { const a = random() * TAU, v = rnd(3, 9); addCoin(p.x, p.z, cos(a) * v, sin(a) * v); }
-  if (by && by !== p) { by.kills++; if (by === me && isLive()) snipped(p); }
-  if (isLive() && p !== me && by !== me && pct > 2.5 && by) feed(`<b style="color:${tint(by.F)}">${esc(by.name)}</b> snipped <b style="color:${tint(F)}">${esc(p.name)}</b>`);
-  if (p === me && isLive()) gameOver(by, how); else if (vis && isLive()) sfx.burst(by === me ? 1 : .35);
-}
+};
+on.died = (p, by, how, pct) => {
+  const vis = near(p.x, p.z), F = p.F; { const k = how + (p.brain?.lv || ''); deaths[k] = (deaths[k] || 0) + 1; }
+  if (by === me && p !== me && isLive()) snipped(p);
+  if (isLive() && p !== me && by !== me && (pct > 2.5 || p.person || by?.person) && by) feed(`<b style="color:${tint(by.F)}">${esc(by.name)}</b> snipped <b style="color:${tint(F)}">${esc(p.name)}</b>`);
+  if (p === me && isLive()) (mate ? fell : gameOver)(by, how); else if (vis && isLive()) sfx.burst(by === me ? 1 : .35);
+};
 const tint = (F) => '#' + F.col.clone().lerp(new THREE.Color('#fff'), .38).getHexString();
 const esc = (s) => s.replace(/[<>&"]/g, '');
 let chain = 0, chainT = 0, deaths = {};
 function snipped(p) {
-  chain = T - chainT < 5 ? chain + 1 : 1; chainT = T; slow = .16; shake = max(shake, .7); flash(.28); sfx.snip();
-  toast(['Snip!', 'Double snip!', 'Triple snip!', 'Scissorhand!'][min(chain, 4) - 1], `${p.name} unravelled · ${BOTS[p.brain.lv - 1].name}`, tint(p.F)); run.snips = (run.snips || 0) + p.brain.lv; $('hKill').textContent = me.kills;
+  chain = T - chainT < 5 ? chain + 1 : 1; chainT = T; if (!mate) slow = .16; shake = max(shake, .7); flash(.28); sfx.snip();
+  toast(['Snip!', 'Double snip!', 'Triple snip!', 'Scissorhand!'][min(chain, 4) - 1], p.person ? `You got ${p.name}` : `${p.name} unravelled · ${BOTS[p.brain.lv - 1].name}`, tint(p.F)); run.snips = (run.snips || 0) + (p.brain?.lv || 0); $('hKill').textContent = me.kills;
 }
 
-function closeLoop(p) {
-  const X = p.th.x, Z = p.th.z; X.push(p.x); Z.push(p.z); p.out = false;
-  const { fresh, lost, tag } = claimLoop(p.id, X, Z); p.tag2 = tag;
-  landed(p, fresh, lost, p.x, p.z);
-}
-function landed(p, fresh, lost, x, z) {
-  if (!fresh.length) { p.th.clear(); return; }
-  const gain = fresh.length / CELLS * 100, show = fresh.length > 25 && (p === me || near(x, z));
-  for (const v of lost) { dropScraps(v); const q = players[v - 1]; if (q && q.alive && count[v] < 40) die(q, p, 'swallowed'); }
-  if (!show) { p.th.clear(); return; }
+on.land = (p, fresh, lost, x, z) => {
+  ++seq; for (const i of fresh) sewn[i] = seq; p.tag2 = seq;
+  const gain = fresh.length / CELLS * 100; if (!(fresh.length > 25 && (p === me || near(x, z)))) return false;
   let x0 = W, y0 = W, x1 = 0, y1 = 0; for (const i of fresh) { tmp[i] = 1; const u = i % W, v = (i / W) | 0; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; }
   const L = outlines(tmp, 1, [x0, y0, x1, y1]); for (const i of fresh) tmp[i] = 0;
-  if (!L.length) { p.th.clear(); return; }
+  if (!L.length) return false;
   const m = new THREE.Mesh(buildPatch(L, null, null, false).g, p.mat); m.castShadow = true; m.position.y = 3; scene.add(m);
-  const d = .24; due[p.id] = T + d; for (const v of lost) due[v] = T + d; p.th.held = true;
+  const d = .24; due[p.id] = T + d; for (const v of lost) due[v] = T + d; if (!p.keep) p.th.held = true;
   anims.push({ k: 'fall', m, t: 0, d, done() {
     p.flash = 1; due[p.id] = 0; if (p.th.held) p.th.clear();
     const mine = p === me, all = L.flatMap((l) => l.x.map((x, i) => [x, l.z[i]])), n = min(all.length, mine ? 60 : 22);
     for (let k = 0; k < n; k++) { const [x, z] = all[floor(k * all.length / n)]; puff(x, H * .6, z, { vx: rnd(-2.5, 2.5), vz: rnd(-2.5, 2.5), vy: rnd(1.5, 5.5), life: rnd(.35, .75), sx: rnd(.12, .34), sz: rnd(.12, .34), sy: .09, g: 12, c: random() < .5 ? '#fff' : p.F.t }); }
     if (mine && isLive()) { shake = max(shake, clamp(.12 + gain * .12, 0, .75)); ring(x, z, 3 + min(11, gain * 3), p.F.t, .55); sfx.sew(gain); if (gain >= .1) floatText(x, z, `+${gain.toFixed(gain < 1 ? 2 : 1)}%`, tint(p.F), gain > 2.5); const r = $('read'); r.classList.remove('pop'); void r.offsetWidth; r.classList.add('pop'); }
   } });
-}
+  return true;
+};
 function rebuild(p) {
   dirty[p.id] = 0; const id = p.id; if (!count[id]) { p.land.visible = p.st.visible = false; return; }
   const b = bb[id]; let x0 = W, y0 = W, x1 = 0, y1 = 0; for (let y = b[1]; y <= b[3]; y++) for (let x = b[0]; x <= b[2]; x++) if (owner[y * W + x] === id) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; } bb[id] = [x0, y0, x1, y1];
@@ -495,145 +423,80 @@ function rebuild(p) {
   const { from, to } = r.s.userData; p.tag2 = 0; if (to > from) { p.sew = { from, to, t: 0 }; r.s.setDrawRange(0, from); }
 }
 
-/* ---------- rivals ---------- */
-function nearestOwn(p, reach = 60) { let best = null; for (let r = .9; r < reach && !best; r += 1.1) { const n = min(40, 8 + floor(r * 1.2)); for (let k = 0; k < n; k++) { const a = p.a + PI + k * TAU / n, x = p.x + cos(a) * r, z = p.z + sin(a) * r; if (hypot(x, z) < R - .5 && at(x, z) === p.id) { best = { x: x + cos(a) * .7, z: z + sin(a) * .7, d: r }; break; } } } return best; }
-function toThread(x, z, q, skip = 0) { const X = q.th.x, Z = q.th.z; let b = 1e9, j = -1; for (let i = 0, n = X.length - skip; i < n; i++) { const dx = X[i] - x, dz = Z[i] - z, d = dx * dx + dz * dz; if (d < b) { b = d; j = i; } } return [Math.sqrt(b), j]; }
-/** Every rival, however slow to think, turns away from its own thread just ahead (a Rookie now and then forgets). */
-function reflex(p) {
-  p.look = T + .07; if (!p.out || p.th.x.length < 9 || (p.brain.lv === 1 && random() < .12)) return;
-  for (const r of [.9, 1.7, 2.5]) if (toThread(p.x + cos(p.a) * r, p.z + sin(p.a) * r, p, 6)[0] < .8) { steer(p, p.home ? atan2(p.home.z - p.z, p.home.x - p.x) : p.ta, true); return; }
-}
-function steer(p, want, sure) {
-  const w = sure ? 0 : p.brain.wob; if (w) want += (random() - .5) * 2 * w;
-  let best = want, bc = 1e9;
-  for (const o of [0, .35, -.35, .75, -.75, 1.2, -1.2, 1.8, -1.8, 2.6, -2.6]) {
-    let c = abs(o); const a = want + o;
-    for (const r of [1.1, 2.2, 3.6]) { const x = p.x + cos(a) * r, z = p.z + sin(a) * r; if (hypot(x, z) > R - 1) c += 6 / r; if (p.out && toThread(x, z, p, 6)[0] < .95) c += 14 / r; }
-    if (c < bc) { bc = c; best = a; }
-  }
-  p.ta = best;
-}
-function newPlan(p) {
-  const B = p.brain; let best = null, bs = -1e9;
-  for (let k = 0; k < 9; k++) {
-    const a = random() * TAU, c = cos(a), s = sin(a), depth = rnd(...B.d), width = rnd(...B.w) * (random() < .5 ? -1 : 1); let r = 0; while (r < 44 && at(p.x + c * r, p.z + s * r) === p.id) r += .8; if (r >= 44) continue;
-    const ex = p.x + c * r, ez = p.z + s * r, A = [ex + c * depth, ez + s * depth], D = [A[0] - s * width, A[1] + c * width], m = [(ex + D[0]) / 2, (ez + D[1]) / 2], o = at(...m);
-    let sc = random() * 1.5 - r * .07 + (o === OUT ? -6 : o === p.id ? -2 : o ? B.raid : 1); if (hypot(...A) > R - 1.5) sc -= 3; for (const q of players) if (q !== p && q.alive && hypot(q.x - m[0], q.z - m[1]) < 9) sc -= 1;
-    if (sc > bs) { bs = sc; best = [A, D]; }
-  }
-  if (best) { p.way = best.map(([x, z]) => { const l = hypot(x, z), k = l > R - 2 ? (R - 2) / l : 1; return [x * k, z * k]; }); p.plan = 'go'; }
-}
-function think(p) {
-  const B = p.brain; p.think = T + B.react * rnd(.75, 1.25);
-  const len = p.th.x.length * .3;
-  if (p.out) {
-    const h = nearestOwn(p); p.home = h; p.hd = h ? h.d : 99; let threat = 99;
-    for (const q of players) if (q !== p && q.alive && !(p.wax > T)) { if (hypot(q.x - p.x, q.z - p.z) < 40) threat = min(threat, toThread(q.x, q.z, p)[0]); }
-    if (threat > 2 && random() > B.notice) threat = 99; // the low levels miss things
-    if (p.plan !== 'back' && ((threat < p.hd * B.care + 2.2 && p.plan !== 'hunt') || len > B.len || threat < p.hd * .7)) p.plan = 'back';
-  } else { p.hd = 0; if (p.plan === 'back') p.plan = 'idle'; }
-  if (p.plan === 'hunt') { const q = p.prey; const [d, i] = q.alive && q.out ? toThread(p.x, p.z, q, 4) : [99, -1]; if (i < 0 || d > B.sense * 1.5) p.plan = p.out ? 'back' : 'idle'; else { steer(p, atan2(q.th.z[i] - p.z, q.th.x[i] - p.x)); return; } }
-  if (p.plan === 'idle' || (p.plan === 'go' && len < 7)) for (const q of players) {
-    if (q === p || !q.alive || !q.out || q.wax > T || q.safe > T || q.th.x.length < 8) continue; const k = q === me ? mode.vsMe : 1;
-    if (random() > B.hunt * .35 * k) continue; const [d] = toThread(p.x, p.z, q, 4); if (d < B.sense * (.5 + .5 * k) && d < q.hd * B.nerve + 1.5) { p.plan = 'hunt'; p.prey = q; return; }
-  }
-  if (p.plan === 'idle' && B.loot && random() < B.loot) for (const d of drops) if (hypot(d.x - p.x, d.z - p.z) < 6 + B.loot * 12) { p.way = [[d.x, d.z]]; p.plan = 'go'; break; }
-  if (p.plan === 'idle') newPlan(p);
-  if (p.plan === 'go') { const w = p.way[0]; if (!w) p.plan = 'back'; else { if (hypot(w[0] - p.x, w[1] - p.z) < 1.4) p.way.shift(); steer(p, atan2(w[1] - p.z, w[0] - p.x)); } }
-  if (p.plan === 'back') { const h = p.home; if (h) steer(p, atan2(h.z - p.z, h.x - p.x)); else if (!p.out) p.plan = 'idle'; else steer(p, p.a); }
-}
+on.lead = (l, was) => {
+  leader = l; if (!me || !isLive() || T <= run.go + 6) return;
+  if (l === me.id) { toast('Golden thimble!', watch >= 0 ? 'Your bot holds the most land' : 'You hold the most land', '#ffd23e'); sfx.lead(); } else if (was === me.id && l) feed(`<b style="color:${tint(players[l - 1].F)}">${esc(players[l - 1].name)}</b> took ${watch >= 0 ? "your bot's" : 'your'} thimble`);
+};
 
 /* ---------- one tick ---------- */
-const SPEED = 9.4;
 function tick(dt) {
-  T += dt; const menu = state === 'menu';
-  for (const p of players) {
-    if (!p.alive) { if (p !== me && T > p.back && !(me && pctOf(me.id) > 78)) { if (!spawn(p)) p.back = T + 2; else setLevel(p, drawLevel()); } continue; }
-    if (p === me && (menu || T < run.go)) { p.a += angd(p.a, p.ta) * min(1, dt * 7); continue; }
-    if (T > p.think && (p !== me || auto || watch >= 0)) { p.brain ||= brainOf(auto, STYLES[1]); think(p); }
-    if (p.brain && T > (p.look || 0)) reflex(p);
-    const d = angd(p.a, p.ta), step = clamp(d, -7.2 * dt, 7.2 * dt); p.a += step; p.lean = lerp(p.lean, clamp(step / dt / 7.2, -1, 1), dt * 9);
-    const v = SPEED * (p === me ? 1 : mode.sp * p.brain.sp) * (p.zip > T ? 1.42 : 1), ox = p.x, oz = p.z; p.x += cos(p.a) * v * dt; p.z += sin(p.a) * v * dt;
-    const r = hypot(p.x, p.z), lim = R - 1; if (r > lim) { p.x *= lim / r; p.z *= lim / r; }
-    const o = at(p.x, p.z);
-    if (o === p.id) { if (p.out) closeLoop(p); }
-    else {
-      if (!p.out) { p.out = true; p.th.add(ox, oz); }
-      const X = p.th.x, n = X.length; if (hypot(p.x - X[n - 1], p.z - p.th.z[n - 1]) >= .3) p.th.add(p.x, p.z);
-      if (mode.self && n > 12 && toThread(p.x, p.z, p, 8)[0] < .34 && !(p.wax > T)) { die(p, null, 'self'); continue; }
-    }
-    // pick things up
-    for (let i = coins.length; i--;) { const c = coins[i], dx = p.x - c.x, dz = p.z - c.z, q = dx * dx + dz * dz; if (q > 9 || T - c.born < .35) continue; if (q < 1.7) { coins.splice(i, 1); if (p === me) { p.btn++; sfx.coin(); $('hBtn').textContent = p.btn; } } else if (p === me) { c.x += dx * dt * 7; c.z += dz * dt * 7; } }
-    for (let i = drops.length; i--;) { const c = drops[i]; if (hypot(p.x - c.x, p.z - c.z) < 1.9) { scene.remove(c.s); drops.splice(i, 1); power(p, c.kind); } }
-  }
-  for (const p of players) { // snips and head-on bumps
-    if (!p.alive || (p === me && menu)) continue;
-    for (const q of players) {
-      if (q === p || !q.alive || !p.alive) continue; if (q === me && menu) continue;
-      if (q.out && !(q.wax > T) && !(q.safe > T)) { const b = q.th.bx; if (p.x > b[0] - 1 && p.x < b[2] + 1 && p.z > b[1] - 1 && p.z < b[3] + 1 && toThread(p.x, p.z, q, 3)[0] < .62) { die(q, p, 'snip'); continue; } }
-      if (p.id < q.id && hypot(p.x - q.x, p.z - q.z) < 1.7) { const a = p.out ? p.th.x.length : -1, b = q.out ? q.th.x.length : -1; if (a < 0 && b < 0) { const d = atan2(q.z - p.z, q.x - p.x); p.x -= cos(d) * .12; p.z -= sin(d) * .12; q.x += cos(d) * .12; q.z += sin(d) * .12; } else if (a === b) { die(p, q, 'bump'); die(q, p, 'bump'); } else if (a > b) { if (!(p.wax > T) && !(p.safe > T)) die(p, q, 'bump'); } else if (!(q.wax > T) && !(q.safe > T)) die(q, p, 'bump'); }
-    }
-  }
-  if (random() < dt * 3 && coins.length < 60) { const a = random() * TAU, r = random() ** .5 * (R - 3); addCoin(cos(a) * r, sin(a) * r); }
-  if (random() < dt * .16 && drops.length < 4) addDrop();
-  let l = 0; for (const p of players) if (p.alive && count[p.id] > (l ? count[l] : 0)) l = p.id;
-  if (l !== leader) { const was = leader; leader = l; if (me && isLive() && T > run.go + 6) { if (l === me.id) { toast('Golden thimble!', watch >= 0 ? 'Your bot holds the most land' : 'You hold the most land', '#ffd23e'); sfx.lead(); } else if (was === me.id) feed(`<b style="color:${tint(players[l - 1].F)}">${esc(players[l - 1].name)}</b> took ${watch >= 0 ? "your bot's" : 'your'} thimble`); } }
+  me.hold = state === 'menu'; T = world.T + dt; world.tick(dt); buttonsTick(dt);
   if (isLive() && me.alive) {
     const v = pctOf(me.id); run.peak = max(run.peak, v);
     if (run.stars < 3 && v >= GOALS[run.stars]) { run.stars++; S.stars[S.mode + 1] = max(S.stars[S.mode + 1] || 0, run.stars); save(); toast(['One star!', 'Two stars!', 'Three stars!'][run.stars - 1], run.stars < 3 ? `Next star at ${GOALS[run.stars]}%` : `${MODES[S.mode].name} mastered`, '#ffd23e'); sfx.lead(); }
-    if (watch === ADAPT && T > run.tuneMe) { run.tuneMe = T + 5; setLevel(me, me.brain.lv + Math.sign(pilotLevel() - me.brain.lv), me.brain.st); }
+    if (watch === ADAPT && T > run.tuneMe) { run.tuneMe = T + 5; world.setLevel(me, me.brain.lv + Math.sign(pilotLevel() - me.brain.lv), me.brain.st); }
     if (v > 96) gameOver(null, 'won');
     else if (S.mode === ADAPT && T > run.tune) { // Adaptive: one rival out of sight at a time gets sharper or gentler
-      run.tune = T + 7; mode = modeNow(); const want = adaptiveLevel(), far = players.filter((p) => p !== me && p.alive && !near(p.x, p.z)).sort((a, b) => abs(b.brain.lv - want) - abs(a.brain.lv - want))[0];
-      if (far && far.brain.lv !== want) setLevel(far, far.brain.lv + Math.sign(want - far.brain.lv), far.brain.st);
+      run.tune = T + 7; world.mode = modeNow(); const want = adaptiveLevel(), far = players.filter((p) => p !== me && p.alive && !near(p.x, p.z)).sort((a, b) => abs(b.brain.lv - want) - abs(a.brain.lv - want))[0];
+      if (far && far.brain.lv !== want) world.setLevel(far, far.brain.lv + Math.sign(want - far.brain.lv), far.brain.st);
     }
   }
 }
-function power(p, k) {
-  const P = POWERS[k]; ring(p.x, p.z, 4, P.c);
-  if (k === 'swatch') { ++seq; const X = [p.x], fresh = [], lost = new Set(); eachDisc(p.x, p.z, 5.2, (i) => { const o = owner[i]; if (o === p.id || o === OUT) return; if (o) lost.add(o); setCell(i, p.id); sewn[i] = seq; fresh.push(i); }); p.tag2 = seq; if (p.out) { const h = p.th; p.out = false; const c = claimLoop(p.id, h.x, h.z); for (const i of c.fresh) { fresh.push(i); sewn[i] = seq; } c.lost.forEach((v) => lost.add(v)); p.tag2 = seq; } landed(p, fresh, lost, p.x, p.z); }
-  else p[k] = T + P.dur;
-  if (p === me && isLive()) { toast(P.name, P.say, P.c); sfx.power(); }
+/** Buttons on the mat: everyone picks them up, and they are drawn to you. */
+function buttonsTick(dt) {
+  for (const p of players) {
+    if (!p.alive || p.hold || T < p.go) continue;
+    for (let i = coins.length; i--;) { const c = coins[i], dx = p.x - c.x, dz = p.z - c.z, q = dx * dx + dz * dz; if (q > 9 || T - c.born < .35) continue; if (q < 1.7) { coins.splice(i, 1); if (p === me) { p.btn++; sfx.coin(); $('hBtn').textContent = p.btn; } } else if (p === me) { c.x += dx * dt * 7; c.z += dz * dt * 7; } }
+  }
+  if (random() < dt * 3 && coins.length < 60) { const a = random() * TAU, r = random() ** .5 * (R - 3); addCoin(cos(a) * r, sin(a) * r); }
 }
+on.power = (p, k) => { const P = POWERS[k]; ring(p.x, p.z, 4, P.c); if (p === me && isLive()) { toast(P.name, P.say, P.c); sfx.power(); } };
 
 /* =====================================================================  a new mat  */
-function newWorld() {
-  for (const p of players) killMesh(p); players = []; for (const d of drops) scene.remove(d.s); drops = []; coins.length = 0; parts.length = 0;
+function clearMat() {
+  for (const p of players) killMesh(p); for (const d of drops) scene.remove(d.s); coins.length = 0; parts.length = 0;
   for (const a of anims) scene.remove(a.m); anims.length = 0;
-  for (let i = 0; i < owner.length; i++) if (owner[i] !== OUT) owner[i] = 0; count.fill(0); dirty.fill(0); due.fill(0); leader = 0;
-  mode = modeNow();
-  me = makePlayer(1, S.fabric, watch >= 0 ? 'Your bot' : S.name || 'You', watch >= 0 ? brainOf(PILOTS[watch].lv || 3) : null); players.push(me); spawn(me, 0, 0); me.a = me.ta = PI * .3; me.think = 0;
-  const fabs = FABRICS.map((_, i) => i).filter((i) => i !== S.fabric).sort(() => random() - .5), names = NAMES.filter((n) => n !== S.name).sort(() => random() - .5), bag = mode.mix ? mode.mix.flatMap((n, i) => Array(n).fill(i + 1)).sort(() => random() - .5) : Array.from({ length: mode.bots }, adaptiveLevel);
-  for (let i = 0; i < mode.bots; i++) { const p = makePlayer(i + 2, fabs[i], names[i], brainOf(bag[i], STYLES[i % 4])); players.push(p); spawn(p); p.think = T + random() * .5; }
-  for (let i = 0; i < 45; i++) { const a = random() * TAU, r = random() ** .5 * (R - 3); addCoin(cos(a) * r, sin(a) * r); } addDrop(); addDrop();
-  if (watch === ADAPT) setLevel(me, pilotLevel(), me.brain.st);
+  world.reset(); due.fill(0); leader = 0;
 }
-function dressMe() { const keep = [me.a, me.ta]; killMesh(me); const c = count[1]; const p = makePlayer(1, S.fabric, S.name || 'You', null); Object.assign(p, { x: me.x, z: me.z, alive: true }); [p.a, p.ta] = keep; p.g.visible = true; p.pop = .55; players[0] = me = p; if (c) { dirty[1] = 1; due[1] = 0; p.tag2 = 0; for (let y = bb[1][1]; y <= bb[1][3]; y++) for (let x = bb[1][0]; x <= bb[1][2]; x++) sewn[y * W + x] = seq; p.tag2 = seq; }
+function newWorld() {
+  clearMat();
+  const mode = world.mode = modeNow();
+  me = makePlayer(S.fabric, { name: watch >= 0 ? 'Your bot' : S.name || 'You', brain: watch >= 0 ? brainOf(PILOTS[watch].lv || 3, pick(STYLES)) : null, person: true, again: false }); world.spawn(me, 0, 0); me.a = me.ta = PI * .3; if (auto) me.brain ||= brainOf(auto);
+  const fabs = FABRICS.map((_, i) => i).filter((i) => i !== S.fabric).sort(() => random() - .5), names = NAMES.filter((n) => n !== S.name).sort(() => random() - .5), bag = mode.mix ? mode.mix.flatMap((n, i) => Array(n).fill(i + 1)).sort(() => random() - .5) : Array.from({ length: mode.bots }, adaptiveLevel);
+  for (let i = 0; i < mode.bots; i++) { const p = makePlayer(fabs[i], { name: names[i], brain: brainOf(bag[i], STYLES[i % 4]) }); world.spawn(p); p.think = T + random() * .5; }
+  for (let i = 0; i < 45; i++) { const a = random() * TAU, r = random() ** .5 * (R - 3); addCoin(cos(a) * r, sin(a) * r); } world.addDrop(); world.addDrop();
+  if (watch === ADAPT) world.setLevel(me, pilotLevel(), me.brain.st);
+}
+function dressMe() {
+  killMesh(me); me.th = new Thread(FABRICS[S.fabric].t); me.name = S.name || 'You'; me.kills = 0; dress(me, FABRICS[S.fabric], S.fabric); me.g.visible = true; me.pop = .55;
+  if (count[1]) { dirty[1] = 1; due[1] = 0; ++seq; for (let y = bb[1][1]; y <= bb[1][3]; y++) for (let x = bb[1][0]; x <= bb[1][2]; x++) sewn[y * W + x] = seq; me.tag2 = seq; }
   // nobody else wears what you picked
-  for (const q of players) if (q !== me && q.fab === S.fabric) { const used = new Set(players.map((x) => x.fab)), f = FABRICS.findIndex((_, i) => !used.has(i)); if (f >= 0) { q.fab = f; const F = q.F = FABRICS[f]; q.mat.map = F.map; q.th.mesh.material.color.set(F.t); q.core.material.color.set(F.t); q.core.material.emissive.set(F.t); if (q.tag) { const v = q.tag.visible; retag(q, v); } } } }
+  for (const q of players) if (q !== me && q.fab === S.fabric) { const used = new Set(players.map((x) => x.fab)), f = FABRICS.findIndex((_, i) => !used.has(i)); if (f >= 0) wear(q, f); } }
+function wear(q, f) { q.fab = f; const F = q.F = FABRICS[f]; q.mat.map = F.map; q.th.mesh.material.color.set(F.t); q.core.material.color.set(F.t); q.core.material.emissive.set(F.t); if (q.tag) retag(q, q.tag.visible); }
 
 /** bot: who plays, as an index into PILOTS. Left out, you do. */
 function play(bot = -1) {
   watch = bot; const seen = watch >= 0; keepAwake(seen); if (!seen) S.runs++;
   S.name = $('nick').value.trim(); save(); audio(); document.activeElement?.blur?.();
-  const a = me.ta; newWorld(); me.a = me.ta = a; state = 'play'; run = { go: T + .85, t0: T + .85, peak: 0, topRank: 99, best: seen ? 0 : S.bests[S.mode], beat: false, cells: [], stars: seen ? 3 : 0, tune: T + 12, tuneMe: T + 5, snips: 0 }; chain = 0; if (seen) GS.watch?.(true); else GS.level(S.mode + 1);
-  menuK = 1; $('menu').classList.add('off'); setTimeout(() => { if (state !== 'menu') $('menu').hidden = true; }, 420); $('over').hidden = $('watch').hidden = true; $('hud').classList.remove('off'); $('hud').classList.toggle('seen', seen); $('seen').hidden = !seen; if (seen) $('seen').textContent = `Watching · ${MODES[watch].name} bot`; $('hBtn').textContent = $('hKill').textContent = 0; rowEls.clear(); $('rows').innerHTML = ''; tapeV = 0;
+  const a = me.ta; newWorld(); me.a = me.ta = a; state = 'play'; me.go = T + .85; run = { go: me.go, t0: T + .85, peak: 0, topRank: 99, best: seen ? 0 : S.bests[S.mode], beat: false, cells: [], stars: seen ? 3 : 0, tune: T + 12, tuneMe: T + 5, snips: 0 }; chain = 0; if (seen) GS.watch?.(true); else GS.level(S.mode + 1);
+  menuK = 1; $('menu').classList.add('off'); setTimeout(() => { if (state !== 'menu') $('menu').hidden = true; }, 420); $('over').hidden = $('watch').hidden = true; $('hud').classList.remove('off', 'mates'); $('hud').classList.toggle('seen', seen); $('seen').hidden = !seen; if (seen) $('seen').textContent = `Watching · ${MODES[watch].name} bot`; $('hBtn').textContent = $('hKill').textContent = 0; rowEls.clear(); $('rows').innerHTML = ''; tapeV = 0;
   const h = $('hint'); h.textContent = seen ? 'Sit back and watch. Pause when you want to stop.' : touch ? 'Drag anywhere to steer. Leave your patch, then loop back to claim land.' : 'Steer with the mouse or arrow keys. Leave your patch, then loop back to claim land.'; h.hidden = false; h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 6000); sfx.start();
 }
-function toMenu() { if (!S.owned.includes(S.fabric)) S.fabric = 0; state = 'menu'; paused = false; watch = -1; keepAwake(false); GS.watch?.(false); $('over').hidden = $('pause').hidden = true; $('hud').classList.add('off'); $('menu').hidden = false; void $('menu').offsetWidth; $('menu').classList.remove('off'); pocketStitch(); newWorld(); drawMenu(); snap = true; $('danger').style.opacity = 0; }
+function toMenu() { mate = null; $('mates').hidden = true; if (!S.owned.includes(S.fabric)) S.fabric = 0; state = 'menu'; paused = false; watch = -1; keepAwake(false); GS.watch?.(false); $('over').hidden = $('pause').hidden = true; $('hud').classList.add('off'); $('menu').hidden = false; void $('menu').offsetWidth; $('menu').classList.remove('off'); pocketStitch(); newWorld(); drawMenu(); snap = true; $('danger').style.opacity = 0; }
 function gameOver(by, how) {
   const won = how === 'won'; state = 'over'; slow = .22; shake = 1; if (!won) { flash(.5); sfx.dead(); } else sfx.lead(); $('danger').style.opacity = 0; $('joy').hidden = true;
   const best = run.peak > S.bests[S.mode] && S.bests[S.mode] > 0, t = floor(T - run.t0), was = skillName(S.skill), seen = watch >= 0; if (seen) keepAwake(false); else bank(how);
   if (won) { run.cells = []; for (let y = 0; y < W; y += 2) for (let x = 0; x < W; x += 2) if (owner[y * W + x] === 1) run.cells.push(x, y); }
   $('oTitle').textContent = won ? 'Quilt finished!' : how === 'self' ? 'Tangled!' : 'Unravelled!';
   if (seen) $('oWhy').textContent = won ? 'Your bot took the whole mat.' : how === 'self' ? 'Your bot crossed its own thread.' : how === 'swallowed' ? `${by.name} sewed over all your bot's land.` : how === 'bump' ? `Your bot ran into ${by.name}.` : `${by.name} snipped your bot's thread.`;
-  else $('oWhy').textContent = won ? 'The whole mat is yours.' : how === 'self' ? 'You crossed your own thread.' : how === 'swallowed' ? `${by.name} sewed over all your land.` : how === 'bump' ? (by.th.x.length && !by.th.held ? `You ran into ${by.name}, and your thread was longer.` : `You ran into ${by.name} on their own land.`) : `${by.name} snipped your thread.`;
+  else $('oWhy').textContent = won ? 'The whole mat is yours.' : whyYou(by, how);
   $('oPct').textContent = run.peak.toFixed(1); $('oKill').textContent = me.kills; $('oTime').textContent = `${floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; $('oRank').textContent = ord(run.topRank); $('oBtn').textContent = me.btn; $('oBest').hidden = !best || seen; quiltPic();
   $('oStars').innerHTML = starRow(run.stars, true); $('oStars').setAttribute('aria-label', `${run.stars} of 3 stars`);
   $('over').classList.toggle('seen', seen); $('oOf').textContent = `of the mat at ${seen ? 'its' : 'your'} biggest`; $('bAgain').textContent = seen ? 'Watch again' : 'Play again'; $('bMenu').textContent = seen ? 'Back to menu' : 'Change fabric';
   const nowS = skillName(S.skill); $('oNext').textContent = seen ? `${MODES[watch].name} bot against ${MODES[S.mode].name} rivals` : S.mode === ADAPT && nowS !== was ? `Adaptive rivals are now ${nowS}.` : run.stars < 3 ? `${MODES[S.mode].name}: ${run.stars ? 'next' : 'first'} star at ${GOALS[run.stars]}%` : `${MODES[S.mode].name} mastered`;
-  setTimeout(() => { if (state === 'over') { $('hud').classList.add('off'); $('over').hidden = false; $('bAgain').focus({ preventScroll: true }); } }, 1150);
+  setTimeout(() => { if (state === 'over' && !mate) { $('hud').classList.add('off'); $('over').hidden = false; $('bAgain').focus({ preventScroll: true }); } }, 1150);
 }
+const whyYou = (by, how) => (how === 'self' ? 'You crossed your own thread.' : !by ? 'You bumped into a rival.' : how === 'swallowed' ? `${by.name} sewed over all your land.` : how === 'bump' ? (by.th.x.length && !by.th.held ? `You ran into ${by.name}, and your thread was longer.` : `You ran into ${by.name} on their own land.`) : `${by.name} snipped your thread.`);
 /** The run is over, or was left: keep its best, its buttons and its stars, and teach the Adaptive rivals. */
 function bank(how) {
   const ms = round((T - run.t0) * 1000); S.bests[S.mode] = max(S.bests[S.mode], run.peak); purse().c += me.btn;
@@ -657,14 +520,14 @@ function flash(a) { if (CALM) return; const f = $('flash'); f.style.transition =
 const rowEls = new Map();
 function board() {
   const small = VW <= 820 || VH <= 560, n = small ? 4 : 5, rh = small ? 25 : 30, L = players.filter((p) => p.alive).sort((a, b) => count[b.id] - count[a.id]); const my = L.indexOf(me); if (my >= 0 && T > run.t0 + 4) run.topRank = min(run.topRank, my + 1);
-  const show = L.slice(0, n); if (my >= n) show[n - 1] = me; const seen = new Set();
-  show.forEach((p, i) => { seen.add(p.id); let e = rowEls.get(p.id); if (!e) { e = document.createElement('div'); e.className = 'row' + (p === me ? ' me' : ''); e.innerHTML = `<u></u><i style="background-image:${p.F.url}"></i><b></b><span></span>`; e.style.transform = `translateY(${n * rh}px)`; e.style.opacity = 0; $('rows').append(e); rowEls.set(p.id, e); void e.offsetWidth; } e.style.opacity = 1; e.style.transform = `translateY(${i * rh}px)`; e.children[0].textContent = L.indexOf(p) + 1; e.children[2].textContent = p.name; e.children[3].textContent = pctOf(p.id).toFixed(1) + '%'; });
+  const show = mate ? L.filter((p, i) => p.person || i < n).sort((a, b) => b.person - a.person).slice(0, n).sort((a, b) => L.indexOf(a) - L.indexOf(b)) : L.slice(0, n); if (my >= 0 && !show.includes(me)) show[n - 1] = me; const seen = new Set();
+  show.forEach((p, i) => { seen.add(p.id); let e = rowEls.get(p.id); if (!e) { e = document.createElement('div'); e.className = 'row' + (p === me ? ' me' : p.person ? ' mate' : ''); e.innerHTML = `<u></u><i style="background-image:${p.F.url}"></i><b></b><span></span>`; e.style.transform = `translateY(${n * rh}px)`; e.style.opacity = 0; $('rows').append(e); rowEls.set(p.id, e); void e.offsetWidth; } e.style.opacity = 1; e.style.transform = `translateY(${i * rh}px)`; e.children[0].textContent = L.indexOf(p) + 1; e.children[2].textContent = p.name; e.children[3].textContent = pctOf(p.id).toFixed(1) + '%'; });
   for (const [id, e] of rowEls) if (!seen.has(id)) { e.style.opacity = 0; e.style.transform = `translateY(${n * rh}px)`; }
 }
 /* The tape measure: your share of the mat slides under the needle, with rivals and your best pinned along it. */
 let tapeV = 0; const tapeC = $('tape');
 function tape(dt) {
-  const v = me.alive ? pctOf(me.id) : run.peak; tapeV = lerp(tapeV, v, 1 - Math.exp(-dt * 5)); $('pct').textContent = tapeV.toFixed(1);
+  const v = me.alive ? pctOf(me.id) : mate ? 0 : run.peak; tapeV = lerp(tapeV, v, 1 - Math.exp(-dt * 5)); $('pct').textContent = tapeV.toFixed(1);
   const w = tapeW, h = tapeH, d = DPR, g = tapeC.getContext('2d'); if (tapeC.width !== round(w * d)) { tapeC.width = round(w * d); tapeC.height = round(h * d); }
   g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, h); const U = w < 260 ? 38 : 46, cx = w / 2, X = (p) => cx + (p - tapeV) * U, t0 = 14, th = h - t0; g.save(); g.beginPath(); g.roundRect(0, 0, w, h, 5); g.clip();
   const x0 = X(0), x1 = X(100); g.fillStyle = '#ffd23e'; g.fillRect(max(0, x0), t0, min(w, x1) - max(0, x0), th); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(max(0, x0), t0, w, 3); g.fillStyle = 'rgba(160,80,0,.28)'; g.fillRect(max(0, x0), h - 4, w, 4);
@@ -686,7 +549,7 @@ const miniC = $('mini'), MS = 3, MW = floor(W / MS); miniC.width = miniC.height 
 function mini() {
   const D = miniD.data; let o = 0; for (let y = 0; y < MW; y++) for (let x = 0; x < MW; x++, o += 4) { const v = owner[(y * MS + 1) * W + x * MS + 1], c = v === OUT || !v ? miniBase : players[v - 1].F.rgb; D[o] = c[0]; D[o + 1] = c[1]; D[o + 2] = c[2]; D[o + 3] = v === OUT ? 0 : 255; }
   miniG.putImageData(miniD, 0, 0); const P = (p, r, c) => { const x = (p.x + OFF) / C / MS, y = (p.z + OFF) / C / MS; miniG.fillStyle = '#fff'; miniG.beginPath(); miniG.arc(x, y, r + 2, 0, TAU); miniG.fill(); miniG.fillStyle = c; miniG.beginPath(); miniG.arc(x, y, r, 0, TAU); miniG.fill(); };
-  const l = players[leader - 1]; if (l && l !== me && l.alive) P(l, 3, '#ffb300'); if (me.alive) P(me, 5, '#1b2340');
+  const l = players[leader - 1]; if (l && l !== me && l.alive) P(l, 3, '#ffb300'); if (mate) for (const p of players) if (p !== me && p.person && p.alive) P(p, 4, p.F.t); if (me.alive) P(me, 5, '#1b2340');
 }
 function powersHud() { const el = $('pws'); for (const k of ['zip', 'wax']) { const left = me.alive ? me[k] - T : 0; let c = el.querySelector('.' + k); if (left > 0) { if (!c) { c = document.createElement('div'); c.className = 'pw ' + k; c.innerHTML = '<i></i>' + (k === 'zip' ? 'Zip' : 'Waxed thread'); c.style.setProperty('--c', POWERS[k].c); el.append(c); } c.firstChild.style.setProperty('--k', left / POWERS[k].dur); } else c?.remove(); } }
 
@@ -720,7 +583,7 @@ addEventListener('pointermove', (e) => {
 });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, (e) => { if (joy && e.pointerId === joy.id) { joy = null; $('joy').hidden = true; } });
 const KD = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
-addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') $('bPlay').click(); return; } if (KD[e.code]) { keys.add(e.code); mouse = null; e.preventDefault(); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (e.code === 'Escape' && !$('watch').hidden) openWatch(false); else if (state === 'play') setPause(!paused); } });
+addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') { if (e.key === 'Enter') $('bPlay').click(); return; } if (KD[e.code]) { keys.add(e.code); mouse = null; e.preventDefault(); } else if (e.code === 'KeyP' || e.code === 'Escape') { if (e.code === 'Escape' && !$('watch').hidden) openWatch(false); else if (state === 'play') setPause($('pause').hidden); } });
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 function aim() {
   if (!me.alive || auto || watch >= 0) return; let x = 0, y = 0; for (const k of keys) { x += KD[k][0]; y += KD[k][1]; }
@@ -730,8 +593,8 @@ function aim() {
 let paused = false, auto = 0; // auto: the game plays itself as a rival of this level (testing, promo clips)
 let awake = null; // a phone would dim and lock while you only watch
 function keepAwake(on) { awake?.then((l) => l?.release()).catch(() => {}); awake = on ? navigator.wakeLock?.request('screen').catch(() => null) : null; }
-function setPause(v) { paused = v; keepAwake(!v && watch >= 0); $('pause').hidden = !v; if (v) { $('pWhy').textContent = `${MODES[S.mode].name} · ${watch >= 0 ? 'your bot holds' : 'you hold'} ${pctOf(1).toFixed(1)}% of the mat.`; $('bResume').focus({ preventScroll: true }); } }
-document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') setPause(true); });
+function setPause(v) { if (mate) return mateMenu(v); paused = v; keepAwake(!v && watch >= 0); $('pause').hidden = !v; if (v) { $('pTitle').textContent = 'Paused'; $('bResume').textContent = 'Resume'; $('bQuit').textContent = 'Leave this mat'; $('bRoom').hidden = true; $('pWhy').textContent = `${MODES[S.mode].name} · ${watch >= 0 ? 'your bot holds' : 'you hold'} ${pctOf(1).toFixed(1)}% of the mat.`; $('bResume').focus({ preventScroll: true }); } }
+document.addEventListener('visibilitychange', () => { if (mate) mateHidden(); else if (document.hidden && state === 'play') setPause(true); });
 
 /* =====================================================================  menu  */
 function drawMenu() {
@@ -756,7 +619,7 @@ MATS.forEach((m, i) => { const b = document.createElement('button'); b.type = 'b
 for (const k of ['sound', 'music']) { const b = document.createElement('button'); b.type = 'button'; b.className = 'tg'; b.dataset.set = k; b.textContent = k === 'sound' ? 'Sound' : 'Music'; $('mats').append(b); }
 document.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { audio(); const k = b.dataset.set; S[k] = !S[k]; save(); if (AC) { master.gain.value = S.sound ? .5 : 0; musicBus.gain.value = S.music ? .3 : 0; } sfx.ui(); drawMenu(); }; });
 $('bPlay').onclick = () => { const F = FABRICS[S.fabric]; if (!S.owned.includes(S.fabric)) { if (buttons() < F.p) return; purse().cs += F.p; S.owned.push(S.fabric); save(true); audio(); sfx.power(); drawMenu(); for (let i = 0; i < 40; i++) { const a = random() * TAU, v = rnd(3, 9); puff(0, 1.5, 0, { vx: cos(a) * v, vz: sin(a) * v, vy: rnd(5, 11), c: pick([F.t, '#fff', '#ffd23e']) }); } return; } play(); };
-$('bAgain').onclick = () => play(watch); $('bMenu').onclick = toMenu; $('bQuit').onclick = () => { if (watch < 0) bank('left'); toMenu(); }; $('bResume').onclick = () => setPause(false); $('bPause').onclick = () => setPause(true);
+$('bAgain').onclick = () => play(watch); $('bMenu').onclick = toMenu; $('bQuit').onclick = () => { if (mate) { $('pause').hidden = true; net.leave(); return; } if (watch < 0) bank('left'); toMenu(); }; $('bResume').onclick = () => setPause(false); $('bPause').onclick = () => setPause(true);
 $('nick').value = S.name; if (!S.owned.includes(S.fabric)) S.fabric = 0;
 function drawLogo() { // each letter is cut from a different fabric and whip-stitched on
   const NS = 'http://www.w3.org/2000/svg', svg = $('logo'); svg.innerHTML = ''; const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; }, defs = el('defs', {}, svg), m = document.createElement('canvas').getContext('2d'); m.font = '104px "Bagel Fat One","Arial Rounded MT Bold",sans-serif'; let n = 0;
@@ -802,24 +665,109 @@ function draw(dt) {
   for (const d of drops) { d.s.position.set(d.x, 2 + sin(T * 2.6 + d.t) * .25, d.z); d.s.scale.setScalar(2.5 + sin(T * 5 + d.t) * .12); }
   updParts(dt); gl.render(scene, cam);
 }
-let last = 0, slowT = 0, fpsN = 0, fpsS = 0, tBoard = 0;
+let last = 0, shownAt = 0, fpsN = 0, fpsS = 0, tBoard = 0;
 function frame(now) {
-  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; if (raw > .4 || raw <= 0) return; advance(min(raw, .05));
+  requestAnimationFrame(frame); const raw = (now - last) / 1000; last = now; shownAt = now / 1000; if (raw > .4 || raw <= 0) return; advance(min(raw, .05));
   // keep it smooth: step the resolution down, then drop shadows, if the device can't hold about 48 fps
   if (!paused && !document.hidden && raw < .12) { fpsS += raw; if (++fpsN === 90) { if (fpsS / 90 > .0208 && quality < 4) { quality++; if (quality === 4) { sun.castShadow = false; } else if (quality === 2) { sun.shadow.mapSize.set(1024, 1024); sun.shadow.map?.dispose(); sun.shadow.map = null; } size(); } fpsN = fpsS = 0; } }
 }
 function advance(dt) {
-  if (paused) return; aim(); slow = min(1, slow + dt * 1.5); const g = dt * slow, n = Math.ceil(g / .0167); for (let i = 0; i < n && !paused; i++) tick(g / n);
+  if (paused) return; aim(); if (mate) together(dt); slow = min(1, slow + dt * 1.5); const g = dt * slow, n = Math.ceil(g / .0167); for (let i = 0; i < n && !paused && !mate; i++) tick(g / n);
   camera(dt); draw(g); musicTick();
   if (state !== 'menu') {
-    tape(dt); if ((tBoard += dt) > .3) { tBoard = 0; if (state === 'play') board(); mini(); powersHud(); if (me.alive && me.out) { const h = nearestOwn(me); me.hd = h ? h.d : 60; } else me.hd = 0; let d = 99; if (me.alive && me.out && !(me.wax > T)) for (const q of players) if (q !== me && q.alive) d = min(d, toThread(q.x, q.z, me)[0]); $('danger').style.opacity = state === 'play' ? clamp((7 - d) / 6, 0, .8) : 0; }
+    tape(dt); if ((tBoard += dt) > .3) { tBoard = 0; if (state === 'play') board(); mini(); powersHud(); if (me.alive && me.out) { const h = world.nearestOwn(me); me.hd = h ? h.d : 60; } else me.hd = 0; let d = 99; if (me.alive && me.out && !(me.wax > T)) for (const q of players) if (q !== me && q.alive) d = min(d, toThread(q.x, q.z, me)[0]); $('danger').style.opacity = state === 'play' ? clamp((7 - d) / 6, 0, .8) : 0; }
     if (state === 'play' && me.out && T > run.go && (tickD += dt) > .085) { tickD = 0; hiss(0, .016, .07, 2600 + min(3000, me.th.x.length * 14), 4); }
   }
 }
+
+/* =====================================================================  with friends  */
+// mate: the match on the server that this page follows. Everything that decides something happens there.
+const RIVALS = ['easy', 'medium', 'hard', 'elite'], nowS = () => performance.now() / 1000;
+const net = window.Online?.game({
+  slug: 'patchlands', title: 'Patchlands',
+  options: [
+    { key: 'level', label: 'Bots', values: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard'], ['elite', 'Elite']] },
+    { key: 'minutes', label: 'Time', values: [[2, '2 min'], [3, '3 min'], [5, '5 min']] },
+  ],
+  preset: () => ({ level: RIVALS[S.mode] ?? 'medium', minutes: 3 }),
+  hint: 'Bots take the other places. Friends can also come in during the match.',
+  face: (i) => `<i class="sw" style="background-image:${FABRICS[WORN[i]].url}"></i>`,
+  start: joinMat,
+  live(f, match) {
+    if (!mate) return; mate.k = f.k; mate.at = nowS(); mate.f.frame(f, mate.at);
+    if (document.hidden) { for (const a of anims) { scene.remove(a.m); a.m.geometry.dispose(); } anims.length = parts.length = 0; }
+    if (match.chairs.length !== mate.seats.length) nameChairs(match);
+  },
+  seats: nameChairs,
+  end: matchOver,
+  home() { if (mate) toMenu(); },
+});
+/** Puts the match on the mat as it is now: at its start, coming in later, or after the connection was away. */
+function joinMat(m) {
+  const v = m.state, mine = v.seats[m.me], map = (id) => (id === mine ? 1 : id === 1 ? mine : id), again = !!mate && !m.fresh && state === 'play';
+  if (!S.owned.includes(S.fabric)) S.fabric = 0;
+  setSheets(); watch = -1; auto = 0; paused = false; slow = 1; keepAwake(true); GS.watch?.(false); GS.level(0);
+  clearMat(); world.mode = MODES[v.level]; world.T = T = v.k * STEP; mate = { seats: v.seats, worn: v.worn, ends: v.ends, k: v.k, at: nowS(), map, told: 0, sent: NaN, count: 9, rest: false, long: m.options.minutes * 60 };
+  v.world.players.forEach((_, i) => { const id = map(i + 1), d = v.world.players[id - 1]; makePlayer(v.worn[id - 1], { name: d.name, person: d.person, brain: d.lv && !d.person ? brainOf(d.lv) : null }); });
+  me = players[0]; world.unpack(v.world, map); nameChairs(m);
+  for (const p of players) { p.g.visible = p.alive; if (p.tag) p.tag.visible = p.alive; }
+  me.ta = me.a; mate.f = new Follower(world, { me, chair: m.me, map, now: mate.at }); mate.f.onNew = newcomer;
+  state = 'play'; run = { go: me.go || T, t0: T, peak: pctOf(1), topRank: 99, best: 0, beat: true, cells: [], stars: 3, snips: 0 }; chain = 0; snap = !again; tapeV = pctOf(1);
+  menuK = again ? 0 : menuK; $('menu').classList.add('off'); setTimeout(() => { if (state !== 'menu') $('menu').hidden = true; }, 420);
+  $('hud').classList.remove('off', 'seen'); $('hud').classList.add('mates'); $('seen').hidden = true; $('hKill').textContent = me.kills; rowEls.clear(); $('rows').innerHTML = ''; $('danger').style.opacity = 0;
+  if (m.fresh) { const h = $('hint'); h.textContent = `Hold the most land when the time is up. ${touch ? 'Drag anywhere to steer.' : 'Steer with the mouse or arrow keys.'}`; h.hidden = false; h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 6000); }
+}
+function setSheets() { for (const id of ['over', 'watch', 'pause', 'mates']) $(id).hidden = true; }
+/** Friends are called what they are called in the room, also when a bot plays on for one who left. */
+function nameChairs(m) {
+  if (!mate) return;
+  mate.seats.forEach((id, i) => { const p = players[mate.map(id) - 1], name = m.chairs[i]?.name; if (!p || !name || (p.name === name && p.person)) return; p.name = name; p.person = true; if (p !== me) retag(p, p.alive); });
+}
+/** Someone comes in during the match, and takes over a bot's spool. */
+function newcomer([, id, chair, worn]) {
+  mate.seats[chair] = id; const p = players[mate.map(id) - 1]; p.person = true; p.brain = null; p.kills = 0;
+  worn.forEach((f, i) => { const q = players[mate.map(i + 1) - 1]; if (q.fab !== f) { wear(q, f); rowEls.get(q.id)?.remove(); rowEls.delete(q.id); } }); mate.worn = worn; nameChairs(net.match);
+}
+const resting = () => document.hidden || !$('pause').hidden || !!$2('#onlineSheet')?.open;
+const $2 = (s) => document.querySelector(s);
+/** In place of the rules: tells the server where you steer to, and moves everyone to where they are. */
+function together(dt) {
+  T = world.T += dt; const now = shownAt, playing = state === 'play';
+  if (playing) {
+    const rest = resting(); if (rest !== mate.rest) { mate.rest = rest; mate.told = 0; if (rest) net.steer(0, null); }
+    const a = round(angd(0, me.ta) * 1000) / 1000, by = now - mate.told;
+    if (!rest && by > .045 && (!(abs(angd(mate.sent, a)) < .015) || by > .4)) { mate.told = now; mate.sent = a; net.steer(mate.f.steer(a, now), a); }
+    mate.f.step(now, dt); world.lead(); if (me.alive) run.peak = max(run.peak, pctOf(1));
+    const left = clamp(Math.ceil((mate.ends - mate.k) * STEP - min(1, now - mate.at)), 0, mate.long), text = `${floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, e = $('hTime');
+    if (e.textContent !== text) { e.textContent = text; e.closest('.chip').classList.toggle('soon', left <= 10); if (left <= 10 && left > 0) tone(880, 0, .07, .12, 'square'); }
+    const wait = Math.ceil(run.go - T); if (wait !== mate.count) { mate.count = wait; if (wait > 0 && wait < 4 && T < 4) { toast(String(wait), 'Get ready', '#ffd23e'); sfx.ui(); } else if (!wait && T < 4) { toast('Sew!', '', '#ffd23e'); sfx.start(); } }
+  }
+}
+/** You came apart. In a match with friends you are back a moment later. */
+function fell(by, how) { shake = 1; flash(.4); sfx.dead(); $('danger').style.opacity = 0; run.go = T + 2.8; toast('Unravelled!', `${whyYou(by, how)} You're back in a moment.`, '#ff8095'); }
+function mateMenu(on) {
+  if (state !== 'play') return; $('pause').hidden = !on; if (!on) return;
+  $('pTitle').textContent = 'The match goes on'; $('pWhy').textContent = 'A bot steers for you until you are back.'; $('bResume').textContent = 'Keep playing'; $('bQuit').textContent = 'Leave the match'; $('bRoom').hidden = false; $('bResume').focus({ preventScroll: true });
+}
+/** In the background nothing is drawn, and a bot steers. Back again, the page asks how things stand. */
+function mateHidden() { if (state !== 'play') return; if (document.hidden) { mate.rest = true; mate.gone = nowS(); net.steer(0, null); } else if (nowS() - mate.gone > .7) net.sync(); }
+function matchOver(m) {
+  state = 'over'; keepAwake(false); $('pause').hidden = $('joy').hidden = true; joy = null; $('danger').style.opacity = 0;
+  const all = m.over.map((place, i) => ({ place, i, p: players[mate.map(mate.seats[i]) - 1] })).sort((a, b) => a.place - b.place), first = all.filter((x) => !x.place), won = m.over[m.me] === 0, bot = players.filter((p) => !p.person).sort((a, b) => count[b.id] - count[a.id])[0], above = bot && count[bot.id] > count[first[0].p.id];
+  $('mTitle').textContent = all.length < 2 ? "Time's up!" : first.length > 1 ? "It's a tie!" : won ? 'You win!' : `${first[0].p.name} wins!`;
+  $('mWhy').textContent = above ? `Only the bot ${bot.name} held more: ${pctOf(bot.id).toFixed(1)}%.` : all.length < 2 ? 'No bot held more land than you.' : 'Most land when the time was up.';
+  $('mRanks').innerHTML = all.map(({ place, i, p }) => `<li class="${i === m.me ? 'me' : ''}"><u>${place + 1}</u><i class="sw" style="background-image:${p.F.url}"></i><b>${esc(p.name)}</b><small>${p.kills} ${p.kills === 1 ? 'snip' : 'snips'}</small><span>${pctOf(p.id).toFixed(1)}%</span></li>`).join('');
+  mini(); const c = $('mMap'), g = c.getContext('2d'); c.width = c.height = 276; const flat = cv(MW, MW, (x) => x.putImageData(miniD, 0, 0)); g.drawImage(flat, 0, 0, 276, 276);
+  if (won) sfx.lead(); else sfx.power();
+  setTimeout(() => { if (state === 'over' && mate) { $('hud').classList.add('off'); $('mates').hidden = $2('#onlineSheet')?.open ?? false; $('bMore').focus({ preventScroll: true }); } }, 1100);
+}
+$('bFriends').hidden = !net; $('bFriends').onclick = () => { audio(); sfx.ui(); net.open(); }; $('bRoom').onclick = () => { $('pause').hidden = true; net.open(); };
+$('bMore').onclick = () => net.open(); $('bBye').onclick = () => net.leave();
+
 setMat(S.mat); newWorld(); drawMenu(); size(); drawLogo();
 document.fonts?.load('104px "Bagel Fat One"').then(() => { drawLogo(); pocketStitch(); });
 document.fonts?.load('700 44px "Barlow Semi Condensed"').then(() => { pocketStitch(); });
 SYNC?.on((f) => { const fab = S.fabric; fromAccount(f); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } if (state === 'menu') { if (S.fabric !== fab) dressMe(); setMat(S.mat); } drawMenu(); });
 document.body.classList.add('ready');
 requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
-if (location.hash === '#debug') window.PL = { S, get deaths() { return deaths; }, set deaths(v) { deaths = v; }, advance, get me() { return me; }, get players() { return players; }, get state() { return state; }, get T() { return T; }, get q() { return quality; }, pctOf, count, owner, play, power, die, spawn, gl, keys, run: () => run, set auto(v) { auto = v; }, setTa(a) { me.ta = a; } };
+if (location.hash === '#debug') window.PL = { S, get deaths() { return deaths; }, set deaths(v) { deaths = v; }, advance, get me() { return me; }, get players() { return players; }, get state() { return state; }, get T() { return T; }, get q() { return quality; }, pctOf, count, owner, world, net, get mate() { return mate; }, play, power: (p, k) => world.power(p, k), die: (p, by, how) => world.die(p, by, how), spawn: (p, x, z) => world.spawn(p, x, z), gl, keys, run: () => run, set auto(v) { auto = v; if (state === 'play') me.brain = v ? brainOf(v) : null; }, setTa(a) { me.ta = a; } };

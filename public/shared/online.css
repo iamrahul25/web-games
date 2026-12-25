@@ -46,6 +46,7 @@
 #onlineSheet .on-people li { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: 0; padding: 3px 10px 3px 5px; border-radius: 12px; background: var(--on-raise); }
 #onlineSheet .on-people b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
 #onlineSheet .on-people small { flex: none; font-size: 13px; color: var(--on-muted); }
+#onlineSheet .on-hint { margin-top: -4px; font-size: 13.5px; line-height: 1.35; color: var(--on-muted); text-align: center; text-wrap: balance; }
 #onlineSheet .on-people .off { opacity: 0.55; }
 #onlineSheet .on-people .free { background: none; box-shadow: inset 0 0 0 1.5px var(--on-line); }
 #onlineSheet .on-people .free b, #onlineSheet .on-people .bot b { color: var(--on-muted); }

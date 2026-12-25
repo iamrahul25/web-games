@@ -7,7 +7,7 @@
  *   npm run look:online -- C:/tmp/ludo ludo 3 1280x760,390x780m
  *
  * options: the room's settings as JSON, if not the usual ones. pictures: where they go, without the ending. sizes: as for `npm run look`, one for each player, the last one for the rest.
- * Animations are off, so a game takes under a minute. Needs the site (npm run dev) and the local backend
+ * Animations are off, so a game takes under a minute (Patchlands runs by the clock: two and a half). Needs the site (npm run dev) and the local backend
  * (npm run dev:local --prefix backend). A new online game gets its entry in PLAY.
  */
 import { spawn } from "node:child_process";
@@ -40,6 +40,17 @@ export const PLAY = {
       return "line";
     },
     end: () => document.querySelector("#overSheet[open]") && { title: document.getElementById("overTitle").textContent, table: [...document.querySelectorAll("#overCard tbody tr")].map((r) => [...r.cells].slice(1).map((c) => c.textContent).join()).join(" / ") },
+  },
+  patchlands: {
+    options: { level: "hard", minutes: "2" },
+    ms: 170_000,
+    /** Runs by the clock. Everyone steers in loops of their own, with the mouse. */
+    move: () => {
+      const t = performance.now() / 1000, k = (window.loops ??= 1 + Math.random() * 1.5), a = t * k;
+      window.dispatchEvent(new PointerEvent("pointermove", { pointerType: "mouse", clientX: innerWidth / 2 + Math.cos(a) * 160, clientY: innerHeight / 2 + Math.sin(a) * 160 }));
+      return document.querySelector("#mates[hidden]") ? "steer" : "";
+    },
+    end: () => document.querySelector("#mates:not([hidden])") && { title: document.getElementById("mTitle").textContent, table: [...document.querySelectorAll("#mRanks li")].map((l) => [...l.children].map((c) => c.textContent).filter(Boolean).join()).join(" / ") },
   },
   "blind-salvo": {
     options: { board: "page" },
@@ -179,7 +190,7 @@ export async function gather(slug, players, options = PLAY[slug].options) {
 }
 
 /** Everyone clicks until all of them see the end. */
-export async function playOut(slug, players, ms = 100_000) {
+export async function playOut(slug, players, ms = PLAY[slug].ms ?? 100_000) {
   const { move, end } = PLAY[slug], ends = [], stop = Date.now() + ms;
   await Promise.all(players.map((p) => p.game(hurry)));
   let moves = 0;

@@ -45,7 +45,7 @@ test("a room: create, look, join by code, change the options, start", async () =
   assert.match(room.code, /^[A-HJKMNP-Z2-9]{5}$/);
   assert.deepEqual(room.options, { length: "quick", bots: 0 }, "options are only what the game knows");
   assert.equal((await host.call("start")).error, "alone");
-  assert.deepEqual((await friend.call("peek", { code: ` ${room.code.toLowerCase()} ` })).room, { code: room.code, game: "ludo", state: "lobby", host: "Asha", players: 1, max: 4 });
+  assert.deepEqual((await friend.call("peek", { code: ` ${room.code.toLowerCase()} ` })).room, { code: room.code, game: "ludo", state: "lobby", host: "Asha", players: 1, max: 4, open: false });
   friend.take(await friend.call("join", { code: room.code, name: "Asha" }));
   await until("both in", () => host.room.players.length === 2);
   assert.deepEqual(host.room.players.map((p) => p.name), ["Asha", "Asha 2"], "two with the same name can be told apart");

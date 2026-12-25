@@ -95,6 +95,7 @@
     "check:clackdown": "node scripts/check-clackdown.mjs",
     "check:rollsplash": "node scripts/check-rollsplash.mjs",
     "check:loopjaw": "node scripts/check-loopjaw.mjs",
+    "check:patchlands": "node scripts/check-patchlands.mjs",
     "check:blind-salvo": "node scripts/check-blind-salvo.mjs"
   },
   "dependencies": {

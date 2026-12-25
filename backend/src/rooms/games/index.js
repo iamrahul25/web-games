@@ -2,5 +2,6 @@
 import { blindSalvo } from "./blind-salvo.js";
 import { dotsAndBoxes } from "./dots-and-boxes.js";
 import { ludo } from "./ludo.js";
+import { patchlands } from "./patchlands.js";
 
-export const ONLINE_GAMES = { ludo, "dots-and-boxes": dotsAndBoxes, "blind-salvo": blindSalvo };
+export const ONLINE_GAMES = { ludo, "dots-and-boxes": dotsAndBoxes, "blind-salvo": blindSalvo, patchlands };
