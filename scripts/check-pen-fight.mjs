@@ -3,7 +3,8 @@
  * the save with its account sync. All parts run side by side, a few at a time.
  *
  *   npm run check:pen-fight                 everything
- *   npm run check:pen-fight -- bots:0       one part: physics, bots:0..2, mirror, adaptive:0..2, pens:0..2, save, speed
+ *   npm run check:pen-fight -- bots:0       one part: physics, bots:0..2, mirror, adaptive:0..2, pens:0..5, save, speed
+ *   npm run check:pen-fight -- pens:0 7     the same with other random numbers. The seed is 1 otherwise, so a run always says the same.
  */
 import { spawn } from 'node:child_process';
 import { availableParallelism } from 'node:os';
@@ -13,7 +14,7 @@ import { thinkNow, adapt, LEVEL_SKILL } from '../public/pen-fight/js/ai.js';
 import { PENS, penBody, propBody, opponentAt } from '../public/pen-fight/js/data.js';
 
 if (!process.argv[2]) {
-  const queue = ['adaptive:2', 'adaptive:1', 'bots:2', 'pens:0', 'pens:1', 'pens:2', 'bots:1', 'mirror', 'adaptive:0', 'bots:0', 'physics', 'save'];
+  const queue = ['adaptive:2', 'adaptive:1', 'bots:2', 'pens:0', 'pens:1', 'pens:2', 'pens:3', 'pens:4', 'pens:5', 'bots:1', 'mirror', 'adaptive:0', 'bots:0', 'physics', 'save'];
   const run = (part) => new Promise((done) => {
     const p = spawn(process.execPath, ['--disable-warning=MODULE_TYPELESS_PACKAGE_JSON', fileURLToPath(import.meta.url), part]); let out = '';
     p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
@@ -26,6 +27,16 @@ if (!process.argv[2]) {
   process.exit(failed ? 1 : 0);
 }
 const [part, idx] = process.argv[2].split(':');
+/** Repeatable random numbers, for the bots too. */
+function seeded(a) {
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+Math.random = seeded(Number(process.argv[3]) || 1);
 const on = (name) => part === name;
 const slice = (list, of) => (idx === undefined ? list : list.filter((_, i) => i % of === +idx));
 
@@ -112,8 +123,9 @@ if (on('adaptive')) for (const player of slice([0.15, 0.4, 0.7], 3)) {
 }
 
 // --- pens: later ones may be better, none should be hopeless or unbeatable
-if (on('pens')) for (const p of slice(PENS.slice(1), 3)) {
-  const r = series(0.6, 0.6, 100, p, nila);
+// (with 100 rounds, chance alone sometimes puts a pen that wins two in three over the limit)
+if (on('pens')) for (const p of slice(PENS.slice(1), 6)) {
+  const r = series(0.6, 0.6, 300, p, nila);
   check(`pen ${p.id} vs starter`, r.rate > 0.33 && r.rate < 0.75, `${(r.rate * 100).toFixed(0)}%`);
 }
 if (on('speed')) console.log('info  ladder skill:', [1, 2, 3, 5, 8, 10, 15, 20, 30, 50].map((n) => `${n}:${opponentAt(n).skill.toFixed(2)}`).join(' '));
