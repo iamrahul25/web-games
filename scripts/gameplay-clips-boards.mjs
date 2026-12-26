@@ -1,6 +1,8 @@
 /** The clips of the board and card games (see gameplay-clips.mjs): bots in every chair, or a famous game played again. */
 
 import { NO_TEXT, onTable, play, stage } from "./clip-kit.mjs";
+import { act, deal, makeTable, options } from "../public/river-rats/js/engine.js";
+import { category, seeded } from "../public/river-rats/js/cards.js";
 
 /** The start window is closed: a game waits while one is open. */
 const CLOSE = `document.querySelectorAll("dialog").forEach((d) => d.close());`;
@@ -168,4 +170,35 @@ const moonMarket = {
     await run(60);`),
 };
 
-export const BOARDS = [chess, ludo, dotsAndBoxes, snakesAndLadders, deedhaven, hopAndCrown, craterDuel, oakAndIvory, lastCard, moonMarket];
+// All in before the flop against two rivals: the player calls, five cards come, and the player's hand is the best.
+function allIn() {
+  const cast = ["otter", "frog", "duck", "turtle", "beaver"];
+  for (let seed = 1; seed < 4000; seed++) {
+    const g = makeTable({ who: ["you", ...cast], stack: 1500, sb: 25, bb: 50, button: seed % 6 }), rng = seeded(seed);
+    deal(g, rng);
+    while (!g.over && g.toAct !== 0) { const i = g.toAct, o = options(g); act(g, i === 1 || i === 4 ? (o.canRaise ? { type: "raise", to: o.maxTo } : { type: "call" }) : { type: "fold" }); }
+    if (g.over) continue;
+    const end = structuredClone(g);
+    act(end, { type: "call" });
+    const mine = end.result?.scores[0];
+    if (end.over && end.result.pots.every((p) => p.winners.length === 1 && p.winners[0].i === 0) && category(mine) >= 6) return g;
+  }
+  throw new Error("river-rats: no such hand");
+}
+const riverRats = {
+  slug: "river-rats",
+  length: 6,
+  fps: 12,
+  url: "/river-rats/index.html#dev",
+  get save() { return { "river-rats-v1": { set: { gfx: "high", speed: "normal", vol: 0, helper: false }, met: { otter: 1 }, session: { mode: "c", venue: "bait", level: "normal", skill: 0.25, t: allIn(), told: {} } } }; },
+  ready: `window.dev`,
+  css: `#home header, #home nav, #bar, #ctl, #idle, #help, #msg, #toast, #fps, #blinds { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    document.getElementById("resume").click();
+    await run(1.5);
+    at(0.2, () => dev.move({ type: "call" }));`),
+  good: `dev.S.t.over`,
+};
+
+export const BOARDS = [riverRats, chess, ludo, dotsAndBoxes, snakesAndLadders, deedhaven, hopAndCrown, craterDuel, oakAndIvory, lastCard, moonMarket];

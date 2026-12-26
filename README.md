@@ -33,7 +33,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (91): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (92): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -43,7 +43,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 91 live games  Every guide page, from src/games/entries/.
+│   │   └── 92 live games  Every guide page, from src/games/entries/.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -298,6 +298,7 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **River Rats** (`/game/river-rats`): Texas Hold'em with play chips against ten animals, in `public/river-rats/` (plain modules, no build). `js/engine.js` and `js/cards.js` hold the rules without any drawing, `js/ai.js` the rivals, who think in a worker (`js/brain.js`), `js/data.js` every name and number. The four venues are the site's levels: a tournament won against easy, normal or hard rivals gives one, two or three stars. `npm run check:river-rats` tests the scoring against the known odds, the betting rules, the rivals and the save. `#dev` in the address gives `window.dev`.
 - **Pick & Mix** (`/game/pick-and-mix`): match-three sweet shop with 1,000 levels in ten worlds, in `public/pick-and-mix/` (plain modules, no build). `engine.js` holds the rules without any drawing: the same seed always plays the same way. `board.js` and `gfx.js` play them back in WebGL 2, `levels.js` has the levels, `art/` the rendered sweets. `npm run check:pick-and-mix` tests the rules, plays into all levels and wins every seventh with a one-move-ahead bot. `#dev` in the address gives `window.pm`.
 - **Trickle** (`/game/trickle`): dig tunnels in sand so marbles roll into their jars, 250 levels in five sets of 50, in `public/trickle/` (plain modules, no build). `engine.js` holds rules and physics without any drawing or randomness, so Node replays a level exactly as the browser plays it. `levels.js` has the levels, each with a known way to win. The site counts them 1 to 250, set after set. `npm run check:trickle` replays all of them and tests the rules and the save. `#dev` in the address gives `window.trickle`.
 - **Knock-On** (`/game/knock-on`): 3D domino puzzle with 100 levels, in `public/knock-on/` (plain modules, no build). `engine.js` holds the rules and the solver without any drawing, `levels.js` the levels, `contact.js` only what falling pieces look like. `three.min.js` is an esbuild bundle of the classes `stage.js` and `pieces.js` use. `npm run check:knock-on` plays every answer and tests the rules and the save. `#dev` in the address gives `window.knockOn`.

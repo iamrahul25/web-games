@@ -70,6 +70,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "pipe-bloom": "a272dbaf7b",
   "potshot": "ab5b1d99db",
   "rink-rush": "d10822b181",
+  "river-rats": "402bfeb67b",
   "rollsplash": "1f13f4bfdf",
   "ronin-rush": "ce9620f585",
   "sizzle-sort": "26c3b1aa84",

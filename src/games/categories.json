@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "pick-and-mix", "trickle", "knock-on", "connect-the-dots", "last-bite"
+        "river-rats", "pick-and-mix", "trickle", "knock-on", "connect-the-dots"
       ]
     },
     {
@@ -37,8 +37,8 @@
       "icon": "dice",
       "color": "#DC2626",
       "games": [
-        "business-tycoon", "ludo", "solitaire", "snakes-and-ladders", "last-card",
-        "moon-market"
+        "business-tycoon", "ludo", "river-rats", "solitaire", "snakes-and-ladders",
+        "last-card", "moon-market"
       ]
     },
     {
@@ -47,8 +47,8 @@
       "icon": "rook",
       "color": "#0F766E",
       "games": [
-        "chess", "beasts-vs-aliens", "blind-salvo", "potshot", "broadside",
-        "hop-and-crown", "deedhaven"
+        "chess", "beasts-vs-aliens", "river-rats", "blind-salvo", "potshot",
+        "broadside", "hop-and-crown", "deedhaven"
       ]
     },
     {
