@@ -100,7 +100,8 @@
     "check:last-bite": "node scripts/check-last-bite.mjs",
     "check:connect-the-dots": "node scripts/check-connect-the-dots.mjs",
     "check:knock-on": "node scripts/check-knock-on.mjs",
-    "check:trickle": "node scripts/check-trickle.mjs"
+    "check:trickle": "node scripts/check-trickle.mjs",
+    "check:pick-and-mix": "node scripts/check-pick-and-mix.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

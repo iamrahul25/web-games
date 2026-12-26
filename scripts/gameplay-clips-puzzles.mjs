@@ -352,4 +352,29 @@ const trickle = {
   good: `HOME() >= 18`,
 };
 
-export const PUZZLES = [trickle, knockOn, connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];
+// A gobstopper meets a striped sweet: every sweet of that color turns striped, and most of the tray goes.
+const pickAndMix = {
+  slug: "pick-and-mix",
+  length: 4.6,
+  fps: 12,
+  url: "/pick-and-mix/index.html#dev",
+  save: { "pick-and-mix-v1": {
+    sfx: 0, music: 0, buzz: false, calm: false, coins: 0, top: 1000, at: 1,
+    seen: Object.fromEntries("start bug jam frost apple saucer lock thick jam2 choc ginger wheel portal honey bag fizz belt pot".split(" ").map((k) => [k, 1])),
+    gave: Object.fromEntries("hammer tongs pin shake bug pre".split(" ").map((k) => [k, 1])),
+  } },
+  ready: `window.pm && document.body.dataset.ready`,
+  css: `#hud, #tools, #tip, #say, #modal, #wipe { visibility: hidden !important; } #boardbox { position: fixed !important; inset: auto !important; left: 60px !important; top: -60px !important; width: 920px !important; height: 920px !important; margin: 0 !important; }`,
+  setup: play(`
+    await ready();
+    pm.play(15);
+    await run(4.5);
+    const G = pm.G, a = 4 * 9 + 4, b = a + 1;
+    window.START = G.score;
+    G.spec[a] = 5; G.spec[b] = 1;
+    await run(0.6);
+    setTimeout(() => pm.board.k.swap(a, b), 500);`),
+  good: `pm.G.score - START > 1000`,
+};
+
+export const PUZZLES = [pickAndMix, trickle, knockOn, connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];

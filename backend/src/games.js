@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  "pick-and-mix": 1000,
   trickle: 250,
   "knock-on": 100,
   "connect-the-dots": 1300,
