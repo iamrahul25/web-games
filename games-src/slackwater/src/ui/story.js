@@ -1,0 +1,40 @@
+export const STORY = {
+  landing: ['Sixty days without a tide. The boats at Harrow Quay lie on their sides in the mud.', 'Where the sea pulled back, there are steps. Tamsin Orr reads tides for a living. She goes down to see what is holding this one.'],
+  kelpwood: ['Below the landing the kelp still stands, with no water left to hold it up.', 'Something large has been through here. It has flattened a road as wide as a church.'],
+  cisterns: ['The city kept its water under vaults. The pumps were built to run without anybody, and they do.', 'From under the furthest bridge comes a sound like a ship turning over.'],
+  brineworks: ['Here they boiled the sea for its salt and sold it back to the coast. Nobody ever put the furnaces out.', 'There is a drawing on the wall. Men with hooks. A long animal. A chain.'],
+  belfry: ['The ringers kept time for the whole city. One bell for high water, one for low.', 'The last line in their book: \u201cWe have stopped the tide. The harbor is flat as glass. We do not sleep, for the noise it makes.\u201d'],
+  chain: ['It was never the moon, not here. An animal as long as a street swam in, and the sea came with it. It swam out, and the sea went.', 'They chained it so the harbor would be still. It strikes at whatever it hears. So let it hear you, and stand beside the chain.'],
+  end: ['The last link goes. For a while, nothing moves.', 'Then, out past the mole, the water lifts, the way a sleeper breathes in.', 'High water at Harrow Quay, nine minutes past six. She writes it in the book.'],
+};
+// one line the first time something appears
+export const TIPS = {
+  swipe: { touch: 'Swipe along the lines to walk.', keys: 'Walk along the lines with the arrow keys, or click a node.' },
+  climb: 'Pale walls with marks on them can be climbed.',
+  heron: 'A heron strikes the node it faces. Come at it from the side or behind.',
+  crack: 'Cracked slabs hold you once.',
+  lever: { touch: 'Stand on the lever\u2019s node and tap Pull.', keys: 'Stand on the lever\u2019s node and press Space.' },
+  drop: 'Arrows on the floor mean you can jump down there. There is no way back up.',
+  stone: 'The way out opens once you hold every tide-stone.',
+  surge: 'The sea takes one row each time you move. Go.',
+  crab: 'Everything here moves when you move, and only then.',
+  plate: 'A plate works only while something stands on it. Anything.',
+  harpoon: { touch: 'With a harpoon in hand, tap a marked creature to throw.', keys: 'With a harpoon in hand, click a marked creature or press F to throw.' },
+  hound: 'A tidehound that sees you follows your exact footsteps. Do not turn round.',
+  pillar: 'Walk into a pillar to push it.',
+  hole: 'A pillar fills a hole for good.',
+  pillarstep: 'A pillar pushed off a ledge makes a step.',
+  valve: 'The valve raises and lowers the water. Rafts float on it.',
+  tide: 'The tide keeps its own time. The marks at the top count it down.',
+  lev: 'It marks a row, then strikes it two moves later. Be somewhere else.',
+  millstone: 'A millstone cannot be stopped. It flattens anything in its way.',
+  jet: 'Steam fires when every light on its nozzle is lit.',
+  turntable: 'Each pull turns the floor a quarter.',
+  bell: 'Ring it, and every creature turns to face you.',
+  echo: 'Your reflection mirrors every step. If she dies, so do you.',
+  chain: 'Make it strike the row with the chain in it.',
+};
+export const DEATH = {
+  heron: 'The heron strikes whatever stands in front of it.', crab: 'The crab got there first. Try arriving a step earlier or later.', hound: 'The hound was one step behind you.',
+  stone: 'Millstones do not stop.', fall: 'That slab had already cracked.', water: 'The water came up.', jet: 'You stood in the line of the steam.', surge: 'The sea caught up.', lev: 'You were still in the row it marked.', echo: 'Your reflection was lost, and you with it.',
+};

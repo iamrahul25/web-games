@@ -231,4 +231,24 @@ const lastBite = {
   good: `lastBite.match.player.alive && lastBite.match.player.kills > KILLS`,
 };
 
-export const ARCADE = [potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo, lastBite];
+// Pressed Glass: the hero and her reflection walk the shortest way, and the machines move with them.
+const slackwater = {
+  slug: "slackwater",
+  length: 6,
+  fps: 12,
+  url: "/slackwater/index.html#dev",
+  save: { "slackwater-v1": { set: { sound: 0, music: 0, gfx: 2, fast: true } } },
+  ready: `window.game && game.mode === "title"`,
+  canvas: "#view",
+  css: `#ui { display: none !important; }`,
+  setup: play(`
+    await ready();
+    await run(1.5);
+    game.put("6-8");
+    game.start();
+    await run(1);
+    for (let i = 0; i < 60; i++) at(0.1 + i * 0.1, () => { if (game.settled && game.mode === "play") game.act(game.best(game.S)); });`),
+  good: `game.hist().length >= 7`,
+};
+
+export const ARCADE = [slackwater, potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo, lastBite];

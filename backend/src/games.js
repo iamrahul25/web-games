@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  slackwater: 120,
   "river-rats": 4,
   "pick-and-mix": 1000,
   trickle: 250,

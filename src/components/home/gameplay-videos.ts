@@ -75,6 +75,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "ronin-rush": "ce9620f585",
   "sizzle-sort": "26c3b1aa84",
   "skyfin": "1e0f44ef23",
+  "slackwater": "5c947cf9e5",
   "snake-fill": "20e3e28e3e",
   "snakes-and-ladders": "aaaf149ab3",
   "snapfit": "4f487f445b",
