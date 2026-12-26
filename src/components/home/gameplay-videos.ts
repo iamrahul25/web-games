@@ -82,6 +82,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "solitaire": "ce47d8875d",
   "sprout-splash": "d999de12f0",
   "stack-tower": "32f31a7fb7",
+  "stand-well-back": "e597297954",
   "stardrop": "cc54fea69a",
   "sticker-slide": "bc9ff7ed92",
   "still-bug": "efcb7f4fab",

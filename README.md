@@ -33,7 +33,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (93): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (94): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -43,7 +43,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 93 live games  Every guide page, from src/games/entries/.
+│   │   └── 94 live games  Every guide page, from src/games/entries/.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -298,6 +298,7 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Stand Well Back** (`/game/stand-well-back`): 3D pinball that builds fireworks, in `public/stand-well-back/` (plain modules, no build; `three.min.js` holds only the parts of three.js it uses). `table.js`, `physics.js`, `shells.js`, `show.js`, `data.js` and `progress.js` never touch the screen; `save.js` keeps orders, ranks and the album in the account and photos in the browser. The best show is its score. `npm run check:stand-well-back` tests the physics, every shell, whole shows played by a bot, the orders and the save. `#dev` in the address gives `window.dev`.
 - **Slackwater** (`/game/slackwater`): turn-based 3D puzzle adventure with 120 boards. Source in `games-src/slackwater/` (JavaScript and three.js, everything drawn in code); `npm run build:slackwater` writes `public/slackwater/`. `src/core/` holds the rules and the solver without any drawing, `src/levels/levels.json` the boards with their shortest number of moves, `src/ui/save.js` stars, bottles and coats. It is `sideways`: phones held upright get a turned frame. `npm run check:slackwater` solves every board and tests the rules, the save and the bundle. `#dev` in the address gives `window.game`.
 - **River Rats** (`/game/river-rats`): Texas Hold'em with play chips against ten animals, in `public/river-rats/` (plain modules, no build). `js/engine.js` and `js/cards.js` hold the rules without any drawing, `js/ai.js` the rivals, who think in a worker (`js/brain.js`), `js/data.js` every name and number. The four venues are the site's levels: a tournament won against easy, normal or hard rivals gives one, two or three stars. `npm run check:river-rats` tests the scoring against the known odds, the betting rules, the rivals and the save. `#dev` in the address gives `window.dev`.
 - **Pick & Mix** (`/game/pick-and-mix`): match-three sweet shop with 1,000 levels in ten worlds, in `public/pick-and-mix/` (plain modules, no build). `engine.js` holds the rules without any drawing: the same seed always plays the same way. `board.js` and `gfx.js` play them back in WebGL 2, `levels.js` has the levels, `art/` the rendered sweets. `npm run check:pick-and-mix` tests the rules, plays into all levels and wins every seventh with a one-move-ahead bot. `#dev` in the address gives `window.pm`.

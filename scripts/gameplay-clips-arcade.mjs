@@ -251,4 +251,27 @@ const slackwater = {
   good: `game.hist().length >= 7`,
 };
 
-export const ARCADE = [slackwater, potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo, lastBite];
+// The ball drops off the bumpers, a flipper sends it up into the mortar, and the packed shell goes off over the harbor.
+const standWellBack = {
+  slug: "stand-well-back",
+  length: 5,
+  fps: 12,
+  url: "/stand-well-back/index.html#dev",
+  save: { "stand-well-back-v1": { shows: 0, opts: { sfx: 0, music: 0, mute: true, gfx: "high", motion: true, fps: false } } },
+  ready: `window.dev?.mode === "title"`,
+  canvas: "#view",
+  css: `#hud, #floats, #call, #sky, #title, #shade, #pick, #fps, #closing { display: none !important; }`,
+  setup: play(`
+    await ready();
+    dev.start(false);
+    await run(2);
+    dev.show.plunge(0.55);
+    await run(1.4);
+    const s = dev.show.shell, w = dev.show.world;
+    s.stars = ["gold", "gold", "gold", "red", "red"]; s.fx = ["ring", "willow"]; s.powder = 40;
+    at(0.02, () => dev.show.flip("L", true)); at(0.4, () => dev.show.flip("L", false));
+    at(0.12, () => { const b = w.balls[0]; Object.assign(b, { x: 8.2, y: 7.8, vx: 4.6, vy: 44, rail: null, fly: null, held: null }); });`),
+  good: `dev.show.shells.some((q) => q.cal > 8)`,
+};
+
+export const ARCADE = [standWellBack, slackwater, potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo, lastBite];

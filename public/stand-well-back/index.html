@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Stand Well Back</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0a1030">
+<meta name="description" content="Pinball that builds fireworks. Pack a shell, launch it over the harbor, and watch your whole show again in one grand finale.">
+<link rel="icon" href="/icons/stand-well-back.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/alfa-slab-one.woff" as="font" type="font/woff" crossorigin><link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="load">
+<canvas id="view" aria-label="Pinball table on a barge in the harbor"></canvas>
+<div id="shade"></div>
+
+<main id="title">
+  <h1 id="logo"><span>Stand</span> <span>Well</span> <span>Back</span></h1>
+  <p class="lead">Pinball that builds fireworks.</p>
+  <div class="go"><button class="big" id="play">Play</button><button class="side" id="daily"><b>Tonight's show</b><span id="dailyText"></span></button></div>
+  <section id="orders" aria-label="Orders"><header><h2 id="rankName"></h2><span id="rankNext"></span></header><div class="bar"><i id="rankBar"></i></div><ul id="orderList"></ul></section>
+  <nav id="nav"><button data-open="album"><b>Fireworks</b><span id="navAlbum"></span></button><button data-open="photos"><b>Photos</b><span id="navPhotos"></span></button><button data-open="venue"><b>Venue and ball</b><span id="navVenue"></span></button><button data-open="settings"><b>Settings</b><span>Sound, graphics</span></button></nav>
+</main>
+
+<div id="hud" aria-live="off">
+  <div class="left"><div id="score">0</div><div id="meta"><span id="balls"></span><span id="best"></span></div><div id="crowd"><b id="crowdN">×1</b><span id="crowdText"></span></div><ul id="hudOrders"></ul></div>
+  <div class="right"><div id="shell"><small id="shellHead">In the mortar</small><div id="slots"></div><h3 id="shellName"></h3><div id="shellInch"><i></i><span></span></div><div id="shellFx"></div><p id="shellWorth"></p></div><p id="tip" role="status"></p></div>
+  <button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+</div>
+<div id="floats" aria-hidden="true"></div>
+<div id="call" role="status"></div>
+<div id="sky"><h2 id="skyName"></h2><p id="skyValue"></p><p id="skyNote"></p></div>
+<div id="closing"><small>Grand finale</small><p id="closingScore">0</p><span id="skipHint"></span></div>
+<output id="fps" hidden></output>
+
+<section id="pick" class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickH" hidden><h2 id="pickH"></h2><p id="pickP"></p><div id="cards"></div></section>
+<section id="panel" class="sheet" role="dialog" aria-modal="true" aria-labelledby="panelH" hidden><header><h2 id="panelH"></h2><button class="round" id="panelX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="panelBody"></div></section>
+<section id="result" class="sheet" role="dialog" aria-modal="true" aria-labelledby="resScore" hidden></section>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

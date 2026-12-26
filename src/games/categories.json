@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "slackwater", "river-rats", "pick-and-mix", "trickle", "knock-on"
+        "stand-well-back", "slackwater", "river-rats", "pick-and-mix", "trickle"
       ]
     },
     {
@@ -27,8 +27,9 @@
       "icon": "trophy",
       "color": "#B7791F",
       "games": [
-        "stardrop", "lumo-leap", "ronin-rush", "hedgerow-run", "skyfin",
-        "loopjaw", "snake-fill", "sunpane", "dunefall", "dockfall"
+        "stardrop", "lumo-leap", "stand-well-back", "ronin-rush", "hedgerow-run",
+        "skyfin", "loopjaw", "snake-fill", "sunpane", "dunefall",
+        "dockfall"
       ]
     },
     {
@@ -58,8 +59,8 @@
       "icon": "cube",
       "color": "#0284C7",
       "games": [
-        "stack-tower", "tiltwood", "slackwater", "knock-on", "clackdown",
-        "helix-drop", "crowd-surge", "tumble-brick"
+        "stack-tower", "tiltwood", "stand-well-back", "slackwater", "knock-on",
+        "clackdown", "helix-drop", "crowd-surge", "tumble-brick"
       ]
     },
     {
@@ -108,8 +109,8 @@
       "icon": "joystick",
       "color": "#C026D3",
       "games": [
-        "fickle-floor", "brick-breach", "loopjaw", "clackdown", "orbital-pinball",
-        "knife-toss", "rink-rush", "fair-slice"
+        "fickle-floor", "brick-breach", "stand-well-back", "loopjaw", "clackdown",
+        "orbital-pinball", "knife-toss", "rink-rush", "fair-slice"
       ]
     },
     {
