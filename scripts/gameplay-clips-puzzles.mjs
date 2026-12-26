@@ -329,4 +329,27 @@ const knockOn = {
   good: `knockOn.state.wonShown`,
 };
 
-export const PUZZLES = [knockOn, connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];
+// The known way of a level with three jars: one pocket after another runs down past the sea urchins.
+const trickle = {
+  slug: "trickle",
+  length: 5.4,
+  fps: 12,
+  url: "/trickle/index.html#dev",
+  early: `${NO_TEXT} for (const [k, v] of [["innerWidth", 1040], ["innerHeight", 1700]]) Object.defineProperty(window, k, { get: () => v });`,
+  save: { "trickle-v1": { set: { sound: false, ambience: false, buzz: false, gfx: "high", cap: 0 }, seen: Object.fromEntries("rule rock plank pearl pin gate bumper urchin dye portal twin fan belt tnt spin boulder coal slider limit".split(" ").map((k) => [k, 1])) } },
+  ready: `window.trickle`,
+  css: `#hud, #tools, #toast, #brush, #fps, #menu, #sheen { display: none !important; }
+    #stage { display: block !important; padding: 0 !important; } #frame { position: absolute !important; left: 87px; top: -584px; width: 865px !important; height: 1384px !important; padding: 0 !important; border-radius: 0 !important; } #glass { width: 865px !important; height: 1384px !important; border-radius: 0 !important; }`,
+  setup: play(`
+    await ready();
+    const T = trickle, board = document.getElementById("props");
+    T.play(1, 8);
+    await run(0.6);
+    const px = (m) => { const r = board.getBoundingClientRect(), out = []; for (let i = 0; i < m.length; i += 2) out.push([r.left + m[i] / 400 * r.width, r.top + m[i + 1] / 640 * r.height]); return out; };
+    const ways = T.LEVELS[57].moves.filter(Array.isArray);
+    window.HOME = () => T.G.sim.home;
+    ways.forEach((m, i) => drag(board, px(m), 0.1 + i * 1.15, 1 + i * 1.15));`),
+  good: `HOME() >= 18`,
+};
+
+export const PUZZLES = [trickle, knockOn, connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];

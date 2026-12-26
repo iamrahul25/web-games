@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trickle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="description" content="Dig through the sand and roll every marble into its own jar. 250 levels.">
+<meta name="theme-color" content="#bfe6e2">
+<link rel="icon" href="/icons/trickle.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/caprasimo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<main id="stage">
+  <header id="hud">
+    <button class="round" id="back" aria-label="All levels"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div id="title"><span id="setName"></span><b id="levelName"></b></div>
+    <div id="goal" aria-live="polite"><div class="track"><i id="fill"></i></div><span id="count"></span><span class="marks" title="Dig less sand to keep the stars"><s class="mark"></s><s class="mark"></s><s class="mark"></s></span></div>
+    <div id="digs" hidden><span>Digging left</span><div class="track sand"><i id="digFill"></i></div></div>
+    <p id="aim">Bring every marble to the jar of its own color. One in the wrong jar ends the level. Digging away less sand keeps your stars.</p>
+  </header>
+
+  <div id="frame"><div id="glass">
+    <canvas id="sand"></canvas><canvas id="props" aria-label="Sand box. Drag to dig."></canvas><div id="brush"></div><div id="sheen"></div><output id="fps" hidden></output>
+    <div id="toast" role="status"></div>
+    <div id="menu"><button class="big" id="play">Play</button><div class="row"><button class="soft" id="toLevels">All levels</button><button class="soft" id="openSet">Settings</button></div></div>
+  </div></div>
+
+  <footer id="tools">
+    <button class="tool" id="rewind"><svg viewBox="0 0 24 24"><path d="M9 7L4 12l5 5M4.5 12H15a5 5 0 010 10h-2" transform="translate(0 -3)"/></svg><span>Undo dig</span><kbd>Z</kbd></button>
+    <button class="tool" id="restart"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 11-2.2-5.1M19 4v4.5h-4.5"/></svg><span>Restart</span><kbd>R</kbd></button>
+    <button class="tool" id="hint"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8.5 15a6 6 0 117 0c-.7.6-1 1.200-1 2h-5c0-.8-.3-1.400-1-2z"/></svg><span>Hint</span><kbd>H</kbd></button>
+    <button class="tool" id="mute"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="wave" d="M15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg><span>Sound</span><kbd>M</kbd></button>
+  </footer>
+</main>
+
+<section id="levels" aria-label="All levels">
+  <div class="bar"><button class="round" id="levelsBack" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>All levels</h1><button class="round" id="levelsSet" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>
+  <nav id="tabs" role="tablist"></nav>
+  <div id="setHead"><div><h2 id="setTitle"></h2><p id="setNote"></p></div><p id="setStars"></p></div>
+  <div id="grid"></div>
+</section>
+
+<div id="veil" hidden></div>
+<section class="card" id="result" role="dialog" aria-modal="true" aria-labelledby="resTitle" hidden>
+  <div id="stars"><svg viewBox="0 0 48 48"><path/></svg><svg viewBox="0 0 48 48"><path/></svg><svg viewBox="0 0 48 48"><path/></svg></div>
+  <h2 id="resTitle"></h2><p id="resText"></p><button class="big" id="resMain"></button><div class="row"><button class="soft" id="resA"></button><button class="soft" id="resB">All levels</button></div>
+</section>
+<section class="card" id="meet" role="dialog" aria-modal="true" aria-labelledby="meetTitle" hidden><canvas id="meetPic" width="360" height="260"></canvas><small>New</small><h2 id="meetTitle"></h2><p id="meetText"></p><button class="big" id="meetOk">Got it</button></section>
+<section class="card" id="settings" role="dialog" aria-modal="true" aria-labelledby="setH" hidden>
+  <h2 id="setH">Settings</h2>
+  <fieldset class="pick"><legend>Graphics<em>Low runs smoothest. Go higher on a fast device.</em></legend><div class="seg"><label><input type="radio" name="gfx" value="low"><span>Low</span></label><label><input type="radio" name="gfx" value="medium"><span>Medium</span></label><label><input type="radio" name="gfx" value="high"><span>High</span></label></div></fieldset>
+  <fieldset class="pick"><legend>Frame rate<em>45 is smooth and saves battery.</em></legend><div class="seg"><label><input type="radio" name="cap" value="45"><span>45</span></label><label><input type="radio" name="cap" value="60"><span>60</span></label><label><input type="radio" name="cap" value="0"><span>No cap</span></label></div></fieldset>
+  <label class="sw"><span>Sounds</span><input type="checkbox" data-s="sound"><i></i></label>
+  <label class="sw"><span>Waves and soft notes</span><input type="checkbox" data-s="ambience"><i></i></label>
+  <label class="sw"><span>Vibration</span><input type="checkbox" data-s="buzz"><i></i></label>
+  <label class="sw"><span>Shapes on marbles<em>Tell colors apart by shape</em></span><input type="checkbox" data-s="symbols"><i></i></label>
+  <label class="sw"><span>Show frame rate</span><input type="checkbox" data-s="fps"><i></i></label>
+  <label class="sw"><span>Unlock every level</span><input type="checkbox" data-s="unlock"><i></i></label>
+  <button class="big" id="setDone">Done</button>
+</section>
+<p id="nogl" hidden>Trickle needs WebGL 2 to draw the sand. Turn on graphics acceleration in this browser, or open the game in a current Chrome, Edge, Safari or Firefox.</p>
+<script src="/shared/gshell.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

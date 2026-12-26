@@ -87,6 +87,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "tile-tales": "14d1921c21",
   "tiltwood": "f53453deb1",
   "trail": "bb57f67f22",
+  "trickle": "3cdbfa5ff0",
   "tumble-brick": "3639f102a5",
   "twofold": "d307500e41",
   "water-sort": "1979333842",

@@ -99,7 +99,8 @@
     "check:blind-salvo": "node scripts/check-blind-salvo.mjs",
     "check:last-bite": "node scripts/check-last-bite.mjs",
     "check:connect-the-dots": "node scripts/check-connect-the-dots.mjs",
-    "check:knock-on": "node scripts/check-knock-on.mjs"
+    "check:knock-on": "node scripts/check-knock-on.mjs",
+    "check:trickle": "node scripts/check-trickle.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
