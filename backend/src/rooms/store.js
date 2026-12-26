@@ -15,6 +15,7 @@ export function roomStore({ delay = 1500, lost = () => {} } = {}) {
   const waiting = new Map(); // code → { room, timer }
   const known = new Set(); // codes that are in the database
   const writing = new Map(); // code → the write under way, so that an older state never lands on a newer one
+  const removing = new Set(); // codes of closed rooms that are still being taken out of the database
   const online = () => mongoose.connection.readyState === 1;
   let complained = 0;
   const failed = (error) => {
@@ -47,7 +48,7 @@ export function roomStore({ delay = 1500, lost = () => {} } = {}) {
   return {
     owner,
     async load(code) {
-      if (!online()) return null;
+      if (!online() || removing.has(code)) return null; // a closed room must not come back
       const doc = await OnlineRoom.findOneAndUpdate({ _id: code, expiresAt: { $gt: new Date() } }, { $set: { owner } }).lean();
       if (!doc) return null;
       known.add(code);
@@ -63,7 +64,9 @@ export function roomStore({ delay = 1500, lost = () => {} } = {}) {
       clearTimeout(waiting.get(code)?.timer);
       waiting.delete(code);
       const was = known.delete(code) || writing.has(code);
-      if (was && online()) (writing.get(code) ?? Promise.resolve()).then(() => OnlineRoom.deleteOne({ _id: code, owner })).then(() => known.delete(code)).catch(failed);
+      if (!was || !online()) return;
+      removing.add(code);
+      (writing.get(code) ?? Promise.resolve()).then(() => OnlineRoom.deleteOne({ _id: code, owner })).then(() => known.delete(code)).catch(failed).finally(() => removing.delete(code));
     },
     result(record) {
       if (online()) OnlineMatch.create(record).catch(failed);

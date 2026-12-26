@@ -77,6 +77,23 @@ test("with nobody there the game waits, and empty and forgotten rooms are closed
   await until("also in the database", async () => !(await OnlineRoom.exists({ _id: code })));
 });
 
+test("a closed room doesn't come back while the database still has it", async (t) => {
+  const at = await serve(), [a, b] = await table(at, 2), code = a.room.code;
+  await until("the room is kept", () => OnlineRoom.exists({ _id: code }), 30_000);
+  const remove = OnlineRoom.deleteOne.bind(OnlineRoom);
+  let go;
+  const held = new Promise((resolve) => { go = resolve; });
+  t.mock.method(OnlineRoom, "deleteOne", async (which) => { await held; return remove(which); });
+  await a.call("leave");
+  await b.call("leave");
+  assert.ok(await OnlineRoom.exists({ _id: code }), "it is still in the database");
+  assert.equal((await a.call("peek", { code })).error, "gone");
+  assert.equal((await b.call("join", { code, name: "Ben" })).error, "gone");
+  go();
+  await until("also gone from the database", async () => !(await OnlineRoom.exists({ _id: code })), 30_000);
+  assert.equal((await a.call("peek", { code })).error, "gone");
+});
+
 test("in a waiting room, someone who is gone loses the place after a while", () => {
   let now = 1000;
   const rooms = new Rooms({ games: ONLINE_GAMES, now: () => now });
