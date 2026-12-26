@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "last-bite", "blind-salvo", "loopjaw", "rollsplash", "clackdown"
+        "connect-the-dots", "last-bite", "blind-salvo", "loopjaw", "rollsplash"
       ]
     },
     {
@@ -68,8 +68,8 @@
       "icon": "jigsaw",
       "color": "#4F46E5",
       "games": [
-        "buzz-off", "dig-drop", "rollsplash", "critter-crate", "snapfit",
-        "loot-lasso", "mowbot", "sizzle-sort", "sprout-splash"
+        "buzz-off", "dig-drop", "connect-the-dots", "rollsplash", "critter-crate",
+        "snapfit", "loot-lasso", "mowbot", "sizzle-sort", "sprout-splash"
       ]
     },
     {

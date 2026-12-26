@@ -290,4 +290,23 @@ const jigsaw = {
     left.forEach((i, k) => put(i, 0.2 + k * 0.92, 0.85 + k * 0.92));`, 1500),
 };
 
-export const PUZZLES = [brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];
+// A sunny board of the first pack, line after line until every cell is covered.
+const connectTheDots = {
+  slug: "connect-the-dots",
+  length: 5.6,
+  url: "/connect-the-dots/index.html#dev",
+  save: { "connect-the-dots-v1": { music: false, sfx: false, stars: { 29: 3 }, unlocked: 30 } },
+  ready: `window.dots`,
+  css: `header, .hud, .controls, #toast, #modal { display: none !important; } .screen { padding: 0 !important; } .stage { justify-content: center !important; }`,
+  setup: play(`
+    await ready();
+    dots.goTo("play-none-030");
+    await run(1.2);
+    const { game, geom, level } = dots.play, board = document.getElementById("board"), c = (i) => { const r = board.getBoundingClientRect(), k = r.width / geom.width; return [r.left + (geom.pad + ((i % level.w) + 0.5) * geom.cell) * k, r.top + (geom.pad + (Math.floor(i / level.w) + 0.5) * geom.cell) * k]; };
+    const total = level.paths.reduce((t, l) => t + l.length + 2, 0); let t = 0.15;
+    window.FILLED = () => game.connected();
+    for (const line of level.paths) { const len = (4.4 * (line.length + 2)) / total; drag(board, line.map(c), t, t + len * 0.8); t += len; }`),
+  good: `FILLED() >= 7`,
+};
+
+export const PUZZLES = [connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];

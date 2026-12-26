@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Connect the Dots</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Link the matching dots, never cross a line, and fill every cell of the grid.">
+<link rel="icon" href="/icons/connect-the-dots.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/fredoka-600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg id="land" aria-hidden="true"></svg>
+<main id="app"></main>
+<div id="modal"></div>
+<div id="toast" role="status"></div>
+<script src="/shared/gshell.js"></script>
+<script src="themes.js"></script>
+<script src="levels.js"></script>
+<script src="engine.js"></script>
+<script src="board.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -97,7 +97,8 @@
     "check:loopjaw": "node scripts/check-loopjaw.mjs",
     "check:patchlands": "node scripts/check-patchlands.mjs",
     "check:blind-salvo": "node scripts/check-blind-salvo.mjs",
-    "check:last-bite": "node scripts/check-last-bite.mjs"
+    "check:last-bite": "node scripts/check-last-bite.mjs",
+    "check:connect-the-dots": "node scripts/check-connect-the-dots.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",
