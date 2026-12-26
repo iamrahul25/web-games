@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "stand-well-back", "slackwater", "river-rats", "pick-and-mix", "trickle"
+        "last-piece", "stand-well-back", "slackwater", "river-rats", "pick-and-mix"
       ]
     },
     {
@@ -69,9 +69,9 @@
       "icon": "jigsaw",
       "color": "#4F46E5",
       "games": [
-        "buzz-off", "dig-drop", "slackwater", "pick-and-mix", "trickle",
-        "knock-on", "connect-the-dots", "rollsplash", "critter-crate", "snapfit",
-        "loot-lasso", "mowbot", "sizzle-sort", "sprout-splash"
+        "buzz-off", "dig-drop", "last-piece", "slackwater", "pick-and-mix",
+        "trickle", "knock-on", "connect-the-dots", "rollsplash", "critter-crate",
+        "snapfit", "loot-lasso", "mowbot", "sizzle-sort", "sprout-splash"
       ]
     },
     {
@@ -129,8 +129,8 @@
       "icon": "bulb",
       "color": "#A16207",
       "games": [
-        "mind-meter", "neon-link", "slackwater", "trail", "still-bug",
-        "parcel", "loop-line", "lumen-board"
+        "mind-meter", "neon-link", "last-piece", "slackwater", "trail",
+        "still-bug", "parcel", "loop-line", "lumen-board"
       ]
     },
     {
@@ -139,9 +139,9 @@
       "icon": "leaf",
       "color": "#059669",
       "games": [
-        "water-sort", "jigsaw", "slackwater", "pick-and-mix", "trickle",
-        "rollsplash", "stirred", "double-take", "pipe-bloom", "marble-mosaic",
-        "sticker-slide", "tile-tales", "glaze"
+        "water-sort", "jigsaw", "last-piece", "slackwater", "pick-and-mix",
+        "trickle", "rollsplash", "stirred", "double-take", "pipe-bloom",
+        "marble-mosaic", "sticker-slide", "tile-tales", "glaze"
       ]
     }
   ]

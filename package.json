@@ -105,7 +105,8 @@
     "check:pick-and-mix": "node scripts/check-pick-and-mix.mjs",
     "check:river-rats": "node scripts/check-river-rats.mjs",
     "check:slackwater": "node scripts/check-slackwater.mjs",
-    "check:stand-well-back": "node scripts/check-stand-well-back.mjs"
+    "check:stand-well-back": "node scripts/check-stand-well-back.mjs",
+    "check:last-piece": "node scripts/check-last-piece.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

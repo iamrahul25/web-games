@@ -377,4 +377,24 @@ const pickAndMix = {
   good: `pm.G.score - START > 1000`,
 };
 
-export const PUZZLES = [pickAndMix, trickle, knockOn, connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];
+// Three quick friends fill the last part of a picture together, from a table that is already well on its way.
+const lastPiece = {
+  slug: "last-piece",
+  length: 6,
+  fps: 12,
+  url: "/last-piece/index.html#dev",
+  save: { "last-piece-v1": { sound: false, taught: true } },
+  ready: "window.lastPiece",
+  canvas: "#table",
+  css: "#people, #tools, #toast, #missing, #boxlid { display: none !important; }",
+  setup: play(`
+    await ready();
+    lastPiece.begin({ pic: "viaduct", level: "medium", mode: "table", seats: [{ who: "juno", brain: "genius" }, { who: "rosa", brain: "genius" }, { who: "otis", brain: "genius" }], seed: 5 });
+    await run(2.5);
+    while (lastPiece.game.table.joins < 38) lastPiece.tick(1);
+    for (const b of lastPiece.game.players) { b.boost = 1.6; b.boostLeft = 60; }
+    await run(1);`),
+  good: "lastPiece.game && lastPiece.game.table.joins >= 41",
+};
+
+export const PUZZLES = [lastPiece, pickAndMix, trickle, knockOn, connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];

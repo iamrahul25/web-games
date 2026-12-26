@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  "last-piece": 20,
   "stand-well-back": 0,
   slackwater: 120,
   "river-rats": 4,
