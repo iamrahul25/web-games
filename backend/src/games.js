@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  "knock-on": 100,
   "connect-the-dots": 1300,
   "last-bite": 5,
   "blind-salvo": 10,

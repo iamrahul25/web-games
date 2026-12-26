@@ -43,6 +43,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "jigsaw": "1f06300d38",
   "kettle-corps": "5fa2901a5f",
   "knife-toss": "8314ada1b6",
+  "knock-on": "f3f4ce39c4",
   "knuckle-riot": "ee39d1bc72",
   "last-bite": "74e298f1bd",
   "last-card": "94ade7d917",

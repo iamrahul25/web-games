@@ -309,4 +309,24 @@ const connectTheDots = {
   good: `FILLED() >= 7`,
 };
 
-export const PUZZLES = [connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];
+// The answer to a late level: one push, and the whole board goes over until the bells ring.
+const knockOn = {
+  slug: "knock-on",
+  length: 4.2,
+  fps: 11,
+  url: "/knock-on/index.html#dev",
+  save: { "knock-on-v1": { sound: false, stars: {}, unlocked: 100 } },
+  ready: `window.knockOn`,
+  css: `.screen { visibility: hidden !important; }`,
+  setup: play(`
+    await ready();
+    const K = knockOn;
+    K.open(99);
+    K.stage.pad = { top: 60, bottom: 60, left: 20, right: 20 }; K.stage.fit();
+    K.answer();
+    await run(1.2);
+    at(0.25, () => K.push());`),
+  good: `knockOn.state.wonShown`,
+};
+
+export const PUZZLES = [knockOn, connectTheDots, brickBreach, fairSlice, glaze, lumenBoard, loopLine, mowbot, neonLink, pictoSums, snapfit, sproutSplash, stickerSlide, tileTales, tiltwood, jigsaw];
