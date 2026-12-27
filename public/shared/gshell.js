@@ -98,6 +98,8 @@
     level(n) { watching = false; current = n; post('level'); },
     /** The player only watches a bot play (true) or is back (false). While it is on, nothing counts as their play. */
     watch(on) { if (!on && !watching) return; watching = !!on; current = 0; post('watch', { on: watching }); },
+    /** The player did something that this page can't see, such as on a phone they hold as the controller. Call it as often as you like. */
+    act,
     /** The current level is solved. extra: { moves, ms } when the game counts them. */
     win(stars, extra) { post('win', Object.assign({ stars }, extra || {})); },
     /** The game ended the try without a win (time up, out of moves, ...). */

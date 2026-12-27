@@ -274,4 +274,31 @@ const standWellBack = {
   good: `dev.show.shells.some((q) => q.cal > 8)`,
 };
 
-export const ARCADE = [standWellBack, slackwater, potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo, lastBite];
+// Three of the ten games in a row: fruit cut by everyone, the toy car rally, and a baguette duel. Each is moved by hand, because the
+// countdown before a game would take longer than its part of the clip.
+const handset = {
+  slug: "handset",
+  length: 4.8,
+  fps: 12,
+  url: "/handset/index.html#test",
+  save: { "handset-v1": { sound: false } },
+  ready: `window.screenGame?.phase === "hub"`,
+  canvas: "#c",
+  css: `body > *:not(#view) { display: none !important; }`,
+  setup: play(`
+    await ready();
+    const S = screenGame, me = () => S.people[0];
+    const show = (id, opts, bots, skip) => { S.toHub(); S.choose(id); S.opts({ ...opts, bots: new Proxy({}, { get: () => bots }) }); S.begin(); S.game.waiting = () => {}; skip(S.game, (s) => { for (let i = 0; i < s * 60; i++) S.game.update(1 / 60); }); };
+    const move = (from, to) => { for (let t = from; t < to - 0.001; t += 1 / 60) at(t, () => S.game.update(1 / 60)); };
+    const fruit = () => show("fruit", { mode: "calm", bot: "hard" }, 3, (g, go) => go(9));
+    const rally = () => show("race", { track: "garden", help: "full", bot: "medium" }, 5, (g, go) => { g.key(me(), "ArrowUp", true); go(5); });
+    const duel = () => show("duel", { mode: "ladder", level: 3 }, 0, (g, go) => { me().raw = { x: 0.3, y: 0.9 }; go(4); });
+    fruit();
+    move(0, 1.6);
+    at(1.6, rally); move(1.62, 3.2);
+    at(3.2, duel); move(3.22, 4.8);
+    for (const [t, side, lift] of [[3.4, 1, 0], [4, 0, -1], [4.5, 1, 0]]) at(t, () => S.game.event(me(), { k: "swing", power: 1, side, lift }));`),
+  good: `screenGame.game?.sim?.men`,
+};
+
+export const ARCADE = [handset, standWellBack, slackwater, potshot, deadOnDelivery, lowFuel, stirred, clackdown, rollsplash, loopjaw, blindSalvo, lastBite];

@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "last-piece", "stand-well-back", "slackwater", "river-rats", "pick-and-mix"
+        "handset", "last-piece", "stand-well-back", "slackwater", "river-rats"
       ]
     },
     {
@@ -109,8 +109,8 @@
       "icon": "joystick",
       "color": "#C026D3",
       "games": [
-        "fickle-floor", "brick-breach", "stand-well-back", "loopjaw", "clackdown",
-        "orbital-pinball", "knife-toss", "rink-rush", "fair-slice"
+        "fickle-floor", "brick-breach", "handset", "stand-well-back", "loopjaw",
+        "clackdown", "orbital-pinball", "knife-toss", "rink-rush", "fair-slice"
       ]
     },
     {

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handset controller</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d5257">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="/icons/handset.svg">
+<link rel="stylesheet" href="css/phone.css">
+</head>
+<body>
+<div id="sweep"></div>
+<main id="join">
+  <div id="hello"></div>
+  <h1>Handset</h1>
+  <p id="lead">This phone is about to become your bat, sword, fishing rod and steering wheel.</p>
+  <label for="name">Your name</label>
+  <input id="name" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="go" placeholder="Player">
+  <button id="connect">Connect</button>
+  <p id="note" role="status"></p>
+</main>
+<main id="pad" hidden>
+  <header><span id="me"></span><b id="who"></b><span id="ping"></span><button id="menu">Menu</button></header>
+  <section id="body"></section>
+</main>
+<div id="veil" hidden><div id="ringer"></div><p></p></div>
+<script src="/shared/socket.io.min.js"></script>
+<script type="module" src="js/phone.js"></script>
+</body>
+</html>

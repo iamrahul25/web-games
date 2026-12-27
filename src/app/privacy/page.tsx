@@ -44,6 +44,13 @@ export default function PrivacyPage() {
         long it took and who won. If you are signed in, your place in it is linked to your account.
       </p>
 
+      <h2>When your phone is the controller</h2>
+      <p>
+        In Handset, your phone sends the name you type, how it moves and what you tap to the big screen. We pass this on and don&apos;t
+        store it; the name is saved in your phone&apos;s browser for next time. To connect the two devices directly, their browsers ask a
+        Cloudflare server for their internet address and exchange it with each other.
+      </p>
+
       <h2>When you sign in with Google</h2>
       <p>
         If you choose to sign in, Google shares your name, email address, profile picture and Google account ID with

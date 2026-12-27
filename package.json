@@ -106,7 +106,8 @@
     "check:river-rats": "node scripts/check-river-rats.mjs",
     "check:slackwater": "node scripts/check-slackwater.mjs",
     "check:stand-well-back": "node scripts/check-stand-well-back.mjs",
-    "check:last-piece": "node scripts/check-last-piece.mjs"
+    "check:last-piece": "node scripts/check-last-piece.mjs",
+    "check:handset": "node scripts/check-handset.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.0",

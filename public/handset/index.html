@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Handset</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Ten games on the big screen, played by moving your phone.">
+<link rel="icon" href="/icons/handset.svg">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/screen.css">
+<script src="/shared/gshell.js"></script>
+<script src="/shared/socket.io.min.js" defer></script>
+</head>
+<body>
+<div id="view"><canvas id="c" aria-label="Game view"></canvas></div>
+<div id="cursors" aria-hidden="true"></div><div id="pops" aria-hidden="true"></div>
+<div id="hud" hidden><div id="extra" hidden></div><div id="scores"></div><div id="clock" hidden></div><div id="sheet" hidden></div></div>
+<div id="msg" role="status" aria-live="polite"></div>
+<main id="hub">
+  <section id="pair">
+    <h1>Handset</h1>
+    <div id="card"><div id="qr" role="img" aria-label="Code to scan with your phone"></div><div id="how"><h2>Scan with your phone</h2><p id="tip"></p><p id="url"></p><button id="help" class="link">Phone won’t connect?</button></div></div>
+  </section>
+  <section id="games" aria-label="Games"></section>
+  <section id="crew" aria-label="Players"></section>
+</main>
+<div id="over" hidden></div>
+<div id="lab" hidden></div>
+<div id="keys" hidden></div>
+<nav id="tools"><button id="mute" aria-pressed="false">Sound on</button><button id="full">Full screen</button><button id="test">Phone test</button><button id="pause" hidden>Pause</button></nav>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

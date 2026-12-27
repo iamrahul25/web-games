@@ -9,6 +9,7 @@
 import dynamic from "next/dynamic";
 
 export const PREVIEWS: Record<string, React.ComponentType> = {
+  handset: dynamic(() => import("@/components/HandsetPreview")),
   "last-piece": dynamic(() => import("@/components/LastPiecePreview")),
   "stand-well-back": dynamic(() => import("@/components/StandWellBackPreview")),
   slackwater: dynamic(() => import("@/components/SlackwaterPreview")),

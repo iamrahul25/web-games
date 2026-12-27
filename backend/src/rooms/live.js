@@ -4,6 +4,7 @@ import { Server } from "socket.io";
 import { config } from "../config.js";
 import { readTicket } from "../lib/live-ticket.js";
 import { ONLINE_GAMES } from "./games/index.js";
+import { attachPhones } from "./phones.js";
 import { RoomError, Rooms } from "./rooms.js";
 import { roomStore } from "./store.js";
 
@@ -12,12 +13,12 @@ const VERSION = 1;
 /**
  * Connections, new rooms and tries at a code per visitor: whole schools share an address, so not too few. And messages at
  * once on one connection, which then may send five a second. In a match in real time also 40 times a second where the player
- * steers to; what is above that is dropped.
+ * steers to; what is above that is dropped. `screens`: new rooms for phones as controllers (phones.js), one for every page.
  */
-const LIMITS = { connections: 60, create: 40, join: 120, messages: 30, steers: 60 };
+const LIMITS = { connections: 60, create: 40, screens: 120, join: 120, messages: 30, steers: 60 };
 const LIMIT_TIME = 10 * 60_000;
 
-export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, limits = {} } = {}) {
+export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, limits = {}, phones = {} } = {}) {
   const max = { ...LIMITS, ...limits };
   const io = new Server(server, {
     path: "/api/live",
@@ -50,20 +51,28 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
     if (n > max[what]) throw new RoomError("too-many");
   };
 
-  io.use((socket, next) => {
+  const guard = (socket, next) => {
     const { ticket, v } = socket.handshake.auth ?? {}, who = readTicket(ticket);
     if (v !== VERSION) return next(new Error("old-page"));
     if (!who) return next(new Error("ticket"));
     if ((connected.get(who.from) ?? 0) >= max.connections) return next(new Error("too-many"));
     Object.assign(socket.data, who);
     next();
-  });
+  };
+  /** Counts a connection for as long as it is there. */
+  const arrived = (socket) => {
+    const { from } = socket.data;
+    connected.set(from, (connected.get(from) ?? 0) + 1);
+    socket.on("disconnect", () => { const n = connected.get(from) - 1; if (n) connected.set(from, n); else connected.delete(from); });
+  };
+  io.use(guard);
+  const pads = attachPhones(io, { guard, arrived, count, ...phones });
 
   io.on("connection", (socket) => {
     const { from, user } = socket.data;
     let at = null; // { code, id }: the seat this connection has
     let tokens = max.messages, last = Date.now(), steers = max.steers, steered = last;
-    connected.set(from, (connected.get(from) ?? 0) + 1);
+    arrived(socket);
 
     /** The connection gives its seat back, without the player leaving the room. */
     const letGo = () => {
@@ -144,15 +153,11 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
       seats.delete(id);
       rooms.leave(code, id);
     });
-    socket.on("disconnect", () => {
-      const n = connected.get(from) - 1;
-      if (n) connected.set(from, n); else connected.delete(from);
-      letGo();
-    });
+    socket.on("disconnect", letGo);
   });
 
   return {
-    io, rooms, store,
+    io, rooms, store, pads,
     /** Saves every game, then ends the connections. The players' pages connect again by themselves, to the next server. */
     async stop() {
       clearInterval(sweeping);

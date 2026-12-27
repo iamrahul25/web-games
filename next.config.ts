@@ -78,6 +78,8 @@ const nextConfig: NextConfig = {
     const afterFiles = [
       // Video end-card ad (plain HTML/CSS/JS in public/video-ad/), served at a clean URL.
       { source: "/video-ad", destination: "/video-ad/index.html" },
+      // A phone joins the big screen of Handset at a short address: oolo.live/handset/ABCD.
+      { source: "/handset/:code([A-Za-z]{4})", destination: "/handset/phone.html" },
       { source: "/api/:path*", destination: `${API_ORIGIN}/api/:path*` },
       { source: "/ingest/static/:path*", destination: "https://us-assets.i.posthog.com/static/:path*" },
       { source: "/ingest/array/:path*", destination: "https://us-assets.i.posthog.com/array/:path*" },

@@ -121,6 +121,21 @@ In the page, `live(frame, match)` takes the place of `step` and `ask`. What to l
   menu opens or the page goes to the background, and call `net.sync()` when it comes back.
 - **It costs the server.** About 0.3% of a processor and 6 KB a second for each player. `MAX_LIVE` in `rooms.js` limits how many matches run at once.
 
+## Phones as controllers of one screen
+
+Handset works the other way around: the game runs on one big screen, and phones only steer it. It uses the same live connection, but no rooms, rules or
+database from above.
+
+- **Joining:** the screen gets a code of four letters from `backend/src/rooms/phones.js` and shows it as a QR code. The phone opens `/handset/CODE`. Up to
+  eight phones fit. A phone or a screen that lost its connection has 45 seconds to come back to its place, also after a deploy.
+- **The direct way:** a swing can't wait for the trip to the server and back. So the two pages exchange an offer through the server and connect to each
+  other (WebRTC, `public/handset/js/wire.js`). Where the network doesn't allow that, everything keeps going through the server, with more delay.
+- **The server doesn't read what is said**, it only limits how much. The screen decides everything, so nothing from here may count for a leaderboard
+  between players.
+- **`GS.act()`** tells the site that somebody is playing although nobody touches this screen. Call it when a phone does something.
+- **Trying it:** motion needs https, so a real phone can only be tried on the live site. `backend/test/phones.test.js` tests the joining,
+  `npm run check:handset` the sensors with made-up readings. `#relay` in the address of the big screen forces the way through the server.
+
 ## Testing
 
 1. **Server:** add the game to the tests in `backend/test/rooms-play.test.js` (whole games, wrong moves, secrets), then

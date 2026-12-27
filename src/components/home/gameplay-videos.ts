@@ -35,6 +35,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "glaze": "cb00a5a5b4",
   "guesswork": "815fad3d05",
   "gulpington": "2ca36befde",
+  "handset": "a2631c79cc",
   "hangman": "efafd0d8ba",
   "hedgerow-run": "71c7add79a",
   "helix-drop": "6c7a66fed6",

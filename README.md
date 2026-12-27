@@ -33,7 +33,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
-│   ├── /game/[slug] [indexed]  Guide page of each live game (95): how to play, tips and FAQ. The URL search engines index.
+│   ├── /game/[slug] [indexed]  Guide page of each live game (96): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
@@ -43,7 +43,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
 │   │   ├── /game/[slug]/opengraph-image [generated]  Share card image of the guide page.
 │   │   ├── /game/<unknown> [rewrite]  A slug that isn't a live game gets a real 404 status (not-found.tsx).
-│   │   └── 95 live games  Every guide page, from src/games/entries/.
+│   │   └── 96 live games  Every guide page, from src/games/entries/.
 │   ├── /leaderboard [indexed]  Top players today, this week, month and all time; streaks; best of every game.
 │   ├── /player/[id]  A player's public profile: levels, stars, streaks, badges. Not indexed.
 │   ├── /profile  Your own profile and settings. Not indexed.
@@ -298,6 +298,7 @@ the game. `/games` lists them all, and the old `/games/<slug>` URLs redirect per
   Standalone page in `public/beasts-vs-aliens/`.
   - Every character is drawn in code in `characters.js`, which the field guide (`roster.html`) shares. Animal and alien numbers and
     the ten levels are at the top of `game.js`; `?speed=2` to `8` fast-forwards and exposes a test hook as `window.bva`.
+- **Handset** (`/game/handset`): ten motion games for a big screen with phones as controllers, in `public/handset/` (plain modules, no build). The screen is `js/main.js`, the phone's page `phone.html` (`/handset/CODE`, a rewrite in `next.config.ts`) with `js/phone.js` and `js/motion.js`; each game in `js/games/` keeps its rules in a `-sim.js`. Phones join through `backend/src/rooms/phones.js` and then connect directly to the screen where the network allows it (`js/wire.js`, `js/link.js`; `#relay` in the address forces the way through the server). Levels: fruit 1 to 30, cricket chases 31 to 54, duel rivals 55 to 66 (`js/save.js`). `npm run check:handset` tests the motion, the rules, the bots and the save. `#test` gives `window.screenGame`, on the phone's page `window.handset`.
 - **Last Piece** (`/game/last-piece`): jigsaws alone, at a shared table or as a race against computer players, in `public/last-piece/` (plain modules, no build). `cut.js` cuts the pieces, `table.js` holds the rules, `brain.js` and `people.js` play the others and `save.js` keeps finished pictures and best times in the account; a half-done puzzle stays in the browser. Each picture is a level, and its three difficulties are its stars. `npm run check:last-piece` tests the cut, the rules, the players and the save. `#dev` in the address gives `window.lastPiece`.
 - **Stand Well Back** (`/game/stand-well-back`): 3D pinball that builds fireworks, in `public/stand-well-back/` (plain modules, no build; `three.min.js` holds only the parts of three.js it uses). `table.js`, `physics.js`, `shells.js`, `show.js`, `data.js` and `progress.js` never touch the screen; `save.js` keeps orders, ranks and the album in the account and photos in the browser. The best show is its score. `npm run check:stand-well-back` tests the physics, every shell, whole shows played by a bot, the orders and the save. `#dev` in the address gives `window.dev`.
 - **Slackwater** (`/game/slackwater`): turn-based 3D puzzle adventure with 120 boards. Source in `games-src/slackwater/` (JavaScript and three.js, everything drawn in code); `npm run build:slackwater` writes `public/slackwater/`. `src/core/` holds the rules and the solver without any drawing, `src/levels/levels.json` the boards with their shortest number of moves, `src/ui/save.js` stars, bottles and coats. It is `sideways`: phones held upright get a turned frame. `npm run check:slackwater` solves every board and tests the rules, the save and the bundle. `#dev` in the address gives `window.game`.
