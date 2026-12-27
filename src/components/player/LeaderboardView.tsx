@@ -69,14 +69,17 @@ export default function LeaderboardView() {
   const streaks = useBoard("streak", undefined, period);
   const when = PERIODS.find((p) => p.id === period)!;
 
-  // A play page links here as /leaderboard?game=<slug>, from a popup that shows the game's all-time board.
+  // A play page links here as /leaderboard?game=<slug>, from a popup that shows the game's all-time board. The sign-in
+  // popup links to today's board as ?period=day.
   const gameSection = useRef<HTMLElement>(null);
   const toGame = useRef(false);
   useEffect(() => {
-    const wanted = new URLSearchParams(location.search).get("game");
+    const query = new URLSearchParams(location.search);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL once on arrival
+    if (query.get("period") === "day") setPeriod("day");
+    const wanted = query.get("game");
     if (!wanted || !LIVE_GAMES.some((g) => g.slug === wanted)) return;
     toGame.current = true;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reading the URL once on arrival
     setPeriod("all");
     setGame(wanted);
   }, []);

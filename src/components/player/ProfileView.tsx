@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { BADGES } from "@/lib/player/badges";
+import { guestName } from "@/app/developer/dashboard/format";
+import { BADGES, evaluateBadges } from "@/lib/player/badges";
 import { fetchBoard, fetchPlayer, hidePlayer, signOut, suspicionText, type PlayerPage } from "@/lib/player/account";
 import { useAccount, useStats } from "@/lib/player/hooks";
 import { addDays, localDay, playerLevel, statsOf, type GameStat, type Profile, type Stats } from "@/lib/player/profile";
@@ -22,6 +23,8 @@ function playTime(ms: number) {
 const TITLES = ["Newcomer", "Puzzler", "Thinker", "Solver", "Strategist", "Mastermind", "Legend"];
 const titleFor = (level: number) => TITLES[Math.min(TITLES.length - 1, Math.floor((level - 1) / 4))];
 const initialOf = (name: string) => name.trim()[0]?.toUpperCase() ?? "P";
+/** When a guest's badges were earned: worked out here from their play, which doesn't say. */
+const DATE_UNKNOWN = 1;
 const PAGE = "pl-page mx-auto w-full max-w-[1120px] px-4 pt-6 pb-20 sm:px-8 sm:pt-8";
 
 /** Who the profile belongs to, as the hero shows them. */
@@ -74,7 +77,15 @@ export function PlayerProfileView({ id }: { id: string }) {
   }, [id, key, account.status]);
 
   const data = state?.key === key ? state.data : undefined;
-  const profile = useMemo(() => (data ? ({ ...data.profile, owner: null } as Profile) : null), [data]);
+  const profile = useMemo(() => {
+    if (!data) return null;
+    const p = { ...data.profile, owner: null } as Profile;
+    if (data.player.guest) {
+      p.badges = {};
+      evaluateBadges(p, DATE_UNKNOWN);
+    }
+    return p;
+  }, [data]);
   const stats = useMemo(() => (profile ? statsOf(profile) : null), [profile]);
 
   if (state?.key === key && state.error) return <PlayerMissing missing={!!state.missing} error={state.error} />;
@@ -82,10 +93,11 @@ export function PlayerProfileView({ id }: { id: string }) {
 
   const { player, ranks } = data;
   const admin = player.admin;
-  const name = admin?.name || player.name;
+  const guest = player.guest;
+  const name = guest ? guestName(player.id) : admin?.name || player.name;
   const sub = (
     <>
-      {ranks.all ? <span>#{fmt(ranks.all.rank)} all time</span> : <span>Not ranked yet</span>}
+      {guest ? <span>Never signed in</span> : ranks.all ? <span>#{fmt(ranks.all.rank)} all time</span> : <span>Not ranked yet</span>}
       {player.you && (
         <>
           <span aria-hidden className="hidden sm:inline">
@@ -101,11 +113,20 @@ export function PlayerProfileView({ id }: { id: string }) {
   return (
     <main className={PAGE}>
       {admin && <AdminBar id={player.id} admin={admin} />}
+      {guest && <GuestBar id={player.id} guest={guest} />}
       <Hero stats={stats} since={profile.since} person={{ name, picture: admin?.picture, initial: initialOf(name) }} sub={sub} own={false} />
       <StatGrid stats={stats} own={false} />
       <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <StreakCalendar days={profile.days} stats={stats} />
-        <RankCard week={ranks.week} all={ranks.all} />
+        {guest ? (
+          <RankCard>
+            <p className="pl-muted mt-3 flex-1 text-[14px]">
+              Guests are not on the leaderboard. This one has <b className="text-(--h-text)">{fmt(stats.points)} points</b> so far.
+            </p>
+          </RankCard>
+        ) : (
+          <RankCard week={ranks.week} all={ranks.all} />
+        )}
       </div>
       <BadgeShelf profile={profile} stats={stats} />
       <GameShelf games={stats.games} own={false} />
@@ -176,6 +197,33 @@ function AdminBar({ id, admin }: { id: string; admin: NonNullable<PlayerPage["pl
       <Link href={`/developer#players/${admin.accountId}`} className="pl-link ml-auto font-semibold">
         Open in developer
       </Link>
+    </section>
+  );
+}
+
+/** The same for a guest: there is no account, so what is known of their browser. */
+function GuestBar({ id, guest }: { id: string; guest: NonNullable<PlayerPage["player"]["guest"]> }) {
+  return (
+    <section className="pl-card pl-admin mb-5 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-[13px]" aria-label="Admin details">
+      <span className="pl-admin-tag">Admin view</span>
+      <b className="font-semibold">Guest</b>
+      <span>
+        <span className="pl-muted">Last seen </span>
+        {when(guest.lastAt)}
+      </span>
+      <span>
+        <span className="pl-muted">Days played </span>
+        {fmt(guest.days)}
+      </span>
+      <span>
+        <span className="pl-muted">Sessions </span>
+        {fmt(guest.sessions)}
+      </span>
+      <span className="pl-muted font-mono text-[11.5px] break-all">{id}</span>
+      <Link href={`/developer#players/${id}`} className="pl-link ml-auto font-semibold">
+        Open in developer
+      </Link>
+      <p className="pl-muted w-full text-[12px]">Put together from the play we recorded: levels and scores of the last 45 days, play time of the last 90. Coins and purchases stay in the guest&apos;s browser.</p>
     </section>
   );
 }
@@ -535,7 +583,7 @@ function BadgeShelf({ profile, stats }: { profile: Profile; stats: Stats }) {
       </div>
       <div id="badge-list" className={`pl-badges grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 ${all ? "" : "is-short"}`}>
         {list.map((b) => (
-          <div key={b.id} className={`pl-card pl-badge ${b.at ? "is-earned" : ""}`} title={b.at ? `Earned ${new Date(b.at).toLocaleDateString()}` : undefined}>
+          <div key={b.id} className={`pl-card pl-badge ${b.at ? "is-earned" : ""}`} title={b.at > DATE_UNKNOWN ? `Earned ${new Date(b.at).toLocaleDateString()}` : undefined}>
             <BadgeMedal tier={b.tier} glyph={b.glyph} locked={!b.at} size={58} />
             <p className="mt-3 text-[15px] leading-tight font-bold">{b.name}</p>
             <p className="pl-muted mt-1 text-[12.5px] leading-snug">{b.desc}</p>

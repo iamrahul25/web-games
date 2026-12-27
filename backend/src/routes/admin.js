@@ -9,6 +9,7 @@
 import { Router } from "express";
 import { ENDLESS, GAME_SLUGS } from "../games.js";
 import { addDays, dayOf } from "../lib/day.js";
+import { accountOfBrowser, isBrowserId } from "../lib/guest.js";
 import { rowsOf, WHO } from "../lib/link.js";
 import { requireAdmin } from "../middleware/admin.js";
 import { ACTIVITY_KEEP_DAYS } from "../models/telemetry.js";
@@ -628,8 +629,8 @@ adminRouter.get("/players/:id", async (req, res) => {
   const fields = { email: 1, name: 1, picture: 1, createdAt: 1, lastLoginAt: 1 };
   let account = OBJECT_ID.test(id) ? await User.findById(id, fields).lean() : null;
   if (!account) {
-    const row = await DailyActivity.findOne({ anonId: id, userId: { $ne: null } }, { userId: 1 }).sort({ day: -1 }).lean();
-    if (row) account = await User.findById(row.userId, fields).lean();
+    const userId = await accountOfBrowser(id);
+    if (userId) account = await User.findById(userId, fields).lean();
   }
   const match = account ? rowsOf(account._id) : { anonId: id };
   const [rows, games, recent] = await Promise.all([
@@ -667,14 +668,14 @@ adminRouter.get("/players/:id", async (req, res) => {
     d.isNew ||= row.isNew;
     byDay.set(row.day, d);
   }
-  // The synced profile (signed-in players only): opens the player's full profile page. Players read from the live database
-  // have theirs on the live site.
+  // Opens the player's full profile page: an account's synced profile, or a guest by browser id (routes/players.js).
+  // Players read from the live database have theirs on the live site.
   const profile = account ? await Profile.findOne({ userId: account._id }, { _id: 1 }).lean() : null;
   res.json({
     id: account ? String(account._id) : id,
     browsers: [...new Set(rows.map((row) => row.anonId))],
     user: account ? { name: account.name, email: account.email, picture: account.picture, createdAt: account.createdAt, lastLoginAt: account.lastLoginAt } : null,
-    profileId: profile ? String(profile._id) : null,
+    profileId: profile ? String(profile._id) : !account && isBrowserId(id) ? id : null,
     profileSite: statsAreRemote() ? "https://oolo.live" : "",
     days: [...byDay.values()].map(({ activeMs, games, ...d }) => ({ ...d, activeMinutes: activeMs / MINUTE, games: [...games] })),
     games: games.map((g) => ({

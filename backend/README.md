@@ -38,7 +38,7 @@ A nightly job (00:10 UTC, in the server) rolls each day's attempts into `daily_*
 | PUT | `/api/home-layout` | Body `{ categories: [{ id, title, label?, icon, color, games: [slugs] }], unplaced: [slugs], hidden: [slugs] }`; replaces the whole layout; admins only. The site keeps the layout for up to an hour, and the dashboard refreshes it right after a save |
 | DELETE | `/api/home-layout` | Back to the site's own categories; admins only |
 | GET | `/api/leaderboard?board=&period=&game=&limit=` | Top players, and `you` with the signed-in player's own rank. `board`: `week` (default), `month`, `all`, `day`, `streak`, or `game` with a `game` slug; `period`, for `streak` and `game`: `day`, `week`, `month` or `all`; `limit` up to 100, 50 by default |
-| GET | `/api/players/:id` | A player's public profile and ranks; 404 for a hidden player. Admins also see the account and hidden players |
+| GET | `/api/players/:id` | A player's public profile and ranks; 404 for a hidden player. Admins also see the account and hidden players, and can open a guest by browser id: a profile put together from recorded play (`src/lib/guest.js`) |
 | PUT | `/api/players/:id/hidden` | Body `{ "hidden": true }`; hides a player from every leaderboard, or shows them again; admins only |
 | GET | `/api/bench?anonId=` | Mind Meter: per brain test how everyone's bests spread, the top ten, and this player's best and rank |
 | POST | `/api/bench` | Body `{ anonId, test, score }`; keeps the player's best. Anyone, rate-limited; scores from local pages are not stored |

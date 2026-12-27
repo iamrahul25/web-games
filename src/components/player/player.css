@@ -73,6 +73,26 @@
 @keyframes pl-toast-out { to { opacity: 0; transform: translateY(12px); } }
 @keyframes pl-medal-pop { from { transform: scale(0.2) rotate(-40deg); } }
 
+/* ---- Asking a guest to sign in (SignInNudge.tsx) ---- */
+.pl-nudge { margin: auto; width: min(400px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: hidden; border-radius: 24px; padding: 0; background: transparent; color: var(--s-text); font-family: var(--font-geist-sans), system-ui, sans-serif; }
+.pl-nudge[open] { animation: pl-nudge-in 0.4s cubic-bezier(0.2, 1.2, 0.4, 1) both; }
+.pl-nudge::backdrop { background: rgba(8, 6, 20, 0.6); backdrop-filter: blur(3px); }
+@keyframes pl-nudge-in { from { opacity: 0; transform: translateY(20px) scale(0.96); } }
+.pl-nudge-card { max-height: calc(100dvh - 24px); overflow: auto; border-radius: inherit; background: var(--s-bg); }
+.pl-nudge-top { padding: 20px 20px 18px; text-align: center; color: #fff; background: radial-gradient(120% 140% at 0% 0%, #3b2bd6 0%, transparent 55%), radial-gradient(90% 120% at 100% 100%, #e5487f 0%, transparent 55%), #1f1360; }
+.pl-nudge-title { font-size: 22px; text-wrap: balance; line-height: 1.2; font-weight: 800; outline: none; }
+.pl-nudge-lead { margin-top: 6px; text-wrap: balance; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, 0.85); }
+.pl-nudge-stats { display: flex; gap: 8px; margin-top: 14px; }
+.pl-nudge-stats li { flex: 1; min-width: 0; padding: 8px 4px; border-radius: 14px; font-size: 12px; background: rgba(255, 255, 255, 0.13); }
+.pl-nudge-stats b { display: block; font-size: 20px; line-height: 1.15; font-weight: 800; color: #fdd535; font-variant-numeric: tabular-nums; }
+.pl-nudge-body { padding: 16px 20px 14px; }
+.pl-nudge-tick { display: grid; place-items: center; flex: none; width: 22px; height: 22px; margin-top: 1px; border-radius: 99px; color: #0b7a55; background: rgba(61, 220, 151, 0.25); }
+.pl-nudge-later { display: block; width: fit-content; margin: 8px auto 0; padding: 7px 16px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--s-sub); cursor: pointer; }
+.pl-nudge-later:hover { background: var(--s-surface); color: var(--s-text); }
+.pl-nudge-fine { margin-top: 4px; text-align: center; font-size: 12px; color: var(--s-sub); }
+.pl-nudge-check { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); transition: background-color 0.3s; }
+.pl-nudge-check.is-saved { background: #1fb87a; }
+
 /* ---- Medals ---- */
 .pl-medal {
   position: relative;
@@ -365,5 +385,5 @@ a.pl-lb-row:focus-visible, .pl-podium-link:focus-visible { outline: 2px solid #1
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pl-rise, .pl-podium-slot, .pl-lb-row, .pl-toast, .pl-flame-live, .pl-crown, .pl-lb-cup, .pl-save-btn { animation: none !important; }
+  .pl-rise, .pl-podium-slot, .pl-lb-row, .pl-toast, .pl-nudge[open], .pl-flame-live, .pl-crown, .pl-lb-cup, .pl-save-btn { animation: none !important; }
 }

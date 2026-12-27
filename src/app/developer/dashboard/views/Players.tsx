@@ -209,7 +209,7 @@ export function PlayerDetailView({ id, stamp, go, setBusy }: ViewProps & { id: s
               </svg>
             </a>
           ) : (
-            data.user && <p className="mt-2 text-xs text-(--d-faint)">No synced profile yet</p>
+            <p className="mt-2 text-xs text-(--d-faint)">{data.user ? "No synced profile yet" : "No profile: every browser that keeps no storage shares this id"}</p>
           )}
         </div>
         <dl className="grid w-full grid-cols-2 gap-x-8 gap-y-3 sm:w-auto sm:grid-cols-4">

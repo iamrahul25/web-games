@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { startAccount } from "@/lib/player/account";
 import { BADGE_EVENT } from "@/lib/player/profile";
 import type { Badge } from "@/lib/player/badges";
 import BadgeMedal from "./BadgeMedal";
+import SignInNudge from "./SignInNudge";
 import "./player.css";
 
-/** Starts account sync once, and pops up a badge when one is earned (on any page, games included). */
+/** Starts account sync once, pops up a badge when one is earned (on any page, games included), and asks guests to sign in. */
 export default function PlayerLayer() {
   const [toasts, setToasts] = useState<(Badge & { key: number })[]>([]);
 
@@ -24,19 +25,25 @@ export default function PlayerLayer() {
     return () => removeEventListener(BADGE_EVENT, onBadge);
   }, []);
 
-  if (!toasts.length) return null;
   return (
-    <div className="pl-toasts" role="status" aria-live="polite">
-      {toasts.map((t) => (
-        <Link key={t.key} href="/profile#badges" className="pl-toast">
-          <BadgeMedal tier={t.tier} glyph={t.glyph} size={46} />
-          <span className="min-w-0">
-            <span className="pl-toast-kicker">Badge unlocked</span>
-            <span className="pl-toast-name">{t.name}</span>
-            <span className="pl-toast-desc">{t.desc}</span>
-          </span>
-        </Link>
-      ))}
-    </div>
+    <>
+      <Suspense fallback={null}>
+        <SignInNudge />
+      </Suspense>
+      {toasts.length > 0 && (
+        <div className="pl-toasts" role="status" aria-live="polite">
+          {toasts.map((t) => (
+            <Link key={t.key} href="/profile#badges" className="pl-toast">
+              <BadgeMedal tier={t.tier} glyph={t.glyph} size={46} />
+              <span className="min-w-0">
+                <span className="pl-toast-kicker">Badge unlocked</span>
+                <span className="pl-toast-name">{t.name}</span>
+                <span className="pl-toast-desc">{t.desc}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

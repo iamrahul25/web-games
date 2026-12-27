@@ -59,6 +59,11 @@ interface Attempt {
   afterFail?: boolean;
 }
 
+/** Fired on window for everything that is recorded and for every start of a level or run, on local and test pages too. */
+export const PLAY_EVENT = "oolo:play";
+export type PlayDetail = Pick<Event, "game" | "activeMs"> & { type: Event["type"] | "level_start" };
+const tell = (detail: PlayDetail) => dispatchEvent(new CustomEvent<PlayDetail>(PLAY_EVENT, { detail }));
+
 const randomId = () =>
   typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
@@ -124,6 +129,7 @@ function push(event: Omit<Event, "ts">) {
   } catch {
     /* the profile must never break a game */
   }
+  tell({ type: event.type, game: event.game, activeMs: event.activeMs });
   if (queue.length >= MAX_BATCH) flush();
 }
 
@@ -178,6 +184,7 @@ export const levelStart = safe((game: string, level: number) => {
     closeAttempt("level_quit", a.game === game ? "switch_level" : "switch_game");
   }
   openAttempt(game, level);
+  tell({ type: "level_start", game });
   track(level > 0 ? "level_started" : "game_started", level > 0 ? { game, level } : { game });
 });
 

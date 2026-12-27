@@ -15,7 +15,7 @@ interface GoogleId {
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 /** This site is set up for signing in. The server may still be down; then the button says so after a try. */
-const SET_UP = !!CLIENT_ID && !!process.env.NEXT_PUBLIC_API_URL;
+export const SET_UP = !!CLIENT_ID && !!process.env.NEXT_PUBLIC_API_URL;
 
 /** Whether to offer signing in: nobody is signed in, and the site is set up for it (also when the server can't be reached). */
 export const canSignIn = (account: AccountState) => account.status === "signed-out" || (account.status === "unavailable" && SET_UP);

@@ -148,6 +148,67 @@ test("players list, search and profile", async () => {
   assert.equal((await get("/players/nobody-here-123")).status, 404);
 });
 
+test("an admin opens a guest's full profile, put together from their play", async () => {
+  const { storeBatch } = await import("../src/routes/events.js");
+  const anonId = "anon-guest-0001";
+  const now = Date.now();
+  const play = (type, outcome, more) => ({ type, outcome, ts: now, activeMs: 1000, game: "trail", level: 1, hints: 0, retries: 0, replay: false, ...more });
+  await storeBatch(
+    {
+      anonId,
+      since: now,
+      sessionId: "sess-guest-0001",
+      events: [
+        play("level_fail", "fail"),
+        play("level_win", "win", { stars: 2, ms: 9000, moves: 12, retries: 5 }),
+        play("level_win", "win", { stars: 3, ms: 7000, moves: 14, replay: true, hints: 1 }),
+        play("level_quit", "quit", { level: 2 }),
+        play("score_end", "end", { game: "stardrop", level: 0, score: 800 }),
+        play("score_end", "end", { game: "stardrop", level: 0, score: 500 }),
+        { type: "heartbeat", ts: now, activeMs: 60_000 },
+      ],
+    },
+    null,
+  );
+  const open = async (id, cookie = adminCookie) => {
+    const res = await fetch(`${base}/api/players/${id}`, { headers: { cookie } });
+    return { status: res.status, body: await res.json() };
+  };
+  assert.equal((await get(`/players/${anonId}`)).body.profileId, anonId, "the dashboard links to it");
+  assert.equal((await get("/players/no-storage-anon")).body.profileId, undefined);
+
+  const { status, body } = await open(anonId);
+  assert.equal(status, 200);
+  assert.deepEqual([body.player.id, body.player.guest.days, body.player.guest.sessions], [anonId, 1, 1]);
+  assert.equal("admin" in body.player, false);
+  const level = body.profile.games.trail.l[1];
+  assert.deepEqual(level.slice(0, 3), [3, 7000, 12], "the best of every try");
+  assert.ok(Math.abs(level[3] - now) < 1000, "cleared when first cleared");
+  assert.deepEqual(Object.keys(body.profile.games.trail.l), ["1"], "a level left unsolved is not cleared");
+  assert.equal(body.profile.games.stardrop.best, 800);
+  assert.deepEqual(Object.values(body.profile.days), [4]);
+  const { all } = body.profile.dev;
+  assert.deepEqual([all.wins, all.fails, all.quits, all.runs, all.hints, all.hintFree, all.comebacks], [2, 1, 1, 2, 1, 1, 1]);
+  assert.ok(all.ms >= 60_000);
+  assert.deepEqual(Object.keys(body.profile.dev), ["all"]);
+
+  // Nobody else can, and it says no more than for an id that does not exist.
+  for (const cookie of [userCookie, ""]) assert.deepEqual(await open(anonId, cookie), { status: 404, body: { error: "No such player" } });
+  assert.equal((await open("anon-nobody-0001")).status, 404);
+  assert.equal((await open("no-storage-anon")).status, 404, "an id many browsers share is not one player");
+
+  // Once the guest signs in, the same link opens their account's profile.
+  const { Profile } = await import("../src/models/Profile.js");
+  const { linkBrowsers } = await import("../src/lib/link.js");
+  const user = await User.create({ googleId: "g-was-guest", email: "was.guest@example.com", name: "Was Guest", anonIds: [anonId] });
+  await linkBrowsers(user);
+  assert.equal((await open(anonId)).status, 404, "nothing synced yet");
+  const profile = await Profile.create({ userId: user._id, display: "Was G." });
+  const later = await open(anonId);
+  assert.deepEqual([later.body.player.id, later.body.player.admin.email], [String(profile._id), "was.guest@example.com"]);
+  assert.equal((await get(`/players/${anonId}`)).body.profileId, String(profile._id));
+});
+
 test("live and health", async () => {
   const live = await get("/live");
   assert.equal(live.status, 200);

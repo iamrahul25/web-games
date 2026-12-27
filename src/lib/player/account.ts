@@ -238,6 +238,8 @@ export interface PlayerPage {
     name: string;
     /** This is the signed-in player's own profile. */
     you: boolean;
+    /** Only for admins, and only for a guest: `id` is then their browser's id, and the profile is put together from recorded play. */
+    guest?: { firstDay: string; lastAt: string; days: number; sessions: number };
     /** Only for admins. */
     admin?: {
       name: string;

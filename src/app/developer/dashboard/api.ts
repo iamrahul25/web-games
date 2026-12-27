@@ -230,7 +230,7 @@ export interface PlayerDetail {
   /** Ids of the browsers this player used (last 90 days). */
   browsers: string[];
   user: { name: string; email: string; picture: string; createdAt: string; lastLoginAt: string } | null;
-  /** The account's synced profile, shown in full at /player/<profileId>. Null for guests and accounts that never synced. */
+  /** Opens the full profile at /player/<profileId>: an account's synced profile, or a guest's browser id. Null for accounts that never synced. */
   profileId: string | null;
   /** The site that page is on; empty or missing for this one. */
   profileSite?: string;

@@ -1,8 +1,9 @@
-// One player's public profile, opened from the leaderboard. Keyed by the profile's own id (never the account id or
-// browser ids). Everyone sees what the leaderboard already shows plus the profile page's numbers; admins also see the
-// player's full name, photo and email, and profiles hidden from the boards.
+// One player's public profile, opened from the leaderboard. Keyed by the profile's own id (never the account id).
+// Everyone sees what the leaderboard already shows plus the profile page's numbers; admins also see the player's full
+// name, photo and email, and profiles hidden from the boards. Admins can open a guest too, by browser id (lib/guest.js).
 import express, { Router } from "express";
 import mongoose from "mongoose";
+import { accountOfBrowser, guestProfile, isBrowserId } from "../lib/guest.js";
 import { limiter } from "../lib/limiter.js";
 import { COUNTERS, sanitize, weekStart } from "../lib/profile.js";
 import { Profile, statsAreRemote, statsReady, statsUserId, User } from "../lib/stats-source.js";
@@ -54,16 +55,27 @@ playersRouter.put("/:id/hidden", requireAdmin, express.json({ limit: "1kb" }), a
 
 playersRouter.get("/:id", async (req, res) => {
   res.set("Cache-Control", "private, no-store");
-  const id = req.params.id;
-  if (!isId(id)) return res.status(404).json({ error: "No such player" });
+  const browser = !isId(req.params.id) && isBrowserId(req.params.id) ? req.params.id : null;
+  if (!browser && !isId(req.params.id)) return res.status(404).json({ error: "No such player" });
 
   const viewerId = optionalUserId(req);
-  const [doc, viewer, me] = await Promise.all([
-    Profile.findById(id).lean(),
+  const [found, viewer, me] = await Promise.all([
+    browser ? null : Profile.findById(req.params.id).lean(),
     viewerId && mongoose.isValidObjectId(viewerId) ? Viewer.findById(viewerId, { email: 1 }).lean() : null,
     statsUserId(viewerId),
   ]);
   const admin = isAdminEmail(viewer?.email);
+  let doc = found;
+  if (browser && admin) {
+    const userId = await accountOfBrowser(browser);
+    if (!userId) {
+      const play = await guestProfile(browser);
+      if (!play) return res.status(404).json({ error: "No such player" });
+      return res.json({ player: { id: browser, name: "Guest", you: false, guest: play.guest }, profile: publicData(play.profile), ranks: { week: null, all: null } });
+    }
+    // The guest has signed in since: their account's profile has it all.
+    doc = await Profile.findOne({ userId }).lean();
+  }
   if (!doc || (doc.hidden && !admin)) return res.status(404).json({ error: "No such player" });
 
   const now = Date.now();
@@ -73,7 +85,7 @@ playersRouter.get("/:id", async (req, res) => {
   ]);
   res.json({
     player: {
-      id,
+      id: String(doc._id),
       name: doc.display,
       you: me ? doc.userId.equals(me) : false,
       ...(admin && {

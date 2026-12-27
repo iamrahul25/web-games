@@ -123,8 +123,8 @@ read the roll-ups only.
 
 ## 7. Sign-in and sync
 
-- **Sign-in UI**: "Sign in with Google" button in the site header and on the profile page, plus a gentle prompt
-  after a player's 3rd cleared level: "Save your progress and get on the leaderboard".
+- **Sign-in UI**: "Sign in with Google" button in the site header and on the profile page, plus a popup
+  after ten minutes of play, never during a round: after a cleared level or finished run, or on leaving the game (`src/components/player/SignInNudge.tsx`).
 - **Games keep saving to localStorage exactly as now.** A sync layer (one adapter per save format, built on
   `resume.ts`) translates to a common shape: `{ level: { stars, bestMs, bestMoves, clearedAt } }`.
 - **On sign-in**: download the account's progress, merge with this browser's (highest stars, lowest time / moves,
