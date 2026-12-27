@@ -1,0 +1,19 @@
+{
+  "duration": 6.0,
+  "fps": 60,
+  "countFrom": 0.35,
+  "countTo": 1.25,
+  "gather": 2.0,
+  "adStart": 2.5,
+  "adRate": 1.35,
+  "voice": [
+    {
+      "file": "main.wav",
+      "at": 0.0
+    },
+    {
+      "file": "url.wav",
+      "at": 3.12
+    }
+  ]
+}
