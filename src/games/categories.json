@@ -17,7 +17,7 @@
       "icon": "sparkle",
       "color": "#7C3AED",
       "games": [
-        "handset", "last-piece", "stand-well-back", "slackwater", "river-rats"
+        "jelly-stack", "handset", "last-piece", "stand-well-back", "slackwater"
       ]
     },
     {
@@ -38,9 +38,9 @@
       "icon": "trophy",
       "color": "#B7791F",
       "games": [
-        "stardrop", "lumo-leap", "stand-well-back", "ronin-rush", "hedgerow-run",
-        "skyfin", "loopjaw", "snake-fill", "sunpane", "dunefall",
-        "dockfall"
+        "stardrop", "lumo-leap", "jelly-stack", "stand-well-back", "ronin-rush",
+        "hedgerow-run", "skyfin", "loopjaw", "snake-fill", "sunpane",
+        "dunefall", "dockfall"
       ]
     },
     {

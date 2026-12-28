@@ -63,6 +63,12 @@
   // The frame can load before the page's tracker listens; when it starts it asks for the current level again.
   addEventListener('message', (e) => { if (e.origin === location.origin && e.data && e.data.oolo === 't-ready') { if (watching) post('watch', { on: true }); else if (current) post('level'); } });
 
+  // ---------- the leaderboard on a game's end screen ----------
+  // The page around the game answers (src/lib/player/end-board.ts): it knows who is signed in. Without it there is no board.
+  const told = {};
+  const ask = (want, more) => { try { window.parent.postMessage(Object.assign({ oolo: 'board', want, game: GAME }, more), location.origin); } catch (e) { /* never break the game */ } };
+  addEventListener('message', (e) => { if (e.origin === location.origin && e.source === window.parent && e.data && e.data.oolo === 'board-is' && told[e.data.want]) told[e.data.want](e.data); });
+
   // ---------- a game's own progress, synced with the player's account ----------
   // The form and its merge rules are described in src/lib/player/game-save.ts (the site) and backend/src/lib/game-save.js.
   const mergeSave = (a, b) => {
@@ -108,6 +114,21 @@
     hint() { post('hint'); },
     /** An endless run is over with this score: it is the player's best when higher. */
     score(n) { post('score', { score: Math.max(0, Math.round(Number(n) || 0)) }); },
+
+    /**
+     * This game's all-time leaderboard, for the end screen: call it right after GS.score. fn({ board }) or fn({ error }) is
+     * called, and again when the player signs in. board: { rows: [{ rank, name, score, you }], you: { rank, score } when the
+     * player is not in rows, total, listed, guest } (src/lib/player/place-on-board.ts). top: how many rows. GS.board(null)
+     * ends it: call that when the next run starts. public/jelly-stack/end.js is an example.
+     */
+    board(fn, top) {
+      told.board = fn;
+      if (!fn) { if (framed) ask('done'); } else if (framed) ask('board', { top: top || 5 }); else fn({ error: 'The leaderboard shows when you play on the site.' });
+    },
+    /** fn({ best }): the player's best score on any device, for a game without levels. Not called outside the site. */
+    best(fn) { told.best = fn; if (framed) ask('best'); },
+    /** Opens the site's leaderboard popup for this game, where a guest can sign in. */
+    openBoard() { if (framed) ask('open'); },
 
     /** Difficulty group for a 0-based level index: four equal groups, Easy to Expert. */
     diff(i, total) {

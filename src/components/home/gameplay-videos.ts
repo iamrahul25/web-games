@@ -41,6 +41,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "helix-drop": "6c7a66fed6",
   "hill-hopper": "209e6858b4",
   "hop-and-crown": "458d603cbc",
+  "jelly-stack": "863f40f4e7",
   "jigsaw": "1f06300d38",
   "kettle-corps": "5fa2901a5f",
   "knife-toss": "8314ada1b6",

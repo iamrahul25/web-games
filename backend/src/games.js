@@ -3,6 +3,7 @@
 
 /** Every game the site has, with its number of levels (0: it has none). */
 export const LEVELS = {
+  "jelly-stack": 0,
   handset: 66,
   "last-piece": 20,
   "stand-well-back": 0,
@@ -105,6 +106,7 @@ export const GAME_SLUGS = new Set(Object.keys(LEVELS));
 
 /** Games without levels: one endless run per attempt, recorded as level 0 with a score. */
 export const ENDLESS = new Set([
+  "jelly-stack",
   "stand-well-back",
   "loopjaw",
   "rollsplash",
@@ -133,6 +135,7 @@ export const ENDLESS = new Set([
  * impossible: far above any real run, or the exact top where a game has one. 0: it keeps no score.
  */
 export const BEST_MAX = {
+  "jelly-stack": 100_000_000,
   "stand-well-back": 1_000_000_000,
   loopjaw: 2_000_000,
   rollsplash: 9_998,

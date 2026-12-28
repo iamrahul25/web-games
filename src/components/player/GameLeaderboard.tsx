@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import GameIcon from "@/components/GameIcon";
 import { useGamePopup } from "@/components/game/useGamePopup";
 import { fetchBoard, type Board, type BoardRow } from "@/lib/player/account";
 import { colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
+import { OPEN_BOARD } from "@/lib/player/end-board";
 import { useAccount } from "@/lib/player/hooks";
 import GoogleSignIn, { canSignIn } from "./GoogleSignIn";
 
@@ -29,6 +30,16 @@ export default function GameLeaderboard({ slug, name, className }: { slug: strin
       live = false;
     };
   }, [open, slug, key, account.status]);
+
+  // A game's end screen has a button for it too (GS.openBoard).
+  const onAsked = useEffectEvent(() => {
+    if (!document.querySelector("dialog[open]")) show();
+  });
+  useEffect(() => {
+    const asked = () => onAsked();
+    addEventListener(OPEN_BOARD, asked);
+    return () => removeEventListener(OPEN_BOARD, asked);
+  }, []);
 
   const board = state?.key === key ? state.data : undefined;
   const error = state?.key === key ? state.error : undefined;

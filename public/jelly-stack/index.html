@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jelly Stack</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" href="/icons/jelly-stack.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+<main>
+ <section class="side l" aria-label="Score">
+  <h1>Jelly<br>Stack</h1>
+  <button class="slot" id="hold" aria-label="Hold piece"><span class="lab">Hold</span><canvas id="holdc" width="216" height="130"></canvas></button>
+  <div><span class="lab">Score</span><span class="num" id="score">0</span></div>
+  <div><span class="lab">Best</span><span class="num s" id="best">0</span></div>
+  <div><span class="lab">Level</span><span class="num s" id="level">1</span></div>
+  <div class="slot" id="next1"><span class="lab">Next</span><canvas id="nextm" width="216" height="130"></canvas></div>
+ </section>
+ <div id="jar"><div id="well"><canvas id="gl"></canvas><div id="over"><h2 id="ot">Jelly<br>Stack</h2><p id="op"></p><button id="go" class="go">Play</button><p class="keys" id="ok"></p></div></div><canvas id="frame"></canvas>
+ </div>
+ <section class="side r" aria-label="Next pieces and controls">
+  <div class="slot" id="nextbox"><span class="lab">Next</span><canvas id="nextc" width="216" height="390"></canvas></div>
+  <button id="sq" aria-label="Shake the jar"><i></i><span>Shake jar</span></button>
+  <div class="tools"><button id="bs" aria-pressed="true">Sound</button><button id="bm" aria-pressed="true">Music</button><button id="bf" aria-pressed="false">Faces</button><button id="bp">Pause</button></div>
+ </section>
+</main>
+<canvas id="fx"></canvas>
+<section id="end" role="dialog" aria-labelledby="et" hidden>
+ <div class="card">
+  <div class="res"><h2 id="et">Jar full!</h2><span class="big" id="es">0</span><p id="eb"></p><p class="dim" id="ed"></p></div>
+  <div class="lb">
+   <h3>All-time high scores</h3>
+   <div id="board" aria-live="polite"></div>
+  </div>
+  <div class="acts"><button id="again" class="go">Play again</button><button id="full" class="link" hidden>Full leaderboard</button></div>
+ </div>
+</section>
+<script src="/shared/gshell.js"></script>
+<script src="physics.js"></script>
+<script src="render.js"></script>
+<script src="audio.js"></script>
+<script src="end.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

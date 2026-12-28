@@ -3,18 +3,20 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { startAccount } from "@/lib/player/account";
+import { startEndBoard } from "@/lib/player/end-board";
 import { BADGE_EVENT } from "@/lib/player/profile";
 import type { Badge } from "@/lib/player/badges";
 import BadgeMedal from "./BadgeMedal";
 import SignInNudge from "./SignInNudge";
 import "./player.css";
 
-/** Starts account sync once, pops up a badge when one is earned (on any page, games included), and asks guests to sign in. */
+/** Starts account sync and the games' end-screen leaderboards once, pops up a badge when one is earned (on any page, games included), and asks guests to sign in. */
 export default function PlayerLayer() {
   const [toasts, setToasts] = useState<(Badge & { key: number })[]>([]);
 
   useEffect(() => {
     startAccount();
+    startEndBoard();
     const onBadge = (e: Event) => {
       const badge = (e as CustomEvent<Badge>).detail;
       const key = Date.now() + Math.random();

@@ -540,6 +540,39 @@ const dunefall = {
   good: `DN.state === "play" && DN.game.clears > 0`,
 };
 
+// Jelly in the jar, seen from close by. A long orange piece slams down and stretches its color from wall to wall: the mass lights up
+// and bursts, what lay on top falls, and the bot plays on.
+const jellyStack = {
+  slug: "jelly-stack",
+  length: 4.4,
+  url: "/jelly-stack/index.html",
+  early: `${NO_TEXT} Object.defineProperty(window, "innerHeight", { get: () => 1480 });`,
+  save: { "jelly-stack-v1": { sound: false, music: false } },
+  ready: `typeof frame === "function" && document.body.classList.contains("title")`,
+  css: `.side, #over, #end { display: none !important; } #stage, #fx, main { position: fixed !important; inset: auto !important; left: 0 !important; top: -600px !important; width: 1040px !important; height: 1480px !important; } #fx { top: 0 !important; } main { grid-template-columns: auto !important; }`,
+  setup: play(`
+    start();
+    await ready();
+    // an empty jar, and the jelly worked out equally finely on every computer: the clip comes out the same every time
+    reset(); cost = 0; spawnT = 99;
+    // the page is moved up to show the bottom of the jar, and its shadow with it
+    OY += 600; drawStage(); OY -= 600;
+    // shape, color, middle: from the floor up
+    for (const [t, c, x] of [[2, 2, 1.5], [5, 3, 4.5], [1, 0, 8], [0, 1, 2], [0, 1, 5], [2, 2, 2]]) {
+      const b = spawnPiece(t, c, x, 6);
+      addBody(b);
+      spawnT = 99;
+      await run(0.75);
+    }
+    queue = [[0, 1], [0, 2], [3, 3], [6, 0], [2, 2], [0, 3], [1, 0], [4, 1], [5, 2], [0, 0]];
+    spawn(); A.left = 5; A.cx = 7;
+    await run(0.45);
+    at(0.35, () => hard());
+    let seen = A, wait = 0;
+    setInterval(() => { if (A && A !== seen && !charge) { seen = A; bot(); wait = 7; } else if (A && A === seen && wait && !--wait) hard(); }, 50);`),
+  good: `mode === "play" && pops_ > 0`,
+};
+
 // A Lumo on its way across: it hops on whenever the next row is safe, and sideways when a garden is blocked.
 const lumoLeap = {
   slug: "lumo-leap",
@@ -792,5 +825,5 @@ const roninRush = {
 };
 
 /** slug -> the clip, made when it is needed. */
-const FIXED = [...ARCADE, roninRush, orbitalPinball, ...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
+const FIXED = [...ARCADE, roninRush, orbitalPinball, ...PUZZLES, ...BOARDS, ...ACTION, ...WORDS, carrom, doubleTake, stillBug, critterCrate, tumbleBrick, waterSort, buzzOff, pipeBloom, twofold, trail, rinkRush, stackTower, mindMeter, gulpington, dockfall, dunefall, jellyStack, lumoLeap, fuseline, fullSendRacing, penFight, knuckleRiot, farwheel, bumperCup, patchlands, broadside];
 export const CLIPS = { ...Object.fromEntries(FIXED.map((c) => [c.slug, () => c])), "business-tycoon": tycoon, solitaire, "fickle-floor": fickleFloor };

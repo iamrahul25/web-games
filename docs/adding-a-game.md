@@ -54,6 +54,11 @@ own; new games don't need that.)
 | `GS.fail(reason)` | The try ended without a win | Counts the try |
 | `GS.score(n)` | An endless run is over | Best score, leaderboard, streak |
 | `GS.watch(true / false)` | The player only watches a bot / is back | Nothing counts while it is on |
+| `GS.board(fn, 5)` | An endless run is over, right after `GS.score` | Sends the game's all-time leaderboard for the end screen, with this run already in its place, and again when the player signs in. `GS.board(null)` when the next run starts |
+| `GS.best(fn)` | A run of an endless game starts | Sends the player's best score from any device |
+| `GS.openBoard()` | A button on the end screen | Opens the leaderboard popup, where a guest can sign in |
+
+`public/jelly-stack/end.js` is an end screen with a leaderboard. Names on it are written by players: show them with `textContent`, never as HTML.
 
 A game is one of two kinds:
 
