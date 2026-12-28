@@ -53,6 +53,18 @@
 #onlineSheet .on-face { flex: none; display: grid; place-items: center; width: 36px; height: 36px; }
 #onlineSheet .on-face svg { display: block; width: 34px; height: 34px; }
 #onlineSheet .free .on-face { width: 24px; height: 24px; margin: 6px; border-radius: 50%; border: 2px dashed var(--on-line); }
+#onlineSheet .on-people .new { animation: on-seat 0.35s cubic-bezier(0.2, 1.3, 0.4, 1); }
+@keyframes on-seat { from { opacity: 0; transform: translateX(-14px); } }
+/* somebody is on the way to this seat */
+#onlineSheet .on-dots { display: inline-flex; gap: 4px; margin-right: 6px; }
+#onlineSheet .on-dots s { width: 6px; height: 6px; border-radius: 50%; background: var(--on-go); animation: on-dot 1s infinite ease-in-out; }
+#onlineSheet .on-dots s:nth-child(2) { animation-delay: 0.15s; } #onlineSheet .on-dots s:nth-child(3) { animation-delay: 0.3s; }
+@keyframes on-dot { 0%, 70%, 100% { opacity: 0.25; transform: none; } 35% { opacity: 1; transform: translateY(-3px); } }
+/* who is signed in */
+#onlineSheet .on-me { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 4px 6px 4px 7px; border-radius: 12px; background: var(--on-raise); box-shadow: inset 0 0 0 1px var(--on-line); font-size: 15px; }
+#onlineSheet .on-me p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#onlineSheet .on-badge { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--on-go); color: var(--on-ink); font: 700 15px/1 var(--font, inherit); }
+#onlineSheet .on-me button { height: 34px; padding: 0 12px; border-radius: 9px; background: none; color: var(--on-muted); font: 600 14px/1 var(--font, inherit); text-decoration: underline; text-underline-offset: 3px; }
 #onlineSheet .on-opts { display: grid; gap: 6px; }
 #onlineSheet .on-seg { display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: var(--on-raise); box-shadow: inset 0 0 0 1px var(--on-line); }
 #onlineSheet .on-seg button { flex: 1 1 0; min-height: 36px; padding: 2px 4px; border-radius: 10px; background: none; color: var(--on-muted); font: 600 14px/1.1 var(--font, inherit); }
@@ -66,4 +78,4 @@
 @media (max-height: 640px) { #onlineSheet .on-card { gap: 8px; padding: 14px; } #onlineSheet .on-people li { min-height: 36px; } #onlineSheet .on-face svg { width: 28px; height: 28px; } }
 /* a phone on its side */
 @media (orientation: landscape) and (max-height: 520px) { #onlineSheet { width: min(560px, 100vw - 16px); } #onlineSheet .on-people { grid-template-columns: 1fr 1fr; } }
-@media (prefers-reduced-motion: reduce) { #onlineSheet[open] { animation: none; } }
+@media (prefers-reduced-motion: reduce) { #onlineSheet[open], #onlineSheet .new, #onlineSheet .on-dots s { animation: none; } }

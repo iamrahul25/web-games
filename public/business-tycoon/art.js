@@ -1,6 +1,6 @@
 /*
- * The pictures of Business Tycoon, drawn in code: a landmark for every city, the other squares, the four pieces and the
- * players' faces. Pictures of a square take the colours of its region from CSS (--g, with --gd deeper and --gl lighter),
+ * The pictures of Business Tycoon, drawn in code: a landmark for every city, the other squares and the players'
+ * faces. Pictures of a square take the colours of its region from CSS (--g, with --gd deeper and --gl lighter),
  * those of a player --c, --d and --l.
  */
 (function () {
@@ -81,18 +81,8 @@
   };
   const place = (t) => svg('0 0 48 48', t.kind === 'city' ? PLACES[t.name] : ICONS[t.art || t.kind], 'pic');
 
-  // ---------- the pieces (48 by 48) ----------
-  const DARK = '#2a1d33';
-  const wheel = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${DARK}"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#fff"/>`;
-  const PIECES = [
-    { name: 'Rickshaw', edge: 'M6 37V16Q7 6 18 6H30Q35 6 38 15L42 25Q44 27 44 31V38Z', inner: `<path fill="var(--d)" d="M6 16Q7 6 18 6H30Q34 6 36.500 12L37 16Z"/><path fill="var(--c)" d="M6 24H42Q44 27 44 31V37H6Z"/><path fill="var(--l)" d="M6 24H25V28H6Z"/><path fill="#fff" d="M27 16H34.500L38 24H27Z"/><path fill="var(--d)" d="M6 16H9V24H6ZM23 16H26.500V24H23Z"/><path fill="#ffe9a6" d="M41 27.500H44V31.500H41Z"/>${wheel(14, 38, 5.5)}${wheel(37, 38, 5.5)}` },
-    { name: 'Elephant', edge: 'M5 41V24Q6 11 20 11Q24 6 32 7Q44 9 44 22V35Q44 41 38 41L34 38V30H30V41Z', inner: `<path fill="var(--c)" d="M5 41V24Q6 11 20 11H28V41H22V33H13V41Z"/><path fill="var(--d)" d="M13 41V33H22V41H18V36H16V41Z"/><path fill="var(--c)" d="M24 14Q26 7 33 7Q44 9 44 22V34Q44 41 37 41V37Q40 37 39.500 33V27Q36 31 30 29Q24 25 24 14Z"/><path fill="var(--l)" d="M20 13Q30 11 31 20Q30 28 24 28Q17 25 20 13Z"/><path fill="#fff" d="M33 29Q37 33 42.500 30Q39 35.500 33 33Z"/><circle cx="36.500" cy="18" r="2" fill="${DARK}"/><path fill="var(--l)" d="M8 15Q13 11 18 12L17 24Q12 26 8 24Z"/>` },
-    { name: 'Taxi', edge: 'M3 36V28Q3 24 8 23L14 13Q16 10 20 10H29Q33 10 35 13L39 22Q45 23 45 29V36Z', inner: `<path fill="var(--d)" d="M11 24L15.500 14.500Q17 12 20 12H29Q32 12 33.500 14.500L38 24Z"/><path fill="#fff" d="M15 23L18 15.500H23.500V23ZM26 23V15.500H30.500L34 23Z"/><path fill="var(--c)" d="M3 36V28Q3 23 10 23H38Q45 23 45 29V36Z"/><path fill="var(--l)" d="M3 29H45V31.500H3Z"/><path fill="#ffe9a6" d="M42 26H45V29H42Z"/><path fill="var(--d)" d="M21 7H28V10.500H21Z"/>${wheel(13, 37, 5.5)}${wheel(35, 37, 5.5)}` },
-    { name: 'Diya', edge: 'M24 2Q33 11 31 19Q30 23 28 25H45Q44 41 31 42H17Q4 41 3 25H20Q18 23 17 19Q15 11 24 2Z', inner: `<path fill="#ffc531" d="M24 2Q34 12 31 20Q29 26 24 26T17 20Q14 12 24 2Z"/><path fill="#fff3c2" d="M24 11Q28.500 17 27 21Q26 24 24 24T21 21Q19.500 17 24 11Z"/><path fill="var(--c)" d="M3 25H45Q44 41 31 42H17Q4 41 3 25Z"/><path fill="var(--d)" d="M3 25H45L44 29Q24 34 4 29Z"/><path fill="none" stroke="#fff" stroke-width="2.600" stroke-dasharray="1 5.500" stroke-linecap="round" d="M9 35.500Q24 40 39 35.500"/><path fill="var(--d)" d="M16 42H32V45H16Z"/>` },
-  ];
-  const piece = (c) => svg('-3 -1 54 50', `<path d="${PIECES[c].edge}" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>${PIECES[c].inner}`);
-
   // ---------- the players' faces (64 by 64) ----------
+  const DARK = '#2a1d33';
   const eyes = (y = 33) => `<g class="eyes" fill="${DARK}"><ellipse cx="24.500" cy="${y}" rx="2.900" ry="3.700"/><ellipse cx="39.500" cy="${y}" rx="2.900" ry="3.700"/><circle cx="25.500" cy="${y - 1.4}" r="1" fill="#fff"/><circle cx="40.500" cy="${y - 1.4}" r="1" fill="#fff"/></g>`;
   const mouth = (y = 42) => `<g class="m calm"><path d="M27 ${y}Q32 ${y + 4.5} 37 ${y}" fill="none" stroke="${DARK}" stroke-width="2.300" stroke-linecap="round"/></g><g class="m glad"><path d="M25 ${y - 1.5}H39Q38.500 ${y + 7} 32 ${y + 7}T25 ${y - 1.5}Z" fill="#7c1f2c"/><path d="M26.500 ${y - 1.5}H37.500V${y + 1}H26.500Z" fill="#fff"/></g><g class="m hurt"><ellipse cx="32" cy="${y + 2}" rx="3.300" ry="3.800" fill="#7c1f2c"/></g>`;
   const back = '<circle cx="32" cy="32" r="30" fill="var(--c)"/><path d="M5 45A30 30 0 0 0 59 45Q46 50 32 50T5 45Z" fill="var(--d)" opacity=".5"/>';
@@ -108,8 +98,8 @@
     `${back}${shoulders('#fff')}<path d="M16 30Q16 16 32 16T48 30V37H16Z" fill="#20161a"/><path d="M18 32Q18 23 32 22Q46 23 46 32Q46 50 32 51T18 32Z" fill="#a9663c"/><path d="M13 25Q14 9 33 9Q50 10 51 22Q40 20 32 22Q20 24 10 29Q8 27 13 25Z" fill="#35558f"/><path d="M13 25Q26 18 51 22L50 24.500Q32 21 10 29Q8 27 13 25Z" fill="#1f3766"/>${eyes()}<path d="M32 39Q27 36.500 22.500 41.500Q28 43 32 41Q36 43 41.500 41.500Q37 36.500 32 39Z" fill="#20161a"/><g transform="translate(0 2)">${mouth(43)}</g>`,
   ];
   const NAMES = ['Pink', 'Blue', 'Green', 'Orange'], BOTS = ['Meera', 'Bunty', 'Lalita', 'Kabir'];
-  // A bot shows its face, a person the piece they move. The order of the faces suits the colours of the seats.
-  const face = (c, bot) => (bot ? svg('0 0 64 64', FACES[c]) : svg('0 0 64 64', `${back}<g transform="translate(12.500 12) scale(.82)"><path d="${PIECES[c].edge}" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>${PIECES[c].inner}</g>`));
+  /** A player's avatar, on their card and as their piece on the board: the face of their colour. */
+  const face = (c) => svg('0 0 64 64', FACES[c]);
 
   /** The flower in the middle of the board, as on a floor of coloured powder. */
   function rangoli() {
@@ -123,5 +113,5 @@
       <circle r="50" class="r5"/>${ringOf(12, 34, 'M0 -15C8 -9 8 1 0 9C-8 1 -8 -9 0 -15Z', 'r3')}`, 'rangoli');
   }
 
-  window.TycoonArt = { STAR, NAMES, BOTS, PIECES, PLACES, ICONS, svg, place, piece, face, rangoli };
+  window.TycoonArt = { STAR, NAMES, BOTS, PLACES, ICONS, svg, place, face, rangoli };
 })();

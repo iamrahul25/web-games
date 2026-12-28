@@ -71,10 +71,12 @@ track.onSwing = s => { if (pad?.pad === 'play' && ['swing', 'rod', 'sword'].incl
 
 let lock; const stay = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* the phone may dim */ } };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && joined) stay(); });
-$('#name').value = store.get('handset.name') || '';
+// A signed-in player's own name (written by src/lib/player/account.ts), unless they chose another one here while signed in.
+const account = (() => { try { return String(JSON.parse(store.get('oolo.me.v1')).name || '').trim().split(/\s+/)[0].slice(0, 12); } catch { return ''; } })();
+$('#name').value = account ? (store.get('handset.nameOf') === account && store.get('handset.name')) || account : store.get('handset.name') || '';
 $('#name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.target.blur(); $('#connect').click(); } });
 $('#connect').onclick = async () => {
-  const b = $('#connect'); if (b.disabled) return; b.disabled = true; wake(); me.name = $('#name').value.trim(); store.set('handset.name', me.name); $('#note').textContent = 'If your phone asks about motion, choose Allow.';
+  const b = $('#connect'); if (b.disabled) return; b.disabled = true; wake(); me.name = $('#name').value.trim(); store.set('handset.name', me.name); store.set('handset.nameOf', account); $('#note').textContent = 'If your phone asks about motion, choose Allow.';
   const ask = askSensors(); document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('portrait')).catch(() => {}); stay();
   sensors = await ask; if (!sensors) track.style = 'thumb'; veil('Joining'); net.start();
 };

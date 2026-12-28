@@ -1,5 +1,5 @@
 {
-  "help": "The original rows of the home page, used until an admin saves others on /developer#order. Categories show from top to bottom and games from left to right, exactly in this order. Use a game's slug from registry.ts, and give each game one category: only Trending and New repeat games. 'icon' is a symbol from src/components/home/CategoryIcon.tsx or a game's slug, and 'color' is the icon's color. After a change, run: npm run check:categories",
+  "help": "The original rows of the home page, used until an admin saves others on /developer#order. Categories show from top to bottom and games from left to right, exactly in this order. Use a game's slug from registry.ts, and give each game one category: only Trending, New and Online repeat games. Online has every game with rooms (`online` in its entry), in the order given here. 'icon' is a symbol from src/components/home/CategoryIcon.tsx or a game's slug, and 'color' is the icon's color. After a change, run: npm run check:categories",
   "categories": [
     {
       "id": "trending",
@@ -18,6 +18,17 @@
       "color": "#7C3AED",
       "games": [
         "handset", "last-piece", "stand-well-back", "slackwater", "river-rats"
+      ]
+    },
+    {
+      "id": "online",
+      "title": "Online games",
+      "label": "Online",
+      "icon": "globe",
+      "color": "#4D8B0B",
+      "games": [
+        "ludo", "business-tycoon", "patchlands", "dots-and-boxes", "blind-salvo",
+        "handset"
       ]
     },
     {

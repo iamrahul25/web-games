@@ -50,7 +50,7 @@ async function main() {
   const max = (n: number) => String(n).replace(/\B(?=(\d{3})+$)/g, "_");
 
   const out: Record<string, string> = {
-    "src/games/generated/games.ts": `/** ${NOTE} Newest first. */\nimport type { GameEntry } from "../types";\n${from("game", files)}\nexport const GAMES: GameEntry[] = [\n${files.map((f) => `  ${id(f.slug)},\n`).join("")}];\n`,
+    "src/games/generated/games.ts": `/** ${NOTE} Newest first. */\nimport type { GameEntry } from "../types";\n${from("game", files)}\nexport const GAMES: GameEntry[] = [\n${files.map((f) => `  ${id(f.slug)},\n`).join("")}];\n\n/** Games with rooms that friends can join (the "online" of the game's entry). */\nexport const ONLINE_GAMES = new Set([${games.filter((f) => f.file.online).map((f) => q(f.slug)).join(", ")}]);\n`,
     "src/games/generated/pages.ts": texts("page", "GamePage", "PAGES"),
     "src/games/generated/seo.ts": texts("seo", "GameSeo", "GAME_SEO"),
     "src/games/generated/guides.ts": texts("guide", "GameGuide", "GAME_GUIDES"),

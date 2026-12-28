@@ -8,7 +8,7 @@ import { type KeyboardEvent, type MouseEvent, type ReactNode, useCallback, useEf
 import { flushSync } from "react-dom";
 import CardPreview from "@/components/home/CardPreview";
 import CategoryIcon from "@/components/home/CategoryIcon";
-import { inListOrder, PASSING, type CategoryData, type SavedLayout, upToDate } from "@/games/categories";
+import { inListOrder, ONLINE, PASSING, type CategoryData, type SavedLayout, upToDate } from "@/games/categories";
 import { refreshHomePage } from "../../home-actions";
 import type { ViewProps } from "../DeveloperApp";
 import { ApiError, api } from "../api";
@@ -16,6 +16,7 @@ import { Skeleton } from "../charts";
 import { ago } from "../format";
 import { GameIcon, gameTitle } from "../meta";
 import { ErrorBox } from "./common";
+import { ONLINE_GAMES } from "@/games/registry";
 import { type Board, newId, partsOf, placeCategory, placeGames, POOL, poolOf, type TileKey, tileKey, tilesOf } from "./order/arrange";
 import { CategoryDialog, type CategoryLook } from "./order/CategoryDialog";
 import { type Held, type Target, useDrag } from "./order/useDrag";
@@ -39,6 +40,8 @@ interface History {
 /** A line of the home page on a computer. */
 const LINE = 5;
 const PLACE = "“Without a category”";
+/** Categories that can't be deleted, and why. */
+const KEPT: Record<string, string> = { trending: "Trending has to stay: the site's menu links to it", [ONLINE]: "Online has to stay: it fills itself with every game that has rooms" };
 const count = (n: number) => `${n} ${n === 1 ? "game" : "games"}`;
 const same = (a: Step, b: Step) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -142,7 +145,13 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
   const nameOf = (id: string) => (id === POOL ? PLACE : (board.find((c) => c.id === id)?.title ?? ""));
   const place = (keys: TileKey[], to: string, at: number | null = null, copy = false) => {
     if (saving || !keys.length) return;
-    const slugs = [...new Set(keys.map((k) => partsOf(k).slug))];
+    const slugs = [...new Set(keys.map((k) => partsOf(k).slug))].filter((slug) => to !== ONLINE || ONLINE_GAMES.has(slug));
+    const refuse = (why: string) => {
+      setTicks(new Set());
+      setNote(why);
+    };
+    if (!slugs.length) return refuse(`${nameOf(ONLINE)} is only for games with rooms that friends can join.`);
+    if (to === POOL && keys.every((k) => partsOf(k).category === ONLINE)) return refuse(`${nameOf(ONLINE)} always has every game with rooms. To take one off the home page, hide it.`);
     const what = slugs.length === 1 ? gameTitle(slugs[0]) : count(slugs.length);
     const stayed = keys.every((k) => partsOf(k).category === to);
     const added = copy || (PASSING.has(to) && keys.some((k) => !PASSING.has(partsOf(k).category)));
@@ -529,8 +538,8 @@ export function OrderGamesView({ stamp, setBusy }: Pick<ViewProps, "stamp" | "se
                     <IconButton label={`Move ${c.title} up`} disabled={saving || i === 0} onClick={(e) => shiftRow(e, c.id, -1)} path="M12 19V5M6 11l6-6 6 6" />
                     <IconButton label={`Move ${c.title} down`} disabled={saving || i === board.length - 1} onClick={(e) => shiftRow(e, c.id, 1)} path="M12 5v14M6 13l6 6 6-6" />
                     <IconButton label={`Change the name, icon or color of ${c.title}`} disabled={saving} onClick={() => setDialog(c)} path="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />
-                    {/* The site's menu has a link to Trending. */}
-                    <IconButton label={c.id === "trending" ? "Trending has to stay: the site's menu links to it" : `Delete ${c.title}`} disabled={saving || c.id === "trending"} onClick={() => removeRow(c)} path="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />
+                    {/* The site's menu has a link to Trending, and Online comes back by itself. */}
+                    <IconButton label={KEPT[c.id] ?? `Delete ${c.title}`} disabled={saving || c.id in KEPT} onClick={() => removeRow(c)} path="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />
                   </div>
                 </header>
                 {grid(c.id, c.games, "Drag games here, or tick some and pick this category.")}

@@ -18,16 +18,19 @@
  *
  *   A match in real time has no steps and turns. Instead of `step` and `ask`:
  *   live     (frame, match) => {}: what the server says 15 times a second. Between them the game shows what it expects
+ *   wait     (match) => {}: it is somebody else's turn now, until match.until (optional, turn by turn only)
  *   hint     a line for the waiting room, such as who takes the free places (optional, for every game)
  *   net.steer(seq, value)   what the player does now. It may get lost, so it is sent again and again. null: a bot takes over
  *   net.sync()              the whole game again, after the page was in the background
  *
  *   net.open()    the waiting room, or the way to it          net.active    a game with friends is on the board
+ *   net.quick()   a table with whoever wants to play right now, where the game has that (rules.quick on the server)
  *   net.act(m)    what this player does                       net.invited   the page was opened with an invitation
  */
 (function () {
   'use strict';
-  const VERSION = 1, STORE = 'oolo.online.v1', SEAT = 'oolo.online.seat';
+  // ACCOUNT: who is signed in on this browser, written by the site (src/lib/player/account.ts).
+  const VERSION = 1, STORE = 'oolo.online.v1', SEAT = 'oolo.online.seat', ACCOUNT = 'oolo.me.v1';
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   // The site passes /api on to the server, but not a connection that stays open: that one goes there directly.
   const API = LOCAL ? 'http://localhost:4000' : '', LIVE = LOCAL ? 'http://localhost:4000' : 'https://oolo.cloud';
@@ -67,9 +70,17 @@
     let sock = null, seat = null; // { code, secret }: the place in a room, also while the connection is away
     let room = null, match = null, queue = [], run = 0, busy = false, asked = false, live = false;
     let view = 'start', trouble = '', waiting = false, invite = null, suggested = '';
+    let renaming = false, finding = false, returning = false, search = 0, drawn = 0;
 
     // ---------- remembering ----------
-    const memory = () => { const m = read(forever, STORE); return { name: typeof m.name === 'string' ? m.name : '', seats: m.seats && typeof m.seats === 'object' ? m.seats : {} }; };
+    const memory = () => { const m = read(forever, STORE); return { name: typeof m.name === 'string' ? m.name : '', alias: m.alias && typeof m.alias.name === 'string' ? m.alias : null, seats: m.seats && typeof m.seats === 'object' ? m.seats : {} }; };
+    /** The first name of whoever is signed in, or ''. */
+    const account = () => { const { name } = read(forever, ACCOUNT); return (typeof name === 'string' && name.trim().split(/\s+/)[0].slice(0, 14)) || suggested; };
+    /** The name to play under: the account's, or what its owner chose instead. A guest's is the one they typed last. */
+    function myName() {
+      const of = account(), m = memory();
+      return of ? (m.alias?.of === of && m.alias.name) || of : m.name;
+    }
     function remember(code, secret) {
       const m = memory(), now = Date.now();
       for (const [k, s] of Object.entries(m.seats)) if (!(now - s.at < 2 * 3600e3)) delete m.seats[k];
@@ -101,7 +112,7 @@
       const r = await fetch(`${API}/api/rooms/ticket`, { method: 'POST', credentials: 'include' });
       if (!r.ok) throw new Error(r.status === 429 ? 'too-many' : 'offline');
       const { ticket: t, name } = await r.json();
-      suggested = suggested || name;
+      if (suggested !== (name || '')) { suggested = name || ''; if (sheet.open && !seat) draw(); }
       return t;
     }
     let again = 0;
@@ -243,7 +254,8 @@
         match.over = s.over;
       }
       if (match.over) { if (match.playing) { match.playing = false; note(); def.end(match); } return; }
-      if (match.turn.includes(match.me) && !asked && live) { asked = true; def.ask(match); }
+      if (!match.turn.includes(match.me)) def.wait?.(match);
+      else if (!asked && live) { asked = true; def.ask(match); }
       note();
     }
     async function act(move) {
@@ -263,14 +275,16 @@
         r.chairs.forEach((c, i) => {
           const was = match.chairs[i];
           if (i === match.me) return;
-          if (!was || (was.left && !c.left)) tell(`${c.name} joined.`);
+          if (!was || (was.bot && !c.bot)) tell(was?.name && !was.left ? `${was.name} left. ${c.name} joined.` : `${c.name} joined.`);
           else if (c.left && !was.left) tell(`${c.name} left. A bot plays on.`);
           else if (c.away && !was.away) tell(`${c.name} is away. A bot plays for them.`);
           else if (!c.away && was.away && !c.left) tell(`${c.name} is back.`);
         });
         match.chairs = r.chairs;
         def.seats?.(match);
-      } else if (before && r.players.length > before.players.length && !sheet.open) tell(`${r.players.at(-1).name} joined the room.`);
+        // The clock started again without a step: somebody is back, or has just sat down.
+        if (r.clock && r.clock.n === match.n && !busy && !queue.length) { clock(r.clock); if (!match.turn.includes(match.me)) def.wait?.(match); }
+      } else if (before && !r.quick && r.players.length > before.players.length && !sheet.open) tell(`${r.players.at(-1).name} joined the room.`);
       note();
       if (view === 'room') draw();
     }
@@ -318,14 +332,19 @@
     function hide() { if (sheet.open) sheet.close(); }
     const inviteLink = () => `${location.origin}/game/${def.slug}/play?room=${room.code}`;
     const canShare = () => !!navigator.share && matchMedia('(pointer: coarse)').matches;
-    const nameField = () => `<label class="on-field"><span>Your name</span><input name="name" maxlength="14" autocomplete="nickname" spellcheck="false" enterkeyhint="done" value="${esc(sheet.querySelector('[name=name]')?.value ?? (memory().name || suggested))}"></label>`;
+    /** Signed-in players see the name they play under, and may change it. Everyone else gets the field, with their last name in it. */
+    function nameField() {
+      const name = myName(), field = sheet.querySelector('[name=name]');
+      if (account() && !renaming && !field?.dataset.typed) return `<div class="on-me"><span class="on-badge" aria-hidden="true">${esc([...name][0].toUpperCase())}</span><p>Playing as <b>${esc(name)}</b></p><button type="button" data-on="rename">Change</button></div>`;
+      return `<label class="on-field"><span>Your name</span><input name="name" maxlength="14" autocomplete="nickname" spellcheck="false" enterkeyhint="done"${field?.dataset.typed ? ' data-typed="1"' : ''} value="${esc(field?.dataset.typed || (field && !account()) ? field.value || name : name)}"></label>`;
+    }
     const close = (label) => `<button type="button" class="on-x" data-on="close" aria-label="${label}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
     const problem = () => (trouble ? `<p class="on-bad" role="alert">${esc(trouble)}</p>` : '');
 
     function draw() {
       const at = document.activeElement?.closest?.('#onlineSheet') && (document.activeElement.name || document.activeElement.dataset.on || (document.activeElement.dataset.key && `${document.activeElement.dataset.key} ${document.activeElement.dataset.v}`));
       const code = sheet.querySelector('[name=code]')?.value ?? '';
-      sheet.innerHTML = `<form class="on-card" novalidate>${view === 'room' && room ? drawRoom() : view === 'invite' ? drawInvite() : drawStart(code)}</form>`;
+      sheet.innerHTML = `<form class="on-card" novalidate>${view === 'room' && room ? (room.quick && room.state === 'lobby' ? drawTable() : drawRoom()) : view === 'quick' ? drawQuick() : view === 'invite' ? drawInvite() : drawStart(code)}</form>`;
       sheet.classList.toggle('waiting', waiting);
       const back = at && [...sheet.querySelectorAll('input, button')].find((b) => at === b.name || at === b.dataset.on || at === `${b.dataset.key} ${b.dataset.v}`);
       if (back && !back.disabled) back.focus({ preventScroll: true });
@@ -340,18 +359,40 @@
         <div class="on-join"><input name="code" aria-label="Room code" placeholder="Room code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" value="${esc(code)}"><button type="button" class="on-plain" data-on="join">Join</button></div>`;
     }
     function drawInvite() {
+      if (returning) return `<h2 id="onTitle">Back to your game</h2><p class="on-note" role="status">One moment…</p>`;
       return `${close('Not now')}<h2 id="onTitle">${invite?.host ? `${esc(invite.host)} invites you` : 'You are invited'}</h2>
         <p class="on-note">${esc(def.title)} with friends, room ${esc(invite?.code ?? codeInAddress())}. No account needed.</p>${problem()}${nameField()}
         <button type="submit" class="on-go" data-on="accept">Join the game</button>`;
     }
+    /** On the way to an open table: the name, where nobody knows it yet, or why it didn't work. */
+    function drawQuick() {
+      if (finding) return drawTable();
+      return `${close('Close')}<h2 id="onTitle">Play online</h2>
+        <p class="on-note">${trouble ? 'That did not work.' : 'What should the others call you?'}</p>${problem()}${nameField()}
+        <button type="submit" class="on-go" data-on="find">${trouble ? 'Try again' : 'Find a table'}</button>`;
+    }
+    /** The open table while it fills up. */
+    function drawTable() {
+      const here = room?.quick ? room.table : [], max = room?.max ?? 4, full = here.length === max;
+      const seats = Array.from({ length: max }, (_, i) => {
+        const p = here[i];
+        return p ? `<li class="${i >= drawn ? 'new' : ''}"><span class="on-face">${def.face(i, false, max)}</span><b>${esc(p.name)}</b><small>${p.id === room.you ? 'you' : ''}</small></li>`
+          : `<li class="free"><span class="on-face"></span><b>${i === here.length ? 'Looking for a player' : 'Free seat'}</b>${i === here.length ? '<i class="on-dots" aria-hidden="true"><s></s><s></s><s></s></i>' : ''}</li>`;
+      });
+      drawn = here.length;
+      return `<h2 id="onTitle">${full ? 'Table is full' : 'Finding a table'}</h2>
+        <p class="on-note" role="status">${full ? 'The game is starting.' : 'It starts as soon as every seat is taken.'}</p>
+        <ul class="on-people">${seats.join('')}</ul>
+        <button type="button" class="on-plain" data-on="leave">Cancel</button>`;
+    }
     function drawRoom() {
-      const playing = room.state === 'playing', host = room.host === room.you, people = room.players, ready = people.filter((p) => p.online).length;
+      const playing = room.state === 'playing', host = room.host === room.you, mixed = !!room.quick, people = room.players, ready = people.filter((p) => p.online).length;
       const bots = Math.min(room.options.bots || 0, room.max - people.length), open = room.max - people.length - bots;
       const all = playing ? room.chairs.length : people.length + bots;
       const row = (i, name, tag, cls = '') => `<li class="${cls}"><span class="on-face">${def.face(i, cls === 'bot', all)}</span><b>${esc(name)}</b><small>${tag}</small></li>`;
       const hostName = people.find((p) => p.id === room.host)?.name ?? '';
       const list = playing
-        ? room.chairs.map((c, i) => row(i, c.name || 'Bot', c.bot ? (c.left ? 'left, a bot plays' : '') : c.away ? 'away, a bot plays' : c.online ? (i === match?.me ? 'you' : '') : 'connecting…', c.bot ? 'bot' : c.online ? '' : 'off'))
+        ? room.chairs.map((c, i) => row(i, c.name || 'Bot', c.bot ? (c.left ? 'left, a bot plays' : '') : c.away ? 'away, a bot plays' : c.online ? (i === match?.me ? 'you' : '') : 'connecting…', c.bot && (c.left || !mixed) ? 'bot' : c.online ? '' : 'off'))
         : [
           ...people.map((p, i) => row(i, p.name, [p.id === room.you && 'you', p.id === room.host && 'host', !p.online && 'connecting…'].filter(Boolean).join(', '), p.online ? '' : 'off')),
           ...Array.from({ length: bots }, (_, k) => row(people.length + k, 'Bot', '', 'bot')),
@@ -364,7 +405,8 @@
         return `<div class="on-opt"><span>${o.label}</span><div class="on-seg" role="group" aria-label="${o.label}">${o.values.map(([v, t, small]) => `<button type="button" data-key="${o.key}" data-v="${esc(v)}" aria-pressed="${v === now}"${o.key === 'bots' && v > room.max - people.length ? ' disabled' : ''}>${t}${small ? `<small>${small}</small>` : ''}</button>`).join('')}</div></div>`;
       }).join('');
       const share = `<div class="on-row on-share"><button type="button" class="on-plain" data-on="copy">Copy link</button>${canShare() ? '<button type="button" class="on-plain" data-on="share">Share</button>' : ''}</div>`;
-      const head = `<h2 id="onTitle">${playing ? `Room ${esc(room.code)}` : `Room <span class="on-code">${esc(room.code)}</span>`}</h2>`;
+      if (mixed && !playing) return `<h2 id="onTitle">Good game</h2><p class="on-note">Find another table, or call it a day.</p>${problem()}<div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave</button><button type="submit" class="on-go" data-on="find">Play again</button></div>`;
+      const head = `<h2 id="onTitle">${mixed ? 'At this table' : playing ? `Room ${esc(room.code)}` : `Room <span class="on-code">${esc(room.code)}</span>`}</h2>`;
       if (playing) return `${close('Back to the game')}${head}${room.open ? `<p class="on-note">Friends can still come in with the link.</p>${share}` : ''}<ul class="on-people">${list.join('')}</ul><div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave game</button><button type="button" class="on-go" data-on="close">Keep playing</button></div>`;
       return `${head}<p class="on-note">${people.length < room.max ? 'Send your friends the link, or tell them the code.' : 'Everyone is here.'}</p>${problem()}
         ${people.length < room.max ? share : ''}
@@ -385,9 +427,10 @@
       if (sheet.open) draw();
     }
     function takeName() {
-      const m = memory(), name = (sheet.querySelector('[name=name]')?.value ?? m.name).trim();
-      if (name) { m.name = name; write(forever, STORE, m); }
-      return name || m.name || suggested || 'Guest';
+      const m = memory(), name = sheet.querySelector('[name=name]')?.value.trim(), of = account();
+      if (name && of) { m.alias = name === of ? null : { of, name }; write(forever, STORE, m); } else if (name) { m.name = name; write(forever, STORE, m); }
+      renaming = false;
+      return name || myName() || 'Guest';
     }
     async function enter(name, data) {
       await connect();
@@ -411,14 +454,54 @@
         await enter('join', { code, name, ...placeIn(code) });
       });
     }
+    /** To an open table, out of the room of the last game. A guest without a name is asked for one first. */
+    async function quick() {
+      if (waiting) return;
+      trouble = ''; view = 'quick'; drawn = 0;
+      if (seat) {
+        const { code } = seat;
+        call('leave');
+        seat = null; room = null;
+        stop();
+        remember(code, null);
+        markAddress('');
+      }
+      if (!myName()) return show();
+      const name = takeName();
+      const mine = ++search;
+      finding = true;
+      show();
+      await doing(async () => {
+        try {
+          await connect();
+          if (mine !== search) return;
+          const r = await call('quick', { game: def.slug, name });
+          if (mine !== search) { if (r.ok) call('leave'); return; }
+          if (!r.ok) throw new Error(r.error);
+          view = 'room';
+          entered(r);
+          if (r.match) hide();
+        } catch (e) { if (mine === search) throw e; } finally { if (mine === search) finding = false; }
+      });
+    }
+    /** Given up before there was a table. */
+    function giveUp() {
+      search++;
+      finding = waiting = false;
+      sheet.classList.remove('waiting');
+      hide();
+      def.home();
+    }
     const DO = {
+      find: () => { takeName(); return quick(); },
+      rename: () => { renaming = true; draw(); const i = sheet.querySelector('[name=name]'); i.focus(); i.select(); },
       close: () => { hide(); if (!seat) { markAddress(''); def.home(); } },
       create: () => { const name = takeName(); return doing(() => enter('create', { game: def.slug, name, options: def.preset?.() })); },
       join: () => join(sheet.querySelector('[name=code]').value),
       last: (b) => join(b.dataset.code),
       accept: () => join(invite?.code ?? codeInAddress()),
       start: () => doing(async () => { const r = await call('start'); if (!r.ok) throw new Error(r.error); }),
-      leave: async () => { await call('leave'); over(''); },
+      leave: async () => { if (finding && !seat) return giveUp(); await call('leave'); over(''); },
       copy: async (b) => {
         const link = inviteLink();
         try { await navigator.clipboard.writeText(link); } catch (e) {
@@ -434,7 +517,7 @@
     sheet.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (e.target === sheet) { if (match?.playing) hide(); return; }
-      if (!b || b.disabled || waiting) return;
+      if (!b || b.disabled || (waiting && !(finding && b.dataset.on === 'leave'))) return;
       if (b.type === 'button') e.preventDefault();
       if (b.dataset.on && b.type === 'button') DO[b.dataset.on](b);
       else if (b.dataset.key) option(b.dataset.key, b.dataset.v);
@@ -446,6 +529,9 @@
       const r = await call('options', { options: { [key]: value } });
       if (!r.ok) { trouble = says(r.error); draw(); }
     }
+    sheet.addEventListener('input', (e) => { if (e.target.name === 'name') e.target.dataset.typed = '1'; });
+    // Signed in or out meanwhile, on the page around the game or in another tab.
+    addEventListener('storage', (e) => { if (e.key === ACCOUNT) { suggested = ''; if (sheet.open && !seat && !waiting) draw(); } });
     sheet.addEventListener('change', (e) => { if (e.target.dataset.key) option(e.target.dataset.key, e.target.value); });
     sheet.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -454,12 +540,13 @@
       const go = sheet.querySelector('.on-go[type=submit]');
       if (go && !go.disabled) DO[go.dataset.on](go);
     });
-    sheet.addEventListener('cancel', (e) => { if (seat && !match?.playing) e.preventDefault(); else if (!seat) { e.preventDefault(); DO.close(); } });
+    sheet.addEventListener('cancel', (e) => { if (seat && !match?.playing) e.preventDefault(); else if (!seat) { e.preventDefault(); if (finding) giveUp(); else DO.close(); } });
     // Letters typed here must not steer the game behind.
     for (const type of ['keydown', 'keyup', 'keypress']) sheet.addEventListener(type, (e) => e.stopPropagation());
 
     const net = {
-      open() { trouble = ''; view = seat ? 'room' : 'start'; show(); },
+      open() { trouble = ''; renaming = false; view = seat ? 'room' : 'start'; show(); },
+      quick,
       act,
       leave: () => DO.leave(),
       steer(seq, value) { if (live && match?.playing) sock.volatile.emit('steer', seq, value); },
@@ -474,12 +561,14 @@
     if (net.invited) {
       const code = codeInAddress(), own = placeIn(code);
       view = 'invite';
+      returning = !!own;
       // After the game's own script has run to its end.
       setTimeout(() => {
         show();
         doing(async () => {
           if (own) {
-            try { await enter('join', { code, ...own }); return; } catch (e) { if (!['no-seat', 'playing', 'full'].includes(e.message)) throw e; }
+            try { await enter('join', { code, ...own }); return; } catch (e) { if (!['no-seat', 'playing', 'full'].includes(e.message)) throw e; } finally { returning = false; }
+            draw();
           }
           await connect();
           const r = await call('peek', { code });

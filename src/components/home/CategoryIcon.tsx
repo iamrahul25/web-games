@@ -13,6 +13,7 @@ export const SYMBOLS: Record<string, ReactNode> = {
   bolt: <path d="M14 2 4.7 13.7h5.9L9 22l10.3-12.4h-6.2Z" />,
   flag: <path d="M3.5 2.5h2.2v19H3.5ZM7 3.5h4.5v3.8H7Zm9 0h4.5v3.8H16Zm-4.5 3.8H16v3.8h-4.5ZM7 11.1h4.5v3.8H7Zm9 0h4.5v3.8H16Z" />,
   players: <path d="M7.8 4.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Zm8.6 0a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM1.7 19.7c0-3.9 2.5-6.6 6.1-6.6s6.1 2.7 6.1 6.6Zm14 0c.1-2.5-.7-4.7-2-6.1.8-.3 1.7-.5 2.7-.5 3.5 0 5.9 2.7 5.9 6.6Z" />,
+  globe: <path d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19ZM3 12h18M12 2.9c2.7 2.6 4 5.6 4 9.1s-1.3 6.5-4 9.1c-2.7-2.6-4-5.6-4-9.1s1.3-6.5 4-9.1Z" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" />,
   joystick: <path d="M12 2.3a4.2 4.2 0 0 1 1.3 8.2v4.3H19a2.2 2.2 0 0 1 2.2 2.2v4H2.8v-4A2.2 2.2 0 0 1 5 14.8h5.7v-4.3A4.2 4.2 0 0 1 12 2.3Z" />,
   letters: <path d="M2.5 18.5 7.3 6l4.8 12.5M4.2 14.5h6.2M15.3 9.2 19 6.2v12.3" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />,
   bulb: <path d="M12 2.2a7.2 7.2 0 0 0-4 13.2v2.1h8v-2.1a7.2 7.2 0 0 0-4-13.2ZM8.3 19h7.4v.9a2 2 0 0 1-2 2h-3.4a2 2 0 0 1-2-2Z" />,

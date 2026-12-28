@@ -4,7 +4,7 @@
  * was saved, for when the API can't be reached (see home-layout.ts).
  */
 import data from "./categories.json";
-import { LIVE_GAMES, type GameEntry } from "./registry";
+import { LIVE_GAMES, ONLINE_GAMES, type GameEntry } from "./registry";
 
 /** A category as it is saved. */
 export interface CategoryData {
@@ -37,15 +37,29 @@ export interface Category extends Omit<CategoryData, "label" | "games"> {
   games: GameEntry[];
 }
 
-/** Lists of the moment: a game in them still has a category that says what it is. */
-export const PASSING = new Set(["trending", "new"]);
+/** Every game with rooms that friends can join, and no other. It fills itself; admins choose its look, its place and the order of its games. */
+export const ONLINE = "online";
+
+/** Rows that repeat games: a game in them still has a category that says what it is. */
+export const PASSING = new Set(["trending", "new", ONLINE]);
 
 /** Parts of the home page that already use these names in its links. Same as in backend/src/routes/home-layout.js. */
 export const TAKEN_IDS = new Set(["games", "categories", "recent", "about"]);
 
-export const ORIGINAL_LAYOUT: HomeLayout = { categories: data.categories, unplaced: [], hidden: [] };
-
 const bySlug = new Map(LIVE_GAMES.map((g) => [g.slug, g]));
+
+/** The rows with the Online one up to date. Rows saved before there was one get it after New, as categories.json has it. */
+function withOnline(categories: CategoryData[]): CategoryData[] {
+  let all = categories;
+  if (!all.some((c) => c.id === ONLINE)) {
+    const row = data.categories.find((c) => c.id === ONLINE)!;
+    all = all.toSpliced(Math.max(...["trending", "new"].map((id) => all.findIndex((c) => c.id === id))) + 1, 0, row);
+  }
+  const live = LIVE_GAMES.map((g) => g.slug).filter((slug) => ONLINE_GAMES.has(slug));
+  return all.map((c) => (c.id === ONLINE ? { ...c, games: [...new Set([...c.games.filter((slug) => live.includes(slug)), ...live])] } : c));
+}
+
+export const ORIGINAL_LAYOUT: HomeLayout = { categories: withOnline(data.categories), unplaced: [], hidden: [] };
 
 /** These games in the order of the registry, without the ones that left the site. */
 export const inListOrder = (slugs: Set<string>) => LIVE_GAMES.map((g) => g.slug).filter((slug) => slugs.has(slug));
@@ -75,7 +89,7 @@ export function upToDate(saved: SavedLayout | null): HomeLayout {
     }
     if (!placed) unplaced.push(slug);
   }
-  return { categories, unplaced, hidden: inListOrder(new Set(saved.hidden)) };
+  return { categories: withOnline(categories), unplaced, hidden: inListOrder(new Set(saved.hidden)) };
 }
 
 /** The categories as the home page shows them: without the hidden games. One without games is left out. */

@@ -9,7 +9,7 @@ export const GAMEPLAY_VIDEOS: Record<string, string> = {
   "brick-breach": "ef48ef50ea",
   "broadside": "0c86eea07d",
   "bumper-cup": "6fdca8102c",
-  "business-tycoon": "12897bdc6a",
+  "business-tycoon": "7191402ac7",
   "buzz-off": "b867730157",
   "carrom": "64614e1919",
   "chess": "4bac5819dc",

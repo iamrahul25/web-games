@@ -127,3 +127,6 @@ export const guide: GameGuide = {
 
 /** Words players may type into the search box. Never shown, so other games' names go here and nowhere else. */
 export const search = "motion controls, phone controller, party games, wii sports, jackbox, airconsole, fruit ninja, cricket, bowling, table tennis, ping pong, air hockey, fishing, kart racing, sword fight, maze, shooting gallery, tv games";
+
+/** Up to eight friends join the room on the big screen with their phones. The game runs on that screen, so the server needs no rules. */
+export const online = { rules: [] };

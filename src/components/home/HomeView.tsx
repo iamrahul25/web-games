@@ -11,7 +11,7 @@ import HeroHeadline from "@/components/home/HeroHeadline";
 import HomeHeader from "@/components/home/HomeHeader";
 import { useGamesSpot } from "@/components/home/useGamesSpot";
 import { InstallBanner } from "@/components/pwa/InstallAppButton";
-import { inHomeOrder, toCategories, type Category, type HomeLayout } from "@/games/categories";
+import { inHomeOrder, ONLINE, toCategories, type Category, type HomeLayout } from "@/games/categories";
 import { HOME_SORTS, sortHome, type HomeSort } from "@/games/home-sort";
 import { LIVE_GAMES, type GameEntry } from "@/games/registry";
 import { searchGames } from "@/games/search";
@@ -35,7 +35,9 @@ function CategoryInAddress({ onChange }: { onChange: (id: string | null) => void
 function findGames(query: string, categories: Category[]): GameEntry[] {
   const typed = query.toLowerCase().match(/[a-z0-9]+/g) ?? [];
   const named = categories.filter((c) => typed.length > 0 && typed.every((w) => c.title.toLowerCase().split(/[^a-z0-9]+/).includes(w)));
-  return [...new Set([...searchGames(query), ...named.flatMap((c) => c.games)])];
+  // Nearly every game has "online" in its text: the ones with rooms go first.
+  const first = named.find((c) => c.id === ONLINE)?.games ?? [];
+  return [...new Set([...first, ...searchGames(query), ...named.flatMap((c) => c.games)])];
 }
 
 /** "Level 7 of 30" for the games the player has got somewhere in. */

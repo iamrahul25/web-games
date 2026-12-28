@@ -116,6 +116,13 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
       const { room, player } = rooms.create({ game, name, options, user });
       return sit(room, player);
     });
+    // A table with whoever is there. It may have begun already: then the game as it stands comes along.
+    on("quick", ({ game, name }) => {
+      count("create", from);
+      if (typeof game !== "string" || !Object.hasOwn(games, game)) throw new RoomError("no-game");
+      const { room, player } = rooms.quick({ game, name, user });
+      return { ...sit(room, player), match: room.state === "playing" ? rooms.matchFor(room, player.id) : null };
+    });
     on("peek", async (data) => {
       count("join", from);
       return { room: await rooms.peek(data) };

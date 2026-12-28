@@ -6,14 +6,14 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { GAMES } from "../src/games/registry.ts";
+import { GAMES, ONLINE_GAMES } from "../src/games/registry.ts";
 import { readCategories } from "./categories-file.mjs";
 
 process.chdir(resolve(import.meta.dirname, ".."));
 /** Parts of the home page that already use these names in its links. */
 const TAKEN = new Set(["games", "categories", "recent", "about"]);
-/** Lists of the moment: a game still needs a category that says what it is. */
-const PASSING = new Set(["trending", "new"]);
+/** Rows that repeat games: a game still needs a category that says what it is. */
+const PASSING = new Set(["trending", "new", "online"]);
 const ROW = 5;
 
 let categories;
@@ -44,9 +44,13 @@ for (const c of categories) {
   for (const slug of twice(c.games)) problems.push(`${c.title}: ${slug} is in it twice`);
   if (c.games.length < ROW) problems.push(`${c.title}: ${c.games.length} games don't fill a row of ${ROW}`);
 }
+const online = categories.find((c) => c.id === "online")?.games;
+if (!online) problems.push('no category "online": the site fills it with the games that have rooms');
+for (const slug of online ?? []) if (live.has(slug) && !ONLINE_GAMES.has(slug)) problems.push(`Online: ${slug} has no rooms (\`online\` in its entry)`);
+for (const slug of ONLINE_GAMES) if (online && live.has(slug) && !online.includes(slug)) problems.push(`Online: ${slug} has rooms and is missing`);
 const lasting = categories.filter((c) => !PASSING.has(c.id));
 const placed = new Set(lasting.flatMap((c) => c.games));
-for (const [slug, title] of live) if (!placed.has(slug)) problems.push(`${title} (${slug}) is in no category besides Trending and New`);
+for (const [slug, title] of live) if (!placed.has(slug)) problems.push(`${title} (${slug}) is in no category besides Trending, New and Online`);
 
 if (problems.length) {
   console.log(`${problems.join("\n")}\n\n${problems.length} to fix in src/games/categories.json`);

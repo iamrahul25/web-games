@@ -1,9 +1,9 @@
-/** Card scene for Business Tycoon: the dice fall, the rickshaw hops along to Jaipur, and houses go up there. Then it starts over. */
+/** Card scene for Business Tycoon: the dice fall, Bunty hops along to Jaipur, and houses go up there. Then it starts over. */
 const DUR = "5.2s";
 const loop = { dur: DUR, repeatCount: "indefinite" } as const;
 const SHUT = "0;0;1;1;0;0";
 
-/** The squares along the bottom of the board, and the rickshaw's way over them. */
+/** The squares along the bottom of the board, and Bunty's way over them. */
 const TILE = { w: 74, gap: 4, y: 112 };
 const at = (i: number) => 12 + i * (TILE.w + TILE.gap);
 const FLOOR = 170;
@@ -38,7 +38,7 @@ function Die({ x, y, turn, spots, from }: { x: number; y: number; turn: number; 
   );
 }
 
-/** A house on the strip of the last square. It pops up once the rickshaw is there. */
+/** A house on the strip of the last square. It pops up once Bunty is there. */
 function House({ x, start }: { x: number; start: number }) {
   return (
     <g transform={`translate(${x} ${TILE.y + 9})`}>
@@ -110,17 +110,22 @@ export default function BusinessTycoonPreview() {
         <animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.91;0.94;0.96;1" {...loop} />
         <g transform={`translate(${STOPS[0]} ${FLOOR})`}>
           <animateTransform attributeName="transform" type="translate" values={HOP} keyTimes="0;0.18;0.24;0.3;0.37;0.43;0.945;0.95;1" {...loop} />
-          <g transform="translate(0 -18)">
-            <path d="M6 37V16Q7 6 18 6H30Q35 6 38 15L42 25Q44 27 44 31V38Z" fill="#fff" stroke="#fff" strokeWidth="7" strokeLinejoin="round" />
-            <path d="M6 16Q7 6 18 6H30Q34 6 36.500 12L37 16Z" fill="#14532d" />
-            <path d="M6 16H9V24H6ZM23 16H26.500V24H23ZM6 24H42Q44 27 44 31V37H6Z" fill="#22a05a" />
-            <path d="M6 28H44V31H6Z" fill="#ffc531" />
-            {[14, 37].map((x) => (
-              <g key={x}>
-                <circle cx={x} cy="38" r="5.500" fill="#2a1d33" />
-                <circle cx={x} cy="38" r="2.300" fill="#fff" />
-              </g>
-            ))}
+          {/* the same face as in public/business-tycoon/art.js */}
+          <g transform="translate(-1 -20) scale(.72)">
+            <circle cx="32" cy="32" r="34" fill="#fff" />
+            <circle cx="32" cy="32" r="30" fill="#1f7fe0" />
+            <path d="M10 52Q14 48 32 48T54 52A30 30 0 0 1 10 52Z" fill="#f6efe2" />
+            <path d="M16 32H48V38Q46 54 32 55T16 38Z" fill="#33211b" />
+            <path d="M19 28H45V36Q44 42 38 41Q32 38 26 41Q20 42 19 36Z" fill="#d89a66" />
+            <path d="M12 30Q9 8 32 7T52 30Q44 21 32 21T12 30Z" fill="#ffb21c" />
+            <path d="M14 26Q22 12 40 8Q50 12 52 24Q42 15 14 26Z" fill="#e08a00" />
+            <path d="M32 21L27.500 13Q32 9 36.500 13Z" fill="#fff1c4" />
+            <g fill="#2a1d33">
+              <ellipse cx="24.500" cy="31" rx="2.900" ry="3.700" />
+              <ellipse cx="39.500" cy="31" rx="2.900" ry="3.700" />
+            </g>
+            <path d="M32 38Q25 36 22 40Q28 43 32 40.500Q36 43 42 40Q39 36 32 38Z" fill="#33211b" />
+            <path d="M27 45Q32 49.500 37 45" fill="none" stroke="#f3b38a" strokeWidth="2.300" strokeLinecap="round" />
           </g>
         </g>
       </g>

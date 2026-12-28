@@ -66,7 +66,7 @@ The Coil Clash and Veggie Drop drivers patch or read game state only inside the 
 1. Pick a game and a moment ("Next goal wins", "Saved by the last drop").
 2. **Record 3 takes.** An autopilot plays the moment three times, straight into the action. A run that goes wrong is dropped and tried again. The autopilot marks what happens (goals, flips, close calls), and the take and the part with the most going on are chosen for you.
 3. Drag the clip on the timeline if you want another part.
-4. Extras, each with its own switch: hook, game name, "Play free at oolo.live", outro (short, full, none). They are put on when exporting, so changing them needs no new recording. The finger dot is the exception: it is part of the recording.
+4. Extras, each with its own switch: hook, game name, "Play free at oolo.live", outro (short, full, none). Drag a text on the video to move it, and set its size with the slider under its switch; both are remembered for each game. They are put on when exporting, so changing them needs no new recording. The finger dot is the exception: it is part of the recording.
 5. **Export**, download, and copy the suggested caption if you want it.
 
 | File | Role |

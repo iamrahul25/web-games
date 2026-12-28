@@ -78,8 +78,9 @@ export interface GameFile {
   guide?: GameGuide;
   search?: string;
   /**
-   * Friends can play it together, each on their own device (docs/multiplayer.md). `rules`: the files in public/<slug>/ that the
-   * server runs as well. `npm run gen:games` copies them to the backend.
+   * Friends can join a room and play it together, each on their own device (docs/multiplayer.md). It puts the game in the home
+   * page's Online category. `rules`: the files in public/<slug>/ that the server runs as well, if there are any.
+   * `npm run gen:games` copies them to the backend.
    */
   online?: { rules: string[] };
   bestMax?: number;

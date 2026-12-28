@@ -2,9 +2,9 @@
 
 // The take being edited: the video with the texts on top of it, as the finished video will show them, and the timeline
 // under it to choose which part to use.
-import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
+import { type KeyboardEvent, type PointerEvent, type Ref, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { type Take, takeUrl } from "./api";
-import { CAPTION_CSS, type Extras, OUTROS, type Piece, pieceHtml, pieces } from "./captions";
+import { CAPTION_CSS, type Extras, OUTROS, type Piece, type Spot, pieceHtml, pieces } from "./captions";
 
 export interface Clip {
   from: number;
@@ -15,8 +15,20 @@ const WIDTH = 270;
 
 const secs = (n: number) => `${n.toFixed(1)} s`;
 
+/** Stops the video where this text shows, to look at it while it changes. */
+export interface PlayerHandle {
+  show: (piece: Piece) => void;
+}
+const EDIT_CSS = `
+.sv-edit .sv-box { pointer-events: auto; cursor: grab; touch-action: none; }
+.sv-edit .sv-box:hover, .sv-edit.sv-moving .sv-box, .sv-edit:focus-visible .sv-box { outline: 2px dashed rgba(255,255,255,.95); outline-offset: 5px; box-shadow: 0 0 0 9px rgba(0,0,0,.28); border-radius: 10px; }
+.sv-edit.sv-moving .sv-box { cursor: grabbing; }
+.sv-edit:focus { outline: none; }
+`;
+const NAMES: Record<Piece, string> = { hook: "Hook", name: "Game name", cta: "Play free" };
+
 /** Put a new key on it for another take. */
-export function Player({ take, clip, setClip, extras, game }: { take: Take; clip: Clip; setClip: (c: Clip) => void; extras: Extras; game: { title: string; sub: string; icon: string } }) {
+export function Player({ take, clip, setClip, extras, moveTo, game, ref }: { take: Take; clip: Clip; setClip: (c: Clip) => void; extras: Extras; moveTo: (piece: Piece, to: Partial<Spot>) => void; game: { title: string; sub: string; icon: string }; ref: Ref<PlayerHandle> }) {
   const video = useRef<HTMLVideoElement>(null), head = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false), [muted, setMuted] = useState(true), [piece, setPiece] = useState<Piece | null>(null);
 
@@ -45,11 +57,58 @@ export function Player({ take, clip, setClip, extras, game }: { take: Take; clip
     if (v.paused) v.play().catch(() => {});
     else v.pause();
   };
+  useImperativeHandle(ref, () => ({
+    show(wanted) {
+      const p = pieces(extras, clip.to - clip.from).find((x) => x.piece === wanted);
+      if (!p || !video.current) return;
+      video.current.pause();
+      if (piece !== wanted) jump(clip.from + (p.from + p.to) / 2);
+    },
+  }));
+
+  // dragging a text: x and y are of its middle, in the 360x640 picture. It stays inside, and sticks to the centre line.
+  const grab = useRef<{ x: number; y: number; from: Spot; halfW: number; halfH: number } | null>(null), [moving, setMoving] = useState(false);
+  const place = (what: Piece, x: number, y: number, halfW: number, halfH: number) => {
+    const inside = (v: number, half: number, full: number) => (half * 2 >= full ? full / 2 : Math.min(full - half, Math.max(half, v)));
+    const at = inside(x, halfW, 360);
+    moveTo(what, { x: Math.abs(at - 180) < 7 ? 180 : Math.round(at), y: Math.round(inside(y, halfH, 640)) });
+  };
+  const half = (layer: Element) => {
+    // of the words themselves: the hook's box is wider than its lines
+    const words = document.createRange(), k = 360 / WIDTH / 2;
+    words.selectNodeContents(layer.querySelector(".sv-hook") ?? layer.querySelector(".sv-box")!);
+    const r = words.getBoundingClientRect();
+    return { halfW: r.width * k, halfH: r.height * k };
+  };
+  const pickUp = (e: PointerEvent<HTMLDivElement>) => {
+    if (!piece || e.button) return;
+    e.preventDefault();
+    video.current?.pause();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    grab.current = { x: e.clientX, y: e.clientY, from: extras.spots[piece], ...half(e.currentTarget) };
+    setMoving(true);
+  };
+  const drag = (e: PointerEvent) => {
+    const g = grab.current, k = 360 / WIDTH;
+    if (g && piece) place(piece, g.from.x + (e.clientX - g.x) * k, g.from.y + (e.clientY - g.y) * k, g.halfW, g.halfH);
+  };
+  const drop = () => {
+    grab.current = null;
+    setMoving(false);
+  };
+  const nudge = (e: KeyboardEvent<HTMLDivElement>) => {
+    const by = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8] }[e.key];
+    if (!by || !piece) return;
+    e.preventDefault();
+    video.current?.pause();
+    const { x, y } = extras.spots[piece], h = half(e.currentTarget);
+    place(piece, x + by[0], y + by[1], h.halfW, h.halfH);
+  };
   const outro = OUTROS[extras.outro].to - OUTROS[extras.outro].from;
 
   return (
     <div className="flex flex-col items-center gap-2.5">
-      <style>{CAPTION_CSS}</style>
+      <style>{CAPTION_CSS + EDIT_CSS}</style>
       <div className="relative overflow-hidden rounded-xl bg-black" style={{ width: WIDTH, height: (WIDTH * 16) / 9 }}>
         <video
           ref={video}
@@ -65,14 +124,27 @@ export function Player({ take, clip, setClip, extras, game }: { take: Take; clip
           onEnded={() => { jump(clip.from); video.current?.play().catch(() => {}); }}
           className="h-full w-full"
         />
-        {piece && <div className="sv" style={{ transform: `scale(${WIDTH / 360})`, transformOrigin: "0 0" }} dangerouslySetInnerHTML={{ __html: pieceHtml(piece, extras, game) }} />}
-        <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="absolute inset-0 grid place-items-center">
-          {!playing && (
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-black/60 text-white">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M7 4v16l13-8z" /></svg>
-            </span>
-          )}
+        <button type="button" onClick={toggle} aria-label={playing ? "Pause" : "Play"} className="absolute inset-0">
+          <span className="absolute bottom-2 left-2 grid h-8 w-8 place-items-center rounded-full bg-black/60 text-white">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden>{playing ? <path d="M6 4h4v16H6zm8 0h4v16h-4z" /> : <path d="M7 4v16l13-8z" />}</svg>
+          </span>
         </button>
+        {moving && piece && extras.spots[piece].x === 180 && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-white/80" />}
+        {piece && (
+          <div
+            className={`sv sv-edit ${moving ? "sv-moving" : ""}`}
+            style={{ transform: `scale(${WIDTH / 360})`, transformOrigin: "0 0" }}
+            role="group"
+            tabIndex={0}
+            aria-label={`${NAMES[piece]}: drag it, or move it with the arrow keys`}
+            onPointerDown={pickUp}
+            onPointerMove={drag}
+            onPointerUp={drop}
+            onPointerCancel={drop}
+            onKeyDown={nudge}
+            dangerouslySetInnerHTML={{ __html: pieceHtml(piece, extras, game) }}
+          />
+        )}
         <button type="button" onClick={() => setMuted((m) => !m)} aria-label={muted ? "Turn the sound on" : "Turn the sound off"} className="absolute right-2 bottom-2 grid h-8 w-8 place-items-center rounded-full bg-black/60 text-white">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" />

@@ -39,7 +39,8 @@ export default function PrivacyPage() {
 
       <h2>When you play with friends online</h2>
       <p>
-        The name you type is shown to the people in your room and saved in your browser for next time. A room, with the
+        The name you type is shown to the people in your room and saved in your browser for next time. If you are signed in,
+        your first name is filled in for you, and you can change it. A room, with the
         names and the game in it, is deleted within a few hours. We keep a record of each finished game without names: which game it was, how
         long it took and who won. If you are signed in, your place in it is linked to your account.
       </p>

@@ -1,10 +1,10 @@
-// Makes a finished video of a take: node export.mjs '{"take":"<id>","from":2,"to":14,"hookOn":true,"hook":"…","name":true,"place":"low","cta":true,"outro":"short","title":"Rink Rush"}'
+// Makes a finished video of a take: node export.mjs '{"take":"<id>","from":2,"to":14,"hookOn":true,"hook":"…","name":true,"cta":true,"outro":"short","title":"Rink Rush"}'
 // Every text and the outro is optional. The take itself stays as it was, so the same one can be exported again with other
-// words. Needs the site running for the texts' font and the game's icon. The Studio on /developer starts this.
+// words. spots moves and sizes them: {"hook":{"x":180,"y":130,"size":1.2}}, in a 360x640 picture. Needs the site running for the texts' font and the game's icon. The Studio on /developer starts this.
 import { spawn, spawnSync } from "node:child_process";
 import { rmSync } from "node:fs";
 import { join } from "node:path";
-import { CAPTION_CSS, OUTROS, pieceHtml, pieces } from "../../src/app/developer/dashboard/views/studio/captions.ts";
+import { CAPTION_CSS, OUTROS, PIECES, cleanSpot, firstSpots, pieceHtml, pieces } from "../../src/app/developer/dashboard/views/studio/captions.ts";
 import { studioGame } from "../../src/app/developer/dashboard/views/studio/games.ts";
 import { BASE, FFMPEG, launch } from "../rec.mjs";
 import { TAKES, VIDEOS, readJson, say, stamp, stoppable, workFolder, writeJson } from "./store.mjs";
@@ -12,7 +12,7 @@ import { TAKES, VIDEOS, readJson, say, stamp, stoppable, workFolder, writeJson }
 const FADE = 0.18, END = join(import.meta.dirname, "..", "end-outro", "oolo-outro.mp4");
 const ask = JSON.parse(process.argv[2]), take = readJson(join(TAKES, ask.take, "take.json")), game = studioGame(take.game);
 const from = Math.max(0, Math.min(ask.from, take.duration - 1)), to = Math.min(take.duration, Math.max(from + 1, ask.to)), length = to - from;
-const extras = { hookOn: !!ask.hookOn, hook: String(ask.hook ?? ""), name: !!ask.name, place: ask.place ?? game.tag, cta: !!ask.cta, outro: ask.outro ?? "none" };
+const extras = { hookOn: !!ask.hookOn, hook: String(ask.hook ?? ""), name: !!ask.name, spots: Object.fromEntries(PIECES.map((p) => [p, cleanSpot(p, ask.spots?.[p], firstSpots(game.tag)[p])])), cta: !!ask.cta, outro: ask.outro ?? "none" };
 const outro = OUTROS[extras.outro], work = workFolder(), shown = pieces(extras, length), title = ask.title || game.slug;
 
 let file = "", open = null, ff = null;

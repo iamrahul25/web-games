@@ -9,6 +9,7 @@
  * options: the room's settings as JSON, if not the usual ones. pictures: where they go, without the ending. sizes: as for `npm run look`, one for each player, the last one for the rest.
  * Animations are off, so a game takes under a minute (Patchlands runs by the clock: two and a half). Needs the site (npm run dev) and the local backend
  * (npm run dev:local --prefix backend). A new online game gets its entry in PLAY.
+ * API_PORT=4010: a backend on another port, when the usual one is taken by an older version.
  */
 import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -38,6 +39,19 @@ export const PLAY = {
       board.dispatchEvent(new PointerEvent("pointerdown", at));
       board.dispatchEvent(new PointerEvent("pointerup", at));
       return "line";
+    },
+    end: () => document.querySelector("#overSheet[open]") && { title: document.getElementById("overTitle").textContent, table: [...document.querySelectorAll("#overCard tbody tr")].map((r) => [...r.cells].slice(1).map((c) => c.textContent).join()).join(" / ") },
+  },
+  "business-tycoon": {
+    options: { length: "quick", bots: "0" },
+    ms: 170_000,
+    before: () => { const save = JSON.parse(localStorage.getItem("business-tycoon-v1") || "{}"); localStorage.setItem("business-tycoon-v1", JSON.stringify({ ...save, fast: true, sound: false })); },
+    /** Buys, bids now and then, raises money, and never trades. */
+    move: () => {
+      const b = (k) => document.querySelector(`#panel:not(.sent) [data-key="${k}"]:not(:disabled)`);
+      const pick = b("roll") || b("buy") || (Math.random() < 0.4 && b("b100")) || b("drop") || b("decline") || b("auto") || b("quit") || b("no") || b("end");
+      pick?.click();
+      return pick ? pick.dataset.key : "";
     },
     end: () => document.querySelector("#overSheet[open]") && { title: document.getElementById("overTitle").textContent, table: [...document.querySelectorAll("#overCard tbody tr")].map((r) => [...r.cells].slice(1).map((c) => c.textContent).join()).join(" / ") },
   },
@@ -91,7 +105,7 @@ export const PLAY = {
 export async function browsers() {
   const CHROME = process.env.CHROME ?? ["C:/Program Files/Google/Chrome/Application/chrome.exe", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find(existsSync);
   const profile = mkdtempSync(join(tmpdir(), "online-")), port = 9000 + Math.floor(Math.random() * 700);
-  const proc = spawn(CHROME, ["--headless=new", "--mute-audio", "--hide-scrollbars", "--ignore-gpu-blocklist", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+  const proc = spawn(CHROME, ["--headless=new", "--mute-audio", "--hide-scrollbars", "--ignore-gpu-blocklist", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", ...(process.env.API_PORT ? [`--host-resolver-rules=MAP localhost:4000 127.0.0.1:${process.env.API_PORT}`] : []), `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
   let ws;
   for (let i = 0; i < 80 && !ws; i++) {
     try { ws = new WebSocket((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl); } catch { await sleep(150); }

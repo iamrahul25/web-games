@@ -3,6 +3,7 @@
  * in engine.js, drawings in art.js, sounds in sound.js.
  *
  * The loop asks whoever has to decide for an action, gives it to the engine and shows what happened, event by event.
+ * Online (shared/online.js) the server does all of that: this page sends what its player wants and shows what comes back.
  */
 (function () {
   'use strict';
@@ -38,17 +39,20 @@
   if (![1, 2, 3, 4].includes(save.people)) save.people = 1;
   if (![0, 1, 2, 3].includes(save.bots)) save.bots = 2;
   if (!LENGTHS[save.length]) save.length = 'normal';
-  if (![0, 1, 2, 3].includes(save.piece)) save.piece = 0;
+  save.piece = A.BOTS[save.piece % 4] ? save.piece % 4 : 0; // 4 to 7 were vehicles and animals once, in the same colours
   if (!save.stars || typeof save.stars !== 'object') save.stars = {};
   if (!(save.skill >= E.BASE_MIN && save.skill <= E.BASE_MAX)) save.skill = 1;
   if (!Number.isInteger(save.next) || save.next < 0) save.next = 0;
   const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch { /* storage is full or off */ } };
 
   // ---------- the game and its time ----------
-  /** The game on the board: { g: the engine's game, colours: the colour of each seat, level, log }. */
+  /**
+   * The game on the board: { g: the engine's game, colours: the colour of each seat, level, log }. Online there is also
+   * net: { me: this player's seat, names, away: who left or is gone, quick: an open table, phase: what was asked last }.
+   */
   let G = null, on = false, life = 0;
   const going = () => on && G.g.phase !== 'over';
-  const keep = () => { save.game = going() ? G : null; store(); };
+  const keep = () => { if (G.net) return; save.game = going() ? G : null; store(); };
   // Everything that waits belongs to one game. When another game starts, the waits of the old one never finish, so its
   // half-played turn simply stops.
   const hold = (begin) => { const mine = life; return new Promise((done) => begin((v) => { if (mine === life) done(v); })); };
@@ -63,22 +67,26 @@
   });
 
   const people = () => G.g.players.filter((p) => p.human).length;
-  const solo = () => people() === 1;
-  const human = (s) => G.g.players[s].human;
+  /** Only one person looks at this screen. */
+  const solo = () => !!G.net || people() === 1;
+  /** Somebody at this screen plays this seat. */
+  const human = (s) => (G.net ? s === G.net.me : G.g.players[s].human);
   const you = (s) => human(s) && solo();
   const colour = (s) => G.colours[s];
-  const nameOf = (s) => (!human(s) ? A.BOTS[colour(s)] : solo() ? 'You' : A.NAMES[colour(s)]);
+  const nameOf = (s) => (G.net && !human(s) ? G.net.names[s] || A.BOTS[colour(s)] : !human(s) ? A.BOTS[colour(s)] : solo() ? 'You' : A.NAMES[colour(s)]);
   const tag = (s) => `<b class="p${colour(s)}">${nameOf(s)}</b>`;
   /** "You pay" or "Meera pays". */
   const Tag = (s, mine, theirs = mine) => `${tag(s)} ${you(s) ? mine : theirs}`;
   const whom = (s) => (s < 0 ? 'the bank' : you(s) ? `<b class="p${colour(s)}">you</b>` : tag(s));
-  const faceOf = (s) => A.face(colour(s), !human(s));
+  const faceOf = (s) => A.face(colour(s));
   const skill = () => (G.level === 'adaptive' ? E.adapt(G.g, save.skill) : E.skillOf(G.level));
   const plain = (html) => html.replace(/<[^>]+>/g, '');
   const say = (text) => { $('say').textContent = text; };
-  function status(html) {
+  /** The line in the middle. `busy`: with dots that show somebody is at it. */
+  function status(html, busy) {
     const line = document.createElement('span');
-    line.innerHTML = html;
+    line.innerHTML = busy ? `${html}<i class="dots" aria-hidden="true"><s></s><s></s><s></s></i>` : html;
+    if (line.innerHTML === $('status').firstChild?.innerHTML) return;
     $('status').replaceChildren(line);
     say(plain(html));
   }
@@ -93,13 +101,11 @@
   }
 
   // ---------- the board ----------
-  const UNIT = 100 / 11; // a square is one part, a corner one and a half
   /** The row and column (from 1) and the side (0 bottom, 1 left, 2 top, 3 right) of a square. Start is at the bottom right. */
   function cell(i) {
     const side = Math.floor(i / 9), k = i % 9;
     return side === 0 ? [10, 10 - k, 0] : side === 1 ? [10 - k, 1, 1] : side === 2 ? [1, 1 + k, 2] : [1 + k, 10, 3];
   }
-  const mid = (n) => (n === 1 ? 0.75 : n === 10 ? 10.25 : n) * UNIT; // the middle of a row or column, in parts of a hundred
   const HOUSE = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.500L19 9.500H16.500V18.500H3.500V9.500H1Z" fill="#1c9c4a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>';
   const HOTEL = '<svg class="hotel" viewBox="0 0 32 20" aria-hidden="true"><path d="M2 6H8V1.500H24V6H30V18.500H2Z" fill="#e0262f" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M11.500 5.500H14.500V9H11.500ZM17.500 5.500H20.500V9H17.500ZM11.500 12H20.500V18H11.500Z" fill="#fff"/></svg>';
   const buildings = (n) => (n === E.HOTEL ? HOTEL : HOUSE.repeat(n));
@@ -129,8 +135,8 @@
   function build() {
     const g = G.g;
     $('players').dataset.n = g.n;
-    $('players').innerHTML = g.players.map((p, s) => `<button type="button" class="seat p${colour(s)}" id="seat${s}"><span class="avatar">${faceOf(s)}${human(s) ? '' : `<span class="own">${A.piece(colour(s))}</span>`}</span><span class="who"><span class="name">${nameOf(s)}</span><b id="cash${s}">${purseText(p.cash)}</b></span><span class="holds" id="holds${s}"></span></button>`).join('');
-    $('pieces').innerHTML = g.players.map((_, s) => `<div class="piece p${colour(s)}">${A.piece(colour(s))}</div>`).join('');
+    $('players').innerHTML = g.players.map((p, s) => `<button type="button" class="seat p${colour(s)}" id="seat${s}"><span class="avatar">${faceOf(s)}</span><span class="who"><span class="name">${nameOf(s)}</span><b id="cash${s}">${purseText(p.cash)}</b></span><span class="holds" id="holds${s}"></span></button>`).join('');
+    $('pieces').innerHTML = g.players.map((_, s) => `<div class="piece p${colour(s)}">${faceOf(s)}</div>`).join('');
     pieceEls = [...$('pieces').children];
     $('log').innerHTML = G.log.map((l) => `<li${l.turn ? ' class="t"' : ''}>${l.html}</li>`).join('');
     shown = { cash: g.players.map((p) => p.cash), pos: g.players.map((p) => p.pos) };
@@ -187,17 +193,44 @@
   function turnTo(s) {
     pieceEls.forEach((el, i) => { $('seat' + i).classList.toggle('now', i === s); el.classList.toggle('now', i === s); el.classList.remove('ready'); });
   }
+  /** Online: the time this player has left, running out along the bottom of their card. */
+  function timer(s = -1, ms = 0) {
+    for (const el of document.querySelectorAll('.seat .time')) el.remove();
+    if (s < 0 || !(ms > 0)) return;
+    const el = document.createElement('span');
+    el.className = 'time';
+    el.style.setProperty('--ms', `${ms}ms`);
+    $('seat' + s).append(el);
+  }
 
   // ---------- the pieces ----------
-  const SPREAD = [[[0, 0]], [[0, 0]], [[-0.24, 0], [0.24, 0]], [[-0.26, -0.2], [0.26, -0.2], [0, 0.24]], [[-0.26, -0.2], [0.26, -0.2], [-0.26, 0.24], [0.26, 0.24]]];
-  /** Where a piece stands, in parts of a hundred of the board; several on one square stand side by side. */
+  // A piece covers the picture of its square, never the name above it or the price below.
+  let rooms = [];
+  /** The free part of every square between its name and its price, in parts of a hundred of the board: its middle, width and height. */
+  function measure() {
+    const size = 100 / $('board').clientWidth, all = $('tiles');
+    rooms = tileEls.map((el) => {
+      const css = getComputedStyle(el), pad = (side) => parseFloat(css['padding' + side]), name = el.querySelector('.nm'), price = el.querySelector('.pr');
+      const left = pad('Left'), right = el.clientWidth - pad('Right'), top = name.offsetTop + name.offsetHeight, gap = parseFloat(css.rowGap);
+      const end = price?.offsetHeight ? price.offsetTop : Math.min(el.clientHeight - pad('Bottom'), top + gap * 2 + parseFloat(getComputedStyle(el.querySelector('.pic')).height));
+      return { x: (all.offsetLeft + el.offsetLeft + (left + right) / 2) * size, y: (all.offsetTop + el.offsetTop + (top + end) / 2) * size, w: (right - left) * size, h: (end - top) * size - 0.4 };
+    });
+  }
+  /** Where a piece stands and how wide it is, in parts of a hundred of the board. Several on one square share its room: in a row or in two, whichever makes them bigger. */
   function standing(s) {
-    const at = shown.pos[s], [r, c] = cell(at), here = shown.pos.map((_, i) => i).filter((i) => shown.pos[i] === at && !G.g.players[i].out), [x, y] = SPREAD[here.length][Math.max(0, here.indexOf(s))] || [0, 0];
-    return [mid(c) + x * UNIT, mid(r) + (y + 0.06) * UNIT];
+    if (!rooms.length) measure();
+    const at = shown.pos[s], { x, y, w, h } = rooms[at], here = shown.pos.map((_, i) => i).filter((i) => shown.pos[i] === at && !G.g.players[i].out), n = Math.max(1, here.length), k = Math.max(0, here.indexOf(s));
+    const step = n === 2 ? 0.86 : 0.7, row = Math.min(h, 7.4, w / (1 + (n - 1) * step)), two = n > 2 ? Math.min(h / 1.76, w / 2) : 0;
+    if (row >= two) return [x + (k - (n - 1) / 2) * Math.min(row * 1.04, (w - row) / Math.max(1, n - 1)), y, row];
+    const low = k > 1, alone = low && n === 3;
+    return [x + (alone ? 0 : (k % 2 ? 0.52 : -0.52) * two), y + (low ? 0.38 : -0.38) * two, two];
   }
   function place() {
-    pieceEls.forEach((el, s) => { const [x, y] = standing(s); el.style.setProperty('--x', x); el.style.setProperty('--y', y); });
+    pieceEls.forEach((el, s) => standing(s).forEach((v, i) => el.style.setProperty(['--x', '--y', '--w'][i], v)));
   }
+  const again = () => { rooms = []; if (pieceEls.length) place(); };
+  new ResizeObserver(again).observe($('board'));
+  document.fonts?.ready.then(again);
   /** Moves a piece to a square and shows the way there as a hop of this height (a part of the board). */
   async function hop(s, to, ms, high, grow) {
     const size = $('board').clientWidth / 100, a = standing(s);
@@ -206,9 +239,28 @@
     const b = standing(s), dx = (a[0] - b[0]) * size, dy = (a[1] - b[1]) * size;
     await glide(pieceEls[s], [{ transform: `translate(${dx}px,${dy}px)` }, { transform: `translate(${dx / 2}px,${dy / 2 - size * high}px) scale(${grow})`, offset: 0.5 }, { transform: 'none' }], ms, 'linear');
   }
+  /** From square to square in one movement, so that it runs evenly whatever else the page does. */
   async function walk(s, from, steps) {
-    const n = Math.abs(steps), ms = n > 12 ? 80 : 155;
-    for (let k = 1; k <= n; k++) { S.play('step', k - 1); await hop(s, (from + Math.sign(steps) * k + E.N) % E.N, ms, 2.8, 1.08); }
+    const n = Math.abs(steps), ms = n > 12 ? 80 : 155, size = $('board').clientWidth / 100, before = pieceEls.map((_, i) => standing(i)), to = (((from + steps) % E.N) + E.N) % E.N, mine = life;
+    const path = Array.from({ length: n - 1 }, (_, k) => rooms[(((from + Math.sign(steps) * (k + 1)) % E.N) + E.N) % E.N]);
+    shown.pos[s] = to;
+    place();
+    tileEls[to].classList.add('goal');
+    // whoever stands there, or stood next to them before, makes room
+    pieceEls.forEach((el, i) => {
+      const [x, y] = standing(i), dx = (before[i][0] - x) * size, dy = (before[i][1] - y) * size;
+      if (i !== s && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: motion.matches ? 1 : 260, easing: 'ease-out' });
+    });
+    const [bx, by] = standing(s), points = [before[s], ...path.map((r) => [r.x, r.y]), [bx, by]].map(([x, y]) => [(x - bx) * size, (y - by) * size]), frames = [];
+    points.forEach(([x, y], k) => {
+      frames.push({ transform: `translate(${x}px,${y}px)`, offset: k / n, easing: 'cubic-bezier(.3,.6,.6,1)' });
+      if (k < n) frames.push({ transform: `translate(${(x + points[k + 1][0]) / 2}px,${(y + points[k + 1][1]) / 2 - size * 2.8}px) scale(1.08)`, offset: (k + 0.5) / n, easing: 'cubic-bezier(.4,0,.7,.4)' });
+      if (k) setTimeout(() => { if (mine === life) S.play('step', k - 1); }, motion.matches ? 0 : (k - 1) * ms * (save.fast ? 0.5 : 1));
+    });
+    pieceEls[s].style.zIndex = 3;
+    await glide(pieceEls[s], frames, n * ms, 'linear');
+    pieceEls[s].style.zIndex = '';
+    tileEls[to].classList.remove('goal');
   }
 
   // ---------- the dice ----------
@@ -216,20 +268,84 @@
   // where each number sits on the cube, and the turn that brings it to the front
   const SIDES = { 1: '', 2: 'rotateY(90deg)', 3: 'rotateX(90deg)', 4: 'rotateX(-90deg)', 5: 'rotateY(-90deg)', 6: 'rotateY(180deg)' };
   const FRONT = { 1: [0, 0], 2: [0, -90], 3: [-90, 0], 4: [90, 0], 5: [0, 90], 6: [0, 180] };
-  $('dice').innerHTML = [0, 1].map(() => `<div class="die"><div class="tilt"><div class="cube">${[1, 2, 3, 4, 5, 6].map((n) => `<i data-n="${n}"${n === 1 ? ' class="one"' : ''} style="transform:${SIDES[n]} translateZ(calc(var(--ds) / 2 - .5px))">${PIPS[n].map((p) => `<s style="grid-area:${Math.ceil(p / 3)}/${((p - 1) % 3) + 1}"></s>`).join('')}</i>`).join('')}</div></div></div>`).join('');
+  // Each die is drawn as a cube with round edges. `.cube` is never seen: it only carries the turn, so the browser animates it like anything else.
+  $('dice').innerHTML = '<div class="die"><canvas></canvas><div class="cube"></div></div>'.repeat(2);
   const cubes = [...document.querySelectorAll('.cube')];
+  const ROUND = 0.3, TILT = new DOMMatrix('rotateX(-16deg) rotateY(-16deg)'); // ROUND: the radius of the edges, where half a side is 1
+  /** One side as small patches: { at: corners, n: which way it looks }. Flat in the middle, bent towards its edges and corners. */
+  const PATCHES = (() => {
+    const flat = 1 - ROUND, bend = [-1, -0.75, -0.5, -0.25, 0]; // up to 45 degrees; the next side bends to meet it
+    const steps = [...bend.map((b) => [-flat, b]), ...bend.toReversed().map((b) => [flat, -b])];
+    const point = ([x, a], [y, b]) => {
+      const n = [Math.tan((a * Math.PI) / 4), Math.tan((b * Math.PI) / 4), 1], long = Math.hypot(...n), u = n.map((v) => v / long);
+      return { at: [x + u[0] * ROUND, y + u[1] * ROUND, flat + u[2] * ROUND], n: u };
+    };
+    const out = [];
+    for (let i = 1; i < steps.length; i++) for (let k = 1; k < steps.length; k++) {
+      const c = [point(steps[i - 1], steps[k - 1]), point(steps[i], steps[k - 1]), point(steps[i], steps[k]), point(steps[i - 1], steps[k])];
+      out.push({ at: c.map((q) => q.at), n: [0, 1, 2].map((m) => c.reduce((sum, q) => sum + q.n[m], 0) / 4) });
+    }
+    return out;
+  })();
+  const RING = Array.from({ length: 28 }, (_, i) => [Math.cos((i / 14) * Math.PI), Math.sin((i / 14) * Math.PI)]);
+  function drawDie(cube) {
+    const canvas = cube.previousElementSibling, size = canvas.clientWidth, px = Math.round(size * Math.min(3, devicePixelRatio || 1));
+    if (!px) return;
+    if (canvas.width !== px) canvas.width = canvas.height = px;
+    const ctx = canvas.getContext('2d'), half = px / 3.4; // the canvas is 1.7 times as wide as a side
+    ctx.clearRect(0, 0, px, px);
+    ctx.lineJoin = 'round';
+    const turn = getComputedStyle(cube).transform, whole = TILT.multiply(new DOMMatrix(turn === 'none' ? '' : turn));
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      const m = whole.multiply(new DOMMatrix(SIDES[n]));
+      const spin = ([x, y, z]) => [m.m11 * x + m.m21 * y + m.m31 * z, m.m12 * x + m.m22 * y + m.m32 * z, m.m13 * x + m.m23 * y + m.m33 * z];
+      const flat = (p) => { const [x, y, z] = spin(p), far = 12 / (12 - z); return [px / 2 + x * half * far, px / 2 + y * half * far]; };
+      const fill = (points, color, seam) => {
+        ctx.beginPath();
+        for (const p of points) ctx.lineTo(...flat(p));
+        ctx.closePath();
+        ctx.fillStyle = ctx.strokeStyle = color;
+        ctx.fill();
+        if (seam) { ctx.lineWidth = seam; ctx.stroke(); } // closes the hairlines between patches
+      };
+      for (const p of PATCHES) {
+        const [x, y, z] = spin(p.n);
+        const [cx, cy, cz] = spin(p.at[0].map((_, i) => p.at.reduce((sum, q) => sum + q[i], 0) / 4));
+        if (x * -cx + y * -cy + z * (12 - cz) <= 0) continue; // it looks away
+        // the light comes from the front, above and a little to the left
+        const light = clamp(0.5 + 0.44 * z - 0.4 * y - 0.2 * x, 0, 1);
+        fill(p.at, `rgb(${Math.round(214 + 41 * light)} ${Math.round(170 + 85 * light)} ${Math.round(192 + 63 * light)})`, 1);
+      }
+      const [x, y, z] = spin([0, 0, 1]);
+      if (x * -x + y * -y + z * (12 - z) <= 0) continue;
+      const r = n === 1 ? 0.27 : 0.165;
+      for (const p of PIPS[n]) {
+        const dx = (((p - 1) % 3) - 1) * 0.46, dy = (Math.ceil(p / 3) - 2) * 0.46;
+        fill(RING.map(([c, v]) => [dx + c * r, dy + v * r, 1]), n === 1 ? '#e5246f' : '#8d1a53');
+      }
+    }
+  }
+  const sizes = new ResizeObserver(() => cubes.forEach(drawDie));
+  for (const c of cubes) sizes.observe(c.previousElementSibling);
   function showDice(d) {
-    cubes.forEach((c, i) => { c.style.transform = `rotateX(${FRONT[d[i]][0]}deg) rotateY(${FRONT[d[i]][1]}deg)`; c.querySelectorAll('i').forEach((f) => f.classList.toggle('side', +f.dataset.n !== d[i])); });
+    cubes.forEach((c, i) => { c.style.transform = `rotateX(${FRONT[d[i]][0]}deg) rotateY(${FRONT[d[i]][1]}deg)`; drawDie(c); });
+  }
+  /** Draws the dice for as long as they turn. */
+  function follow() {
+    cubes.forEach(drawDie);
+    if (cubes.some((c) => c.getAnimations().length)) requestAnimationFrame(follow);
   }
   async function throwDice(d) {
     S.play('dice');
     const before = cubes.map((c) => c.style.transform);
     showDice(d);
-    await Promise.all(cubes.map((c, i) => {
+    const done = Promise.all(cubes.map((c, i) => {
       const [x, y] = FRONT[d[i]], ms = 680 + i * 70;
       glide(c.closest('.die'), [{ transform: 'none' }, { transform: `translateY(-42%) rotate(${i ? 14 : -14}deg)`, offset: 0.4 }, { transform: 'translateY(6%)', offset: 0.82 }, { transform: 'none' }], ms, 'ease-in-out');
       return glide(c, [{ transform: before[i] }, { transform: `rotateX(${x + 720}deg) rotateY(${y + (i ? -720 : 720)}deg)` }], ms, 'cubic-bezier(.15,.6,.3,1)');
     }));
+    follow();
+    await done;
   }
 
   // ---------- money on its way ----------
@@ -257,8 +373,15 @@
 
   // ---------- the panel in the middle ----------
   /** Shows something in the middle of the board. full: 1 takes the place of the dice where there is little room, 2 always. */
+  let drawnPanel = null;
   function panel(html, full) {
-    $('panel').innerHTML = html;
+    const el = $('panel');
+    el.classList.remove('sent');
+    if (html !== drawnPanel) {
+      // From bid to bid the auction stays where it is.
+      el.classList.toggle('still', /class="bids"/.test(html) && /class="bids"/.test(drawnPanel || ''));
+      el.innerHTML = drawnPanel = html;
+    }
     $('hub').classList.toggle('full', full === 2 || (full === 1 && $('mid').clientWidth < 420));
   }
   const btn = (key, label, small = '', cls = 'plain', off = false) => `<button type="button" class="${cls}" data-key="${key}"${off ? ' disabled' : ''}>${label}${small ? `<small>${small}</small>` : ''}</button>`;
@@ -383,9 +506,9 @@
       status(`${Tag(s, 'draw', 'draws')} a ${name} card`);
       note(`${Tag(s, 'drew')}: ${c.text}`);
       say(`${name}: ${c.text} ${sum}`);
-      panel(`<div class="luck k-${e.pack}">${A.place({ kind: e.pack })}<div><h3>${name}</h3><p>${c.text}${sum ? `<b>${sum}</b>` : ''}</p></div></div>${human(s) ? acts(btn('ok', 'OK', '', 'go')) : ''}`, 1);
-      if (human(s)) await hold((done) => { keyMap = { ok: () => { S.play('click'); keyMap = {}; done(); } }; });
-      else await wait(2100);
+      panel(`<div class="luck k-${e.pack}">${A.place({ kind: e.pack })}<div><h3>${name}</h3><p>${c.text}${sum ? `<b>${sum}</b>` : ''}</p></div></div>${human(s) && !G.net ? acts(btn('ok', 'OK', '', 'go')) : ''}`, 1);
+      if (human(s) && !G.net) await hold((done) => { keyMap = { ok: () => { S.play('click'); keyMap = {}; done(); } }; });
+      else await wait(human(s) ? 2600 : 2100);
       if (c.pass) holds(s);
       panel('');
     },
@@ -541,18 +664,26 @@
     }
   }
   function buttons() {
+    const may = !!asking && mayAct(asking.who);
     $('bCities').disabled = !on;
-    $('bTrade').disabled = !(asking && mayAct(asking.who));
+    $('bCities').classList.toggle('hint', may && G.g.phase !== 'debt' && canBuildAny(asking.who));
+    $('bFast').hidden = !!G.net;
+    $('bar').classList.toggle('five', !!G.net);
+    $('bNew').lastElementChild.textContent = G.net ? (G.net.quick ? 'Table' : 'Room') : 'New';
+    $('bTrade').disabled = !may;
     $('bSound').setAttribute('aria-pressed', save.sound);
     $('bFast').setAttribute('aria-pressed', save.fast);
   }
   function table(o) {
-    const n = o.people + o.bots, colours = [o.piece, ...[0, 1, 2, 3].filter((c) => c !== o.piece)].slice(0, n);
+    const n = o.people + o.bots, mine = o.piece, colours = [mine, ...[0, 1, 2, 3].filter((c) => c !== mine)].slice(0, n);
     return { g: E.fresh({ humans: colours.map((_, i) => i < o.people), limit: LENGTHS[o.length].limit, first: save.next % n }), colours, level: o.level, log: [] };
   }
   function reset() {
     life++;
     asking = null;
+    keyMap = {};
+    $('dice').classList.remove('wind');
+    for (const el of tileEls) el.classList.remove('goal');
     $('fly').replaceChildren();
     panel('');
     build();
@@ -577,6 +708,92 @@
     await wait(1900);
     loop();
   }
+  // ---------- online ----------
+  const taken = (chairs) => ({ names: chairs.map((c) => c.name), away: chairs.map((c) => c.left || c.away) });
+  /** What somebody else is doing right now, so nobody wonders why nothing happens. */
+  function watch() {
+    const g = G.g, s = E.actor(g), t = tag(s);
+    if (g.phase === 'roll') { turnTo(s); panel(''); status(g.players[s].jail ? `${t} is in jail` : g.dbl ? `${t} rolls again` : `${t} is about to roll`, true); }
+    else if (g.phase === 'buy') { status(`${t} is thinking about ${T[g.offer].name}`, true); panel(deedCard(g.offer), 1); }
+    else if (g.phase === 'auction') { status(`${t} is bidding`, true); panel(auction(g.auction), 2); }
+    else if (g.phase === 'debt') { status(`${t} is raising money`, true); panel(`<p class="say">Owed to ${whom(g.dues[0].to)}</p><p class="price">${rup(g.dues[0].amount)}</p>`, 2); }
+    else if (g.phase === 'deal') {
+      const d = g.deal;
+      status(`${t} is thinking about the offer`, true);
+      panel(`<div class="swap"><div><h3>${you(d.a) ? 'You give' : `${nameOf(d.a)} gives`}</h3>${chips(d.give, d.cash)}</div><div><h3>${nameOf(d.b)} gives</h3>${chips(d.get, -d.cash)}</div></div>`, 2);
+    } else { panel(''); status(`${t} is building`, true); }
+  }
+  const closeAll = (...ids) => { for (const id of ids) if ($(id).open) $(id).close(); };
+  const net = window.Online?.game({
+    slug: 'business-tycoon', title: 'Business Tycoon',
+    options: [
+      { key: 'length', label: 'Game', values: [['quick', 'Quick', '15 rounds'], ['normal', 'Normal', '30 rounds'], ['full', 'Full', 'Last one left']] },
+      { key: 'bots', label: 'Add bots', values: [[0, 'None'], [1, '1'], [2, '2'], [3, '3']] },
+      { key: 'level', label: 'Bot level', values: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
+    ],
+    face: (i) => `<span class="p${i % 4}">${A.face(i % 4)}</span>`,
+    async start({ me, chairs, state, fresh }) {
+      G = { g: state, colours: chairs.map((_, i) => i), level: 'medium', log: [], net: { me, ...taken(chairs), quick: !!net.room?.quick, phase: '' } };
+      on = true;
+      for (const d of document.querySelectorAll('dialog.sheet[open]')) d.close();
+      reset();
+      seats();
+      GS.level(0);
+      const s = E.actor(G.g);
+      if (!fresh) { if (G.g.phase === 'roll' || G.g.phase === 'end') turnTo(s); else turnTo(G.g.turn); light(G.g.phase === 'auction' ? G.g.auction.at : G.g.offer); return; }
+      status(Tag(s, 'begin', 'begins'));
+      panel(`<p class="say">Everyone starts with ${rup(E.START_CASH)} and gets ${rup(E.SALARY)} at every pass of Start. ${G.g.limit ? `The richest after ${G.g.limit} rounds wins.` : 'The last one left wins.'}</p>`);
+      turnTo(s);
+      S.play('turn');
+      await wait(1900);
+    },
+    async step({ ev, g }) {
+      asking = null;
+      keyMap = {};
+      timer();
+      $('dice').classList.remove('wind');
+      // the time ran out in the middle of putting an offer together
+      if (E.actor(g) !== G.net.me) closeAll('tradeSheet');
+      G.g = g;
+      buttons();
+      await show(ev);
+      if (g.phase !== 'over' && E.actor(g) !== G.net.me) { G.net.phase = ''; refresh(); }
+    },
+    async ask({ until }) {
+      const me = G.net.me, mine = G, phase = G.g.phase;
+      // Something to answer comes before whatever is being read. A sheet that belongs to the question stays.
+      if (phase !== G.net.phase && phase !== 'roll' && phase !== 'end') closeAll('deedSheet', 'citySheet', 'rulesSheet');
+      G.net.phase = phase;
+      if (phase === 'roll' || phase === 'end') turnTo(me);
+      timer(me, until - performance.now());
+      const answer = ask(me);
+      refresh();
+      const a = await answer;
+      if (G !== mine) return;
+      buttons();
+      $('panel').classList.add('sent');
+      if (a.do === 'roll') $('dice').classList.add('wind');
+      net.act(a);
+    },
+    wait({ until }) { watch(); timer(E.actor(G.g), until - performance.now()); },
+    seats({ chairs }) { Object.assign(G.net, taken(chairs)); seats(); refresh(); },
+    end: () => finish(),
+    home() {
+      if (on && !G.net) return; // the game they were in before is still on the board
+      on = false;
+      welcome();
+    },
+  });
+  /** The names on the cards, and who has a stand-in. */
+  function seats() {
+    G.g.players.forEach((_, s) => {
+      const el = $('seat' + s);
+      el.querySelector('.name').textContent = nameOf(s);
+      el.classList.toggle('away', !!G.net.away[s]);
+    });
+    for (const at of E.DEEDS) paint(at);
+  }
+
   function resume() {
     G = save.game;
     on = true;
@@ -594,22 +811,23 @@
   }
 
   async function finish() {
-    const g = G.g, alone = solo(), me = g.players.findIndex((p) => p.human), top = g.rank[0], won = alone && top === me, value = g.rank.map((s) => E.worth(g, s));
-    const feats = [['Win the game', true], ['Build a hotel', g.players[me].hotels > 0], ['Be worth twice the next', value[0] >= 2 * value[1]]], stars = won ? feats.filter((f) => f[1]).length : 0;
+    const g = G.g, online = !!G.net, alone = solo(), me = online ? G.net.me : g.players.findIndex((p) => p.human), top = g.rank[0], won = alone && top === me, value = g.rank.map((s) => E.worth(g, s));
+    const feats = [['Win the game', true], ['Build a hotel', g.players[me].hotels > 0], ['Be worth twice the next', value[0] >= 2 * value[1]]], stars = won && !online ? feats.filter((f) => f[1]).length : 0;
     on = false;
     asking = null;
+    timer();
     buttons();
     turnTo(-1);
     light(-1);
     g.players.forEach((_, s) => mood(s, s === top ? 'glad' : 'hurt', 0));
     const more = [];
-    if (alone) {
+    if (online) { if (!won) more.push(`You came ${['', 'second', 'third', 'fourth'][g.rank.indexOf(me)]}.`); } else if (alone) {
       save.played++;
       if (won) { save.wins++; save.streak++; save.stars[levelId()] = Math.max(save.stars[levelId()] || 0, stars); GS.win(stars, { moves: g.round }); } else { save.streak = 0; GS.fail('lost'); }
       if (won && save.streak > 1) more.push(`${save.streak} wins in a row.`);
       if (G.level === 'adaptive') { save.skill = E.learn(save.skill, won, g.n); more.push(`Next game the bots play at ${near()}.`); }
     }
-    save.next = (save.next + 1) % 12;
+    if (!online) save.next = (save.next + 1) % 12;
     keep();
     const title = you(top) ? 'You win!' : `${nameOf(top)} wins!`;
     const why = g.why === 'limit' ? `After ${g.limit} rounds ${you(top) ? 'you are' : `${nameOf(top)} is`} the richest.` : g.why === 'last' ? 'Everyone else is bankrupt.' : alone ? 'You went bankrupt.' : 'Only bots are left.';
@@ -617,22 +835,25 @@
     panel('');
     if (human(top)) { confetti(); S.play('win'); } else S.play('lose');
     await wait(won ? 1400 : 1100);
-    await calm();
+    if (!online) await calm();
     const head = alone ? me : top, crown = head === top;
     $('overCard').innerHTML = `
       <div class="headline"><div class="champ p${colour(head)} ${crown ? 'glad' : 'hurt'}">${faceOf(head)}${crown ? `<svg class="crown" viewBox="0 0 24 24" aria-hidden="true">${CROWN}</svg>` : ''}</div>
       <h2 id="overTitle">${title}</h2>
-      ${won ? `${starRow(stars, true)}<p class="feats">${feats.map(([f, ok]) => `<span class="${ok ? 'ok' : ''}">${f}</span>`).join('')}</p>` : ''}<p class="note">${[why, ...more].join(' ')}</p></div>
+      ${won && !online ? `${starRow(stars, true)}<p class="feats">${feats.map(([f, ok]) => `<span class="${ok ? 'ok' : ''}">${f}</span>`).join('')}</p>` : ''}<p class="note">${[why, ...more].join(' ')}</p></div>
       <table class="table"><thead><tr><th>Player</th><th>Rent</th><th>Hotels</th><th>Worth</th></tr></thead><tbody>${g.rank.map((s) => `<tr class="p${colour(s)}${you(s) ? ' you' : ''}"><td>${faceOf(s)}${nameOf(s)}</td><td>${rup(g.players[s].rent)}</td><td>${g.players[s].hotels}</td><td>${g.players[s].out ? `Out, round ${g.players[s].left}` : rup(E.worth(g, s))}</td></tr>`).join('')}</tbody></table>
-      <div class="row"><button class="plain" type="button" data-do="new">Change players</button><button class="go" type="button" data-do="again">Play again</button></div>`;
-    open('overSheet');
+      <div class="row">${online ? `<button class="plain" type="button" data-do="leave">Leave</button><button class="go" type="button" data-do="${G.net.quick ? 'find' : 'room'}">Play again</button>` : '<button class="plain" type="button" data-do="new">Change players</button><button class="go" type="button" data-do="again">Play again</button>'}</div>`;
+    front = () => open('overSheet');
+    front();
     for (let i = 0; i < stars; i++) setTimeout(() => $('overSheet').open && S.play('star', i), 400 + i * 220);
   }
   $('overCard').addEventListener('click', (e) => {
     const what = e.target.closest('button')?.dataset.do;
     if (!what) return;
     S.play('click');
-    if (what === 'again') { $('overSheet').close(); start(); } else setup();
+    if (what === 'new') { setup(); return; }
+    $('overSheet').close();
+    if (what === 'again') start(); else if (what === 'find') net.quick(); else if (what === 'room') net.open(); else net.leave();
   });
 
   /** Marigold petals. */
@@ -668,12 +889,12 @@
     for (const d of document.querySelectorAll('dialog[open]')) if (d.id !== id) d.close();
     if (!$(id).open) $(id).showModal();
     $(id).scrollTop = 0;
-    ($(id).querySelector('.go:not(:disabled)') || $(id).querySelector('.plain'))?.focus({ preventScroll: true, focusVisible: byKey });
+    ($(id).querySelector('.go:not(:disabled), .main:not([hidden])') || $(id).querySelector('.plain'))?.focus({ preventScroll: true, focusVisible: byKey });
   }
   /** Is it this player's moment to build, take loans and trade? */
   const mayAct = (s) => on && !!asking && asking.who === s && E.open(G.g, s);
   /** Whose cities the person at the screen wants to see. */
-  const viewer = () => (asking ? asking.who : Math.max(0, G.g.players.findIndex((p) => p.human && !p.out)));
+  const viewer = () => (G.net ? G.net.me : asking ? asking.who : Math.max(0, G.g.players.findIndex((p) => p.human && !p.out)));
 
   // one square
   let deedAt = 0;
@@ -746,14 +967,14 @@
       <div class="with">${E.alive(g).filter((i) => i !== d.a).map((i) => `<button type="button" class="p${colour(i)}" data-with="${i}" aria-pressed="${i === d.b}">${faceOf(i)}${nameOf(i)}</button>`).join('')}</div>
       <div class="sides"><div><h3>You give</h3><ul>${list(d.a, d.give, 'give')}</ul></div><div><h3>You get</h3><ul>${list(d.b, d.get, 'get')}</ul></div></div>
       <div class="money"><p id="cashLine"></p><div><button type="button" data-step="-100" aria-label="₹100 less">−</button><input type="range" id="cash" min="${min}" max="${max}" step="100" value="${d.cash}" aria-label="Money you add or ask for"><button type="button" data-step="100" aria-label="₹100 more">+</button></div></div>
-      <div class="bubble p${colour(d.b)}">${faceOf(d.b)}<div>${d.reply || dealWords(d, d.a) || 'What do you have in mind?'}</div></div>
+      <div class="bubble p${colour(d.b)}">${faceOf(d.b)}<div>${G.net && g.asks >= 3 ? 'Three offers a turn are the limit. Try again next time.' : d.reply || dealWords(d, d.a) || 'What do you have in mind?'}</div></div>
       <div class="row sticky"><button type="button" class="plain" data-close>Close</button><button type="button" class="go" id="bOffer">Offer</button></div>`;
     card.querySelectorAll('.sides ul').forEach((u, i) => { u.scrollTop = scroll[i] || 0; });
     cashLine();
   }
   function cashLine() {
     $('cashLine').innerHTML = D.cash ? `${D.cash > 0 ? 'You add' : 'You ask for'} <b>${rup(Math.abs(D.cash))}</b>` : 'No money <b>₹0</b>';
-    $('bOffer').disabled = !E.canDeal(G.g, D) || !mayAct(D.a);
+    $('bOffer').disabled = !E.canDeal(G.g, D) || !mayAct(D.a) || (!!G.net && G.g.asks >= 3);
   }
   $('tradeCard').addEventListener('input', (e) => { if (e.target.id === 'cash') { D.cash = +e.target.value; D.reply = ''; cashLine(); } });
   $('tradeCard').addEventListener('click', (e) => {
@@ -774,7 +995,7 @@
   async function offer() {
     const g = G.g, d = { a: D.a, b: D.b, give: D.give.slice(), get: D.get.slice(), cash: D.cash };
     if (!E.canDeal(g, d) || !mayAct(d.a)) return;
-    if (human(d.b)) { $('tradeSheet').close(); choose({ do: 'offer', deal: d }); return; }
+    if (human(d.b) || G.net) { $('tradeSheet').close(); choose({ do: 'offer', deal: d }); return; }
     const a = E.answer(g, d, skill());
     if (a.yes) {
       // both steps at once; then the question on the board is asked again
@@ -808,12 +1029,23 @@
     return Math.abs(s - i) < 0.2 ? name : s > i ? `${name} and a bit` : `just under ${name}`;
   }
   const pick = {};
+  /** The sheet to come back to when no game is going on: the start, the settings or the result. */
+  let front = welcome;
+  /** The way into every kind of game. */
+  function welcome() {
+    front = welcome;
+    if (!on) { G = table(save); reset(); status(''); }
+    $('homeCrew').innerHTML = [2, 0, 1, 3].map((c) => `<div class="p${c}">${A.face(c)}</div>`).join('');
+    const waits = !on && sound(save.game);
+    $('bKeep').hidden = !on && !waits;
+    $('bKeep').firstElementChild.textContent = waits ? 'Continue your game' : 'Keep playing';
+    $('bKeep').lastElementChild.textContent = on || waits ? `Round ${(waits ? save.game : G).g.round}` : '';
+    open('homeSheet');
+  }
   function setup() {
+    front = setup;
     for (const k of ['people', 'bots', 'level', 'length', 'piece']) pick[k] = save[k];
-    const busy = going();
-    $('newTitle').textContent = busy ? 'New game' : 'Business Tycoon';
-    $('newNote').textContent = busy ? 'The game you are in will be lost.' : 'Buy cities, build hotels, bargain hard.';
-    $('bBack').hidden = !busy;
+    $('newNote').textContent = going() || sound(save.game) ? 'The game you are in will be lost.' : 'Against bots, or pass one device round.';
     drawSetup();
     open('newSheet');
   }
@@ -826,10 +1058,10 @@
     row('bots', [0, 1, 2, 3].map((k) => button('bots', k, k, k + pick.people < 2 || k + pick.people > 4 ? ' disabled' : '')).join(''));
     row('level', E.LEVELS.map((l, i) => button('level', l, `${LEVEL_NAMES[l]}${starRow(save.stars[i + 1] || 0)}`, pick.bots ? '' : ' disabled')).join(''));
     row('length', Object.entries(LENGTHS).map(([k, l]) => button('length', k, `${l.name}<small>${l.limit ? `${l.limit} rounds` : 'Last one left'}</small>`)).join(''));
-    row('piece', A.PIECES.map((x, c) => button('piece', c, A.piece(c), ` class="p${c}" aria-label="${x.name}"`)).join(''));
-    $('oPiece').textContent = one ? 'Your piece' : 'First piece';
+    row('piece', A.BOTS.map((name, a) => button('piece', a, A.face(a), ` class="p${a}" aria-label="${name}" title="${name}"`)).join(''));
+    $('oPiece').textContent = one ? 'Avatar' : 'Player 1';
     const t = table(pick);
-    $('crew').innerHTML = t.colours.map((c, i) => `<div class="p${c}">${A.face(c, i >= pick.people)}${i >= pick.people ? A.BOTS[c] : one ? 'You' : A.NAMES[c]}</div>`).join('');
+    $('crew').innerHTML = t.colours.map((c, i) => `<div class="p${c}">${A.face(c)}${i >= pick.people ? A.BOTS[c] : one ? 'You' : A.NAMES[c]}</div>`).join('');
     $('newHint').textContent = `${pick.bots ? BLURB[pick.level] + (pick.level === 'adaptive' ? ` Now: ${near()}.` : '') : 'Pass the device round: the board shows whose turn it is.'} About ${LENGTHS[pick.length].min[n - 2]} minutes.`;
     // before the first game, the board behind already shows the choice
     if (!on) { G = t; reset(); status(''); }
@@ -844,15 +1076,20 @@
     });
   }
   $('bPlay').onclick = () => { Object.assign(save, pick); S.play('click'); $('newSheet').close(); document.activeElement?.blur(); start(); };
-  $('bBack').onclick = () => $('newSheet').close();
-  $('bNew').onclick = () => { S.play('click'); setup(); };
+  $('bBack').onclick = () => { S.play('click'); welcome(); };
+  $('bNew').onclick = () => { S.play('click'); if (net?.room) net.open(); else welcome(); };
+  for (const id of ['bOnline', 'bFriends']) $(id).hidden = !net;
+  $('bOnline').onclick = () => { S.play('click'); $('homeSheet').close(); net.quick(); };
+  $('bFriends').onclick = () => { S.play('click'); $('homeSheet').close(); net.open(); };
+  $('bLocal').onclick = () => { S.play('click'); setup(); };
+  $('bKeep').onclick = () => { S.play('click'); $('homeSheet').close(); if (!on) resume(); };
   $('bRules').onclick = () => { S.play('click'); open('rulesSheet'); };
   $('bGot').onclick = () => $('rulesSheet').close();
-  for (const id of ['newSheet', 'rulesSheet']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && (on || id !== 'newSheet')) $(id).close(); });
-  for (const id of ['newSheet', 'overSheet']) $(id).addEventListener('cancel', (e) => { if (!on) e.preventDefault(); });
+  for (const id of ['homeSheet', 'newSheet', 'rulesSheet']) $(id).addEventListener('click', (e) => { if (e.target === $(id) && (on || id === 'rulesSheet')) $(id).close(); });
+  for (const id of ['homeSheet', 'newSheet', 'overSheet']) $(id).addEventListener('cancel', (e) => { if (!on) e.preventDefault(); });
   for (const id of ['rulesSheet', 'deedSheet', 'citySheet', 'tradeSheet']) $(id).addEventListener('close', () => {
     // with no game going on, closing a popup leads back to the result or the start
-    if (!on && !sheetOpen()) { if ($('overCard').childElementCount) open('overSheet'); else setup(); }
+    if (!on && !sheetOpen()) front();
     if (asking && !sheetOpen()) { drawAsk(asking.who); document.activeElement?.blur(); }
   });
 
@@ -865,6 +1102,7 @@
     [pic('Khazana'), '<b>Short of money?</b> Sell buildings for half, or take a loan on a city for half its price. Whoever can’t pay is out.'],
     [pic('Rest House'), `<b>Corners:</b> Jail costs ${rup(E.FINE)} or a double, the Club House ${rup(E.CLUB)} to each player, and the Rest House your next turn.`],
     [`<span class="pics"><svg viewBox="-11 -11 22 22" fill="var(--star)" aria-hidden="true"><path d="${A.STAR}"/></svg></span>`, '<b>Three stars against bots:</b> win, build a hotel, and be worth twice as much as the next player.'],
+    ['<span class="pics"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pick)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.500 6-3.500 9c-3-3-3.500-6-3.500-9s.500-6 3.500-9"/></svg></span>', '<b>Online</b> every move has a time limit. When too few people are around, computer players take the free seats, and people who come early in the game can take over from them.'],
   ];
   $('rules').innerHTML = RULES.map(([p, html]) => `<li>${p}<span>${html}</span></li>`).join('');
 
@@ -880,6 +1118,8 @@
     if (b) { e.preventDefault(); b.click(); }
   });
 
-  if (sound(save.game)) resume();
-  else { save.game = null; setup(); }
+  if (!sound(save.game)) save.game = null;
+  if (net?.invited) { G = table(save); reset(); status(''); } // the invitation opens by itself
+  else if (save.game) resume();
+  else welcome();
 })();

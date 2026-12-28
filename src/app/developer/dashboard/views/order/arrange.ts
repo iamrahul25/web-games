@@ -1,13 +1,13 @@
 // What the Order games page can do with the home page's rows. Every function returns a changed copy.
-import { PASSING, TAKEN_IDS, type CategoryData } from "@/games/categories";
-import { LIVE_GAMES } from "@/games/registry";
+import { ONLINE, PASSING, TAKEN_IDS, type CategoryData } from "@/games/categories";
+import { LIVE_GAMES, ONLINE_GAMES } from "@/games/registry";
 
 export type Board = CategoryData[];
 
 /** "Without a category", at the end of the page. */
 export const POOL = "";
 
-/** One tile: a game in a category. The same game can also be in Trending or New. */
+/** One tile: a game in a category. The same game can also be in Trending, New or Online. */
 export type TileKey = `${string}/${string}`;
 export const tileKey = (category: string, slug: string): TileKey => `${category}/${slug}`;
 export const partsOf = (key: TileKey) => {
@@ -15,7 +15,7 @@ export const partsOf = (key: TileKey) => {
   return { category: key.slice(0, cut), slug: key.slice(cut + 1) };
 };
 
-/** Live games that no category describes: being in Trending or New is not enough. */
+/** Live games that no category describes: being in Trending, New or Online is not enough. */
 export function poolOf(board: Board): string[] {
   const placed = new Set(board.filter((c) => !PASSING.has(c.id)).flatMap((c) => c.games));
   return LIVE_GAMES.map((g) => g.slug).filter((slug) => !placed.has(slug));
@@ -26,21 +26,23 @@ export const tilesOf = (board: Board): TileKey[] => [...board.flatMap((c) => c.g
 
 /**
  * Puts games in a category, at a place (0 is the first) or at its end. They leave the category they came from, except that
- * Trending and New only borrow a game: it also stays where it was. `copy` leaves it everywhere it was.
+ * Trending, New and Online only borrow a game: it also stays where it was. `copy` leaves it everywhere it was.
+ * Online takes only games with rooms, and never loses one.
  */
 export function placeGames(board: Board, keys: TileKey[], to: string, at: number | null = null, copy = false): Board {
   const wanted = new Set(keys);
   const moving = tilesOf(board).filter((k) => wanted.has(k)).map(partsOf);
-  const slugs = [...new Set(moving.map((m) => m.slug))];
+  const slugs = [...new Set(moving.map((m) => m.slug))].filter((slug) => to !== ONLINE || ONLINE_GAMES.has(slug));
   const target = board.find((c) => c.id === to);
   if (to !== POOL && !target) return board;
   const borrowed = PASSING.has(to);
   const leaves = (category: string, slug: string) =>
     !copy &&
+    (category !== ONLINE || to === ONLINE) &&
     moving.some((m) => {
       if (m.slug !== slug) return false;
       if (m.category === category) return !(borrowed && !PASSING.has(category));
-      // From Trending or New to another category: that one becomes its category, instead of the one it had.
+      // From Trending, New or Online to another category: that one becomes its category, instead of the one it had.
       return to !== POOL && !borrowed && PASSING.has(m.category) && !PASSING.has(category);
     });
   return board.map((c) => {

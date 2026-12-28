@@ -190,7 +190,8 @@ export async function POST(request: Request, { params }: Ctx) {
     if (!(from >= 0 && to > from && to <= take.duration + 0.1)) return no(400, "The clip does not fit in the take");
     const clean = {
       take: e.take, from, to, hookOn: !!e.hookOn, hook: String(e.hook ?? "").slice(0, HOOK_MAX), name: !!e.name, cta: !!e.cta,
-      place: ["top", "middle", "low"].includes(e.place) ? e.place : "low", outro: Object.hasOwn(OUTROS, e.outro) ? e.outro : "none",
+      // export.mjs keeps them inside the picture
+      spots: e.spots, outro: Object.hasOwn(OUTROS, e.outro) ? e.outro : "none",
       title: GAMES.find((g) => g.slug === take.game)?.title ?? take.game,
     };
     start("export.mjs", clean, { kind: "export", game: take.game, moment: take.moment, take: e.take, of: 1 }, origin);

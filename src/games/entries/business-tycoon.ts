@@ -8,7 +8,7 @@ export const game: GameEntry = {
   title: "Business Tycoon",
   tagline: "Buy cities. Build hotels. Own the map.",
   description:
-    "The Indian business board game for two to four players. Roll the dice round 20 cities from Patna to Mumbai, buy what you land on or bid for it, and collect rent in rupees. Complete a region to build houses and hotels, trade with the others, and take your chances with Kismat and Khazana cards. Play with friends on one device or with bots on Easy, Medium, Hard, Elite or Adaptive, which follows how you play. Choose a quick game, a normal one, or play until one is left.",
+    "The Indian business board game for two to four players. Roll the dice round 20 cities from Patna to Mumbai, buy what you land on or bid for it, and collect rent in rupees. Complete a region to build houses and hotels, trade with the others, and take your chances with Kismat and Khazana cards. Play online at a table of four, with friends in a room of your own, on one device, or with bots on Easy, Medium, Hard, Elite or Adaptive, which follows how you play. Choose a quick game, a normal one, or play until one is left.",
   tags: ["Board", "Strategy", "Multiplayer"],
   status: "live",
   accent: "from-amber-300 via-pink-600 to-rose-950",
@@ -18,7 +18,7 @@ export const game: GameEntry = {
 export const page: GamePage = {
   heading: "Business Tycoon: the Indian business board game",
   title: "Business Game Online: Play Business Tycoon India, Free",
-  description: "Play the Indian business board game free in your browser, for 2 to 4 players. Buy cities from Patna to Mumbai, collect rent, trade and build hotels against bots on Easy, Medium, Hard, Elite or Adaptive, or with friends on one device. No download, no sign-up.",
+  description: "Play the Indian business board game free in your browser, for 2 to 4 players. Buy cities from Patna to Mumbai, collect rent, trade and build hotels online with friends, on one device or against bots. No download, no sign-up.",
   short: "Buy Indian cities, collect rent, build hotels. 2 to 4 players, bots or friends.",
   summary: "Buy Indian cities, collect rent, build hotels. 2 to 4 players, bots or friends.",
   genre: [
@@ -39,7 +39,7 @@ export const page: GamePage = {
     "Oolo Games"
   ],
   howTo: [
-    "Choose how many people and bots play, the bots' level and how long the game lasts, then press Play.",
+    "Press Play online for a table of four, Play with friends for a room of your own, or play against bots or on one device.",
     "Roll the dice. You get ₹1,500 each time you pass Start, and a double lets you roll again.",
     "Buy the city you land on, or leave it and everyone bids for it. Others who land on your cities pay you rent.",
     "Own every city of a region to double its rent, then press Cities to build up to three houses and a hotel.",
@@ -53,7 +53,11 @@ export const page: GamePage = {
     },
     {
       q: "Can I play it with friends?",
-      a: "Yes, with up to four people on one device. The board shows whose turn it is, and bots can take the empty seats."
+      a: "Yes. Press Play with friends, create a room and send the link or the code: up to four people play, each on their own device, without an account. Or pass one device round. Bots can take the empty seats."
+    },
+    {
+      q: "Can I play online without a room?",
+      a: "Yes. Press Play online and you get a seat at a table of four. When too few people are around, computer players with everyday names take the free seats, so you never wait long. People who come in the first rounds take over from them."
     },
     {
       q: "What does Adaptive mean?",
@@ -80,9 +84,10 @@ export const seo: GameSeo = {
   kind: "Indian property board game for two to four players",
   intro: [
     "Business Tycoon is a board game about buying and building in India. You roll two dice round a board of 36 squares, with 20 cities in seven regions, from Patna, Lucknow and Varanasi to Delhi and Mumbai. Buy the cities you land on, collect rent from everyone who stops there, and put up houses and hotels once a whole region is yours.",
-    "You can play alone against one, two or three computer players, with up to four people on one phone, tablet or laptop, or mix the two. Every city has its own landmark, from the Hawa Mahal in Jaipur to the Howrah Bridge in Kolkata, and you move round as a rickshaw, an elephant, a taxi or a diya. Railways, roadways, airways and shipping are for sale too.",
+    "You can play online, at a table of four or with friends in a room of your own, alone against one, two or three computer players, with up to four people on one phone, tablet or laptop, or mix the two. Every city has its own landmark, from the Hawa Mahal in Jaipur to the Howrah Bridge in Kolkata, and you choose which of the four players you are: Meera, Bunty, Lalita or Kabir. Railways, roadways, airways and shipping are for sale too.",
   ],
   features: [
+    "Online for two to four players: a quick table, or a room for your friends with a link and a code",
     "Two to four players: people, bots or both at one board",
     "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how you play",
     "20 Indian cities in seven regions, four transport lines and two utilities",
@@ -117,4 +122,7 @@ export const guide: GameGuide = {
 };
 
 /** Words players may type into the search box. Never shown, so other games' names go here and nowhere else. */
-export const search = "business game vyapar vyapari monopoly india indian city cities property properties land rent rupee rupees money hotel house trade auction dice mumbai delhi two three four player bots friends family party multiplayer classic";
+export const search = "business game vyapar vyapari monopoly india indian city cities property properties land rent rupee rupees money hotel house trade auction dice mumbai delhi two three four player bots friends family party multiplayer online room classic";
+
+/** With friends in a room, or at an open table with whoever is there. */
+export const online = { rules: ["engine.js"] };

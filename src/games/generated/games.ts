@@ -197,3 +197,6 @@ export const GAMES: GameEntry[] = [
   beastsVsAliens,
   comingSoon2,
 ];
+
+/** Games with rooms that friends can join (the "online" of the game's entry). */
+export const ONLINE_GAMES = new Set(["handset", "blind-salvo", "patchlands", "business-tycoon", "ludo", "dots-and-boxes"]);

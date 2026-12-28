@@ -1,7 +1,7 @@
 /** Every game on the site, newest first. Each is a file in entries/. How to add one: docs/adding-a-game.md. */
-import { GAMES } from "./generated/games";
+import { GAMES, ONLINE_GAMES } from "./generated/games";
 
-export { GAMES };
+export { GAMES, ONLINE_GAMES };
 export type { GameEntry } from "./types";
 
 /** Drafts show in `npm run dev`, and in a build made with NEXT_PUBLIC_SHOW_DRAFTS=1. Never set that one on Vercel. */

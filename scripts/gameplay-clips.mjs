@@ -124,12 +124,13 @@ function tycoon() {
     early: BOTS_ONLY,
     ready: `window.TycoonEngine && document.querySelector(".piece")`,
     // The camera looks down at a slant. What stands on the board is drawn taller, so that it doesn't look squashed.
-    css: `.players, .ledger, .bar, .fly, .top, .status, .panel, .nm, .pr, .lock { display: none !important; }
+    css: `.players, .ledger, .bar, .fly, .top, .status, .panel, .pr, .lock { display: none !important; }
+      .nm { font-size: 0 !important; } /* still there: the game puts the pieces below it */
       body { background: radial-gradient(ellipse at 50% 40%, #7a1747, #22030f 78%) !important; }
       .app { position: fixed !important; display: block !important; left: 20px; top: -122px; width: 1000px; height: 1000px !important; padding: 0 !important; --b: 1000px !important; transform: perspective(1700px) rotateX(38deg) scale(1.02); }
       .rangoli { animation: none !important; } /* it turns so slowly that it only makes the file bigger */
       .tile { --pic: 8cqw !important; } .s1, .s3 { --pic: 6cqw !important; } .corner { --pic: 10cqw !important; }
-      .piece { width: 10cqw !important; } .piece svg { transform: scaleY(1.35); transform-origin: 50% 100%; }
+      .piece { width: 9.5cqw !important; aspect-ratio: 1 / 1.25 !important; animation: none !important; }
       .tiles { z-index: 1; } .tile { overflow: visible !important; } .tile:has(.band svg) { z-index: 1; }
       .band svg { flex: none; width: 3cqw !important; height: 3cqw !important; margin: -0.35cqw; transform: scaleY(1.3); } .band .hotel { width: 6cqw !important; height: 4cqw !important; }
       .hub .dice { display: flex !important; margin: auto !important; --ds: 13cqw !important; gap: 5cqw !important; transform: scaleY(1.3); }`,

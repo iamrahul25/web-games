@@ -2,14 +2,14 @@
 
 // The Studio: vertical gameplay videos, start to finish. Choose a game and a moment, an autopilot plays it three times,
 // the best take is picked, and the words and the outro go on top when it is exported. The recorder is demo/studio.
-import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LIVE_GAMES } from "@/games/registry";
 import { GameIcon, gameTitle } from "../meta";
 import { type Job, type StudioState, type Take, type Video, studioDo, studioState, takeUrl, videoUrl } from "./studio/api";
-import { CTA, type Extras, HOOK_MAX, OUTROS, type Outro } from "./studio/captions";
-import { type Place, STUDIO_GAMES, STUDIO_NEXT, postText, studioGame } from "./studio/games";
+import { CTA, type Extras, HOOK_MAX, OUTROS, type Outro, PIECES, type Piece, SIZE_MAX, SIZE_MIN, type Spot, cleanSpot, firstSpots } from "./studio/captions";
+import { STUDIO_GAMES, STUDIO_NEXT, postText, studioGame } from "./studio/games";
 import { bestPart, takeScore } from "./studio/highlight";
-import { type Clip, Player } from "./studio/Player";
+import { type Clip, Player, type PlayerHandle } from "./studio/Player";
 
 const TAKES = 3;
 const LENGTHS = [8, 12, 15];
@@ -28,10 +28,10 @@ interface Kept {
   post: boolean;
   /** Your own words, per game/moment. */
   hooks: Record<string, string>;
-  /** Where the name goes, per game. */
-  places: Record<string, Place>;
+  /** Where you put each text and how big, per game/text. */
+  spots: Record<string, Spot>;
 }
-const FIRST: Kept = { length: 12, finger: true, hookOn: true, name: true, cta: true, outro: "short", post: true, hooks: {}, places: {} };
+const FIRST: Kept = { length: 12, finger: true, hookOn: true, name: true, cta: true, outro: "short", post: true, hooks: {}, spots: {} };
 
 export function StudioView() {
   // undefined: not known yet; null: not on this computer
@@ -42,6 +42,7 @@ export function StudioView() {
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [clips, setClips] = useState<Record<string, Clip>>({});
   const [kept, setKept] = useState<Kept>(FIRST);
+  const player = useRef<PlayerHandle>(null);
   const keep = (part: Partial<Kept>) => {
     const next = { ...kept, ...part };
     setKept(next);
@@ -78,7 +79,12 @@ export function StudioView() {
   const take = takes.find((t) => t.id === picked[at]) ?? takes.find((t) => t.id === best);
   const clip = take && (clips[take.id] ?? bestPart(take.marks, take.duration, kept.length));
   const hook = kept.hooks[at] ?? moment.hook;
-  const extras: Extras = { hookOn: kept.hookOn, hook, name: kept.name, cta: kept.cta, outro: kept.outro, place: kept.places[slug] ?? game.tag };
+  const first = firstSpots(game.tag);
+  const spots = Object.fromEntries(PIECES.map((p) => [p, cleanSpot(p, kept.spots[`${slug}/${p}`], first[p])])) as Record<Piece, Spot>;
+  const moveTo = (p: Piece, to: Partial<Spot>) => keep({ spots: { ...kept.spots, [`${slug}/${p}`]: { ...spots[p], ...to } } });
+  const reset = (p: Piece) => keep({ spots: Object.fromEntries(Object.entries(kept.spots).filter(([k]) => k !== `${slug}/${p}`)) });
+  const sizes = { player, spots, moveTo, reset, changed: (p: Piece) => `${slug}/${p}` in kept.spots };
+  const extras: Extras = { hookOn: kept.hookOn, hook, name: kept.name, cta: kept.cta, outro: kept.outro, spots };
   const { job } = data;
 
   const run = async (...ask: Parameters<typeof studioDo>) => {
@@ -159,7 +165,7 @@ export function StudioView() {
                 ))}
               </ul>
               <div className="min-w-0 flex-1">
-                {take && clip && <Player key={take.id} take={take} clip={clip} setClip={(c) => setClips({ ...clips, [take.id]: c })} extras={extras} game={{ title: gameTitle(slug), sub: game.sub, icon: `/icons/${slug}.svg` }} />}
+                {take && clip && <Player ref={player} moveTo={moveTo} key={take.id} take={take} clip={clip} setClip={(c) => setClips({ ...clips, [take.id]: c })} extras={extras} game={{ title: gameTitle(slug), sub: game.sub, icon: `/icons/${slug}.svg` }} />}
               </div>
             </div>
           )}
@@ -188,10 +194,17 @@ export function StudioView() {
                 className="mt-1.5 w-full rounded-lg bg-(--d-hover) px-2.5 py-1.5 text-[13px] ring-1 ring-(--d-line)"
               />
             )}
+            {kept.hookOn && <Size piece="hook" label="Hook size" {...sizes} />}
           </div>
-          <Switch on={kept.name} set={(name) => keep({ name })} label={`Game name: ${gameTitle(slug)}`} />
-          <Switch on={kept.cta} set={(cta) => keep({ cta })} label={CTA} />
-          {(kept.name || kept.cta) && <Row label="Position"><Choice label="Position" value={extras.place} options={[["top", "Top"], ["middle", "Middle"], ["low", "Low"]]} set={(place) => keep({ places: { ...kept.places, [slug]: place } })} /></Row>}
+          <div>
+            <Switch on={kept.name} set={(name) => keep({ name })} label={`Game name: ${gameTitle(slug)}`} />
+            {kept.name && <Size piece="name" label="Game name size" {...sizes} />}
+          </div>
+          <div>
+            <Switch on={kept.cta} set={(cta) => keep({ cta })} label={CTA} />
+            {kept.cta && <Size piece="cta" label="Play free size" {...sizes} />}
+          </div>
+          {(kept.hookOn || kept.name || kept.cta) && <p className="text-[11px] text-(--d-faint)">Drag a text on the video to move it. Position and size are remembered for each game.</p>}
           <Row label="Outro"><Choice label="Outro" value={kept.outro} options={(Object.keys(OUTROS) as Outro[]).map((o) => [o, OUTROS[o].label])} set={(outro) => keep({ outro })} /></Row>
           <button type="button" className={`${MAIN} w-full`} disabled={!take || !clip || running} onClick={() => take && clip && run("export", { take: take.id, ...clip, ...extras })}>
             Export video
@@ -340,6 +353,28 @@ function Badge({ tone, solid, children }: { tone: "good" | "warn"; solid?: boole
     <span className="shrink-0 rounded px-1 py-px text-[10px] leading-4 font-semibold whitespace-nowrap" style={solid ? { background: "#006c10", color: "#fff" } : { color, background: `color-mix(in srgb, ${color} 12%, transparent)` }}>
       {children}
     </span>
+  );
+}
+
+/** A text's size, and a way back once it was moved or resized. The video stops where the text shows. */
+function Size({ piece, label, player, spots, moveTo, reset, changed }: { piece: Piece; label: string; player: RefObject<PlayerHandle | null>; spots: Record<Piece, Spot>; moveTo: (p: Piece, to: Partial<Spot>) => void; reset: (p: Piece) => void; changed: (p: Piece) => boolean }) {
+  const { size } = spots[piece];
+  return (
+    <div className="mt-1.5 flex items-center gap-2 text-xs text-(--d-sub)">
+      Size
+      <input
+        type="range"
+        aria-label={label}
+        min={SIZE_MIN}
+        max={SIZE_MAX[piece]}
+        step={0.05}
+        value={size}
+        onChange={(e) => { player.current?.show(piece); moveTo(piece, { size: Number(e.target.value) }); }}
+        className="h-4 min-w-0 flex-1 accent-(--d-accent)"
+      />
+      <span className="w-9 text-right tabular-nums">{Math.round(size * 100)}%</span>
+      <button type="button" disabled={!changed(piece)} onClick={() => { player.current?.show(piece); reset(piece); }} className="font-medium text-(--d-accent) hover:underline disabled:invisible">Reset</button>
+    </div>
   );
 }
 

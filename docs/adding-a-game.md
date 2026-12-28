@@ -187,7 +187,8 @@ In `categories.json`, categories go from top to bottom and games from left to ri
 file. To move a game, move its slug; to add a category, copy a block and give it an `id` of its own, an `icon` (a symbol
 from `src/components/home/CategoryIcon.tsx`, or a game's slug) and a `color`. Every row shows all its games until the player collapses it: then it is one
 line to slide, so the first games of a list are the ones that are always seen. Give each game one category, the one a
-player would look in first, so that only Trending and New repeat games: "2 Player" needs two
+player would look in first, so that only Trending, New and Online repeat games. Online fills itself with every game that has rooms
+(`online` in its entry); admins can move the row and order its games. "2 Player" needs two
 people on one device, "3D" a 3D scene, "Endless" a run without an end and a best score, "Relaxing" no clock. `npm run check:categories` finds mistakes, and with a slug it lists the categories that game is in.
 
 ## 3. The pictures

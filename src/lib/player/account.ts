@@ -43,8 +43,22 @@ let lastSent = "";
 let known = "";
 let timer: ReturnType<typeof setTimeout> | null = null;
 
+/** The signed-in player's name, kept where the games' own pages can read it: their name fields fill themselves in. */
+const NAME_KEY = "oolo.me.v1";
+function keepName(next: AccountState) {
+  try {
+    if (next.status === "signed-in") {
+      const value = JSON.stringify({ name: next.user.name });
+      if (localStorage.getItem(NAME_KEY) !== value) localStorage.setItem(NAME_KEY, value);
+    } else if (next.status === "signed-out") localStorage.removeItem(NAME_KEY);
+  } catch {
+    /* storage is full or off: the games ask for a name */
+  }
+}
+
 function set(next: AccountState) {
   state = next;
+  keepName(next);
   for (const fn of listeners) fn();
 }
 

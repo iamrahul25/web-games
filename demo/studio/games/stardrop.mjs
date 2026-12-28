@@ -25,14 +25,19 @@ const pilot = {
     await sleep(500);
     await p.evaluate((rescue) => {
       const g = window.__g, w = g.world, W = w.width, merge = w.merge;
-      w.bodies.length = 0;
-      let y = 600;
-      const row = (list, h) => { list.forEach((t, i) => w.add(((i + 0.5) / list.length) * W + (Math.random() - 0.5) * 6, y - Math.random() * 14, t)); y -= h; };
-      // small on top of big, with equals close together: that is what chains are made of. For the rescue it stands on two
-      // big ones, which lifts it over the line.
-      if (rescue) row([13, 12], 165);
-      row([10, 9, 8], 120); row([7, 8, 6, 7], 120); row([5, 6, 4, 5, 3], 120); row(rescue ? [4, 3, 2, 4] : [4, 3, 2, 4, 3, 2], 100);
-      for (let i = 0; i < 360; i++) w.step();
+      // the rescue needs a pile over the line: build it again until it is
+      for (let tries = 0; tries < 25; tries++) {
+        w.bodies = [];
+        w.danger = 0;
+        let y = 600;
+        const row = (list, h) => { list.forEach((t, i) => w.add(((i + 0.5) / list.length) * W + (Math.random() - 0.5) * 6, y - Math.random() * 14, t)); y -= h; };
+        // small on top of big, with equals close together: that is what chains are made of. For the rescue it stands on two
+        // big ones, which lifts it over the line.
+        if (rescue) row([13, 12], 165);
+        row([10, 9, 8], 120); row([7, 8, 6, 7], 120); row([5, 6, 4, 5, 3], 120); row(rescue ? [4, 3, 2, 4] : [4, 3, 2, 4, 3, 2], 100);
+        for (let i = 0; i < 360; i++) w.step();
+        if (!rescue || (w.danger > 0.3 && w.danger < 1.7)) break;
+      }
       w.events.length = 0; w.danger = 0;
       // what merges, and with how much of a chain
       w.merge = function () {

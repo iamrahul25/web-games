@@ -18,7 +18,7 @@ const read = (file) => readFileSync(file, "utf8").replaceAll("\r\n", "\n");
 const NOT_GAMES = new Set(["cards", "hero", "home", "icons", "shared", "video-ad"]);
 const previews = read("src/components/home/previews.ts"), readme = read("README.md"), { scripts } = JSON.parse(read("package.json"));
 const asked = process.argv.slice(2), problems = [], todo = [];
-const placed = new Set(readCategories().categories.filter((c) => c.id !== "trending" && c.id !== "new").flatMap((c) => c.games));
+const placed = new Set(readCategories().categories.filter((c) => !["trending", "new", "online"].includes(c.id)).flatMap((c) => c.games));
 for (const slug of asked) if (!GAMES.some((g) => g.slug === slug)) problems.push(`${slug}: no file src/games/entries/${slug}.ts`);
 
 // Everything in public/ can be opened by anyone once it is pushed, also a game that no page links to.

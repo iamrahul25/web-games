@@ -3,7 +3,7 @@
 How a game gets rooms: one player makes a room, sends the link, the friends open it, and everyone plays on their own device. No account is needed.
 All games share one system. A new game brings its rules and its board; it never needs its own server, lobby or invitation.
 
-Online now: every game listed in `backend/src/rooms/games/index.js`.
+Online now: every game listed in `backend/src/rooms/games/index.js`. The home page shows them in its Online category, together with Handset, whose room friends join with their phones.
 
 ## Which games fit
 
@@ -34,6 +34,7 @@ What happens without any work in the game:
 - A lost connection comes back by itself and carries on where it was. After 60 seconds (in real time: at once) a bot plays for that player until they return.
 - A player who lets the time run out twice in a row is played by a bot until they touch the game again.
 - Someone who leaves is replaced by a bot for good. When no person is left, the room closes.
+- A signed-in player's first name is filled in. The site keeps it in `oolo.me.v1` (`src/lib/player/account.ts`); they can choose another one, which is remembered for that account.
 - Two tabs of one browser are two players. A reload keeps the seat.
 - When the host leaves, another player becomes the host. After a game the host can start the next one in the same room.
 - Playing online gives no stars, coins or leaderboard points: two friends could hand them to each other.
@@ -48,6 +49,7 @@ In `src/games/entries/<slug>.ts`, name the files the server needs, seen from `pu
 export const online = { rules: ["engine.js"] };
 ```
 
+This also puts the game in the home page's Online category; add it to that row in `src/games/categories.json` too, at the place it should have.
 The checks fail when the copy is older than the original.
 
 ### 2. The server part
@@ -61,13 +63,14 @@ Write `backend/src/rooms/games/<slug>.js` and add it to `games/index.js`. `dots-
 | `start({ chairs, options, round, random })` | A new game. It must survive `JSON.stringify`: no `Infinity`, classes, `Map` or `Set`. `round` counts the games in this room, to change who starts |
 | `turn(g)` | The chairs that have to act now; `[]` when it is over |
 | `act(g, who, move, { person, random })` | Plays a move and returns the step, or `null` when it is not allowed. Check everything. After `null`, `g` must be unchanged |
-| `auto(g, who, random)` | A move for a bot, and for a person whose time is up. It must always be allowed |
+| `auto(g, who, random, late)` | A move for a bot, and for a person whose time is up (`late`). It must always be allowed |
 | `view(g, who)` | The game as this player may see it |
 | `seen(g, step, who)` | Only with secrets: the step as this player may see it |
 | `over(g)` | `null`, or each chair's place: 0 won, equal numbers are a tie |
 | `pause(step)` | About how long the step takes on the screens, in ms. The next player's clock starts after it |
 | `time(g)` | Time for a move, in ms |
 | `intro` | Time for the opening, in ms |
+| `think(g, random)` | How long a bot takes for this move, in ms, if not always the same (optional) |
 
 **Secrets.** If a player must not know something (cards, ships, mines), `view` and `seen` must leave it out. Hiding it on the page is not enough:
 anyone can read what the server sent. Write a test that looks for the secret in the messages. Blind Salvo is the example: `hide()` and `hideShot()` in
@@ -90,6 +93,26 @@ Load `/shared/online.js` after `gshell.js`, add a "Play with friends online" but
 ### 4. The texts
 
 In the game's entry: the tag "Multiplayer", the FAQ about playing with friends, the features and the search words.
+
+## Open tables: playing without a room
+
+Business Tycoon is the example. "Play online" (`net.quick()` in the page) gives the player a seat at a table with whoever else wants to play.
+Nobody has to wait: every few seconds a computer player takes a free seat, with a name from `backend/src/rooms/names.js`, and when the table is
+full the game starts. Whoever comes later gets a seat at a table that is filling up or, in the first rounds, takes over a computer player's chair.
+
+The game's server part needs, besides the table above:
+
+| | |
+|---|---|
+| `quick()` | The settings of such a table. All of them are the same, so that people meet |
+| `free(g, i)` | Whether a person may take over chair `i` from a bot now. In a room of friends this also lets a late friend in |
+| `early(g)` | Whether strangers may still come in |
+| `join(g, i)` | A person sits down on chair `i` |
+
+`start` also gets `people` (a true or false for each chair, in the order they came) and `open: true`.
+
+The page doesn't mark the computer players at such a table, but it must not claim that they are people either: the rules and the FAQ say that they
+fill the free seats, the messages to the page have `bot: true`, and results are kept that way. Nothing online counts for leaderboards.
 
 ## A match in real time
 
