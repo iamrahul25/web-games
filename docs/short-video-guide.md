@@ -2,6 +2,8 @@
 
 _Written 2026-12-10. Companion to [organic-traffic-plan.md](organic-traffic-plan.md)._
 
+**Making a clip:** run `npm run dev` and open [localhost:3000/developer#studio](http://localhost:3000/developer#studio). An autopilot plays, and the Studio picks the best part and adds the words and the outro. See [demo/README.md](../demo/README.md#the-studio-one-short-video-at-a-time).
+
 ## Best length
 
 Aim for **7–15 seconds**. Keep clips under 20 seconds unless the clip is a full level.

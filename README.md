@@ -58,6 +58,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   ├── #health [admin, view]  Database size and data checks.
 │   │   ├── #order [admin, view]  Order games: the home page's categories and their games, and which games are hidden there.
 │   │   ├── #feedback [admin, view]  Approve, answer and delete feedback.
+│   │   ├── #studio [admin, view]  Studio: vertical gameplay videos, played by an autopilot. Records only on a computer running `npm run dev`.
 │   │   ├── #tools [admin, view]  Testing switches for this browser.
 │   │   └── #site [admin, view]  This site map.
 │   └── (any other URL)  The 404 page.
@@ -65,6 +66,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   ├── /sitemap.xml [generated]  Home, /games, every guide page, leaderboard, feedback, privacy, terms.
 │   ├── /robots.txt [generated]  Rules for crawlers and the sitemap's address.
 │   ├── /llms.txt [generated]  Plain-text summary of the site for AI assistants.
+│   ├── /developer/studio/[...path] [admin, generated]  The Studio's recorder. Answers only on a computer running `npm run dev`; a 404 on the live site.
 │   ├── /manifest.webmanifest [generated]  Installable app (PWA) details.
 │   ├── /opengraph-image [generated]  Share card image of the home page.
 │   └── /icon.svg · /apple-icon.png · /favicon.ico [generated]  Site icons (`npm run icons` redraws the PNGs).

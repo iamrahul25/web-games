@@ -58,3 +58,24 @@ node compose.mjs                       # → oolo-reel.mp4
 | `compose.mjs` | Joins the clips, overlays the captions, adds the outro, mixes game sound with the music, encodes H.264/AAC |
 
 The Coil Clash and Veggie Drop drivers patch or read game state only inside the recording browser; no game files are changed.
+
+## The Studio: one short video at a time
+
+`/developer#studio` makes 9:16 clips (1080×1920, 60 fps) without the command line. It only records on a computer that runs the site with `npm run dev`; the live site shows a note instead.
+
+1. Pick a game and a moment ("Next goal wins", "Saved by the last drop").
+2. **Record 3 takes.** An autopilot plays the moment three times, straight into the action. A run that goes wrong is dropped and tried again. The autopilot marks what happens (goals, flips, close calls), and the take and the part with the most going on are chosen for you.
+3. Drag the clip on the timeline if you want another part.
+4. Extras, each with its own switch: hook, game name, "Play free at oolo.live", outro (short, full, none). They are put on when exporting, so changing them needs no new recording. The finger dot is the exception: it is part of the recording.
+5. **Export**, download, and copy the suggested caption if you want it.
+
+| File | Role |
+|---|---|
+| `studio/record.mjs`, `studio/export.mjs` | The two jobs the page starts. By hand: `node studio/record.mjs '{"game":"carrom","moment":"decider","takes":1}'` |
+| `studio/games/<slug>.mjs` | The autopilot of each game: `setup` gets to the first second worth filming, `play` plays, `run.bad(why)` throws the take away |
+| `studio/kit.mjs` | What they share: the finger, saves, and access to a game's own variables (`inside`) |
+| `studio/takes/`, `studio/videos/` | Recordings and finished videos (not in git; delete them on the page) |
+| `../src/app/developer/dashboard/views/studio/` | `games.ts` (games, moments, hooks, captions), `captions.ts` (how the texts look and when they show), `highlight.ts` (choosing the best part) |
+| `../src/app/developer/studio/[...path]/route.ts` | The server part, only for this computer |
+
+To add a game: write `studio/games/<slug>.mjs`, add its moments to `games.ts`, and it shows as Ready. Next in line: Still Bug, Double Take, Picto Sums, Sizzle Sort, Fair Slice.
