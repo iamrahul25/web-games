@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LIVE_GAMES } from "@/games/registry";
 import { fetchBoard, type Board, type BoardId, type BoardRow, type Period } from "@/lib/player/account";
-import { colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
+import { bestText, colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
 import { useAccount, useStats } from "@/lib/player/hooks";
 import { FlameIcon } from "./BadgeMedal";
 import GamePicker from "./GamePicker";
@@ -18,14 +18,14 @@ const PERIODS: { id: Period; label: string; text: string }[] = [
 ];
 
 const POINTS_BLURB: Record<Period, string> = {
-  day: "Points from levels cleared today. Resets at midnight UTC.",
-  week: "Points from levels cleared since Monday (UTC). Resets every week.",
-  month: "Points from levels cleared this month.",
-  all: "Every point ever earned: 50 for each level cleared plus 25 per star.",
+  day: "Points from levels cleared and runs finished today. Resets at midnight UTC.",
+  week: "Points from levels cleared and runs finished since Monday (UTC). Resets every week.",
+  month: "Points from levels cleared and runs finished this month.",
+  all: "Every point ever earned: 50 for each level cleared plus 25 per star, and 50 a day in each game where you finish an endless run or win a cleared level again.",
 };
 
 function gameBlurb(game: string, period: Period, text: string) {
-  if (isEndless(game)) return period === "all" ? "Best score in one game." : `Best score ever, from players who played it ${text}.`;
+  if (isEndless(game)) return period === "all" ? `${bestText(game)}.` : `${bestText(game)}, from runs finished ${text}.`;
   return period === "all" ? "Most stars, then most levels cleared." : `Most stars from levels first cleared ${text}.`;
 }
 
@@ -131,7 +131,7 @@ export default function LeaderboardView() {
           All games
         </h2>
         <p className="pl-muted mt-0.5 text-[13px]">{POINTS_BLURB[period]}</p>
-        <Ranking key={period} result={points} board={period} empty="Clear a level while signed in and you'll show up here." />
+        <Ranking key={period} result={points} board={period} empty="Clear a level or finish a run while signed in and you'll show up here." />
       </section>
 
       <section ref={gameSection} aria-labelledby="lb-game" className="mt-12 scroll-mt-28">
@@ -161,7 +161,7 @@ export default function LeaderboardView() {
           </h2>
         </div>
         <p className="pl-muted mt-2 text-[13px]">{period === "all" ? "Most days played in a row, ever." : `Most days played in a row, from players active ${when.text}.`}</p>
-        <Ranking key={period} result={streaks} board="streak" empty="Clear a level while signed in to start a streak." />
+        <Ranking key={period} result={streaks} board="streak" empty="Clear a level or finish a run while signed in to start a streak." />
       </section>
     </main>
   );

@@ -126,6 +126,7 @@ export const ENDLESS = new Set([
   "sunpane",
   "last-card",
   "hill-hopper",
+  "guesswork",
   "skyfin",
   "hedgerow-run",
 ]);
@@ -162,7 +163,7 @@ export const BEST_MAX = {
   sunpane: 2_000_000,
   "last-card": 10_000,
   "hill-hopper": 1_000_000,
-  guesswork: 0,
+  guesswork: 10_000,
   skyfin: 10_000,
   "hedgerow-run": 1_000_000,
 };

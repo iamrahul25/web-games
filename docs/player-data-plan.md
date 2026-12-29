@@ -6,7 +6,7 @@ Status: phase 1 (telemetry) built: `backend/src/routes/events.js`, `backend/src/
 Profiles + leaderboards MVP built: browser profile `src/lib/player/` (fed by every telemetry event, plus the games'
 own saves), sync `PUT /api/me/profile` (`backend/src/lib/profile.js`: one merged JSON per account, per-device counters),
 `GET /api/leaderboard` (week / month / all / streak / per game), pages `/profile` and `/leaderboard`, 24 badges.
-Points are simpler than section 10 for now: 50 per cleared level + 25 per star; no Brain Score yet.
+Points are simpler than section 10 for now: 50 per cleared level + 25 per star, and 50 once a day in each game for a finished endless run or another win on a cleared level; no Brain Score yet.
 Date: 2026-12-12
 
 ## 1. Goals, in one line each

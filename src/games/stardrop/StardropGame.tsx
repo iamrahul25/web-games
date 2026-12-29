@@ -97,6 +97,19 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     setSwaps(SWAPS);
     setHammerOn(false);
     levelStart("stardrop", 0);
+
+    // Restarted or left before the jar was full: the score so far counts.
+    const { world } = st;
+    const bank = () => {
+      if (st.world !== world || st.status === "over" || !world.score) return;
+      setScores(saveScore({ score: world.score, highest: world.highest, at: Date.now() }));
+      scoreEnd("stardrop", world.score, { drops: st.used, left: true });
+    };
+    addEventListener("pagehide", bank);
+    return () => {
+      removeEventListener("pagehide", bank);
+      bank();
+    };
   }, [runId, width]);
 
   // Background music while the tab is visible and sound is on.

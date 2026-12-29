@@ -12,7 +12,7 @@
 import { track } from "@/lib/analytics";
 import { isLocalTesting } from "@/lib/testing";
 import { savedStars } from "@/lib/resume";
-import { recordBest, recordEvent } from "@/lib/player/profile";
+import { recordEvent } from "@/lib/player/profile";
 import { pageIsStale } from "@/lib/player/save-owner";
 import { GAMES } from "@/games/registry";
 
@@ -310,8 +310,8 @@ function bridgeMessage(e: MessageEvent) {
   else if (d.type === "hint") hintUsed(d.game, level);
   else if (d.type === "score") {
     if (endless) scoreEnd(d.game, num(d.score) ?? 0);
-    else recordBest(d.game, num(d.score) ?? 0);
-  }
+    else safe(recordEvent)({ type: "score_end", game: d.game, score: num(d.score) }); // not an attempt at a level
+  } else if (d.type === "done") safe(recordEvent)({ type: "run_end", game: d.game });
 }
 
 /**

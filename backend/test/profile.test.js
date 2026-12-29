@@ -211,6 +211,38 @@ test("every board can be limited to today, this week or this month", async () =>
   await Profile.deleteMany({ userId: { $in: [eve._id, fay._id] } });
 });
 
+test("finished runs and repeated wins give points once a day, and endless boards show the scores of their period", async () => {
+  const month = dayOf(P.monthStart(now)), before = addDays(month, -1);
+  const gil = await makeUser(660, "Gil Runner");
+  const hal = await makeUser(661, "Hal Runner");
+  const sync = async (user, games) => (await put(cookieFor(user), { games })).json();
+  await sync(gil, { skyfin: { best: 90, d: { [before]: 90, [today]: 12 }, p: now }, patchlands: { l: { 1: [2, 0, 0, P.monthStart(now) - 1] }, d: { [today]: 0 }, p: now } });
+  await sync(hal, { skyfin: { best: 40, d: { [today]: 40 }, p: now } });
+  const values = async (query) => (await board(query)).rows.filter((r) => /^(Gil|Hal) R/.test(r.name)).map((r) => [r.name, r.value]);
+
+  for (const period of ["day", "week", "month"]) {
+    assert.deepEqual(await values(`board=${period}`), [["Gil R.", 100], ["Hal R.", 50]], period);
+    assert.deepEqual(await values(`board=game&game=skyfin&period=${period}`), [["Hal R.", 40], ["Gil R.", 12]], `${period}: not the best ever`);
+  }
+  assert.deepEqual(await values("board=all"), [["Gil R.", 200 + (before >= "2026-12-06" ? 50 : 0)], ["Hal R.", 50]], "no points for days before the site opened");
+  assert.deepEqual(await values("board=game&game=skyfin"), [["Gil R.", 90], ["Hal R.", 40]]);
+
+  // A second run on the same day keeps the better score and adds no points.
+  const { profile } = await sync(hal, { skyfin: { d: { [today]: 25 }, p: now } });
+  assert.deepEqual(profile.games.skyfin.d, { [today]: 40 });
+  assert.deepEqual((await values("board=day"))[1], ["Hal R.", 50]);
+  await Profile.deleteMany({ userId: { $in: [gil._id, hal._id] } });
+});
+
+test("days with a run are real days with a possible score, and take room like levels do", () => {
+  const { games } = P.sanitize({ games: { skyfin: { d: { [today]: 12.4, [addDays(today, 2)]: 9, "2026-01-01": 9, junk: 9, [addDays(today, -1)]: BEST_MAX.skyfin + 1, [addDays(today, -2)]: -1 } } } }, now);
+  assert.deepEqual(games, { skyfin: { d: { [today]: 12 } } });
+  const days = { [addDays(today, -1)]: 5, [today]: 7 };
+  const { profile, added, held } = P.admit({ games: {} }, { games: { skyfin: { d: days, p: now } } }, 1);
+  assert.deepEqual([profile.games.skyfin.d, added, held], [{ [addDays(today, -1)]: 5 }, 1, 1]);
+  assert.equal(P.admit({ games: { skyfin: { d: days } } }, { games: { skyfin: { d: days } } }, 0).held, 0);
+});
+
 test("Orbital Pinball ranks actual period scores and expires earlier runs", async () => {
   const pilot = await makeUser(650, "Lee Pilot");
   const cookie = cookieFor(pilot);
@@ -278,7 +310,7 @@ const everything = (at) => {
 const cleared = (p) => Object.values(p.games).reduce((sum, g) => sum + Object.keys(g.l ?? {}).length, 0);
 
 test("impossible scores, days and dates are dropped", () => {
-  const clean = P.sanitize({ games: { 2048: { best: BEST_MAX[2048] + 1 }, "mind-meter": { best: 1000 }, guesswork: { best: 5 }, trail: { l: { 1: [3, 0, 0, now + 3_600_000] } } }, days: { [addDays(today, 1)]: 1, [addDays(today, 2)]: 1 } }, now);
+  const clean = P.sanitize({ games: { 2048: { best: BEST_MAX[2048] + 1 }, "mind-meter": { best: 1000 }, guesswork: { best: 10_001 }, trail: { l: { 1: [3, 0, 0, now + 3_600_000] } } }, days: { [addDays(today, 1)]: 1, [addDays(today, 2)]: 1 } }, now);
   assert.deepEqual(clean.games, { "mind-meter": { best: 1000 }, trail: { l: { 1: [3, 0, 0, now] } } });
   assert.deepEqual(clean.days, { [addDays(today, 1)]: 1 }, "tomorrow has begun somewhere, the day after has not");
 });

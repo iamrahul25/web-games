@@ -114,6 +114,8 @@
     hint() { post('hint'); },
     /** An endless run is over with this score: it is the player's best when higher. */
     score(n) { post('score', { score: Math.max(0, Math.round(Number(n) || 0)) }); },
+    /** A whole run of a level game is over and cleared no level: it still counts as played today. Call it after GS.fail. */
+    done() { post('done'); },
 
     /**
      * This game's all-time leaderboard, for the end screen: call it right after GS.score. fn({ board }) or fn({ error }) is

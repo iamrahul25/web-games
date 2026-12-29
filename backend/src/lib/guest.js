@@ -48,6 +48,10 @@ export async function guestProfile(anonId) {
             },
           },
         ],
+        runs: [
+          { $match: { $or: [{ outcome: "end", score: { $gt: 0 } }, { outcome: "win", replay: true }] } },
+          { $group: { _id: { game: "$game", day: "$day" }, score: { $max: { $ifNull: ["$score", 0] } } } },
+        ],
         days: [{ $match: { outcome: { $in: ["win", "end"] } } }, { $group: { _id: "$day", n: { $sum: 1 } } }],
         counters: [
           {
@@ -75,6 +79,7 @@ export async function guestProfile(anonId) {
     if (row.best) game.best = Math.max(game.best ?? 0, row.best);
     game.p = Math.max(game.p ?? 0, ms(row.last));
   }
+  for (const row of play.runs) (games[row._id.game].d ??= {})[row._id.day] = row.score;
   const counters = { ...Object.fromEntries(COUNTERS.map((c) => [c, 0])), ...play.counters[0] };
   delete counters._id;
   counters.ms = activity.reduce((sum, row) => sum + (row.activeMs ?? 0), 0);

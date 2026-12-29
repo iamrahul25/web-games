@@ -20,7 +20,7 @@ export default async function WeeklyChallenge() {
   const end = start + 7 * DAY - 1000;
   const url = `${SITE.url}/leaderboard`;
   const name = "Oolo Weekly Challenge";
-  const about = "A free online competition: clear levels in any game on Oolo Games while signed in, earn points and climb this week's leaderboard. A new round starts every Monday (UTC).";
+  const about = "A free online competition: clear levels and finish runs in any game on Oolo Games while signed in, earn points and climb this week's leaderboard. A new round starts every Monday (UTC).";
 
   return (
     <section aria-labelledby="weekly-heading" className="pl-page mx-auto w-full max-w-[880px] px-4 pb-16 sm:px-8">
@@ -32,7 +32,7 @@ export default async function WeeklyChallenge() {
           This round runs from <time dateTime={new Date(start).toISOString()}>{date(start)}</time> to <time dateTime={new Date(end).toISOString()}>{date(end)}</time> (UTC), online at
           oolo.live.
         </p>
-        <p className="pl-muted mt-2 text-[14px]">{about} Every level cleared is worth 50 points, plus 25 for each star. Free to enter.</p>
+        <p className="pl-muted mt-2 text-[14px]">{about} Every level cleared is worth 50 points, plus 25 for each star. Finishing an endless run, or winning a cleared level again, is worth 50 once a day in each game. Free to enter.</p>
         <Link href="/games" className="pl-link mt-3 inline-block text-[14px] font-semibold">
           Pick a game and start scoring →
         </Link>

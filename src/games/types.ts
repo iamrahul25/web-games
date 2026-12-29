@@ -20,6 +20,8 @@ export interface GameEntry {
   best?: string;
   /** Made for a screen on its side. On a phone or tablet held upright its frame is turned, so the player only has to turn the device. */
   sideways?: true;
+  /** What the best score of a game without levels is, when it isn't points. */
+  counts?: { unit: string; text: string };
   /** Has neither levels nor a score that counts. */
   noScore?: true;
   /** A React app under src/games/<slug>/ with a play page of its own. The other games are framed from public/. */

@@ -9,10 +9,10 @@ import { readFileSync } from "node:fs";
 import { saveStars } from "../src/games/dig-drop/progress";
 import { saveResult } from "../src/lib/level-progress";
 import { mergeSave as site, sameSave, type GameSave } from "../src/lib/player/game-save";
-import { changesSince, forUpload, type Profile } from "../src/lib/player/profile";
+import { changesSince, forUpload, mergeProfiles, pointsSince, type Profile } from "../src/lib/player/profile";
 import { LEVELS } from "../backend/src/games.js";
 import { mergeSave as server, sanitizeSave } from "../backend/src/lib/game-save.js";
-import { merge, sanitize } from "../backend/src/lib/profile.js";
+import { merge, pointsSince as serverPoints, sanitize } from "../backend/src/lib/profile.js";
 
 // gshell.js is a browser script: run it with just enough of a window to get its merge out
 const g = globalThis as Record<string, unknown>;
@@ -105,7 +105,7 @@ const counters = (n: number) => Object.fromEntries(["wins", "fails", "quits", "r
 const full = {
   v: 1, since: now - 86_400_000 * 100, owner: "someone",
   // times with a fraction, as games send them: the server rounds
-  games: Object.fromEntries(Object.entries(LEVELS as Record<string, number>).map(([slug, n], i) => [slug, { ...(n ? { l: Object.fromEntries(Array.from({ length: n }, (_, k) => [k + 1, [1, 40_000.37 + k, 12, now - 1e9 + k * 7]])) } : { best: 1000 }), p: now - 1e8, ...(i % 5 ? {} : { s: randomSave() }) }])),
+  games: Object.fromEntries(Object.entries(LEVELS as Record<string, number>).map(([slug, n], i) => [slug, { ...(n ? { l: Object.fromEntries(Array.from({ length: n }, (_, k) => [k + 1, [1, 40_000.37 + k, 12, now - 1e9 + k * 7]])) } : { best: 1000 }), d: { [day(1)]: 70, [day(3)]: 0 }, p: now - 1e8, ...(i % 5 ? {} : { s: randomSave() }) }])),
   days: Object.fromEntries(Array.from({ length: 300 }, (_, i) => [day(i + 1), 9])),
   dev: { "dev-aaaa-1111": counters(900), "dev-bbbb-2222": counters(500), "dev-cccc-3333": counters(1) },
   badges: { "first-win": now - 1e9 },
@@ -124,6 +124,7 @@ const later: Profile = JSON.parse(JSON.stringify(full));
 later.games.trail.l!["3"] = [3, 21_000.5, 9, now - 1e9 + 14];
 later.games.trail.p = now;
 later.games.stardrop.best = 5000;
+later.games.stardrop.d![day(0)] = 5000;
 later.games["hill-hopper"].s = { ...later.games["hill-hopper"].s, has: ["ride:rover"] };
 later.days[day(0)] = 2;
 later.dev["dev-aaaa-1111"].wins++;
@@ -133,11 +134,16 @@ for (let i = 0; i < 200; i++) {
   const p: Profile = JSON.parse(JSON.stringify(full));
   for (let k = 0; k < 5; k++) {
     const slug = pickOf(Object.keys(p.games)), game = p.games[slug];
+    if (rnd() < 0.3) game.d = { ...game.d, [day(Math.floor(rnd() * 5))]: Math.floor(rnd() * 200) };
     if (rnd() < 0.3) game.s = randomSave();
     else if (game.l) game.l[pickOf(Object.keys(game.l))] = [pickOf([1, 2, 3]), Math.floor(rnd() * 60_000), pickOf([0, 5, 20]), now - Math.floor(rnd() * 2e9)];
     else game.best = Math.floor(rnd() * 3000);
   }
   same(`random play ${i}`, p, 6000);
+  const both = mergeProfiles(full, p), start = Date.parse(day(Math.floor(rnd() * 4)));
+  const onServer = merge(account, sanitize(forUpload(p), now)).games as Profile["games"];
+  for (const [slug, game] of Object.entries(both.games)) assert.deepEqual(game.d, onServer[slug].d, "days with a run merge the same on the site and the server");
+  assert.equal(pointsSince(both, start), serverPoints(both.games, start), "and count the same");
 }
 if (!bad) console.log("ok   a closing page sends only what is new, and the account ends up the same");
 console.log(bad ? `${bad} failed` : "ok   2000 random pairs of saves merge the same on the site, the server and in the games");

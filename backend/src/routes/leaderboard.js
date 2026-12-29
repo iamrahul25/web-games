@@ -53,10 +53,11 @@ function ranked(rows) {
 
 /**
  * One game's board for a period that has a start: stars, then levels, from the levels first cleared since then.
- * Read from the profiles themselves, as only all-time totals are stored per game. Games without levels keep one best
- * score and no date for it, so their board is that score among the players who played the game in the period.
+ * Read from the profiles themselves, as only all-time totals are stored per game. Games without levels keep the best score
+ * of each day. A player whose browser hasn't sent those yet is on it with their best score ever, if they played in the period.
  */
 async function gameBoardSince(game, start, limit, me, period) {
+  const runs = `$data.games.${game}.d`;
   const level = (i) => ({ $arrayElemAt: ["$$l.v", i] });
   const values = LEVELS[game]
     ? [
@@ -64,7 +65,7 @@ async function gameBoardSince(game, start, limit, me, period) {
         { $set: { c: { $size: "$since" }, s: { $sum: { $map: { input: "$since", as: "l", in: level(0) } } } } },
         { $set: { v: { $add: [{ $multiply: ["$s", 1000] }, "$c"] } } },
       ]
-    : [{ $set: { c: { $literal: 0 }, s: { $literal: 0 }, v: `$data.games.${game}.best` } }];
+    : [{ $set: { c: { $literal: 0 }, s: { $literal: 0 }, v: { $cond: [{ $eq: [{ $type: runs }, "object"] }, { $max: { $map: { input: { $filter: { input: { $objectToArray: runs }, as: "r", cond: { $gte: ["$$r.k", dayOf(start)] } } }, as: "r", in: "$$r.v" } } }, `$data.games.${game}.best`] } } }];
   // A level cleared since then was also synced since then.
   const active = LEVELS[game] ? { updatedAt: { $gte: new Date(start) } } : { [`data.games.${game}.p`]: { $gte: start } };
   // Some games also save the best of the day and of the week (PERIOD_BEST in games.js).

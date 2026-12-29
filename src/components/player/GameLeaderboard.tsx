@@ -5,7 +5,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import GameIcon from "@/components/GameIcon";
 import { useGamePopup } from "@/components/game/useGamePopup";
 import { fetchBoard, type Board, type BoardRow } from "@/lib/player/account";
-import { colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
+import { bestText, colorFor, fmt, isEndless, valueOf } from "@/lib/player/board";
 import { OPEN_BOARD } from "@/lib/player/end-board";
 import { useAccount } from "@/lib/player/hooks";
 import GoogleSignIn, { canSignIn } from "./GoogleSignIn";
@@ -70,7 +70,7 @@ export default function GameLeaderboard({ slug, name, className }: { slug: strin
                 <h2 id="board-title" className="font-display text-[24px] leading-tight font-bold">
                   {name} leaderboard
                 </h2>
-                <p className="mt-1 text-[13px] text-(--s-sub)">{isEndless(slug) ? "Best score in one game." : "Most stars in this game, then most levels cleared."}</p>
+                <p className="mt-1 text-[13px] text-(--s-sub)">{isEndless(slug) ? `${bestText(slug)}.` : "Most stars in this game, then most levels cleared."}</p>
               </div>
               <button type="button" onClick={close} aria-label="Close" className="grid h-10 w-10 flex-none cursor-pointer place-items-center rounded-xl bg-(--s-surface) ring-1 ring-(--s-line)">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>

@@ -40,7 +40,7 @@ if (siteMuted()) save.mute = true;
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
 
 /* ---------- rules (engine.js) ---------- */
-const { mark, hardProblem, starsFor } = GW;
+const { mark, hardProblem } = GW;
 const ORDER = GW.dailyOrder(ANSWERS.length);
 const dailyWord = day => ANSWERS[GW.dailyIndex(ORDER, day)];
 const today = () => GW.dayOf(new Date());
@@ -286,7 +286,7 @@ function finish(won) {
     if (G.mode === 'daily') { s.streak = s.lastWin === G.day - 1 ? s.streak + 1 : 1; s.lastWin = G.day; }
     else s.streak++;
     s.best = Math.max(s.best, s.streak);
-    GS.win(starsFor(n), { moves: n });
+    GS.score(s.streak);
   } else {
     s.streak = 0;
     GS.fail('out_of_guesses');

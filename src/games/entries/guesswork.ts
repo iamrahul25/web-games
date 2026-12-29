@@ -12,7 +12,8 @@ export const game: GameEntry = {
   tags: ["Puzzle", "Words", "Brain"],
   status: "live",
   accent: "from-emerald-300 via-teal-500 to-amber-400",
-  noScore: true, // it keeps a streak
+  best: "stats.*.best", // the longest streak, of daily words or of free rounds
+  counts: { unit: "wins", text: "Most words found in a row" },
 };
 
 export const page: GamePage = {
@@ -117,3 +118,6 @@ export const guide: GameGuide = {
 
 /** Words players may type into the search box. Never shown, so other games' names go here and nowhere else. */
 export const search = "wordle word words guess guessing five 5 letter letters daily puzzle vocabulary spelling green gold yellow grey tiles hard mode streak unlimited english";
+
+/** The highest score the server takes: far above any real run, or the exact top where the game has one. */
+export const bestMax = 10_000;

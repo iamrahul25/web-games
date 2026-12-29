@@ -503,7 +503,7 @@ function bank(how) {
   if (S.mode === ADAPT && how !== 'left') {  // 6.5% is an even match. One unlucky start counts for little.
     const d = clamp(Math.log2(max(run.peak, .6) / 6.5) * .07, -.07, .14); S.skill = clamp(S.skill + (d < 0 && ms < 15000 ? d / 3 : d) + min(run.snips, 12) * .003, .02, .98); S.at = Date.now();
   }
-  save(); if (run.stars) GS.win(run.stars, { ms }); else if (how !== 'left') GS.fail(how || 'snip');
+  save(); if (run.stars) GS.win(run.stars, { ms }); else if (how !== 'left') { GS.fail(how || 'snip'); GS.done?.(); }
 }
 const STAR = '<svg viewBox="-12 -12 24 24"><path d="M0-9.6 2.8-3.4 9.5-2.7 4.5 1.9 5.9 8.5 0 5.1-5.9 8.5-4.5 1.9-9.5-2.7-2.8-3.4Z"/></svg>';
 const starRow = (n, big) => [0, 1, 2].map((i) => STAR.replace('<svg', `<svg class="${i < n ? 'on' : ''}"${big ? ` style="--w:${.5 + i * .2}s"` : ''}`)).join('');

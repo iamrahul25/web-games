@@ -7,7 +7,7 @@ import { freezeGame } from "@/components/game/freeze";
 import { track } from "@/lib/analytics";
 import { fetchBoard, getAccount } from "@/lib/player/account";
 import { useAccount } from "@/lib/player/hooks";
-import { getProfile, levelPoints, statsOf, type Profile, type Stats } from "@/lib/player/profile";
+import { getProfile, pointsSince, statsOf, type Profile, type Stats } from "@/lib/player/profile";
 import { countPlay, markAsked, shouldAsk } from "@/lib/player/sign-in-nudge";
 import { PLAY_EVENT, type PlayDetail } from "@/lib/telemetry";
 import GoogleSignIn, { SET_UP } from "./GoogleSignIn";
@@ -21,13 +21,8 @@ const AFTER_RESULT = 1200;
 /** A level is cleared, or the run of a game without levels is over. A failed try is not a break: the player goes again. */
 const BREAKS = new Set(["level_win", "score_end"]);
 
-/** Points from levels first cleared today, counted as today's leaderboard does (from midnight UTC). */
-function pointsToday(p: Profile) {
-  const start = new Date().setUTCHours(0, 0, 0, 0);
-  let points = 0;
-  for (const game of Object.values(p.games)) for (const [stars, , , at] of Object.values(game.l ?? {})) if (at >= start) points += levelPoints(stars);
-  return points;
-}
+/** Today's points, counted as today's leaderboard does (from midnight UTC). */
+const pointsToday = (p: Profile) => pointsSince(p, new Date().setUTCHours(0, 0, 0, 0));
 
 /** What the player would lose, best first: the three numbers worth showing. */
 function earned(s: Stats) {

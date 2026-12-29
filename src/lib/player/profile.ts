@@ -19,6 +19,11 @@ export type LevelRec = [number, number, number, number];
 export interface GameRec {
   l?: Record<string, LevelRec>;
   best?: number;
+  /**
+   * Days (UTC, as the leaderboards count them) with a finished run, or with a win on a level that was cleared before: the best
+   * score of that day, 0 when there was none. Each is worth RUN_POINTS.
+   */
+  d?: Record<string, number>;
   /** Last played (ms). */
   p?: number;
   /** The game's own progress: coins, what was bought (./game-save.ts). */
@@ -54,6 +59,15 @@ export const localDay = (t: number = Date.now()) => {
 export function addDays(day: string, n: number) {
   const [y, m, d] = day.split("-").map(Number);
   return localDay(new Date(y, m - 1, d + n).getTime());
+}
+
+/** The day the leaderboards file `t` under. */
+const utcDay = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+/** A run that counts: once a day for the points, and with its score for the boards of a day, week or month. */
+function addRun(game: GameRec, score: number, at: number) {
+  const day = utcDay(at);
+  game.d = { ...game.d, [day]: Math.max(game.d?.[day] ?? 0, Math.round(score)) };
 }
 
 /** This browser's id: the one play telemetry uses (created here in the same format when it does not exist yet). */
@@ -113,8 +127,15 @@ function absorbGameSaves(p: Profile): boolean {
       }
     }
     const best = readEndlessBest(g.slug);
-    if (best > (p.games[g.slug]?.best ?? 0)) {
+    const gained = best > (p.games[g.slug]?.best ?? 0);
+    if (gained) {
       (p.games[g.slug] ??= {}).best = best;
+      changed = true;
+    }
+    // A record of a run that was never reported (the page was closed), or from before runs were kept by day.
+    const run = p.games[g.slug];
+    if (!g.levels && run?.best && run.p && (gained || !run.d)) {
+      addRun(run, run.best, run.p);
       changed = true;
     }
     if (absorbGameSync(p, g.slug)) changed = true;
@@ -183,6 +204,7 @@ function commit(p: Profile) {
 // ---- Recording play ---------------------------------------------------------------------------------------------
 
 export interface PlayEvent {
+  /** The tracker's events, and "run_end": a whole run of a level game that cleared no level (GS.done). */
   type: string;
   game?: string;
   level?: number;
@@ -219,6 +241,7 @@ export function recordEvent(e: PlayEvent) {
       levels[key] = prev
         ? [Math.max(prev[0], stars), minKnown(prev[1], e.ms ?? 0), minKnown(prev[2], e.moves ?? 0), prev[3] || now]
         : [stars, e.ms ?? 0, e.moves ?? 0, now];
+      if (prev) addRun(game, 0, now);
       game.p = now;
       p.days[localDay(now)] = (p.days[localDay(now)] ?? 0) + 1;
       c.wins++;
@@ -231,8 +254,10 @@ export function recordEvent(e: PlayEvent) {
       break;
     }
     case "score_end":
+    case "run_end":
       if (!game) return;
-      game.best = Math.max(game.best ?? 0, e.score ?? 0);
+      if (e.score) game.best = Math.max(game.best ?? 0, e.score);
+      if (e.score || e.type === "run_end") addRun(game, e.score ?? 0, now);
       game.p = now;
       p.days[localDay(now)] = (p.days[localDay(now)] ?? 0) + 1;
       c.runs++;
@@ -252,16 +277,6 @@ export function recordEvent(e: PlayEvent) {
   for (const badge of earned) dispatchEvent(new CustomEvent(BADGE_EVENT, { detail: badge }));
 }
 
-/** A new record from the Endless run of a level game (those runs are not tracked as attempts). */
-export function recordBest(slug: string, score: number) {
-  const p = getProfile();
-  const game = (p.games[slug] ??= {});
-  if (!(score > (game.best ?? 0))) return;
-  game.best = score;
-  game.p = Date.now();
-  commit(p);
-}
-
 // ---- Accounts ---------------------------------------------------------------------------------------------------
 
 /** Same rules as the server's merge (backend/src/lib/profile.js). */
@@ -278,6 +293,10 @@ export function mergeProfiles(a: Profile, b: Profile): Profile {
     const g: GameRec = {};
     if (Object.keys(levels).length) g.l = levels;
     if (x.best || y.best) g.best = Math.max(x.best ?? 0, y.best ?? 0);
+    if (x.d || y.d) {
+      g.d = { ...x.d };
+      for (const [day, n] of Object.entries(y.d ?? {})) g.d[day] = Math.max(g.d[day] ?? 0, n);
+    }
     if (x.p || y.p) g.p = Math.max(x.p ?? 0, y.p ?? 0);
     const s = mergeSave(x.s, y.s);
     if (s) g.s = s;
@@ -316,6 +335,8 @@ export function changesSince(base: ReturnType<typeof forUpload>, p: Profile): Re
     const l = changed(game.l ?? {}, then.l ?? {}, sameRec);
     if (Object.keys(l).length) g.l = l;
     if (game.best && game.best !== then.best) g.best = game.best;
+    const d = changed(game.d ?? {}, then.d ?? {});
+    if (Object.keys(d).length) g.d = d;
     if (game.p && game.p !== then.p) g.p = game.p;
     if (game.s && !sameSave(game.s, then.s)) g.s = game.s;
     if (Object.keys(g).length) games[slug] = g;
@@ -373,6 +394,19 @@ export function setOwner(owner: string | null) {
 
 /** Points: 50 for each cleared level plus 25 per star (the same rule the leaderboards use). */
 export const levelPoints = (stars: number) => 50 + 25 * stars;
+/** For a finished run, or another win on a cleared level: once a day in each game. */
+export const RUN_POINTS = 50;
+
+/** Points earned since `start` (00:00 UTC of some day), as the leaderboards count them. */
+export function pointsSince(p: Profile, start: number) {
+  const from = utcDay(start);
+  let points = 0;
+  for (const game of Object.values(p.games)) {
+    for (const [stars, , , at] of Object.values(game.l ?? {})) if (at >= start) points += levelPoints(stars);
+    points += RUN_POINTS * Object.keys(game.d ?? {}).filter((day) => day >= from).length;
+  }
+  return points;
+}
 
 /** Player level from points: each level needs 250 more points than the one before. */
 export function playerLevel(points: number) {
@@ -457,6 +491,7 @@ export function statsOf(p: Profile): Stats {
       if (r[0] >= 3) gs.threeStars++;
       points += levelPoints(r[0]);
     }
+    points += RUN_POINTS * Object.keys(rec?.d ?? {}).length;
     while (gs.next < gs.total && rec?.l?.[gs.next]) gs.next++;
     if (gs.total && gs.cleared >= gs.total) completedGames++;
     if (gs.total && gs.threeStars >= gs.total) perfectGames++;

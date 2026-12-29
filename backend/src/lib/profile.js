@@ -4,6 +4,7 @@
 //
 //   games[slug].l[level] = [stars, bestMs, bestMoves, firstClearAt]   (0 = unknown)
 //   games[slug].best     = best score (endless games)
+//   games[slug].d[day]   = best score of a day (UTC) with a finished run or another win on a cleared level, 0 without a score
 //   games[slug].p        = last played (ms)
 //   games[slug].s        = the game's own progress: coins, what was bought (lib/game-save.js)
 //   days[YYYY-MM-DD]     = levels finished that day, in the player's own time zone
@@ -28,6 +29,8 @@ const bestMax = (slug) => BEST_MAX[slug] ?? BEST_MAX_OTHER;
 
 /** Points for one cleared level: 50 for the clear, 25 per star. */
 export const levelPoints = (stars) => 50 + 25 * stars;
+/** For a finished run, or another win on a cleared level: once a day in each game. */
+export const RUN_POINTS = 50;
 
 const num = (value, max, min = 0) => (Number.isFinite(value) && value >= min && value <= max ? Math.round(value) : 0);
 const time = (value, now) => (Number.isFinite(value) && value >= EARLIEST && value <= now + 86_400_000 ? Math.round(value) : 0);
@@ -52,6 +55,10 @@ export function sanitize(raw, now = Date.now()) {
     if (Object.keys(levels).length) g.l = levels;
     const best = num(game.best, bestMax(slug));
     if (best) g.best = best;
+    const runs = entries(game.d)
+      .filter(([day, n]) => DAY.test(day) && day >= FIRST_DAY && day <= dayOf(now) && Number.isFinite(n) && n >= 0 && n <= bestMax(slug))
+      .sort(([a], [b]) => (a < b ? 1 : -1));
+    if (runs.length) g.d = Object.fromEntries(runs.slice(0, MAX_DAYS).map(([day, n]) => [day, Math.round(n)]));
     const played = time(game.p, now);
     if (played) g.p = played;
     const save = sanitizeSave(game.s, now);
@@ -87,6 +94,10 @@ export function merge(a, b) {
     if (Object.keys(levels).length) g.l = levels;
     const best = Math.max(x.best ?? 0, y.best ?? 0);
     if (best) g.best = best;
+    if (x.d || y.d) {
+      g.d = { ...x.d };
+      for (const [day, n] of Object.entries(y.d ?? {})) g.d[day] = Math.max(g.d[day] ?? 0, n);
+    }
     const played = Math.max(x.p ?? 0, y.p ?? 0);
     if (played) g.p = played;
     const save = mergeSave(x.s, y.s);
@@ -110,7 +121,7 @@ export function merge(a, b) {
 /** First clears one player can make: this many within each stretch of time. */
 const PACE = [[60, 10 * 60_000], [400, 24 * 3_600_000]];
 
-/** How many levels an account can add at once: room for all the play from before signing in, then it fills up again. */
+/** How many levels, and days with a run in a game, an account can add at once: room for all the play from before signing in, then it fills up again. */
 export const ROOM_MAX = 1000;
 const ROOM_EVERY = 20_000; // one more level each 20 seconds
 
@@ -118,23 +129,24 @@ const ROOM_EVERY = 20_000; // one more level each 20 seconds
 export const roomNow = (room, at, now) => Math.min(ROOM_MAX, room + Math.max(0, now - at) / ROOM_EVERY);
 
 /**
- * Takes the new levels in `incoming` that fit in `room`, oldest first, and leaves the rest out. Nothing is lost for a
+ * Takes the new levels and days with a run in `incoming` that fit in `room`, oldest first, and leaves the rest out. Nothing is lost for a
  * real player: the browser keeps its own copy and sends it again. Returns { profile, added, held }.
  */
 export function admit(stored, incoming, space) {
   const room = Math.floor(space);
   const fresh = [];
   for (const [slug, game] of Object.entries(incoming.games)) {
-    const have = stored.games[slug]?.l ?? {};
-    for (const [level, rec] of Object.entries(game.l ?? {})) if (!Object.hasOwn(have, level)) fresh.push({ slug, level, at: rec[3] });
+    const { l = {}, d = {} } = stored.games[slug] ?? {};
+    for (const [level, rec] of Object.entries(game.l ?? {})) if (!Object.hasOwn(l, level)) fresh.push({ slug, part: "l", key: level, at: rec[3] });
+    for (const day of Object.keys(game.d ?? {})) if (!Object.hasOwn(d, day)) fresh.push({ slug, part: "d", key: day, at: Date.parse(day) });
   }
   if (fresh.length <= room) return { profile: incoming, added: fresh.length, held: 0 };
   fresh.sort((a, b) => a.at - b.at);
   const games = { ...incoming.games };
-  for (const { slug, level } of fresh.slice(room)) {
-    if (games[slug] === incoming.games[slug]) games[slug] = { ...games[slug], l: { ...games[slug].l } };
-    delete games[slug].l[level];
-    if (!Object.keys(games[slug].l).length) delete games[slug].l;
+  for (const { slug, part, key } of fresh.slice(room)) {
+    const { [key]: _, ...rest } = games[slug][part];
+    games[slug] = { ...games[slug], [part]: rest };
+    if (!Object.keys(rest).length) delete games[slug][part];
   }
   return { profile: { ...incoming, games }, added: room, held: fresh.length - room };
 }
@@ -193,10 +205,16 @@ export function streaks(days, now = Date.now()) {
   return { current: Math.min(current, most), best: Math.min(best, most), lastDay: prev };
 }
 
-/** Points from the levels first cleared at `start` or later. */
+/** How many of a game's days with a run are `start` (00:00 UTC of some day) or later. */
+const runsSince = (game, start) => Object.keys(game.d ?? {}).filter((day) => day >= dayOf(start)).length;
+
+/** Points from the levels first cleared, and the runs finished, at `start` or later. */
 export function pointsSince(games, start) {
   let points = 0;
-  for (const game of Object.values(games)) for (const [stars, , , at] of Object.values(game.l ?? {})) if (at >= start) points += levelPoints(stars);
+  for (const game of Object.values(games)) {
+    for (const [stars, , , at] of Object.values(game.l ?? {})) if (at >= start) points += levelPoints(stars);
+    points += RUN_POINTS * runsSince(game, start);
+  }
   return points;
 }
 
@@ -234,6 +252,9 @@ export function summarize(profile, now = Date.now()) {
       if (at >= week) weekPts += p;
       if (at >= month) monthPts += p;
     }
+    points += RUN_POINTS * runsSince(game, 0);
+    weekPts += RUN_POINTS * runsSince(game, week);
+    monthPts += RUN_POINTS * runsSince(game, month);
     clears += gameClears;
     stars += gameStars;
     if (gameClears) boards.push({ g: slug, v: gameStars * 1000 + gameClears, c: gameClears, s: gameStars });
