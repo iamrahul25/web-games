@@ -21,6 +21,8 @@
   };
   /** The lengths of a game: rounds, and about how many minutes for 2, 3 and 4 players. */
   const LENGTHS = { quick: { name: 'Quick', limit: 15, min: [5, 7, 9] }, normal: { name: 'Normal', limit: 30, min: [10, 14, 18] }, full: { name: 'Full', limit: 0, min: [18, 25, 30] } };
+  /** What players can say to each other online, by number: the server only passes the number on (`phrases` in its part). */
+  const PHRASES = ['😂', '😮', '😭', '😡', '👏', '🔥', '🙏', '😎', 'Jaldi karo!', 'Deal?', 'Kya baat hai!', 'Arre yaar!', 'Well played!', 'Good luck!', 'Thank you!', 'No way!'];
   const CROWN = '<path d="M5 18 3.5 8l5 4L12 5.5l3.5 6.5 5-4L19 18z"/>';
   const starRow = (n, delay) => `<span class="stars" role="img" aria-label="${n} of 3 stars">${[0, 1, 2].map((i) => `<svg viewBox="-11 -11 22 22" aria-hidden="true"${i < n ? ' class="on"' : ''}${delay ? ` style="--w:${0.35 + i * 0.22}s"` : ''}><path d="${A.STAR}"/></svg>`).join('')}</span>`;
   const rup = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`;
@@ -33,7 +35,7 @@
 
   // ---------- saved progress ----------
   // Bot levels count from 1, like the levels of the other games, and all are open from the start.
-  let save = { stars: {}, level: 'easy', people: 1, bots: 2, length: 'normal', piece: 0, fast: false, sound: true, skill: 1, wins: 0, played: 0, streak: 0, next: 0, game: null };
+  let save = { stars: {}, level: 'easy', people: 1, bots: 2, length: 'normal', piece: 0, fast: false, sound: true, mute: false, skill: 1, wins: 0, played: 0, streak: 0, next: 0, game: null };
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch { /* start fresh */ }
   if (!E.LEVELS.includes(save.level)) save.level = 'easy';
   if (![1, 2, 3, 4].includes(save.people)) save.people = 1;
@@ -423,6 +425,8 @@
   const canBuildAny = (s) => E.DEEDS.some((t) => E.canBuild(G.g, s, t));
   const up = (text) => text[0].toUpperCase() + text.slice(1);
   function drawAsk(me) {
+    // an offer that was turned down is kept, to change it
+    const change = draft?.no && draft.a === me && mayOffer(me) ? btn('trade', 'Change offer') : '';
     const g = G.g, p = g.players[me], lead = (text) => status(solo() ? up(text) : `${tag(me)}, ${text}`);
     pieceEls[me].classList.toggle('ready', g.phase === 'roll');
     if (g.phase === 'roll' && p.jail) {
@@ -430,11 +434,11 @@
       question(`<p class="say">Try ${p.jail} of 3 to roll a double</p>${acts(btn('roll', 'Roll for a double', '', 'go'), p.pass ? btn('pass', 'Use bail card') : '', btn('fine', `Pay ${rup(E.FINE)}`, '', 'plain', p.cash < E.FINE))}`, { roll: { do: 'roll' }, pass: { do: 'pass' }, fine: { do: 'fine' } });
     } else if (g.phase === 'roll') {
       lead(g.dbl ? 'a double! Roll again' : 'your turn');
-      question(acts(btn('roll', 'Roll', '', 'go roll'), canBuildAny(me) ? btn('build', 'Build') : ''), { roll: { do: 'roll' }, build: () => cities(me) });
+      question(acts(btn('roll', 'Roll', '', 'go roll'), canBuildAny(me) ? btn('build', 'Build') : '', change), { roll: { do: 'roll' }, build: () => cities(me), trade: () => trade(me) });
     } else if (g.phase === 'buy') {
       const t = T[g.offer], short = t.price - p.cash;
       lead(`${t.name} is for sale`);
-      question(`${deedCard(g.offer)}${acts(btn('buy', `Buy ${rup(t.price)}`, short > 0 ? `${rup(short)} short` : '', 'go', short > 0), btn('decline', 'Auction'), short > 0 ? btn('cities', 'Raise money') : '')}`, { buy: { do: 'buy' }, decline: { do: 'decline' }, cities: () => cities(me) }, 1);
+      question(`${deedCard(g.offer)}${acts(btn('buy', `Buy ${rup(t.price)}`, short > 0 ? `${rup(short)} short` : '', 'go', short > 0), btn('decline', 'Auction'), short > 0 ? btn('cities', 'Raise money') : change)}`, { buy: { do: 'buy' }, decline: { do: 'decline' }, cities: () => cities(me), trade: () => trade(me) }, 1);
     } else if (g.phase === 'auction') {
       const a = g.auction, map = { drop: { do: 'drop' } }, steps = [100, 500, 1000];
       for (const d of steps) map['b' + d] = { do: 'bid', amount: a.bid + d };
@@ -446,11 +450,11 @@
       question(`<p class="say">Owed to ${whom(d.to)}</p><p class="price">${rup(d.amount)}</p><p class="say">In hand: ${rup(p.cash)}. ${can ? 'Sell houses or take loans on your cities.' : 'Every loan and sale together is not enough.'}</p>${can ? acts(btn('auto', 'Raise it for me', '', 'go'), btn('cities', 'Choose myself')) : acts(btn('quit', 'Give up', '', 'go'), btn('trade', 'Try a trade'))}`, { auto: { do: 'auto' }, cities: () => cities(me), quit: { do: 'quit' }, trade: () => trade(me) }, 2);
     } else if (g.phase === 'deal') {
       const d = g.deal;
-      status(`${Tag(d.a, 'offer', 'offers')} ${whom(me)} a trade`);
-      question(`<div class="swap"><div><h3>You get</h3>${chips(d.give, d.cash)}</div><div><h3>You give</h3>${chips(d.get, -d.cash)}</div></div><p class="say">${dealWords(d, me)}</p>${acts(btn('yes', 'Accept', '', 'go'), btn('no', 'No, thanks'))}`, { yes: { do: 'yes' }, no: { do: 'no' } }, 2);
+      status(g.haggle ? `${Tag(d.a, 'want', 'wants')} this instead` : `${Tag(d.a, 'offer', 'offers')} ${whom(me)} a trade`);
+      question(`<div class="swap"><div><h3>You get</h3>${chips(d.give, d.cash)}</div><div><h3>You give</h3>${chips(d.get, -d.cash)}</div></div><p class="say">${dealWords(d, me)}</p>${acts(btn('yes', 'Accept', '', 'go'), btn('no', 'No, thanks'), E.canCounter(g) ? btn('counter', 'Change it') : '')}`, { yes: { do: 'yes' }, no: { do: 'no' }, counter: () => counter(me) }, 2);
     } else {
       lead('anything else?');
-      question(acts(btn('end', 'End turn', '', 'go'), btn('build', 'Build')), { end: { do: 'end' }, build: () => cities(me) });
+      question(acts(btn('end', 'End turn', '', 'go'), btn('build', 'Build'), change), { end: { do: 'end' }, build: () => cities(me), trade: () => trade(me) });
     }
   }
   /** What a deal means for the regions, in a line. */
@@ -584,8 +588,13 @@
     },
     async short(e, s) { S.play('bad'); mood(s, 'hurt', 3000); status(`${Tag(s, 'owe', 'owes')} ${rup(e.amount)} and ${you(s) ? 'are' : 'is'} short of money`); await wait(human(s) ? 300 : 900); },
     async offer(e, s) { if (human(e.deal.b)) S.play('ask'); else { status(`${Tag(s, 'offer', 'offers')} ${whom(e.deal.b)} a trade`); await wait(700); } },
-    async refuse(e) { S.play('no'); panel(''); status(Tag(e.deal.b, 'say no', 'says no')); await wait(500); },
+    async counter(e, s) { if (human(e.deal.b)) S.play('ask'); else { status(`${Tag(s, 'ask', 'asks')} ${whom(e.deal.b)} for something else`); await wait(700); } },
+    async refuse(e) {
+      if (draft && draft.a === e.deal.a && draft.b === e.deal.b) draft.no = true;
+      S.play('no'); panel(''); status(Tag(e.deal.b, 'say no', 'says no')); await wait(500);
+    },
     async deal(e) {
+      if (draft && [e.deal.a, e.deal.b].includes(draft.a)) draft = null;
       const d = e.deal, tiles = [...d.give, ...d.get], list = (x, c) => [...x.map((t) => T[t].name), ...(c > 0 ? [rup(c)] : [])].join(', ') || 'nothing';
       const html = `${Tag(d.a, 'gave')} ${whom(d.b)} ${list(d.give, d.cash)} for ${list(d.get, -d.cash)}`;
       for (const t of tiles) { paint(t); flash(t); }
@@ -668,7 +677,9 @@
     $('bCities').disabled = !on;
     $('bCities').classList.toggle('hint', may && G.g.phase !== 'debt' && canBuildAny(asking.who));
     $('bFast').hidden = !!G.net;
-    $('bar').classList.toggle('five', !!G.net);
+    $('bar').classList.toggle('net', !!G.net);
+    $('bSay').hidden = !G.net;
+    if (!G.net) talk(false);
     $('bNew').lastElementChild.textContent = G.net ? (G.net.quick ? 'Table' : 'Room') : 'New';
     $('bTrade').disabled = !may;
     $('bSound').setAttribute('aria-pressed', save.sound);
@@ -676,7 +687,7 @@
   }
   function table(o) {
     const n = o.people + o.bots, mine = o.piece, colours = [mine, ...[0, 1, 2, 3].filter((c) => c !== mine)].slice(0, n);
-    return { g: E.fresh({ humans: colours.map((_, i) => i < o.people), limit: LENGTHS[o.length].limit, first: save.next % n }), colours, level: o.level, log: [] };
+    return { g: E.fresh({ humans: colours.map((_, i) => i < o.people), limit: LENGTHS[o.length].limit, first: save.next % n, cities: o.length === 'quick' }), colours, level: o.level, log: [] };
   }
   function reset() {
     life++;
@@ -694,18 +705,24 @@
   }
   const levelId = () => E.LEVELS.indexOf(G.level) + 1;
   const report = () => GS.level(solo() ? levelId() : 0);
+  /** How the game begins, in a few words, and the time to read them. */
+  async function opening() {
+    const g = G.g, dealt = g.own.some((o) => o >= 0), mine = solo() ? E.DEEDS.filter((t) => g.own[t] >= 0 && human(g.own[t])) : [];
+    panel(`${dealt && mine.length ? `<p class="say big">Your first cities</p>${chips(mine, 0)}` : ''}<p class="say">${dealt ? `Everyone starts with three cities. Own a whole region to build there.` : `Everyone starts with ${rup(E.START_CASH)} and gets ${rup(E.SALARY)} at every pass of Start.`} ${g.limit ? `The richest after ${g.limit} rounds wins.` : 'The last one left wins.'}</p>`, dealt ? 1 : 0);
+    turnTo(g.turn);
+    S.play('turn');
+    await wait(dealt ? 3000 : 1900);
+    panel('');
+  }
   async function start() {
     G = table(save);
     on = true;
+    draft = null;
     reset();
     keep();
     report();
-    const first = G.g.turn;
-    status(Tag(first, 'begin', 'begins'));
-    panel(`<p class="say">Everyone starts with ${rup(E.START_CASH)} and gets ${rup(E.SALARY)} at every pass of Start. ${G.g.limit ? `The richest after ${G.g.limit} rounds wins.` : 'The last one left wins.'}</p>`);
-    turnTo(first);
-    S.play('turn');
-    await wait(1900);
+    status(Tag(G.g.turn, 'begin', 'begins'));
+    await opening();
     loop();
   }
   // ---------- online ----------
@@ -713,13 +730,14 @@
   /** What somebody else is doing right now, so nobody wonders why nothing happens. */
   function watch() {
     const g = G.g, s = E.actor(g), t = tag(s);
-    if (g.phase === 'roll') { turnTo(s); panel(''); status(g.players[s].jail ? `${t} is in jail` : g.dbl ? `${t} rolls again` : `${t} is about to roll`, true); }
+    if (net.match?.busy && g.phase !== 'deal') { panel(''); status(`${t} is putting a trade together`, true); }
+    else if (g.phase === 'roll') { turnTo(s); panel(''); status(g.players[s].jail ? `${t} is in jail` : g.dbl ? `${t} rolls again` : `${t} is about to roll`, true); }
     else if (g.phase === 'buy') { status(`${t} is thinking about ${T[g.offer].name}`, true); panel(deedCard(g.offer), 1); }
     else if (g.phase === 'auction') { status(`${t} is bidding`, true); panel(auction(g.auction), 2); }
     else if (g.phase === 'debt') { status(`${t} is raising money`, true); panel(`<p class="say">Owed to ${whom(g.dues[0].to)}</p><p class="price">${rup(g.dues[0].amount)}</p>`, 2); }
     else if (g.phase === 'deal') {
       const d = g.deal;
-      status(`${t} is thinking about the offer`, true);
+      status(net.match?.busy ? `${t} is changing the offer` : `${t} is thinking about the offer`, true);
       panel(`<div class="swap"><div><h3>${you(d.a) ? 'You give' : `${nameOf(d.a)} gives`}</h3>${chips(d.give, d.cash)}</div><div><h3>${nameOf(d.b)} gives</h3>${chips(d.get, -d.cash)}</div></div>`, 2);
     } else { panel(''); status(`${t} is building`, true); }
   }
@@ -732,8 +750,13 @@
       { key: 'level', label: 'Bot level', values: [['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']] },
     ],
     face: (i) => `<span class="p${i % 4}">${A.face(i % 4)}</span>`,
+    news: drawScore,
+    look: () => save.piece,
+    looked(look) { save.piece = look; store(); },
+    said: (s, what) => said(s, what),
     async start({ me, chairs, state, fresh }) {
-      G = { g: state, colours: chairs.map((_, i) => i), level: 'medium', log: [], net: { me, ...taken(chairs), quick: !!net.room?.quick, phase: '' } };
+      if (fresh) draft = null;
+      G = { g: state, colours: chairs.map((c, i) => c.look ?? i), level: 'medium', log: [], net: { me, ...taken(chairs), quick: !!net.room?.quick, phase: '' } };
       on = true;
       for (const d of document.querySelectorAll('dialog.sheet[open]')) d.close();
       reset();
@@ -742,18 +765,15 @@
       const s = E.actor(G.g);
       if (!fresh) { if (G.g.phase === 'roll' || G.g.phase === 'end') turnTo(s); else turnTo(G.g.turn); light(G.g.phase === 'auction' ? G.g.auction.at : G.g.offer); return; }
       status(Tag(s, 'begin', 'begins'));
-      panel(`<p class="say">Everyone starts with ${rup(E.START_CASH)} and gets ${rup(E.SALARY)} at every pass of Start. ${G.g.limit ? `The richest after ${G.g.limit} rounds wins.` : 'The last one left wins.'}</p>`);
-      turnTo(s);
-      S.play('turn');
-      await wait(1900);
+      await opening();
     },
     async step({ ev, g }) {
       asking = null;
       keyMap = {};
       timer();
       $('dice').classList.remove('wind');
-      // the time ran out in the middle of putting an offer together
-      if (E.actor(g) !== G.net.me) closeAll('tradeSheet');
+      // The time ran out in the middle of putting an offer together: what happens now must be seen, and the offer is kept.
+      if ($('tradeSheet').open) { closeAll('tradeSheet'); net.tell(D.counter ? 'Time is up.' : 'Time is up. Your offer is kept.'); }
       G.g = g;
       buttons();
       await show(ev);
@@ -775,6 +795,7 @@
       if (a.do === 'roll') $('dice').classList.add('wind');
       net.act(a);
     },
+    clock: ({ until }) => timer(G.net.me, until - performance.now()),
     wait({ until }) { watch(); timer(E.actor(G.g), until - performance.now()); },
     seats({ chairs }) { Object.assign(G.net, taken(chairs)); seats(); refresh(); },
     end: () => finish(),
@@ -810,6 +831,19 @@
     } catch { return false; }
   }
 
+  /** Who won how often in this room. The room's news may come after the end of the game, so this can run again. */
+  function drawScore(room) {
+    const el = $('score');
+    if (!el) return;
+    el.hidden = !G?.net || G.net.quick || !room?.players.some((p) => p.wins);
+    el.replaceChildren(...(el.hidden ? [] : room.players.map((p) => {
+      const chip = document.createElement('span'), wins = document.createElement('b');
+      if (p.look !== undefined) chip.className = `p${p.look}`;
+      wins.textContent = p.wins;
+      chip.append(`${p.name} `, wins);
+      return chip;
+    })));
+  }
   async function finish() {
     const g = G.g, online = !!G.net, alone = solo(), me = online ? G.net.me : g.players.findIndex((p) => p.human), top = g.rank[0], won = alone && top === me, value = g.rank.map((s) => E.worth(g, s));
     const feats = [['Win the game', true], ['Build a hotel', g.players[me].hotels > 0], ['Be worth twice the next', value[0] >= 2 * value[1]]], stars = won && !online ? feats.filter((f) => f[1]).length : 0;
@@ -840,9 +874,10 @@
     $('overCard').innerHTML = `
       <div class="headline"><div class="champ p${colour(head)} ${crown ? 'glad' : 'hurt'}">${faceOf(head)}${crown ? `<svg class="crown" viewBox="0 0 24 24" aria-hidden="true">${CROWN}</svg>` : ''}</div>
       <h2 id="overTitle">${title}</h2>
-      ${won && !online ? `${starRow(stars, true)}<p class="feats">${feats.map(([f, ok]) => `<span class="${ok ? 'ok' : ''}">${f}</span>`).join('')}</p>` : ''}<p class="note">${[why, ...more].join(' ')}</p></div>
+      ${won && !online ? `${starRow(stars, true)}<p class="feats">${feats.map(([f, ok]) => `<span class="${ok ? 'ok' : ''}">${f}</span>`).join('')}</p>` : ''}<p class="note">${[why, ...more].join(' ')}</p><p class="score" id="score" hidden></p></div>
       <table class="table"><thead><tr><th>Player</th><th>Rent</th><th>Hotels</th><th>Worth</th></tr></thead><tbody>${g.rank.map((s) => `<tr class="p${colour(s)}${you(s) ? ' you' : ''}"><td>${faceOf(s)}${nameOf(s)}</td><td>${rup(g.players[s].rent)}</td><td>${g.players[s].hotels}</td><td>${g.players[s].out ? `Out, round ${g.players[s].left}` : rup(E.worth(g, s))}</td></tr>`).join('')}</tbody></table>
       <div class="row">${online ? `<button class="plain" type="button" data-do="leave">Leave</button><button class="go" type="button" data-do="${G.net.quick ? 'find' : 'room'}">Play again</button>` : '<button class="plain" type="button" data-do="new">Change players</button><button class="go" type="button" data-do="again">Play again</button>'}</div>`;
+    drawScore(net.room);
     front = () => open('overSheet');
     front();
     for (let i = 0; i < stars; i++) setTimeout(() => $('overSheet').open && S.play('star', i), 400 + i * 220);
@@ -853,7 +888,7 @@
     S.play('click');
     if (what === 'new') { setup(); return; }
     $('overSheet').close();
-    if (what === 'again') start(); else if (what === 'find') net.quick(); else if (what === 'room') net.open(); else net.leave();
+    if (what === 'again') start(); else if (what === 'find') net.quick(); else if (what === 'room') net.again(); else net.leave();
   });
 
   /** Marigold petals. */
@@ -948,13 +983,45 @@
   $('tiles').addEventListener('click', (e) => { const el = e.target.closest('.tile'); if (el) { S.play('click'); deedAt = +el.dataset.at; drawDeed(); open('deedSheet'); } });
 
   // trading
-  let D = null; // the deal on the table: { a, b, give, get, cash, reply }
+  let D = null; // the deal on the table: { a, b, give, get, cash, reply, counter: it answers another one }
+  /** The offer a player is working on. It stays when the window closes, the time is up or the other one says no (`no`). */
+  let draft = null;
+  
+  const usedUp = () => !!G.net && G.g.asks >= 3;
+  /** May this player make an offer now? */
+  const mayOffer = (s) => mayAct(s) && !usedUp();
+  const maySend = () => (D.counter ? on && !!asking && asking.who === D.a && E.canCounter(G.g) : mayOffer(D.a));
   function trade(s) {
+    const g = G.g, own = (p) => (t) => g.own[t] === p && !E.built(g, t);
     S.play('click');
-    D = { a: s, b: E.alive(G.g).find((i) => i !== s), give: [], get: [], cash: 0, reply: '' };
+    if (!draft || draft.a !== s || g.players[draft.b].out) draft = { a: s, b: E.alive(g).find((i) => i !== s), give: [], get: [], cash: 0, reply: '' };
+    D = draft;
+    D.give = D.give.filter(own(D.a));
+    D.get = D.get.filter(own(D.b));
+    if (D.no) D.reply = `${nameOf(D.b)} said no. Change something and ask again.`;
+    showTrade();
+  }
+  /** Answers the offer on the table with another one. It starts from what was asked. */
+  function counter(s) {
+    const d = G.g.deal;
+    S.play('click');
+    D = { a: s, b: d.a, give: [...d.get], get: [...d.give], cash: -d.cash, reply: 'What would you change?', counter: true };
+    showTrade();
+  }
+  function showTrade() {
     drawTrade();
     open('tradeSheet');
+    if (G.net && maySend()) net.more();
   }
+  /** Online the time for an offer is limited, and shown. */
+  function countdown() {
+    const el = $('tradeTime');
+    if (!el) return;
+    const s = G.net && maySend() && net.match ? Math.max(0, Math.ceil((net.match.until - performance.now()) / 1000)) : -1;
+    el.textContent = s < 0 ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    el.classList.toggle('late', s >= 0 && s <= 10);
+  }
+  setInterval(() => { if ($('tradeSheet').open) countdown(); }, 250);
   function drawTrade() {
     const g = G.g, d = D, card = $('tradeCard'), max = Math.floor(g.players[d.a].cash / 100) * 100, min = -Math.floor(g.players[d.b].cash / 100) * 100;
     const list = (p, picked, side) => {
@@ -963,20 +1030,21 @@
     };
     const scroll = [...card.querySelectorAll('.sides ul')].map((u) => u.scrollTop);
     d.cash = clamp(d.cash, min, max);
-    card.innerHTML = `<h2 id="tradeTitle">Trade</h2>
-      <div class="with">${E.alive(g).filter((i) => i !== d.a).map((i) => `<button type="button" class="p${colour(i)}" data-with="${i}" aria-pressed="${i === d.b}">${faceOf(i)}${nameOf(i)}</button>`).join('')}</div>
+    card.innerHTML = `<h2 id="tradeTitle">${d.counter ? 'Change the offer' : 'Trade'}</h2><span class="clock" id="tradeTime"></span>
+      <div class="with">${(d.counter ? [d.b] : E.alive(g).filter((i) => i !== d.a)).map((i) => `<button type="button" class="p${colour(i)}" data-with="${i}" aria-pressed="${i === d.b}">${faceOf(i)}${nameOf(i)}</button>`).join('')}</div>
       <div class="sides"><div><h3>You give</h3><ul>${list(d.a, d.give, 'give')}</ul></div><div><h3>You get</h3><ul>${list(d.b, d.get, 'get')}</ul></div></div>
       <div class="money"><p id="cashLine"></p><div><button type="button" data-step="-100" aria-label="₹100 less">−</button><input type="range" id="cash" min="${min}" max="${max}" step="100" value="${d.cash}" aria-label="Money you add or ask for"><button type="button" data-step="100" aria-label="₹100 more">+</button></div></div>
-      <div class="bubble p${colour(d.b)}">${faceOf(d.b)}<div>${G.net && g.asks >= 3 ? 'Three offers a turn are the limit. Try again next time.' : d.reply || dealWords(d, d.a) || 'What do you have in mind?'}</div></div>
-      <div class="row sticky"><button type="button" class="plain" data-close>Close</button><button type="button" class="go" id="bOffer">Offer</button></div>`;
+      <div class="bubble p${colour(d.b)}">${faceOf(d.b)}<div>${!d.counter && usedUp() ? 'Three offers a turn are the limit. Try again next time.' : d.reply || dealWords(d, d.a) || 'What do you have in mind?'}</div></div>
+      <div class="row sticky"><button type="button" class="plain" data-close>Close</button><button type="button" class="go" id="bOffer">${d.counter ? 'Send' : 'Offer'}</button></div>`;
     card.querySelectorAll('.sides ul').forEach((u, i) => { u.scrollTop = scroll[i] || 0; });
     cashLine();
+    countdown();
   }
   function cashLine() {
     $('cashLine').innerHTML = D.cash ? `${D.cash > 0 ? 'You add' : 'You ask for'} <b>${rup(Math.abs(D.cash))}</b>` : 'No money <b>₹0</b>';
-    $('bOffer').disabled = !E.canDeal(G.g, D) || !mayAct(D.a) || (!!G.net && G.g.asks >= 3);
+    $('bOffer').disabled = !E.canDeal(G.g, D) || !maySend();
   }
-  $('tradeCard').addEventListener('input', (e) => { if (e.target.id === 'cash') { D.cash = +e.target.value; D.reply = ''; cashLine(); } });
+  $('tradeCard').addEventListener('input', (e) => { if (e.target.id === 'cash') { D.cash = +e.target.value; D.reply = ''; D.no = false; cashLine(); } });
   $('tradeCard').addEventListener('click', (e) => {
     const b = e.target.closest('button'), d = D;
     if (!b || b.disabled || !d) return;
@@ -986,6 +1054,7 @@
     else if (b.dataset.step) d.cash += +b.dataset.step;
     else if (b.dataset.t) { const l = d[b.dataset.side], t = +b.dataset.t, i = l.indexOf(t); if (i < 0) l.push(t); else l.splice(i, 1); } else return;
     d.reply = '';
+    d.no = false;
     S.play('click');
     const again = b.dataset.t ? `[data-t="${b.dataset.t}"]` : b.dataset.step ? `[data-step="${b.dataset.step}"]` : `[data-with="${b.dataset.with}"]`;
     drawTrade();
@@ -993,16 +1062,16 @@
   });
   const NO = ['No, that does not work for me.', 'You must be joking.', 'I like my cities better.'];
   async function offer() {
-    const g = G.g, d = { a: D.a, b: D.b, give: D.give.slice(), get: D.get.slice(), cash: D.cash };
-    if (!E.canDeal(g, d) || !mayAct(d.a)) return;
-    if (human(d.b) || G.net) { $('tradeSheet').close(); choose({ do: 'offer', deal: d }); return; }
+    const g = G.g, d = { a: D.a, b: D.b, give: D.give.slice(), get: D.get.slice(), cash: D.cash }, what = D.counter ? 'counter' : 'offer';
+    if (!E.canDeal(g, d) || !maySend()) return;
+    if (human(d.b) || G.net) { $('tradeSheet').close(); choose({ do: what, deal: d }); return; }
     const a = E.answer(g, d, skill());
     if (a.yes) {
       // both steps at once; then the question on the board is asked again
       const q = asking;
       asking = null;
       $('tradeSheet').close();
-      E.act(g, { do: 'offer', deal: d });
+      E.act(g, { do: what, deal: d });
       const ev = E.act(g, { do: 'yes' });
       buttons();
       await show(ev);
@@ -1014,6 +1083,42 @@
     drawTrade();
   }
   $('bTrade').onclick = () => { if (asking) trade(asking.who); };
+
+  // ---------- talking online ----------
+  $('talk').insertAdjacentHTML('afterbegin', PHRASES.map((t, i) => `<button type="button" data-say="${i}"${i < 8 ? ' class="emoji"' : ''}>${t}</button>`).join(''));
+  function talk(show) {
+    $('talk').hidden = !show;
+    $('bSay').setAttribute('aria-expanded', show);
+    $('bMute').setAttribute('aria-pressed', save.mute);
+  }
+  $('bSay').onclick = () => { S.play('click'); talk($('talk').hidden); };
+  $('talk').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'bMute') { save.mute = !save.mute; store(); talk(true); return; }
+    talk(false);
+    net.say(+b.dataset.say).then((r) => { if (r.error === 'too-many') net.tell('One moment, not so fast.'); });
+  });
+  addEventListener('pointerdown', (e) => { if (!$('talk').hidden && !e.target.closest('#talk, #bSay')) talk(false); }, true);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('talk').hidden) { talk(false); $('bSay').focus(); } });
+  /** What somebody said, in a bubble at their card. */
+  function said(s, what) {
+    const text = PHRASES[what];
+    if (!G?.net || !text || !$('seat' + s) || (save.mute && !human(s))) return;
+    $('fly').querySelector(`.saying[data-s="${s}"]`)?.remove();
+    const el = document.createElement('div'), r = $('seat' + s).getBoundingClientRect(), wide = matchMedia('(orientation: landscape)').matches;
+    el.className = `saying p${colour(s)}${what < 8 ? ' emoji' : ''}${wide ? ' side' : ''}`;
+    el.dataset.s = s;
+    el.textContent = text;
+    $('fly').append(el);
+    const w = el.offsetWidth, x = wide ? r.right - 26 : clamp(r.left + r.width / 2 - w / 2, 6, document.documentElement.clientWidth - w - 6);
+    el.style.left = `${x}px`;
+    el.style.top = `${wide ? r.top + r.height / 2 - el.offsetHeight / 2 : r.bottom - 12}px`;
+    if (!wide) el.style.setProperty('--tip', `${clamp(r.left + r.width / 2 - x, 14, w - 14)}px`);
+    say(`${nameOf(s)}: ${text}`);
+    if (!human(s)) S.play('click');
+    setTimeout(() => el.remove(), 3400);
+  }
 
   /** Draws the open popup again after something changed. */
   function refresh() {
@@ -1062,7 +1167,7 @@
     $('oPiece').textContent = one ? 'Avatar' : 'Player 1';
     const t = table(pick);
     $('crew').innerHTML = t.colours.map((c, i) => `<div class="p${c}">${A.face(c)}${i >= pick.people ? A.BOTS[c] : one ? 'You' : A.NAMES[c]}</div>`).join('');
-    $('newHint').textContent = `${pick.bots ? BLURB[pick.level] + (pick.level === 'adaptive' ? ` Now: ${near()}.` : '') : 'Pass the device round: the board shows whose turn it is.'} About ${LENGTHS[pick.length].min[n - 2]} minutes.`;
+    $('newHint').textContent = `${pick.bots ? BLURB[pick.level] + (pick.level === 'adaptive' ? ` Now: ${near()}.` : '') : 'Pass the device round: the board shows whose turn it is.'} ${pick.length === 'quick' ? 'Everyone starts with three cities. ' : ''}About ${LENGTHS[pick.length].min[n - 2]} minutes.`;
     // before the first game, the board behind already shows the choice
     if (!on) { G = t; reset(); status(''); }
   }
@@ -1095,14 +1200,14 @@
 
   const pic = (name) => { const at = T.findIndex((t) => t.name === name); return `<span class="pics ${kindClass(at)}">${A.place(T[at])}</span>`; };
   const RULES = [
-    [pic('Start'), `<b>Roll and move.</b> You start with ${rup(E.START_CASH)} and get ${rup(E.SALARY)} each time you pass Start. A double rolls again, the third in a row means jail.`],
+    [pic('Start'), `<b>Roll and move.</b> You start with ${rup(E.START_CASH)} and get ${rup(E.SALARY)} each time you pass Start. In a quick game everyone has three cities already. A double rolls again, the third in a row means jail.`],
     [pic('Jaipur'), '<b>Buy what you land on,</b> or let everyone bid for it. Others who land there pay you rent.'],
     [`<span class="pics">${HOTEL}</span>`, '<b>Complete a region</b> for double rent, then build: up to three houses, then a hotel. Keep the cities of a region level.'],
-    ['<span class="pics"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pick)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span>', '<b>Trade on your turn,</b> cities and money in any mix. Bots name their price when an offer is too low.'],
+    ['<span class="pics"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pick)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg></span>', '<b>Trade on your turn,</b> cities and money in any mix. The other player can change your offer, and bots name their price when it is too low.'],
     [pic('Khazana'), '<b>Short of money?</b> Sell buildings for half, or take a loan on a city for half its price. Whoever can’t pay is out.'],
     [pic('Rest House'), `<b>Corners:</b> Jail costs ${rup(E.FINE)} or a double, the Club House ${rup(E.CLUB)} to each player, and the Rest House your next turn.`],
     [`<span class="pics"><svg viewBox="-11 -11 22 22" fill="var(--star)" aria-hidden="true"><path d="${A.STAR}"/></svg></span>`, '<b>Three stars against bots:</b> win, build a hotel, and be worth twice as much as the next player.'],
-    ['<span class="pics"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pick)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.500 6-3.500 9c-3-3-3.500-6-3.500-9s.500-6 3.500-9"/></svg></span>', '<b>Online</b> every move has a time limit. When too few people are around, computer players take the free seats, and people who come early in the game can take over from them.'],
+    ['<span class="pics"><svg viewBox="0 0 24 24" fill="none" stroke="var(--pick)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3.500 6 3.500 9s-.500 6-3.500 9c-3-3-3.500-6-3.500-9s.500-6 3.500-9"/></svg></span>', '<b>Online</b> every move has a time limit, with an extra minute for a trade. When too few people are around, computer players take the free seats, and people who come early in the game can take over from them.'],
   ];
   $('rules').innerHTML = RULES.map(([p, html]) => `<li>${p}<span>${html}</span></li>`).join('');
 

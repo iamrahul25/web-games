@@ -36,7 +36,12 @@ What happens without any work in the game:
 - Someone who leaves is replaced by a bot for good. When no person is left, the room closes.
 - A signed-in player's first name is filled in. The site keeps it in `oolo.me.v1` (`src/lib/player/account.ts`); they can choose another one, which is remembered for that account.
 - Two tabs of one browser are two players. A reload keeps the seat.
-- When the host leaves, another player becomes the host. After a game the host can start the next one in the same room.
+- When the host leaves, another player becomes the host. The host can remove a player from a room of friends. They can't come back to it with
+  the same account or internet address, unless somebody who is still in the room has that address too: friends often share one Wi-Fi.
+- After a game everyone in the room can press "Play again". The next one starts when all of them have, or 20 seconds after the first two did; the host can start it at once.
+  The room counts who won how often.
+- The invitation can go out by WhatsApp, with the link and the code.
+- When it is a player's turn and they are looking at another tab, the title of the page's tab says so. A phone vibrates.
 - Playing online gives no stars, coins or leaderboard points: two friends could hand them to each other.
 
 ## Connecting a game
@@ -70,6 +75,9 @@ Write `backend/src/rooms/games/<slug>.js` and add it to `games/index.js`. `dots-
 | `pause(step)` | About how long the step takes on the screens, in ms. The next player's clock starts after it |
 | `time(g)` | Time for a move, in ms |
 | `intro` | Time for the opening, in ms |
+| `more(g, who)` | The player needs longer for this turn, for example to put a trade together (`net.more()` in the page). Return the time they have from now, in ms, or `0` for no. Limit it, or somebody can hold up the game (optional) |
+| `looks`, `kinds` | How many avatars there are to choose from, and for each one whether a computer player with it has a `she` or a `he` name (optional) |
+| `phrases` | How many lines players can send each other. The page has the words: the server passes on only the number, so nobody can send words of their own (optional) |
 | `think(g, random)` | How long a bot takes for this move, in ms, if not always the same (optional) |
 
 **Secrets.** If a player must not know something (cards, ships, mines), `view` and `seen` must leave it out. Hiding it on the page is not enough:
@@ -88,6 +96,7 @@ Load `/shared/online.js` after `gshell.js`, add a "Play with friends online" but
 - No `GS.win`, stars or coins online. Call `GS.level(0)` in `start`.
 - Use the players' names. They come cleaned from the server.
 - At boot, don't open the game's own first popup when `net.invited` is true: the invitation opens by itself.
+- With `looks`, draw a player with `chair.look`, not with the number of the chair. With `phrases`, send a line with `net.say(number)` and show it in `said`.
 - Don't pause online when the tab is hidden or a popup is open. The others are waiting.
 
 ### 4. The texts

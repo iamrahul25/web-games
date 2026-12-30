@@ -110,17 +110,20 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
       }
     });
 
-    on("create", ({ game, name, options }) => {
+    // Lines and emoji: three at once, then one every two and a half seconds.
+    let words = 3, spoke = last;
+
+    on("create", ({ game, name, options, look }) => {
       count("create", from);
       if (typeof game !== "string" || !Object.hasOwn(games, game)) throw new RoomError("no-game");
-      const { room, player } = rooms.create({ game, name, options, user });
+      const { room, player } = rooms.create({ game, name, options, user, from, look });
       return sit(room, player);
     });
     // A table with whoever is there. It may have begun already: then the game as it stands comes along.
-    on("quick", ({ game, name }) => {
+    on("quick", ({ game, name, look }) => {
       count("create", from);
       if (typeof game !== "string" || !Object.hasOwn(games, game)) throw new RoomError("no-game");
-      const { room, player } = rooms.quick({ game, name, user });
+      const { room, player } = rooms.quick({ game, name, user, from, look });
       return { ...sit(room, player), match: room.state === "playing" ? rooms.matchFor(room, player.id) : null };
     });
     on("peek", async (data) => {
@@ -129,7 +132,7 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
     });
     on("join", async (data) => {
       if (!data.secret) count("join", from);
-      const { room, player } = await rooms.join({ ...data, user });
+      const { room, player } = await rooms.join({ ...data, user, from });
       // They left or lost the connection while the room was looked up.
       if (!socket.connected) { if (!seats.has(player.id)) rooms.offline(room.code, player.id); return {}; }
       const seat = sit(room, player), behind = room.match && data.seen !== undefined && data.seen < room.match.n;
@@ -143,6 +146,24 @@ export function attachLive(server, { games = ONLINE_GAMES, times, storeDelay, li
     });
     on("options", async ({ options }) => rooms.settings(await mine(), at.id, options && typeof options === "object" ? options : {}));
     on("start", async () => rooms.start(await mine(), at.id));
+    on("again", async () => rooms.again(await mine(), at.id));
+    on("look", async ({ look }) => rooms.look(await mine(), at.id, look));
+    on("more", async () => rooms.more(await mine(), at.id));
+    on("say", async ({ what }) => {
+      const now = Date.now();
+      words = Math.min(3, words + (now - spoke) / 2500);
+      spoke = now;
+      if (words < 1) throw new RoomError("too-many");
+      words--;
+      rooms.say(await mine(), at.id, what);
+    });
+    on("kick", async ({ id }) => {
+      if (typeof id !== "string") throw new RoomError("no-seat");
+      rooms.kick(await mine(), at.id, id);
+      const gone = seats.get(id);
+      seats.delete(id);
+      gone?.emit("removed", {});
+    });
     on("act", async (data) => rooms.act(await mine(), at.id, data));
     socket.on("steer", (seq, value) => {
       const now = Date.now();

@@ -43,7 +43,7 @@ export const page: GamePage = {
     "Roll the dice. You get ₹1,500 each time you pass Start, and a double lets you roll again.",
     "Buy the city you land on, or leave it and everyone bids for it. Others who land on your cities pay you rent.",
     "Own every city of a region to double its rent, then press Cities to build up to three houses and a hotel.",
-    "Press Trade on your turn to swap cities and money with another player.",
+    "Press Trade on your turn to swap cities and money with another player. They can accept, say no, or change your offer and send it back.",
     "If you can't pay, sell buildings or take loans on your cities. The last player left wins, or the richest one when the rounds are over."
   ],
   faq: [
@@ -53,7 +53,7 @@ export const page: GamePage = {
     },
     {
       q: "Can I play it with friends?",
-      a: "Yes. Press Play with friends, create a room and send the link or the code: up to four people play, each on their own device, without an account. Or pass one device round. Bots can take the empty seats."
+      a: "Yes. Press Play with friends, create a room and send the link by WhatsApp, or tell them the code: up to four people play, each on their own device, without an account. Everyone picks an avatar, and the room counts who won how often. Or pass one device round. Bots can take the empty seats."
     },
     {
       q: "Can I play online without a room?",
@@ -65,7 +65,7 @@ export const page: GamePage = {
     },
     {
       q: "How long does a game take?",
-      a: "A quick game is 15 rounds, about 5 to 10 minutes. A normal one is 30 rounds, about 10 to 20 minutes. A full game goes on until one player is left. Rents go up from round 20, so it does come to an end."
+      a: "A quick game is 15 rounds, about 5 to 10 minutes, and everyone starts with three cities. A normal one is 30 rounds, about 10 to 20 minutes. A full game goes on until one player is left. Rents go up from round 20, so it does come to an end."
     },
     {
       q: "Is my game saved if I leave?",
@@ -88,13 +88,14 @@ export const seo: GameSeo = {
   ],
   features: [
     "Online for two to four players: a quick table, or a room for your friends with a link and a code",
+    "Emoji and quick lines to send each other while you play online",
     "Two to four players: people, bots or both at one board",
     "Easy, Medium, Hard and Elite bots, and an Adaptive level that follows how you play",
     "20 Indian cities in seven regions, four transport lines and two utilities",
-    "Auctions for every city that a player leaves, and trades with any mix of cities and money",
+    "Auctions for every city that a player leaves, and trades with any mix of cities and money, which the other player can change and send back",
     "Bots that make offers of their own and name their price when yours is too low",
     "Kismat and Khazana cards, a police raid, income tax, a club house and a rest house",
-    "Quick games of 15 rounds, normal ones of 30, or full games until one player is left",
+    "Quick games of 15 rounds with three cities to start from, normal ones of 30, or full games until one player is left",
     "Up to three stars on each bot level: win, build a hotel, and be worth twice as much as the next player",
     "Light and dark mode, and a game that is saved after every move",
   ],

@@ -7,6 +7,8 @@ const LIMITS = { quick: 15, normal: 30, full: 0 };
 const SKILLS = { easy: 0, medium: 1, hard: 2 };
 /** How well a bot plays for a person who is gone. */
 const STAND_IN = 1.5;
+/** The time to put an offer together, once for every offer. */
+const TRADE = 60_000;
 /** Offers a player may make in one turn, so that nobody is asked again and again. */
 const OFFERS = 3;
 /** At an open table, people may still take a computer player's seat up to this round. */
@@ -23,8 +25,8 @@ function clean(g, who, move) {
   if (what === "bid") return Number.isInteger(amount) && amount % E.STEP === 0 ? { do: what, amount } : null;
   if (["build", "sell", "mortgage", "redeem"].includes(what)) return isDeed(at) ? { do: what, at } : null;
   if (what === "quit") return g.phase === "debt" && E.raisable(g, who) < g.dues[0].amount ? { do: what } : null;
-  if (what !== "offer" || g.asks >= OFFERS || !deal || typeof deal !== "object") return null;
-  const { b, give, get, cash } = deal;
+  if (!(what === "offer" ? g.asks < OFFERS : what === "counter" && E.canCounter(g)) || !deal || typeof deal !== "object") return null;
+  const { give, get, cash } = deal, b = what === "counter" ? g.deal.a : deal.b;
   if (!Number.isInteger(b) || !Number.isInteger(cash) || !isList(give) || !isList(get)) return null;
   return { do: what, deal: { a: who, b, give: [...give], get: [...get], cash } };
 }
@@ -37,7 +39,7 @@ function view({ packs, skill, refused, ...open }) {
 const SHOWS = {
   dice: () => 1000, move: (e) => 60 + Math.abs(e.steps) * (Math.abs(e.steps) > 12 ? 80 : 155), land: () => 240, gain: () => 670, card: () => 2650, sold: (e) => (e.p < 0 ? 920 : 1270), buy: () => 1070,
   pay: (e) => (e.why === "rent" ? 1070 : e.to >= 0 ? 500 : 820), auction: () => 820, bid: () => 440, drop: () => 340, build: () => 640, sell: () => 500, mortgage: () => 500, redeem: () => 500,
-  third: () => 920, jail: () => 1150, free: () => 520, stay: () => 920, rest: () => 920, skip: () => 920, boom: () => 1920, short: () => 920, offer: () => 720, refuse: () => 520, deal: () => 2030, bankrupt: () => 2220,
+  third: () => 920, jail: () => 1150, free: () => 520, stay: () => 920, rest: () => 920, skip: () => 920, boom: () => 1920, short: () => 920, offer: () => 720, refuse: () => 520, counter: () => 720, deal: () => 2030, bankrupt: () => 2220,
 };
 /** Milliseconds a computer player takes to decide: from, and up to this much more. */
 const THINK = { roll: [650, 1300], buy: [1000, 2200], auction: [800, 1700], deal: [1900, 2800], debt: [1100, 1300], end: [600, 900] };
@@ -45,6 +47,12 @@ const TIME = { roll: 20_000, buy: 25_000, auction: 15_000, deal: 30_000, debt: 4
 
 export const businessTycoon = {
   max: 4,
+  /** The avatars to choose from. Each is one player's colour as well. */
+  looks: 4,
+  /** The avatar that goes with the name of a computer player at an open table (names.js). */
+  kinds: ["she", "he", "she", "he"],
+  /** Lines and emoji to say (PHRASES in public/business-tycoon/game.js). */
+  phrases: 16,
   options: (o) => ({
     length: Object.hasOwn(LIMITS, o.length) ? o.length : "quick",
     bots: [0, 1, 2, 3].includes(o.bots) ? o.bots : 0,
@@ -54,9 +62,9 @@ export const businessTycoon = {
   quick: () => ({ length: "quick", bots: 0, level: "medium" }),
   start({ chairs, people = new Array(chairs).fill(true), options, open, random }) {
     E.setRandom(random);
-    const g = E.fresh({ humans: people, limit: LIMITS[options.length], first: Math.floor(random() * chairs) });
+    const g = E.fresh({ humans: people, limit: LIMITS[options.length], first: Math.floor(random() * chairs), cities: options.length === "quick" });
     // At an open table the computer players differ, as people do.
-    return { ...g, asks: 0, skill: people.map(() => (open ? [1, 1.5, 2][Math.floor(random() * 3)] : SKILLS[options.level])) };
+    return { ...g, asks: 0, more: "", skill: people.map(() => (open ? [1, 1.5, 2][Math.floor(random() * 3)] : SKILLS[options.level])) };
   },
   turn: (g) => (g.phase === "over" ? [] : [E.actor(g)]),
   act(g, who, move, { person, random }) {
@@ -81,7 +89,7 @@ export const businessTycoon = {
       if (!/^not allowed/.test(error.message)) console.error("Business Tycoon:", error);
       return null;
     }
-    if (`${g.round} ${g.turn}` !== turn) g.asks = 0;
+    if (`${g.round} ${g.turn}` !== turn) { g.asks = 0; g.more = ""; }
     return { ev, g: structuredClone(view(g)) };
   },
   auto(g, who, random, late) {
@@ -92,15 +100,26 @@ export const businessTycoon = {
       if (g.phase === "auction") return { do: "drop" };
       if (g.phase === "deal") return { do: "no" };
     }
-    const a = E.bot(g, g.players[who].human ? STAND_IN : g.skill[who]);
+    const skill = g.players[who].human ? STAND_IN : g.skill[who], a = E.bot(g, skill);
+    // A computer player who says no to a person names the price it would take.
+    if (a.do === "no" && g.players[g.deal.a].human) return E.haggle(g, skill) ?? a;
     return a.do === "offer" && g.asks >= OFFERS ? { do: g.phase } : a;
   },
   view,
   over: (g) => (g.phase === "over" ? g.players.map((_, i) => g.rank.indexOf(i)) : null),
   pause: ({ ev }) => ev.reduce((ms, e) => ms + (SHOWS[e.t]?.(e) ?? 0), 0),
   time: (g) => TIME[g.phase] ?? 25_000,
+  /** Someone opened the trade window: they get more time, once before and once after the roll, and again after every offer. */
+  more(g, who) {
+    const answers = g.phase === "deal";
+    if (E.actor(g) !== who || (answers ? !E.canCounter(g) : !E.open(g, who) || g.asks >= OFFERS)) return 0;
+    const now = `${who} ${g.phase} ${g.asks} ${answers ? g.haggle : ""}`;
+    if (g.more === now) return 0;
+    g.more = now;
+    return TRADE;
+  },
   think: (g, random) => { const [least, more] = THINK[g.phase] ?? [700, 0]; return (least + random() * more) * (random() < 0.1 ? 1.6 : 1); },
-  intro: 2200,
+  intro: 3200,
   /** Someone who comes in later may take this bot's chair. */
   free: (g, i) => g.phase !== "over" && !g.players[i].out,
   early: (g) => g.round <= EARLY,
