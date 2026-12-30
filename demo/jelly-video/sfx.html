@@ -1,0 +1,12 @@
+<!doctype html><link rel="icon" href="data:,"><script>
+// The game's own sounds, played again from a scene's list without a real clock: build/sfx/<scene>.f32 (stereo, 48 kHz)
+let ctx; window.AudioContext = function () { return ctx; }; performance.now = () => ctx ? ctx.currentTime * 1000 : 0;
+</script><script src="/jelly-stack/audio.js"></script><script>
+window.renderSounds = async (name, log, dur) => {
+  ctx = new OfflineAudioContext(2, Math.ceil(48000 * (dur + 2)), 48000); ctx.resume0 = ctx.resume; Snd.set(true, false); Snd.init();
+  const groups = new Map(); for (const [t, k, ...a] of log) { const q = Math.max(1, Math.round(t * 375)); if (!groups.has(q)) groups.set(q, []); groups.get(q).push([k, a]); }
+  for (const [q, list] of groups) ctx.suspend(q * 128 / 48000).then(() => { for (const [k, a] of list) Snd[k](...a); ctx.resume(); });
+  const buf = await ctx.startRendering(), n = buf.length, out = new Float32Array(n * 2), l = buf.getChannelData(0), r = buf.getChannelData(1); for (let i = 0; i < n; i++) { out[2 * i] = l[i]; out[2 * i + 1] = r[i]; }
+  await fetch(`/sfx/${name}.f32`, { method: "POST", body: out.buffer });
+};
+</script>

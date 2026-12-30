@@ -1,0 +1,12 @@
+<!doctype html><link rel="icon" href="data:,"><script>
+// The game's own sounds, played again from a scene's list without a real clock: build/sfx/<scene>.f32 (stereo, 48 kHz)
+let ctx; window.AudioContext = function () { return ctx; };
+</script><script src="/business-tycoon/sound.js"></script><script>
+window.renderSounds = async (name, log, dur) => {
+  ctx = new OfflineAudioContext(2, Math.ceil(48000 * (dur + 2)), 48000); Object.defineProperty(ctx, "state", { get: () => "running" }); TycoonSound.wake();
+  const groups = new Map(); for (const [t, ...a] of log) { const q = Math.max(1, Math.round(t * 375)); if (!groups.has(q)) groups.set(q, []); groups.get(q).push(a); }
+  for (const [q, list] of groups) ctx.suspend(q * 128 / 48000).then(() => { for (const a of list) TycoonSound.play(...a); ctx.resume(); });
+  const buf = await ctx.startRendering(), n = buf.length, out = new Float32Array(n * 2), l = buf.getChannelData(0), r = buf.getChannelData(1); let top = 0; for (let i = 0; i < n; i++) { out[2 * i] = l[i]; out[2 * i + 1] = r[i]; top = Math.max(top, Math.abs(l[i])); }
+  let s = ""; const b = new Uint8Array(out.buffer); for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return { top, data: btoa(s) };
+};
+</script>

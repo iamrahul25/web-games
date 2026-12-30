@@ -5,10 +5,12 @@ import { Suspense } from "react";
 import GameGuide from "@/components/game/GameGuide";
 import { gameJsonLd } from "@/components/game/gameJsonLd";
 import { guideMetadata } from "@/components/game/metadata";
+import RichGameGuide from "@/components/game/guide/RichGameGuide";
 import HomeHeader from "@/components/home/HomeHeader";
 import SiteFooter from "@/components/SiteFooter";
 import { GAME_PAGES } from "@/games/pages";
 import { LIVE_GAMES } from "@/games/registry";
+import { RICH_GUIDES } from "@/games/rich-guides";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
@@ -30,7 +32,7 @@ async function Guide({ params }: Pick<PageProps<"/game/[slug]">, "params">) {
   if (!Object.hasOwn(GAME_PAGES, slug)) notFound();
   return (
     <>
-      <GameGuide slug={slug} />
+      {Object.hasOwn(RICH_GUIDES, slug) ? <RichGameGuide slug={slug} rich={RICH_GUIDES[slug]} /> : <GameGuide slug={slug} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: gameJsonLd(slug) }} />
     </>
   );

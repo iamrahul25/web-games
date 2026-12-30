@@ -1,7 +1,9 @@
 import { breadcrumbLd, type Crumb } from "@/components/Breadcrumbs";
+import { categoryPath, pageOfGame } from "@/games/category-pages";
 import { gamePath, playPath } from "@/games/links";
 import { GAME_PAGES } from "@/games/pages";
 import { GAME_SEO } from "@/games/generated/seo";
+import { RICH_GUIDES } from "@/games/rich-guides";
 import { SITE } from "@/lib/site";
 
 /** The page's own FAQ followed by the extra questions from GAME_SEO, without duplicates. */
@@ -13,9 +15,11 @@ export function fullFaq(slug: string) {
 }
 
 export function gameCrumbs(slug: string): Crumb[] {
+  const category = pageOfGame(slug);
   return [
     { name: "Home", href: "/" },
     { name: "Games", href: "/games" },
+    ...(category ? [{ name: category.name, href: categoryPath(category.slug) }] : []),
     { name: GAME_PAGES[slug].name, href: gamePath(slug) },
   ];
 }
@@ -25,6 +29,7 @@ export function gameJsonLd(slug: string): string {
   const game = GAME_PAGES[slug];
   const url = `${SITE.url}${gamePath(slug)}`;
   const seo = GAME_SEO[slug];
+  const players = Object.hasOwn(RICH_GUIDES, slug) ? RICH_GUIDES[slug].players : null;
   const image = `${url}/opengraph-image`;
   const data = {
     "@context": "https://schema.org",
@@ -38,8 +43,8 @@ export function gameJsonLd(slug: string): string {
         ...(seo && { abstract: seo.intro[0], alternativeHeadline: `${game.name}: a free ${seo.kind}` }),
         genre: game.genre,
         gamePlatform: ["Web browser", "Mobile", "Desktop"],
-        playMode: "SinglePlayer",
-        numberOfPlayers: { "@type": "QuantitativeValue", value: 1 },
+        playMode: players ? ["SinglePlayer", "MultiPlayer"] : "SinglePlayer",
+        numberOfPlayers: players ? { "@type": "QuantitativeValue", minValue: 1, maxValue: players.max } : { "@type": "QuantitativeValue", value: 1 },
         applicationCategory: "Game",
         operatingSystem: "Any",
         image,

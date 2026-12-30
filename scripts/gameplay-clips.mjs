@@ -127,7 +127,7 @@ function tycoon() {
     css: `.players, .ledger, .bar, .fly, .top, .status, .panel, .pr, .lock { display: none !important; }
       .nm { font-size: 0 !important; } /* still there: the game puts the pieces below it */
       body { background: radial-gradient(ellipse at 50% 40%, #7a1747, #22030f 78%) !important; }
-      .app { position: fixed !important; display: block !important; left: 20px; top: -122px; width: 1000px; height: 1000px !important; padding: 0 !important; --b: 1000px !important; transform: perspective(1700px) rotateX(38deg) scale(1.02); }
+      .app { position: fixed !important; display: block !important; left: 20px; top: -122px; width: 1000px; height: 1000px !important; padding: 0 !important; --b: 1000px !important; --bw: 1000px !important; transform: perspective(1700px) rotateX(38deg) scale(1.02); }
       .rangoli { animation: none !important; } /* it turns so slowly that it only makes the file bigger */
       .tile { --pic: 8cqw !important; } .s1, .s3 { --pic: 6cqw !important; } .corner { --pic: 10cqw !important; }
       .piece { width: 9.5cqw !important; aspect-ratio: 1 / 1.25 !important; animation: none !important; }

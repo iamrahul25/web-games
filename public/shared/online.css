@@ -41,12 +41,28 @@
 #onlineSheet .on-row > * { flex: 1; }
 #onlineSheet .on-row [data-on="leave"] { flex: 0 1 auto; }
 #onlineSheet .on-share .on-plain { height: 40px; }
+#onlineSheet a.on-plain { display: flex; align-items: center; justify-content: center; gap: 7px; text-decoration: none; }
+#onlineSheet .on-share > * { padding: 0 8px; }
+#onlineSheet .on-wa { flex-grow: 1.25; background: #1d8f4e; color: #fff; box-shadow: none; }
+#onlineSheet .on-wa svg { flex: none; width: 19px; height: 19px; }
+#onlineSheet a:focus-visible { outline: 3px solid var(--on-go); outline-offset: 2px; }
+#onlineSheet .on-wait span { display: block; font-size: 13px; font-weight: 500; }
 #onlineSheet .on-wait { font-weight: 600; font-size: 15px; text-align: center; color: var(--on-muted); overflow-wrap: anywhere; }
 #onlineSheet .on-people { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 #onlineSheet .on-people li { display: flex; align-items: center; gap: 10px; min-height: 42px; margin: 0; padding: 3px 10px 3px 5px; border-radius: 12px; background: var(--on-raise); }
 #onlineSheet .on-people b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 15px; }
 #onlineSheet .on-people small { flex: none; font-size: 13px; color: var(--on-muted); }
 #onlineSheet .on-hint { margin-top: -4px; font-size: 13.5px; line-height: 1.35; color: var(--on-muted); text-align: center; text-wrap: balance; }
+#onlineSheet .on-people .yes .on-face { position: relative; }
+#onlineSheet .on-people .yes .on-face::after { content: "✓"; position: absolute; right: -3px; bottom: -3px; width: 17px; height: 17px; border-radius: 50%; background: #1d8f4e; color: #fff; box-shadow: 0 0 0 2px var(--on-raise); font: 700 11px/17px system-ui, sans-serif; text-align: center; }
+#onlineSheet .on-kick { flex: none; height: 32px; min-width: 32px; margin-right: -5px; padding: 0 9px; border-radius: 9px; background: none; color: var(--on-muted); font: 600 13px/1 var(--font, inherit); }
+#onlineSheet .on-kick svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+#onlineSheet .on-kick.sure { background: #c9302c; color: #fff; }
+#onlineSheet .on-looks { display: flex; gap: 6px; }
+#onlineSheet .on-looks button { width: 42px; height: 42px; padding: 3px; border-radius: 50%; background: none; }
+#onlineSheet .on-looks svg { display: block; width: 36px; height: 36px; }
+#onlineSheet .on-looks [aria-pressed="true"] { box-shadow: 0 0 0 3px var(--on-go); }
+#onlineSheet .on-looks button:disabled { opacity: 0.28; filter: grayscale(1); }
 #onlineSheet .on-people .off { opacity: 0.55; }
 #onlineSheet .on-people .free { background: none; box-shadow: inset 0 0 0 1.5px var(--on-line); }
 #onlineSheet .on-people .free b, #onlineSheet .on-people .bot b { color: var(--on-muted); }

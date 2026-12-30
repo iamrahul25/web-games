@@ -12,9 +12,15 @@
  *            options, fresh }. Also called in the middle of a game, after the page was loaded again; `fresh` tells
  *   step     async (step, match) => {}: shows one thing that happened. The next one waits until it is done
  *   ask      (match) => {}: it is this player's turn. Answer with net.act(move). May be called again for the same turn
+ *   clock    (match) => {}: this player's time changed without a step, to match.until (optional)
+ *   news     (room) => {}: something about the room changed, such as who won how often (optional)
  *   seats    (match) => {}: a player left, lost the connection or came back
  *   end      (match) => {}: the game is over; match.over has each chair's place, 0 for the winner
  *   home     () => {}: the player is no longer in a room; show the game as it opens without friends
+ *
+ *   look     () => number: the avatar this player likes, where the game has them (`looks` in its server part)
+ *   looked   (look) => {}: they chose another one in the waiting room
+ *   said     (chair, what) => {}: somebody said the line with this number (net.say, `phrases` in the server part)
  *
  *   A match in real time has no steps and turns. Instead of `step` and `ask`:
  *   live     (frame, match) => {}: what the server says 15 times a second. Between them the game shows what it expects
@@ -26,6 +32,8 @@
  *   net.open()    the waiting room, or the way to it          net.active    a game with friends is on the board
  *   net.quick()   a table with whoever wants to play right now, where the game has that (rules.quick on the server)
  *   net.act(m)    what this player does                       net.invited   the page was opened with an invitation
+ *   net.again()   wants the next game in this room            net.more()    needs longer for this turn, if the game allows it
+ *   net.say(n)    a line from the game's list                 net.tell(t)   shows something in the line at the top
  */
 (function () {
   'use strict';
@@ -48,6 +56,8 @@
     busy: 'Too many people are playing right now. Try again in a few minutes.',
     'too-many': 'That was a lot of tries. Wait a few minutes, then try again.',
     'old-page': 'There is a newer version of this game. Load the page again.',
+    removed: 'The host has removed you from this room.',
+    taken: 'Somebody has just taken that avatar.',
     replaced: 'You are playing in another window now.',
     offline: 'No connection to the server. Check your internet and try again.',
   };
@@ -70,6 +80,7 @@
     let sock = null, seat = null; // { code, secret }: the place in a room, also while the connection is away
     let room = null, match = null, queue = [], run = 0, busy = false, asked = false, live = false;
     let view = 'start', trouble = '', waiting = false, invite = null, suggested = '';
+    let sure = '', againUntil = 0, wasMine = false; // sure: the player the host is about to remove
     let renaming = false, finding = false, returning = false, search = 0, drawn = 0;
 
     // ---------- remembering ----------
@@ -133,6 +144,8 @@
         sock.on('step', gotStep);
         sock.on('live', gotLive);
         sock.on('gone', () => over('gone'));
+        sock.on('removed', () => over('removed'));
+        sock.on('said', (s) => { if (match && match.chairs[s.chair]) def.said?.(s.chair, s.what); });
         sock.on('replaced', () => over('replaced', true));
       }
       await new Promise((done, fail) => {
@@ -178,7 +191,7 @@
     /** No longer in a room, and why. */
     function over(why, quiet) {
       const code = seat?.code;
-      seat = null; room = null; invite = null;
+      seat = null; room = null; invite = null; sure = '';
       stop();
       // The other window goes on with this place.
       if (!quiet) { if (code) remember(code, null); markAddress(''); } else write(thisTab, SEAT, {});
@@ -190,13 +203,28 @@
     }
 
     // ---------- the game ----------
-    function stop() { run++; match = null; queue = []; busy = false; asked = false; }
+    function stop() { quiet(); wasMine = false; run++; match = null; queue = []; busy = false; asked = false; }
     function clock(t) {
       const now = performance.now();
       match.turn = t.turn;
       match.readyAt = now + t.ready;
       match.until = now + t.left;
+      match.busy = !!t.busy;
     }
+    // ---------- "your turn", for someone who is looking elsewhere ----------
+    let blink = 0, title = '';
+    /** The title of the browser's tab, back and forth, until they come back or the turn is over. */
+    function attend(turn) {
+      if (!document.hidden || !match?.playing || !turn.includes(match.me) || match.chairs[match.me]?.away) return quiet();
+      if (blink) return;
+      let on = false;
+      title = page.document.title;
+      const flip = () => { on = !on; page.document.title = on ? `🔔 Your turn! ${def.title}` : title; };
+      flip();
+      blink = setInterval(flip, 1200);
+    }
+    function quiet() { if (blink) { clearInterval(blink); blink = 0; page.document.title = title; } }
+    function buzz() { try { if (!document.hidden && matchMedia('(pointer: coarse)').matches) navigator.vibrate?.([60, 50, 60]); } catch (e) { /* not on this device */ } }
     /** Puts a whole game on the board: a new one, or one we come back to. */
     async function load(m) {
       stop();
@@ -204,6 +232,7 @@
       match = m;
       match.playing = true;
       clock(m);
+      attend(m.turn);
       if (m.fresh) hide(); else if (view === 'room') hide();
       busy = true;
       note();
@@ -225,6 +254,7 @@
     }
     function gotStep(s) {
       if (!match) return;
+      attend(s.turn);
       // A step is missing, or many wait because this tab was in the background: start again from how it stands.
       if (s.n !== match.n + 1 || queue.length > 5) { sync(); return; }
       match.n = s.n;
@@ -253,9 +283,9 @@
         busy = false;
         match.over = s.over;
       }
-      if (match.over) { if (match.playing) { match.playing = false; note(); def.end(match); } return; }
-      if (!match.turn.includes(match.me)) def.wait?.(match);
-      else if (!asked && live) { asked = true; def.ask(match); }
+      if (match.over) { wasMine = false; if (match.playing) { match.playing = false; note(); def.end(match); } return; }
+      if (!match.turn.includes(match.me)) { wasMine = false; def.wait?.(match); }
+      else if (!asked && live) { asked = true; if (!wasMine) { wasMine = true; buzz(); } def.ask(match); }
       note();
     }
     async function act(move) {
@@ -271,6 +301,8 @@
     function gotRoom(r) {
       const before = room;
       room = r;
+      againUntil = r.again === null || r.again === undefined ? 0 : performance.now() + r.again;
+      if (!r.players.some((p) => p.id === sure)) sure = '';
       if (match?.playing && r.chairs) {
         r.chairs.forEach((c, i) => {
           const was = match.chairs[i];
@@ -283,10 +315,11 @@
         match.chairs = r.chairs;
         def.seats?.(match);
         // The clock started again without a step: somebody is back, or has just sat down.
-        if (r.clock && r.clock.n === match.n && !busy && !queue.length) { clock(r.clock); if (!match.turn.includes(match.me)) def.wait?.(match); }
+        if (r.clock && r.clock.n === match.n && !busy && !queue.length) { clock(r.clock); attend(match.turn); if (!match.turn.includes(match.me)) def.wait?.(match); else def.clock?.(match); }
       } else if (before && !r.quick && r.players.length > before.players.length && !sheet.open) tell(`${r.players.at(-1).name} joined the room.`);
-      note();
       if (view === 'room') draw();
+      note();
+      def.news?.(r);
     }
 
     // ---------- the line at the top ----------
@@ -309,12 +342,14 @@
       else if (missing !== undefined && missing !== null && chairs) text = `Waiting for ${chairs[missing].name} to connect again…`;
       if (pill.textContent !== text) pill.textContent = text;
       pill.hidden = !text;
+      const count = againUntil && sheet.querySelector('.on-count');
+      if (count) count.textContent = `Starts in ${Math.max(0, Math.ceil((againUntil - now) / 1000))} s`;
     }
     setInterval(note, 500);
     const here = () => { if (match?.playing && match.chairs[match.me]?.away && live) call('here'); };
     for (const type of ['pointerdown', 'keydown']) addEventListener(type, here, true);
     // Back from another tab or app: the connection may be dead without knowing it, and the board may be behind.
-    document.addEventListener('visibilitychange', () => { if (!document.hidden && seat) { if (!live) retry(); else if (queue.length > 1) sync(); } });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { if (match) attend(match.turn); } else quiet(); if (!document.hidden && seat) { if (!live) retry(); else if (queue.length > 1) sync(); } });
 
     // ---------- the waiting room ----------
     const sheet = document.createElement('dialog');
@@ -338,6 +373,14 @@
       if (account() && !renaming && !field?.dataset.typed) return `<div class="on-me"><span class="on-badge" aria-hidden="true">${esc([...name][0].toUpperCase())}</span><p>Playing as <b>${esc(name)}</b></p><button type="button" data-on="rename">Change</button></div>`;
       return `<label class="on-field"><span>Your name</span><input name="name" maxlength="14" autocomplete="nickname" spellcheck="false" enterkeyhint="done"${field?.dataset.typed ? ' data-typed="1"' : ''} value="${esc(field?.dataset.typed || (field && !account()) ? field.value || name : name)}"></label>`;
     }
+    /** The avatars to choose from. Those that somebody else has can't be chosen. */
+    function lookField(others, now) {
+      if (!room.looks) return '';
+      const taken = others.map((p) => p.look);
+      return `<div class="on-opt"><span>Avatar</span><div class="on-looks" role="group" aria-label="Avatar">${Array.from({ length: room.looks }, (_, l) => `<button type="button" data-on="look" data-v="${l}" aria-label="Avatar ${l + 1}${taken.includes(l) ? ', taken' : ''}" aria-pressed="${l === now}"${taken.includes(l) ? ' disabled' : ''}>${def.face(l, false, room.looks)}</button>`).join('')}</div></div>`;
+    }
+    const WHATSAPP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.150l-.3-.18-3 .78.800-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.25-.12-1.460-.72-1.680-.8-.23-.08-.4-.12-.56.12-.17.25-.64.8-.79.970-.14.16-.29.18-.54.06a6.700 6.700 0 0 1-3.350-2.930c-.25-.43.25-.4.72-1.340.08-.16.04-.3-.02-.43-.06-.12-.56-1.340-.76-1.840-.2-.48-.4-.42-.56-.42h-.48c-.16 0-.43.06-.66.300-.23.25-.86.850-.86 2.070s.89 2.400 1.010 2.560c.12.17 1.750 2.670 4.230 3.740 1.570.68 2.190.74 2.980.62.480-.07 1.460-.6 1.670-1.180.2-.58.2-1.070.14-1.180-.06-.1-.22-.16-.47-.28Z"/></svg>';
+    const whatsapp = () => `https://wa.me/?text=${encodeURIComponent(`Play ${def.title} with me! Room ${room.code}: ${inviteLink()}`)}`;
     const close = (label) => `<button type="button" class="on-x" data-on="close" aria-label="${label}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>`;
     const problem = () => (trouble ? `<p class="on-bad" role="alert">${esc(trouble)}</p>` : '');
 
@@ -376,26 +419,29 @@
       const here = room?.quick ? room.table : [], max = room?.max ?? 4, full = here.length === max;
       const seats = Array.from({ length: max }, (_, i) => {
         const p = here[i];
-        return p ? `<li class="${i >= drawn ? 'new' : ''}"><span class="on-face">${def.face(i, false, max)}</span><b>${esc(p.name)}</b><small>${p.id === room.you ? 'you' : ''}</small></li>`
+        return p ? `<li class="${i >= drawn ? 'new' : ''}"><span class="on-face">${def.face(p.look ?? i, false, max)}</span><b>${esc(p.name)}</b><small>${p.id === room.you ? 'you' : ''}</small></li>`
           : `<li class="free"><span class="on-face"></span><b>${i === here.length ? 'Looking for a player' : 'Free seat'}</b>${i === here.length ? '<i class="on-dots" aria-hidden="true"><s></s><s></s><s></s></i>' : ''}</li>`;
       });
       drawn = here.length;
       return `<h2 id="onTitle">${full ? 'Table is full' : 'Finding a table'}</h2>
         <p class="on-note" role="status">${full ? 'The game is starting.' : 'It starts as soon as every seat is taken.'}</p>
-        <ul class="on-people">${seats.join('')}</ul>
+        <ul class="on-people">${seats.join('')}</ul>${room?.quick ? lookField(here.filter((p) => p.id !== room.you), here.find((p) => p.id === room.you)?.look) : ''}
         <button type="button" class="on-plain" data-on="leave">Cancel</button>`;
     }
     function drawRoom() {
       const playing = room.state === 'playing', host = room.host === room.you, mixed = !!room.quick, people = room.players, ready = people.filter((p) => p.online).length;
       const bots = Math.min(room.options.bots || 0, room.max - people.length), open = room.max - people.length - bots;
       const all = playing ? room.chairs.length : people.length + bots;
-      const row = (i, name, tag, cls = '') => `<li class="${cls}"><span class="on-face">${def.face(i, cls === 'bot', all)}</span><b>${esc(name)}</b><small>${tag}</small></li>`;
+      const me = people.find((p) => p.id === room.you), free = Array.from({ length: room.looks ?? 0 }, (_, l) => l).filter((l) => !people.some((p) => p.look === l));
+      // The host can send others away. It takes two taps.
+      const remove = (id) => (!host || mixed || !id || id === room.you ? '' : `<button type="button" class="on-kick${sure === id ? ' sure' : ''}" data-on="kick" data-v="${esc(id)}" aria-label="Remove this player">${sure === id ? 'Remove?' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'}</button>`);
+      const row = (i, name, tag, cls = '', id = '') => `<li class="${cls}"><span class="on-face">${def.face(i, /\bbot\b/.test(cls), all)}</span><b>${esc(name)}</b><small>${tag}</small>${remove(id)}</li>`;
       const hostName = people.find((p) => p.id === room.host)?.name ?? '';
       const list = playing
-        ? room.chairs.map((c, i) => row(i, c.name || 'Bot', c.bot ? (c.left ? 'left, a bot plays' : '') : c.away ? 'away, a bot plays' : c.online ? (i === match?.me ? 'you' : '') : 'connecting…', c.bot && (c.left || !mixed) ? 'bot' : c.online ? '' : 'off'))
+        ? room.chairs.map((c, i) => row(c.look ?? i, c.name || 'Bot', c.bot ? (c.left ? 'left, a bot plays' : '') : c.away ? 'away, a bot plays' : c.online ? (i === match?.me ? 'you' : '') : 'connecting…', c.bot && (c.left || !mixed) ? 'bot' : c.online ? '' : 'off', c.bot ? '' : c.id))
         : [
-          ...people.map((p, i) => row(i, p.name, [p.id === room.you && 'you', p.id === room.host && 'host', !p.online && 'connecting…'].filter(Boolean).join(', '), p.online ? '' : 'off')),
-          ...Array.from({ length: bots }, (_, k) => row(people.length + k, 'Bot', '', 'bot')),
+          ...people.map((p, i) => row(p.look ?? i, p.name, [p.id === room.you && 'you', p.id === room.host && 'host', p.wins > 0 && `${p.wins} win${p.wins > 1 ? 's' : ''}`, !p.online && 'connecting…'].filter(Boolean).join(', '), `${p.online ? '' : 'off'}${p.again ? ' yes' : ''}`, p.id)),
+          ...Array.from({ length: bots }, (_, k) => row(free[k] ?? people.length + k, 'Bot', '', 'bot')),
           ...(open > 0 ? [`<li class="free"><span class="on-face"></span><b>${open === 1 ? 'Room for one more' : `Room for ${open} more`}</b></li>`] : []),
         ];
       const options = def.options.filter((o) => o.key !== 'bots' || people.length < room.max).map((o) => {
@@ -404,16 +450,20 @@
         if (o.values.length > 5) return `<label class="on-opt"><span>${o.label}</span><select name="opt-${o.key}" data-key="${o.key}">${o.values.map(([v, t]) => `<option value="${esc(v)}"${v === now ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
         return `<div class="on-opt"><span>${o.label}</span><div class="on-seg" role="group" aria-label="${o.label}">${o.values.map(([v, t, small]) => `<button type="button" data-key="${o.key}" data-v="${esc(v)}" aria-pressed="${v === now}"${o.key === 'bots' && v > room.max - people.length ? ' disabled' : ''}>${t}${small ? `<small>${small}</small>` : ''}</button>`).join('')}</div></div>`;
       }).join('');
-      const share = `<div class="on-row on-share"><button type="button" class="on-plain" data-on="copy">Copy link</button>${canShare() ? '<button type="button" class="on-plain" data-on="share">Share</button>' : ''}</div>`;
+      const share = `<div class="on-row on-share"><a class="on-plain on-wa" href="${esc(whatsapp())}" target="_blank" rel="noopener">${WHATSAPP}WhatsApp</a><button type="button" class="on-plain" data-on="copy">Copy link</button>${canShare() ? '<button type="button" class="on-plain" data-on="share">Share</button>' : ''}</div>`;
       if (mixed && !playing) return `<h2 id="onTitle">Good game</h2><p class="on-note">Find another table, or call it a day.</p>${problem()}<div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave</button><button type="submit" class="on-go" data-on="find">Play again</button></div>`;
       const head = `<h2 id="onTitle">${mixed ? 'At this table' : playing ? `Room ${esc(room.code)}` : `Room <span class="on-code">${esc(room.code)}</span>`}</h2>`;
       if (playing) return `${close('Back to the game')}${head}${room.open ? `<p class="on-note">Friends can still come in with the link.</p>${share}` : ''}<ul class="on-people">${list.join('')}</ul><div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave game</button><button type="button" class="on-go" data-on="close">Keep playing</button></div>`;
+      // After a game everybody says whether they want another one. The host may start it at once.
+      const over = room.state === 'over', few = ready < room.min, slow = people.filter((p) => p.online && !p.again).map((p) => p.name);
+      const wants = `<p class="on-wait" role="status">Waiting for ${esc(slow.join(' and '))}<span class="on-count"></span></p>`;
+      const go = few ? '<button type="submit" class="on-go" data-on="start" disabled>Waiting for a friend</button>'
+        : over && !me?.again ? '<button type="submit" class="on-go" data-on="again">Play again</button>'
+          : host ? `<button type="submit" class="on-go" data-on="start">${over ? 'Start now' : 'Start'}</button>` : over ? wants : `<p class="on-wait">Waiting for ${esc(hostName)} to start</p>`;
       return `${head}<p class="on-note">${people.length < room.max ? 'Send your friends the link, or tell them the code.' : 'Everyone is here.'}</p>${problem()}
         ${people.length < room.max ? share : ''}
-        <ul class="on-people">${list.join('')}</ul>${def.hint ? `<p class="on-hint">${def.hint}</p>` : ''}${options ? `<div class="on-opts">${options}</div>` : ''}
-        <div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave</button>${host
-    ? `<button type="submit" class="on-go" data-on="start"${ready < room.min ? ' disabled' : ''}>${ready < room.min ? 'Waiting for a friend' : room.state === 'over' ? 'Play again' : 'Start'}</button>`
-    : `<p class="on-wait">Waiting for ${esc(hostName)} to start</p>`}</div>`;
+        <ul class="on-people">${list.join('')}</ul>${def.hint ? `<p class="on-hint">${def.hint}</p>` : ''}${options || room.looks ? `<div class="on-opts">${lookField(people.filter((p) => p.id !== room.you), me?.look)}${options}</div>` : ''}
+        ${over && host && me?.again && !few ? wants : ''}<div class="on-row"><button type="button" class="on-plain" data-on="leave">Leave</button>${go}</div>`;
     }
 
     /** One thing at a time, with the buttons off meanwhile. */
@@ -451,7 +501,7 @@
         if (!ok) throw new Error(error);
         // The code of another game's room leads there.
         if (r.game !== def.slug) { page.location.href = `/game/${r.game}/play?room=${code}`; return; }
-        await enter('join', { code, name, ...placeIn(code) });
+        await enter('join', { code, name, look: def.look?.(), ...placeIn(code) });
       });
     }
     /** To an open table, out of the room of the last game. A guest without a name is asked for one first. */
@@ -475,7 +525,7 @@
         try {
           await connect();
           if (mine !== search) return;
-          const r = await call('quick', { game: def.slug, name });
+          const r = await call('quick', { game: def.slug, name, look: def.look?.() });
           if (mine !== search) { if (r.ok) call('leave'); return; }
           if (!r.ok) throw new Error(r.error);
           view = 'room';
@@ -496,11 +546,22 @@
       find: () => { takeName(); return quick(); },
       rename: () => { renaming = true; draw(); const i = sheet.querySelector('[name=name]'); i.focus(); i.select(); },
       close: () => { hide(); if (!seat) { markAddress(''); def.home(); } },
-      create: () => { const name = takeName(); return doing(() => enter('create', { game: def.slug, name, options: def.preset?.() })); },
+      create: () => { const name = takeName(); return doing(() => enter('create', { game: def.slug, name, options: def.preset?.(), look: def.look?.() })); },
       join: () => join(sheet.querySelector('[name=code]').value),
       last: (b) => join(b.dataset.code),
       accept: () => join(invite?.code ?? codeInAddress()),
       start: () => doing(async () => { const r = await call('start'); if (!r.ok) throw new Error(r.error); }),
+      again: () => doing(async () => { const r = await call('again'); if (!r.ok && r.error !== 'playing') throw new Error(r.error); }),
+      look: async (b) => {
+        const look = +b.dataset.v, r = await call('look', { look });
+        if (r.ok) def.looked?.(look); else if (r.error !== 'playing') { trouble = says(r.error); draw(); }
+      },
+      kick: (b) => {
+        const id = b.dataset.v;
+        if (sure !== id) { sure = id; draw(); return; }
+        sure = '';
+        return doing(async () => { const r = await call('kick', { id }); if (!r.ok && r.error !== 'no-seat') throw new Error(r.error); });
+      },
       leave: async () => { if (finding && !seat) return giveUp(); await call('leave'); over(''); },
       copy: async (b) => {
         const link = inviteLink();
@@ -517,6 +578,7 @@
     sheet.addEventListener('click', (e) => {
       const b = e.target.closest('button');
       if (e.target === sheet) { if (match?.playing) hide(); return; }
+      if (sure && b?.dataset.on !== 'kick') { sure = ''; if (!b) draw(); }
       if (!b || b.disabled || (waiting && !(finding && b.dataset.on === 'leave'))) return;
       if (b.type === 'button') e.preventDefault();
       if (b.dataset.on && b.type === 'button') DO[b.dataset.on](b);
@@ -545,7 +607,11 @@
     for (const type of ['keydown', 'keyup', 'keypress']) sheet.addEventListener(type, (e) => e.stopPropagation());
 
     const net = {
-      open() { trouble = ''; renaming = false; view = seat ? 'room' : 'start'; show(); },
+      again() { net.open(); if (room?.state === 'over' && !room.quick) DO.again(); },
+      more() { call('more'); },
+      say(what) { return call('say', { what }); },
+      tell,
+      open() { trouble = ''; renaming = false; sure = ''; view = seat ? 'room' : 'start'; show(); },
       quick,
       act,
       leave: () => DO.leave(),

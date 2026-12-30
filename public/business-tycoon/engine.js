@@ -13,6 +13,8 @@
   const round = (v, to) => Math.round(v / to) * to;
 
   const START_CASH = 15000, SALARY = 1500, FINE = 500, CLUB = 100, TAX_PART = 0.1, TAX_MAX = 2000, HOTEL = 4, STEP = 100;
+  /** How often an offer may be answered with another one before it takes a yes or a no. */
+  const HAGGLE = 3;
 
   // ---------- the board ----------
   /** The seven regions. `house` is the price of one house, and of the hotel that replaces the third. */
@@ -101,16 +103,30 @@
 
   // ---------- a game ----------
   const shuffled = (n) => { const a = Array.from({ length: n }, (_, i) => i); for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  /** humans: one true or false per player. limit: rounds until the richest wins, 0 to play until one is left. */
-  function fresh({ humans, limit = 0, first = 0 }) {
+  /**
+   * Three cities each to begin with, so that a short game has regions to fight for: two of one region, whose third one is
+   * still for sale, and one from elsewhere. Everybody pays their price, so nobody starts richer. Whoever has the dearest
+   * pair gets the cheapest third city, and so on.
+   */
+  function handOut(g) {
+    const threes = GROUPS.map((x) => x.tiles).filter((x) => x.length === 3), order = shuffled(threes.length).map((k) => threes[k]);
+    const some = (tiles) => shuffled(tiles.length).map((k) => tiles[k]), price = (t) => TILES[t].price;
+    const pairs = order.slice(0, g.n).map((x) => some(x).slice(0, 2)).sort((a, b) => price(a[0]) - price(b[0]));
+    const rest = GROUPS.flatMap((x) => (order.indexOf(x.tiles) >= 0 && order.indexOf(x.tiles) < g.n ? [] : x.tiles)), ones = some(rest).slice(0, g.n).sort((a, b) => price(b) - price(a));
+    shuffled(g.n).forEach((i, k) => { for (const t of [...pairs[k], ones[k]]) { g.own[t] = i; g.players[i].cash -= price(t); } });
+    return g;
+  }
+  /** humans: one true or false per player. limit: rounds until the richest wins, 0 to play until one is left. cities: everybody begins with three. */
+  function fresh({ humans, limit = 0, first = 0, cities = false }) {
     const n = humans.length;
-    return {
+    const g = {
       n, limit, round: 1, first: first % n, turn: first % n, phase: 'roll', dice: [1, 1], dbl: 0, steps: 0, offer: -1,
       players: humans.map((human) => ({ human: !!human, cash: START_CASH, pos: 0, jail: 0, pass: 0, rest: false, out: 0, left: 0, rent: 0, hotels: 0, asked: -9 })),
       own: new Array(N).fill(-1), lv: new Array(N).fill(0), mort: new Array(N).fill(false),
       packs: { kismat: shuffled(CARDS.kismat.length), khazana: shuffled(CARDS.khazana.length) },
-      dues: [], auction: null, deal: null, back: '', card: null, refused: [], rank: null,
+      dues: [], auction: null, deal: null, haggle: 0, back: '', card: null, refused: [], rank: null,
     };
+    return cities ? handOut(g) : g;
   }
   const alive = (g) => g.players.map((_, i) => i).filter((i) => !g.players[i].out);
   const setOwner = (g, set) => { const o = g.own[SETS[set][0]]; return o >= 0 && SETS[set].every((t) => g.own[t] === o) ? o : -1; };
@@ -162,6 +178,9 @@
     if (A.cash < d.cash || B.cash < -d.cash) return false;
     return d.give.every((t) => g.own[t] === d.a && !built(g, t)) && d.get.every((t) => g.own[t] === d.b && !built(g, t));
   }
+
+  /** Whether an offer may still be answered with another one. */
+  const canCounter = (g) => g.phase === 'deal' && (g.haggle || 0) < HAGGLE;
 
   // ---------- what happens ----------
   const tell = (g, ev, t, more) => ev.push(Object.assign({ t }, more, { cash: g.players.map((p) => p.cash) }));
@@ -338,7 +357,9 @@
       case 'sell': want(open(g, me) && canSell(g, me, at)); p.cash += houseCost(at) / 2; g.lv[at]--; tell(g, ev, 'sell', { p: me, at, lv: g.lv[at], amount: houseCost(at) / 2 }); break;
       case 'mortgage': want(open(g, me) && canMortgage(g, me, at)); p.cash += loan(at); g.mort[at] = true; tell(g, ev, 'mortgage', { p: me, at, amount: loan(at) }); break;
       case 'redeem': want(open(g, me) && g.phase !== 'debt' && canRedeem(g, me, at)); p.cash -= redeemCost(at); g.mort[at] = false; tell(g, ev, 'redeem', { p: me, at, amount: redeemCost(at) }); break;
-      case 'offer': want(open(g, me) && a.deal.a === me && canDeal(g, a.deal)); g.deal = a.deal; g.back = g.phase; g.phase = 'deal'; p.asked = g.round; tell(g, ev, 'offer', { p: me, deal: a.deal }); break;
+      case 'offer': want(open(g, me) && a.deal.a === me && canDeal(g, a.deal)); g.deal = a.deal; g.haggle = 0; g.back = g.phase; g.phase = 'deal'; p.asked = g.round; tell(g, ev, 'offer', { p: me, deal: a.deal }); break;
+      // an answer that is an offer itself: now the other one has to decide
+      case 'counter': want(canCounter(g) && a.deal.a === me && a.deal.b === g.deal.a && canDeal(g, a.deal)); g.deal = a.deal; g.haggle = (g.haggle || 0) + 1; tell(g, ev, 'counter', { p: me, deal: a.deal }); break;
       case 'yes': {
         want(g.phase === 'deal' && canDeal(g, g.deal));
         const d = g.deal, A = g.players[d.a], B = g.players[d.b];
@@ -466,6 +487,11 @@
       if (dealGain(g, e, d.b, s) >= least) return { yes: false, more };
     }
     return { yes: false, more: 0 };
+  }
+  /** The offer on the table, with the money that would make the bot who was asked say yes: { do: 'counter', deal }, or null. */
+  function haggle(g, s) {
+    const d = g.deal, { yes, more } = canCounter(g) ? answer(g, d, s) : { yes: true };
+    return yes || !more ? null : { do: 'counter', deal: { a: d.b, b: d.a, give: [...d.get], get: [...d.give], cash: -(d.cash + more) } };
   }
   /** Looks for a deal that helps p and that the other side should like as well. */
   function findDeal(g, p, s) {
@@ -658,9 +684,9 @@
   const learn = (base, won, players) => clamp(base + (won ? 0.45 : -0.45 / Math.max(1, players - 1) - 0.1), BASE_MIN, BASE_MAX);
 
   const API = {
-    START_CASH, SALARY, FINE, CLUB, TAX_MAX, HOTEL, STEP, GROUPS, TILES, N, JAIL, LINES, WORKS, DEEDS, SETS, SET_OF, LINE_RENT, WORKS_RENT, CARDS, ODDS, LEVELS,
-    setRandom(f) { rnd = f; }, fresh, alive, setOwner, inSet, built, houseCost, loan, redeemCost, boom, rentFor, rent, worth, raisable, actor, canBuild, canSell, canMortgage, canRedeem, canDeal, open, act,
-    skillOf, AHEAD, BASE_MIN, BASE_MAX, bot, answer, dealGain, raise, adapt, learn, danger,
+    START_CASH, SALARY, FINE, CLUB, TAX_MAX, HOTEL, STEP, HAGGLE, GROUPS, TILES, N, JAIL, LINES, WORKS, DEEDS, SETS, SET_OF, LINE_RENT, WORKS_RENT, CARDS, ODDS, LEVELS,
+    setRandom(f) { rnd = f; }, fresh, alive, setOwner, inSet, built, houseCost, loan, redeemCost, boom, rentFor, rent, worth, raisable, actor, canBuild, canSell, canMortgage, canRedeem, canDeal, canCounter, open, act,
+    skillOf, AHEAD, BASE_MIN, BASE_MAX, bot, answer, haggle, dealGain, raise, adapt, learn, danger,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   else window.TycoonEngine = API;

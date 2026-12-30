@@ -1,0 +1,13 @@
+<!doctype html><link rel="icon" href="data:,"><script type="module">
+// The game's own sounds, played again from the list capture.mjs kept, without a real clock: build/sfx/<shot>.wav (32-bit float)
+import { Sound } from "/trickle/audio.js";
+window.render = async (name, log, dur) => {
+  const ctx = new OfflineAudioContext(2, Math.ceil(48000 * (dur + 1.6)), 48000); let now = 0; performance.now = () => now * 1000; window.setTimeout = () => 0;
+  window.AudioContext = function () { return ctx; }; const snd = new Sound(); snd.amb = false; snd.lite = false; snd.start(); let last = 0;
+  const groups = new Map(); for (const [t, k, ...a] of log) { const q = Math.max(1, Math.round(Math.max(0, t) * 375)); if (!groups.has(q)) groups.set(q, []); groups.get(q).push([k, a]); }
+  const end = Math.round(dur * 375); groups.set(end, [...(groups.get(end) ?? []), ["scoop", [0, 0]]]);
+  for (const [q, list] of groups) ctx.suspend(q * 128 / 48000).then(() => { now = ctx.currentTime; for (const [k, a] of list) snd[k](...a); ctx.resume(); });
+  const buf = await ctx.startRendering(), n = buf.length, out = new Float32Array(n * 2), l = buf.getChannelData(0), r = buf.getChannelData(1); for (let i = 0; i < n; i++) { out[2 * i] = l[i]; out[2 * i + 1] = r[i]; } await fetch(`/sfx/${name}.f32`, { method: "POST", body: out.buffer });
+};
+window.ready = true;
+</script>

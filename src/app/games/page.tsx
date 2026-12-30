@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
+import Link from "next/link";
 import AllGames from "@/components/AllGames";
 import Breadcrumbs, { breadcrumbLd, type Crumb } from "@/components/Breadcrumbs";
 import HomeHeader from "@/components/home/HomeHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { CATEGORY_PAGES, categoryPath } from "@/games/category-pages";
 import { gamePath } from "@/games/links";
 import { LIVE_GAMES, type GameEntry } from "@/games/registry";
 import { OG_SIZE } from "@/lib/og";
@@ -79,6 +81,15 @@ export default function AllGamesPage() {
             Arcade, action, sports, strategy, puzzles and more: every game on {SITE.name} is free and runs in your browser on phone, tablet or computer, with no
             download and no sign-up. Pick a game to read how it works, then press Play.
           </p>
+          <ul className="mt-4 flex flex-wrap gap-2 text-sm font-semibold">
+            {CATEGORY_PAGES.map((page) => (
+              <li key={page.slug}>
+                <Link href={categoryPath(page.slug)} className="home-chip inline-block rounded-full px-3 py-1.5 hover:underline">
+                  {page.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
 
           <AllGames groups={grouped()} />
         </div>

@@ -4,6 +4,7 @@
  * README.md and docs/site-flow.mmd. Add a node here when you add a page; `npm run check:sitemap` fails until you do.
  */
 import { LIVE_GAMES } from "@/games/registry";
+import { CATEGORY_PAGES, categoryPath } from "@/games/category-pages";
 import { REACT_GAMES } from "@/games/saves";
 
 export type NodeKind = "group" | "page" | "file" | "hash" | "redirect" | "rewrite" | "static" | "api";
@@ -43,6 +44,14 @@ export const SITE_TREE: SiteNode = {
       children: [
         { path: "/", kind: "page", href: "/", indexed: true, file: "src/app/page.tsx", note: "Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json)." },
         { path: "/games", kind: "page", href: "/games", indexed: true, file: "src/app/games/page.tsx", note: "Every game, filtered by tag and sorted." },
+        {
+          path: "/category/[slug]",
+          kind: "page",
+          indexed: true,
+          file: "src/app/category/[slug]/page.tsx",
+          note: "One kind of game: how to choose, and a line on each. Written in src/games/category-pages.ts, apart from the home page's rows.",
+          children: CATEGORY_PAGES.map((page) => ({ path: categoryPath(page.slug), kind: "page" as const, href: categoryPath(page.slug), indexed: true, note: page.heading })),
+        },
         {
           path: "/game/[slug]",
           kind: "page",
@@ -114,7 +123,7 @@ export const SITE_TREE: SiteNode = {
       kind: "group",
       note: "Built by Next.js from files in src/app.",
       children: [
-        { path: "/sitemap.xml", kind: "file", href: "/sitemap.xml", file: "src/app/sitemap.ts", note: "Home, /games, every guide page, leaderboard, feedback, privacy, terms." },
+        { path: "/sitemap.xml", kind: "file", href: "/sitemap.xml", file: "src/app/sitemap.ts", note: "Home, /games, the category pages, every guide page, leaderboard, feedback, privacy, terms." },
         { path: "/robots.txt", kind: "file", href: "/robots.txt", file: "src/app/robots.ts", note: "Rules for crawlers and the sitemap's address." },
         { path: "/llms.txt", kind: "file", href: "/llms.txt", file: "src/app/llms.txt/route.ts", note: "Plain-text summary of the site for AI assistants." },
         { path: "/developer/studio/[...path]", kind: "file", access: "admin", file: "src/app/developer/studio/[...path]/route.ts", note: "The Studio's recorder. Answers only on a computer running `npm run dev`; a 404 on the live site." },

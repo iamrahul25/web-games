@@ -56,7 +56,7 @@ test("nothing that isn't allowed gets through, and the cards to come stay secret
 });
 
 test("the rules: a turn passes on when nothing is left to do, offers have a limit, and time running out is no trap", () => {
-  const seeded = (a) => () => { a = (a * 16807) % 2147483647; return a / 2147483647; }, random = seeded(7), more = { person: () => true, random };
+  const random = seeded(7), more = { person: () => true, random };
   const g = rules.start({ chairs: 2, people: [true, true], options: rules.options({}), random });
   g.turn = g.first = 0;
   const [patna, lucknow] = [1, 3];
@@ -183,4 +183,209 @@ test("names: short, and no first name twice at a table", () => {
     assert.match(name, /^[\p{L}][\p{L}\d_ ]{1,13}$/u);
     assert.doesNotMatch(name, /^(priya|rahul)/i);
   }
+});
+
+// ---------- trading: time, prices and offers in return ----------
+const seeded = (a) => () => { a = (a * 16807) % 2147483647; return a / 2147483647; };
+/** A game of two where player 0 is about to roll and each has a city of the first region. */
+const duel = (people = [true, true]) => {
+  const random = seeded(7), g = rules.start({ chairs: 2, people, options: rules.options({ length: "normal" }), random });
+  g.turn = g.first = 0;
+  g.own[1] = 0; g.own[3] = 1;
+  return { g, more: { person: (i) => people[i], random }, random };
+};
+
+test("a quick game deals three cities each, two of them in one region, and everybody pays for them", () => {
+  for (let k = 1; k < 200; k++) {
+    const chairs = 2 + (k % 3), g = rules.start({ chairs, people: new Array(chairs).fill(true), options: rules.options({ length: "quick" }), random: seeded(k * 31) });
+    g.players.forEach((p, i) => {
+      const own = E.DEEDS.filter((t) => g.own[t] === i), most = Math.max(...own.map((t) => E.inSet(g, i, t)));
+      assert.deepEqual([own.length, most], [3, 2]);
+      assert.equal(E.worth(g, i), E.START_CASH, "nobody starts richer");
+      assert.ok(p.cash >= 1500, `enough left to play with: ${p.cash}`);
+    });
+    // the third city of everybody's region can still be bought
+    for (let i = 0; i < chairs; i++) assert.ok(E.GROUPS.some(({ tiles }) => tiles.filter((t) => g.own[t] === i).length === 2 && tiles.some((t) => g.own[t] < 0)));
+  }
+  const long = rules.start({ chairs: 4, people: new Array(4).fill(true), options: rules.options({ length: "normal" }), random: Math.random });
+  assert.ok(long.own.every((o) => o < 0), "longer games start on an empty board");
+});
+
+test("an offer can be answered with another one, back and forth, but not for ever", () => {
+  const { g, more } = duel(), offer = { do: "offer", deal: { b: 1, give: [1], get: [3], cash: 0 } };
+  assert.equal(rules.act(g, 0, { do: "counter", deal: offer.deal }, more), null, "nothing to answer yet");
+  assert.ok(rules.act(g, 0, offer, more));
+  const before = JSON.stringify(g);
+  for (const deal of [{ give: [1], get: [3], cash: 0 }, { give: [3], get: [], cash: 1e9 }, { give: [], get: [], cash: 5 }, { give: [3], get: [1], cash: 0.5 }, null]) assert.equal(rules.act(g, 1, { do: "counter", deal }, more), null, JSON.stringify(deal));
+  assert.equal(JSON.stringify(g), before);
+  const step = rules.act(g, 1, { do: "counter", deal: { a: 0, b: 1, give: [3], get: [1], cash: -700 } }, more);
+  assert.deepEqual(step.ev.map((e) => e.t), ["counter"]);
+  assert.ok(rules.pause(step) > 0);
+  assert.deepEqual([g.deal.a, g.deal.b, rules.turn(g)[0]], [1, 0, 0], "whoever answers, it goes to the one who asked");
+  assert.ok(rules.act(g, 0, { do: "counter", deal: { give: [1], get: [3], cash: 300 } }, more));
+  assert.ok(rules.act(g, 1, { do: "counter", deal: { give: [3], get: [1], cash: -500 } }, more));
+  assert.equal(rules.act(g, 0, { do: "counter", deal: { give: [1], get: [3], cash: 400 } }, more), null, "three times are enough");
+  assert.ok(rules.act(g, 0, { do: "yes" }, more));
+  assert.deepEqual([g.own[1], g.own[3], g.players[0].cash, g.players[1].cash, g.phase, rules.turn(g)[0]], [1, 0, E.START_CASH - 500, E.START_CASH + 500, "roll", 0]);
+  assert.equal(g.asks, 1, "answers are not offers of one's own");
+});
+
+test("a computer player names its price to a person, and keeps to it", () => {
+  let named = 0;
+  for (let k = 1; k < 40; k++) {
+    const { g, more, random } = duel([true, false]);
+    g.skill[1] = [0, 1, 1.5, 2][k % 4];
+    g.own[6] = 1; g.own[10] = 0;
+    assert.ok(rules.act(g, 0, { do: "offer", deal: { b: 1, give: k % 2 ? [] : [10], get: [3], cash: k % 2 ? 200 : 0 } }, more));
+    const a = rules.auto(g, 1, random, false);
+    if (a.do !== "counter") continue;
+    named++;
+    const asked = -a.deal.cash;
+    assert.ok(rules.act(g, 1, a, more));
+    assert.deepEqual([g.deal.give, g.deal.b], [[3], 0]);
+    assert.ok(asked > 0 && asked <= g.players[0].cash, "a price that can be paid");
+    assert.ok(rules.act(g, 0, { do: "yes" }, more));
+    assert.deepEqual([g.own[3], g.players[0].cash], [0, E.START_CASH - asked]);
+  }
+  assert.ok(named > 10, `${named} prices`);
+  // between two bots there is no haggling
+  const { g, more, random } = duel([false, false]);
+  assert.ok(rules.act(g, 0, { do: "offer", deal: { b: 1, give: [], get: [3], cash: 100 } }, more));
+  assert.equal(rules.auto(g, 1, random, false).do, "no");
+});
+
+test("whoever opens the trade window gets a minute, but can't hold up the table for ever", async () => {
+  let now = 0;
+  const rooms = new Rooms({ games: { [game]: rules }, now: () => now }), { room, player: a } = rooms.create({ game, name: "A", options: { length: "normal" } }), b = rooms.addPlayer(room, { name: "B" });
+  rooms.start(room, a.id);
+  const m = room.match, g = m.g;
+  g.turn = g.first = 0;
+  rooms.clock(room, 0);
+  assert.equal(m.deadline, 20_000);
+  now = 15_000;
+  rooms.more(room, b.id);
+  assert.equal(m.deadline, 20_000, "only whose turn it is");
+  rooms.more(room, a.id);
+  assert.equal(m.deadline, 75_000);
+  assert.ok(rooms.roomFor(room, b.id).clock.busy, "the others see why it takes longer");
+  now = 40_000;
+  rooms.more(room, a.id);
+  assert.equal(m.deadline, 75_000, "once for one offer");
+  now = 75_000;
+  rooms.wake(room);
+  assert.notEqual(m.n, 0, "then the game goes on");
+  assert.ok(!m.busy && !rooms.auto(room, m.chairs[0]), "and they still play for themselves");
+  rooms.stop();
+});
+
+// ---------- the room ----------
+test("everybody has an avatar of their own, can choose another, and bots get the rest", async () => {
+  const at = await serve(), all = await table(at, 2, { game, options: { bots: 2 } }), [a, b] = all;
+  assert.deepEqual(a.room.players.map((p) => p.look), [0, 1]);
+  assert.equal((await a.call("look", { look: 1 })).error, "taken");
+  for (const look of [4, -1, 1.5, "2", null, undefined]) assert.equal((await a.call("look", { look })).error, "taken", String(look));
+  assert.ok((await a.call("look", { look: 3 })).ok);
+  await until("the friend sees it", () => b.room.players[0].look === 3);
+  const c = await visitor(at);
+  c.take(await c.call("join", { code: a.room.code, name: "Chloe", look: 3 }));
+  assert.equal(c.room.players[2].look, 0, "taken: the first free one");
+  await c.call("leave");
+  await startAll(all);
+  assert.deepEqual(a.match.chairs.map((x) => x.look), [3, 1, 0, 2]);
+  assert.equal((await a.call("look", { look: 0 })).error, "playing");
+  const late = await visitor(at);
+  late.take(await late.call("join", { code: a.room.code, name: "Late", look: 2 }));
+  assert.equal(late.match.chairs[late.match.me].look, 0, "whoever takes over a bot's chair gets its colour");
+  const ludo = await table(at, 2);
+  assert.equal((await ludo[0].call("look", { look: 1 })).error, "taken", "other games have none");
+});
+
+test("at an open table the names fit the avatars", async () => {
+  const at = await serve({ times: { gather: 0 } }), she = /^(Aditi|Ananya|Anjali|Ayesha|Diya|Isha|Kavya|Megha|Nandini|Neha|Nisha|Pooja|Priya|Ritika|Riya|Sakshi|Shreya|Simran|Sneha|Sonal|Tanvi|Zoya|Chloe|Emma|Maya|Nina|Sara|Sofia)(?!\p{L})/iu;
+  for (let i = 0; i < 8; i++) {
+    const v = await visitor(at);
+    v.take(await v.call("quick", { game, name: "Someone", look: i % 4 }));
+    await until("the game", () => v.match);
+    assert.equal(v.match.chairs[v.match.me].look, i % 4);
+    assert.equal(new Set(v.match.chairs.map((c) => c.look)).size, 4);
+    for (const c of v.match.chairs) if (c.bot) assert.equal(she.test(c.name), c.look % 2 === 0, `${c.name}, avatar ${c.look}`);
+    await v.call("leave");
+  }
+});
+
+test("lines and emoji reach everyone in the room, but nobody can flood it", async () => {
+  const at = await serve(), all = await startAll(await table(at, 2, { game })), heard = [];
+  all[1].socket.on("said", (s) => heard.push(s));
+  const room = at.live.rooms.rooms.get(all[0].room.code);
+  for (const what of [-1, 16, 1.5, "1", null, "<b>"]) assert.throws(() => at.live.rooms.say(room, all[1].seat, what), /illegal/);
+  for (const what of [3, 0, 15]) assert.ok((await all[0].call("say", { what })).ok);
+  assert.equal((await all[0].call("say", { what: 1 })).error, "too-many");
+  await until("they arrive", () => heard.length === 3);
+  assert.deepEqual(heard[0], { id: all[0].seat, chair: all[0].match.me, what: 3 });
+  const stranger = await visitor(at);
+  assert.equal((await stranger.call("say", { what: 1 })).error, "no-seat");
+});
+
+test("the host can send somebody away, and they don't come back", async () => {
+  const at = await serve({ times: { turn: 60_000 } }), a = await visitor(at), far = { "x-vercel-forwarded-for": "203.0.113.7" };
+  a.take(await a.call("create", { game, name: "Asha" }));
+  const [b, c] = [await visitor(at), await visitor(at, { headers: far })], { code } = a.room;
+  for (const v of [b, c]) v.take(await v.call("join", { code, name: "Friend" }));
+  let told = 0;
+  c.socket.on("removed", () => told++);
+  assert.equal((await b.call("kick", { id: c.seat })).error, "not-host");
+  assert.equal((await a.call("kick", { id: a.seat })).error, "no-seat");
+  assert.equal((await a.call("kick", { id: { $ne: 1 } })).error, "no-seat");
+  assert.ok((await a.call("kick", { id: c.seat })).ok);
+  await until("they are told", () => told);
+  await until("the place is free", () => b.room.players.length === 2);
+  assert.equal((await c.call("say", { what: 1 })).error, "no-seat");
+  for (const more of [{ name: "Friend" }, { secret: c.secret, name: "Me again" }]) assert.equal((await c.call("join", { code, ...more })).error, "removed");
+  // somebody at the host's own address, such as a brother on the same Wi-Fi, isn't shut out with them
+  assert.ok((await a.call("kick", { id: b.seat })).ok);
+  const d = await visitor(at);
+  d.take(await d.call("join", { code, name: "Brother" }));
+  // in the middle of a game a bot takes over
+  await startAll([a, d]);
+  assert.ok((await a.call("kick", { id: d.seat })).ok);
+  await until("a bot plays on", () => a.room.chairs[1].left);
+});
+
+test("after a game everybody can ask for the next one, and the room counts the wins", async () => {
+  const at = await serve({ times: { again: 300 } }), all = await startAll(await table(at, 3, { game }));
+  await playOut(all, moves);
+  const [a, b, c] = all;
+  await until("the room waits", () => all.every((v) => v.room.state === "over"));
+  const first = a.match.over.indexOf(0);
+  assert.deepEqual(a.room.players.map((p) => p.wins), a.match.chairs.map((_, i) => Number(i === first)));
+  for (const v of all) v.match = null;
+  // friends start it without the host: all of them say yes
+  assert.ok((await b.call("again")).ok);
+  await until("the others see who is ready", () => a.room.players[1].again && !a.room.players[0].again);
+  assert.equal(a.room.again, null, "one is not enough");
+  assert.ok((await c.call("again")).ok && (await a.call("again")).ok);
+  await until("the next game", () => all.every((v) => v.match?.fresh));
+  assert.equal((await a.call("again")).error, "playing");
+  // two are enough, a little later
+  await playOut(all, moves);
+  await until("the room waits again", () => all.every((v) => v.room.state === "over"));
+  assert.equal(a.room.players.reduce((n, p) => n + p.wins, 0), 2);
+  assert.equal(a.room.rounds, 2);
+  for (const v of all) v.match = null;
+  assert.ok((await b.call("again")).ok && (await c.call("again")).ok);
+  await until("the countdown", () => a.room.again > 0);
+  await until("the game starts without a yes from the host", () => all.every((v) => v.match?.fresh), 2000);
+  assert.equal(a.match.chairs.length, 3);
+});
+
+test("someone who leaves or is gone doesn't hold up the next game", async () => {
+  const at = await serve({ times: { again: 60_000 } }), all = await startAll(await table(at, 3, { game }));
+  await playOut(all, moves);
+  const [a, b, c] = all;
+  await until("the room waits", () => a.room.state === "over");
+  a.match = b.match = null;
+  await a.call("again"); await b.call("again");
+  assert.equal(a.match, null);
+  c.socket.disconnect();
+  await until("it starts without them", () => a.match?.fresh && b.match?.fresh);
 });

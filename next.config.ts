@@ -36,6 +36,7 @@ const nextConfig: NextConfig = {
       // /games itself is the all-games page.
       { source: "/games/:path+", destination: "/game/:path+", permanent: true },
       { source: "/game", destination: "/games", permanent: true },
+      { source: "/category", destination: "/games", permanent: true },
       // Other names people may type for the feedback page.
       { source: "/:name(suggestion|suggestions|bug|bugs|contact)", destination: "/feedback", permanent: false },
     ];

@@ -1,0 +1,135 @@
+<!doctype html>
+<!-- The film, 1080x1920. window.draw(n) paints picture n (60 a second) exactly; render.mjs steps through them. -->
+<html lang="en"><head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Trickle film</title>
+<style>
+  @font-face { font-family: Caprasimo; src: url(/trickle/fonts/caprasimo.woff2); }
+  @font-face { font-family: Figtree; src: url(/trickle/fonts/figtree.woff2); font-weight: 300 900; }
+  @font-face { font-family: Fredoka; src: url(/connect-the-dots/fonts/fredoka-700.woff2); font-weight: 700; }
+  body { margin: 0; background: #111; }
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script type="module">
+import { SHOTS, CUT, LENGTH } from "/shots.mjs";
+import { frames } from "/hand.mjs";
+import { THEMES, MARBLES } from "/trickle/themes.js";
+import { TEXT } from "/text.mjs";
+const W = 1080, H = 1920, FPS = 60, B = { x: 90, y: 236, w: 900, h: 1440 }, U = B.w / 400;
+const cv = document.getElementById("c"), g = cv.getContext("2d", { alpha: false, willReadFrequently: new URLSearchParams(location.search).has("cpu") });
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), prog = (t, a, d) => clamp((t - a) / d), mix = (a, b, k) => a + (b - a) * k;
+const out3 = (p) => 1 - (1 - p) ** 3, io = (p) => p * p * (3 - 2 * p), io5 = (p) => p * p * p * (10 - 15 * p + 6 * p * p), back = (p, s = 1.9) => p <= 0 ? 0 : 1 + (s + 1) * (p - 1) ** 3 + s * (p - 1) ** 2;
+const themeOf = (level) => THEMES[Math.floor((level - 1) / 50)], LEVELC = ["#2f9e58", "#d98a12", "#d2542b", "#6a55cf", "#c4232f"], INK = "#1b0f14";
+
+const pics = new Map();
+async function pic(url) { let p = pics.get(url); if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw new Error("missing " + url); return r.blob(); }).then(createImageBitmap); pics.set(url, p); if (pics.size > 60) for (const [k, v] of pics) { if (k.startsWith("/build/shots")) { pics.delete(k); v.then((b) => b.close()); break; } } } return p; }
+const shotPic = (name, i) => pic(`/build/shots/${name}/${clamp(i, 0, Math.round(SHOTS[name].out * FPS) - 1)}.jpg`);
+
+// ---- the finger, also on its way through the air between two strokes
+const HANDS = {};
+for (const [name, shot] of Object.entries(SHOTS)) {
+  const list = [...frames(shot)], all = list.map((f) => f.finger), touch = all.map((f) => (f ? 1 : 0)); let i = 0;
+  while (i < all.length) { if (all[i]) { i++; continue; } let j = i; while (j < all.length && !all[j]) j++; const a = i ? all[i - 1] : null, b = all[j]; if (b) for (let k = i; k < j; k++) { const from = a ?? [b[0] + 46, b[1] + 70], p = io((k - i + 1) / (j - i + 1)); all[k] = [mix(from[0], b[0], p), mix(from[1], b[1], p) - Math.sin(p * Math.PI) * (a ? 14 : 0)]; } i = j; }
+  const pre = list.findIndex((f) => f.i === 0); HANDS[name] = { all: all.slice(pre), touch: touch.slice(pre) };
+}
+function finger(name, i) {
+  const h = HANDS[name]; let p = h.all[i], fade = 1; if (!p) { let k = i; while (k > 0 && !h.all[k]) k--; p = h.all[k]; if (!p) return; fade = 1 - prog(i - k, 0, 12); if (fade <= 0) return; p = [p[0] + (i - k) * .8, p[1] + (i - k) * 1.2]; }
+  let press = 0; for (let k = Math.max(0, i - 5); k <= i; k++) press += (h.touch[k] || 0) / Math.min(6, i + 1); if (!i) press = h.touch[0] || 0;
+  const x = B.x + p[0] * U, y = B.y + p[1] * U, r = mix(56, 40, press); g.save(); g.globalAlpha = fade * mix(.62, 1, press);
+  g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = mix(34, 14, press); g.shadowOffsetY = mix(22, 5, press); g.fillStyle = "rgba(255,255,255,.4)"; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.shadowColor = "transparent"; g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,.97)"; g.stroke(); g.lineWidth = 2; g.strokeStyle = "rgba(20,10,20,.35)"; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.stroke(); g.restore();
+}
+
+// ---- the box, and a camera that follows what matters: [seconds into the shot, zoom, x, y in the box]
+const CAM = {
+  hook: [[0, 1.55, 165, 160], [.95, 1.12, 205, 290], [2.05, 1.62, 200, 470], [2.5, 1.66, 200, 480], [3, 1.3, 200, 400]],
+  first: [[0, 1.06, 200, 300], [1.0, 1.14, 190, 330], [1.7, 1.38, 200, 470], [2.5, 1.45, 200, 480]],
+  key: [[0, 1.2, 215, 260], [.35, 1.42, 215, 300], [.75, 1.42, 265, 400], [1.5, 1.45, 290, 460]],
+  twin: [[0, 1.3, 230, 260], [.4, 1.5, 215, 330], [1.5, 1.5, 265, 440]],
+  fan: [[0, 1.25, 275, 270], [.45, 1.48, 275, 330], [1.0, 1.42, 290, 400], [1.5, 1.4, 290, 450]],
+  tnt: [[0, 1.3, 270, 370], [.7, 1.58, 285, 430], [1.0, 1.42, 280, 440], [1.5, 1.42, 280, 480]],
+  boulder: [[0, 1.3, 235, 360], [.55, 1.56, 240, 430], [.85, 1.35, 230, 360], [1.5, 1.25, 225, 330]],
+  portal: [[0, 1.3, 130, 250], [.5, 1.46, 140, 330], [.95, 1.42, 150, 440], [1.5, 1.45, 160, 480]],
+  final: [[0, 1.0, 200, 320], [.5, 1.08, 220, 330], [1.5, 1.08, 200, 300], [2.5, 1.45, 275, 440], [2.95, 1.45, 280, 465], [3.4, 1.0, 200, 320], [4, 1.03, 200, 320]],
+};
+function cam(name, t) { const k = CAM[name]; let a = k[0]; for (const b of k) { if (b[0] > t) { const p = io5((t - a[0]) / (b[0] - a[0])); return [1, 2, 3].map((q) => mix(a[q], b[q], p)); } a = b; } return a.slice(1); }
+const HITS = { hook: [2.2, 16], tnt: [.78, 26], boulder: [.65, 14], final: [2.95, 6] };
+async function box(name, i, { t = i / FPS, sky = true, still = false } = {}) {
+  const th = themeOf(SHOTS[name].level), img = await shotPic(name, i), back = await pic(`/build/skies/${th.id}.jpg`); let [z, fx, fy] = still ? [1, 200, 320] : cam(name, t);
+  const cx = B.x + fx * U, cy = B.y + fy * U, tx = mix(540, cx, 1 / z), ty = mix(980, cy, 1 / z), hit = HITS[name]; let sx = 0, sy = 0; if (hit && t > hit[0]) { const e = Math.exp(-(t - hit[0]) * 9) * hit[1]; sx = Math.sin(t * 71) * e; sy = Math.cos(t * 83) * e; }
+  if (sky) { const s = 1.06 + (z - 1) * .25, k = Math.max(W / back.width, H / back.height) * s; g.drawImage(back, 540 - back.width * k / 2 - (fx - 200) * .15, 960 - back.height * k / 2 - (fy - 320) * .1, back.width * k, back.height * k); }
+  g.save(); g.translate(tx + sx, ty + sy); g.scale(z, z); g.translate(-cx, -cy); frame(th, () => g.drawImage(img, B.x, B.y, B.w, B.h)); if (HANDS[name]) finger(name, i); g.restore();
+}
+function frame(th, paint) {
+  const m = 20, G = g.createLinearGradient(B.x, B.y, B.x + B.w, B.y + B.h); G.addColorStop(0, tint(th.wood, .3)); G.addColorStop(.4, th.wood); G.addColorStop(1, tint(th.wood, -.32));
+  g.save(); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 50; g.shadowOffsetY = 24; g.fillStyle = G; g.beginPath(); g.roundRect(B.x - m, B.y - m, B.w + 2 * m, B.h + 2 * m, 62); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.roundRect(B.x, B.y, B.w, B.h, 44); g.clip(); paint(); g.restore(); g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.roundRect(B.x, B.y, B.w, B.h, 44); g.stroke();
+}
+function tint(h, k) { return "rgb(" + [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)); }).join() + ")"; }
+
+// ---- words. "*word*" is yellow; every word pops in just after the one before.
+function say(text, t, { y = 268, size = 92, at = 0, until = 99, step = .055, color = "#fff", hot = "#ffd23f", font = "Caprasimo", rot = -.018 } = {}) {
+  if (t < at || t > until) return; const p0 = t - at, leave = prog(t, until - .1, .1); g.save(); g.globalAlpha = 1 - leave; g.translate(540, y); g.rotate(rot); g.font = `700 ${size}px ${font}`; if (font === "Caprasimo") g.font = `400 ${size}px Caprasimo`; g.textBaseline = "alphabetic"; g.lineJoin = "round";
+  let n = 0; text.split("\n").forEach((line, row) => { const words = line.split(" "), gap = size * .26, ws = words.map((w) => g.measureText(w.replaceAll("*", "")).width), all = ws.reduce((a, b) => a + b, 0) + gap * (words.length - 1), fit = Math.min(1, 940 / all); let x = -all / 2; g.save(); g.scale(fit, fit);
+    words.forEach((w, i) => { const p = step ? prog(p0 + .1, n * step, .24) : 1; n++; if (p > 0) { const s = mix(.55, 1, back(p)); g.save(); g.translate(x + ws[i] / 2, row * size * 1.03 / fit - size * .32); g.scale(s, s); g.translate(-ws[i] / 2, size * .32); g.globalAlpha *= clamp(p * 3); const word = w.replaceAll("*", ""); g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 18; g.shadowOffsetY = 8; g.lineWidth = size * .2; g.strokeStyle = INK; g.strokeText(word, 0, 0); g.shadowColor = "transparent"; g.fillStyle = w.includes("*") ? hot : color; g.fillText(word, 0, 0); g.restore(); } x += ws[i] + gap; }); g.restore(); });
+  g.restore();
+}
+function chip(level, t = 1, pop = true) {
+  const k = Math.floor((level - 1) / 50), name = THEMES[k].name, s = pop ? mix(.7, 1, back(prog(t + .05, 0, .25))) : 1; g.save(); g.translate(540, 134); g.scale(s, s); g.font = "800 40px Figtree"; g.textBaseline = "middle"; g.textAlign = "left";
+  const a = `LEVEL ${level}`, b = name.toUpperCase(), wa = g.measureText("LEVEL 000").width + 52, wb = g.measureText(b).width + 52, w = wa + wb; g.shadowColor = "rgba(0,0,0,.4)"; g.shadowBlur = 20; g.shadowOffsetY = 8; g.fillStyle = "#fffaf0"; g.beginPath(); g.roundRect(-w / 2, -38, w, 76, 38); g.fill(); g.shadowColor = "transparent"; g.fillStyle = LEVELC[k]; g.beginPath(); g.roundRect(-w / 2 + wa, -38, wb, 76, [0, 38, 38, 0]); g.fill(); g.fillStyle = INK; g.textAlign = "center"; g.fillText(a, -w / 2 + wa / 2 + 3, 3); g.fillStyle = "#fff"; g.fillText(b, -w / 2 + wa + wb / 2 - 4, 3); g.restore();
+}
+const STAR = new Path2D("M24 3.500l6.200 13 14.300 1.900-10.500 9.900 2.600 14.200L24 35.600 11.400 42.500 14 28.300 3.500 18.400l14.300-1.900z");
+function stars(t, y) { for (let i = 0; i < 3; i++) { const p = prog(t, i * .16, .3); if (!p) continue; const s = 5.2 * mix(.2, i === 1 ? 1.18 : 1, back(p, 2.6)); g.save(); g.translate(540 + (i - 1) * 250, y - (i === 1 ? 34 : 0)); g.rotate((1 - p) * -1.2 + (i - 1) * .12); g.scale(s, s); g.translate(-24, -24); g.lineJoin = "round"; g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 26; g.shadowOffsetY = 10; g.lineWidth = 5; g.strokeStyle = INK; g.stroke(STAR); g.shadowColor = "transparent"; g.fillStyle = "#ffc928"; g.fill(STAR); g.restore(); } }
+function burst(t, y) { if (t < 0 || t > 1.4) return; for (let i = 0; i < 70; i++) { const a = i * 2.399, v = 500 + (i * 137 % 700), x = 540 + Math.cos(a) * v * out3(t / 1.4), yy = y + Math.sin(a) * v * .8 * out3(t / 1.4) + 900 * t * t, r = 10 + i % 4 * 5; g.globalAlpha = 1 - prog(t, .9, .5); const c = MARBLES[i % 6]; g.fillStyle = c; g.beginPath(); g.arc(x, yy, r, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.75)"; g.beginPath(); g.arc(x - r * .3, yy - r * .35, r * .28, 0, 7); g.fill(); } g.globalAlpha = 1; }
+function flash(t, d = .12, a = .5, c = "255,250,235") { if (t < d) { g.fillStyle = `rgba(${c},${a * (1 - t / d)})`; g.fillRect(0, 0, W, H); } }
+function shade(y0, y1, a) { const G = g.createLinearGradient(0, y0, 0, y1); G.addColorStop(0, `rgba(12,6,14,${a})`); G.addColorStop(1, "rgba(12,6,14,0)"); g.fillStyle = G; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); }
+
+// ---- scenes, t in seconds from their start
+const S = {
+  async hook(t, i) { await box("hook", i); shade(0, 480, .55); chip(245, 1, false); const hit = 2.2; if (t >= hit) { g.fillStyle = `rgba(190,10,24,${.34 * Math.exp(-(t - hit) * 2.2) + .1})`; g.fillRect(0, 0, W, H); } say(TEXT.hook, t, { step: 0, at: -1, until: hit }); say(TEXT.fail, t, { at: hit, size: 168, y: 340, hot: "#ff5a4d", rot: -.05, step: .1 }); },
+  async rewind(t) {
+    const p = io(prog(t, 0, .86)), i = Math.round((1 - p) * 179); await box("hook", i, { t: i / FPS }); const lv = Math.max(1, Math.round(245 * (1 - io(prog(t, .04, .84)))));
+    // the picture tears sideways a little, as an old tape does
+    const f = Math.floor(t * 60); for (let k = 0; k < 5; k++) { const y = (k * 397 + f * 61) % H | 0, h = 26 + (k * 53 + f * 7) % 70, dx = Math.sin(f * 1.7 + k * 2.3) * 46; g.drawImage(cv, 0, y, W, h, dx, y, W, h); } g.fillStyle = "rgba(30,40,90,.24)"; g.fillRect(0, 0, W, H); g.fillStyle = "rgba(255,255,255,.05)"; for (let y = (f * 3) % 8; y < H; y += 8) g.fillRect(0, y, W, 3);
+    g.save(); g.translate(540, 940); g.globalAlpha = .92; g.fillStyle = "#fff"; g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 30; for (const x of [-150 - Math.sin(t * 20) * 10, 10 - Math.sin(t * 20) * 10]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 140, -100); g.lineTo(x + 140, 100); g.closePath(); g.fill(); } g.restore();
+    shade(0, 480, .55); chip(lv, 1, false); say(TEXT.rewind, t, { step: .05 });
+  },
+  async wall(t) {
+    const cols = 15, w = 216, h = 346, w0 = await pic("/build/wall0.jpg"), w1 = await pic("/build/wall1.jpg"), GW = w * cols, GH = h * 17, near = B.w / w, far = .335, tile = (n) => [((n - 1) % cols + .5) * w, (Math.floor((n - 1) / cols) + .5) * h];
+    const a = tile(206), b = tile(245), mid = [GW / 2, GH / 2], o = io5(prog(t, 0, .95)), d = io5(prog(t, 1.6, .76)), lg = (p) => Math.exp(mix(Math.log(near), Math.log(far), p)); let s, c;
+    const from = (q, z) => { const k = (1 / z - 1 / far) / (1 / near - 1 / far); return [mid[0] + (q[0] - mid[0]) * k, mid[1] + (q[1] - mid[1]) * k]; }; if (d > 0) { s = lg(1 - d); c = from(b, s); } else { s = lg(o) * (1 + .05 * prog(t, .6, 1)); c = from(a, Math.max(s, far)); }
+    const near01 = clamp((s - far) / (near - far)); const cy = mix(960, B.y + B.h / 2, near01); g.fillStyle = "#170c12"; g.fillRect(0, 0, W, H); g.save(); g.translate(540, cy); g.scale(s, s); g.translate(-c[0], -c[1]); g.imageSmoothingQuality = "high"; g.drawImage(w0, 0, 0); g.drawImage(w1, 0, 8 * h);
+    g.fillStyle = "#170c12"; g.fillRect(10 * w, 16 * h, 5 * w, h);
+    for (const [n, name, i] of [[206, "portal", 89], [245, "final", 0]]) { const q = tile(n); g.drawImage(await shotPic(name, i), q[0] - w / 2, q[1] - h / 2, w, w * 1.6); }
+    g.strokeStyle = "#170c12"; g.lineWidth = 14; for (let x = 0; x <= cols; x++) { g.beginPath(); g.moveTo(x * w, 0); g.lineTo(x * w, GH); g.stroke(); } for (let y = 0; y <= 17; y++) { g.beginPath(); g.moveTo(0, y * h); g.lineTo(GW, y * h); g.stroke(); } g.restore();
+    const k = prog(t, .45, .4) * (1 - prog(t, 1.75, .3)); if (k > 0) { g.globalAlpha = k; const G = g.createLinearGradient(0, 480, 0, 1440); G.addColorStop(0, "rgba(16,6,14,0)"); G.addColorStop(.28, "rgba(16,6,14,.82)"); G.addColorStop(.72, "rgba(16,6,14,.82)"); G.addColorStop(1, "rgba(16,6,14,0)"); g.fillStyle = G; g.fillRect(0, 480, W, 960); g.globalAlpha = 1; }
+    const n = Math.round(250 * out3(prog(t, .5, .6))); if (t > .5) say(`*${n}*`, t, { at: .5, until: 1.92, size: 330, y: 940, step: .01, rot: 0 }); say(TEXT.wall, t, { at: .72, until: 1.92, size: 112, y: 1080, rot: 0 }); say(TEXT.tools, t, { at: .98, until: 1.92, size: 66, y: 1190, rot: 0, step: .03 });
+    if (t > 1.02 && t < 1.95) { g.save(); g.globalAlpha = 1 - prog(t, 1.85, .1); g.font = "800 34px Figtree"; g.textAlign = "center"; g.textBaseline = "middle"; const names = THEMES.map((q) => q.name.toUpperCase()), ws = names.map((q) => g.measureText(q).width + 40), all = ws.reduce((q, r) => q + r, 0) + 4 * 10; let x = 540 - all / 2; names.forEach((q, j) => { const p = back(prog(t, 1.02 + j * .07, .22)); if (p > 0) { g.save(); g.translate(x + ws[j] / 2, 1275); g.scale(p, p); g.fillStyle = LEVELC[j]; g.beginPath(); g.roundRect(-ws[j] / 2, -32, ws[j], 64, 32); g.fill(); g.fillStyle = "#fff"; g.fillText(q, 0, 2); g.restore(); } x += ws[j] + 10; }); g.restore(); }
+    if (t > 2.38) { g.globalAlpha = prog(t, 2.38, .11); await box("final", 0, { t: 0 }); g.globalAlpha = 1; }
+  },
+  async final(t, i) { await box("final", i); shade(0, 480, .55); const win = 2.95; if (t < win) chip(245, t); say(TEXT.think, t, { at: .1, until: win - .05 }); if (t > win) { const k = prog(t, win, .3); g.fillStyle = `rgba(16,6,14,${.42 * k})`; g.fillRect(0, 0, W, H); burst(t - win, 760); stars(t - win - .05, 640); say(TEXT.win, t, { at: win + .12, size: 150, y: 950, rot: -.03 }); say(TEXT.turn, t, { at: win + .5, size: 92, y: 1120, rot: 0 }); } },
+  end,
+};
+for (const name of ["first", "key", "twin", "fan", "tnt", "boulder", "portal"]) S[name] = async (t, i) => { await box(name, i); shade(0, 480, .5); chip(SHOTS[name].level, t); const say1 = [].concat(TEXT[name]); say(say1[0], t, { until: say1[1] ? 1.2 : 99 }); if (say1[1]) say(say1[1], t, { at: 1.2 }); flash(t); };
+
+// ---- the end: every game's card in motion behind the address
+const FRONT = ["trickle", "hill-hopper", "ludo", "full-send-racing", "neon-link", "dead-on-delivery", "solitaire", "knuckle-riot", "pipe-bloom", "corner-pocket", "last-bite", "2048", "fuseline", "beasts-vs-aliens", "chess", "gulpington", "crowd-surge", "orbital-pinball", "still-bug", "hedgerow-run", "ronin-rush", "carrom", "lumo-leap", "water-sort", "low-fuel", "farwheel", "coil-clash", "patchlands", "stardrop", "rink-rush", "tiltwood", "sunpane", "dunefall", "brick-breach", "river-rats", "last-card", "business-tycoon", "stand-well-back", "last-piece", "slackwater"], cards = new Map(); let logo, icon;
+async function card(slug, t) { let c = cards.get(slug); if (!c) { const r = await fetch(`/cards/gameplay/${slug}.webp`); if (!r.ok) throw new Error("no card " + slug); const d = new ImageDecoder({ data: await r.arrayBuffer(), type: "image/webp" }); await d.tracks.ready; c = { d, n: d.tracks.selectedTrack.frameCount, i: -1, img: null }; cards.set(slug, c); } const i = Math.floor(t * 12) % c.n; if (i !== c.i) { const { image } = await c.d.decode({ frameIndex: i }); c.img?.close(); c.img = image; c.i = i; } return c.img; }
+async function end(t) {
+  const G = g.createRadialGradient(540, 860, 100, 540, 960, 1300); G.addColorStop(0, "#3a1d5e"); G.addColorStop(1, "#0f0818"); g.fillStyle = G; g.fillRect(0, 0, W, H);
+  const cw = 330, ch = 254, gap = 20, cols = 5, rows = 8, pull = 1 - (1 - prog(t, 0, .8)) ** 4, z = mix(3.35, 1.02, pull), rot = mix(0, -.17, pull); g.save(); g.translate(540, 960); g.rotate(rot); g.scale(z, z); let n = 1; const order = []; for (let c = 0; c < cols; c++) for (let r = 0; r < rows; r++) order.push([c, r, Math.hypot((c - 2) * 1.3, r - 4)]); order.sort((a, b) => a[2] - b[2]);
+  for (const [k, [c, r]] of order.entries()) { const slug = FRONT[k % FRONT.length], dir = c % 2 ? -1 : 1, span = rows * (ch + gap); let y = (r - 4) * (ch + gap) + dir * 55 * t; y = ((y + span / 2) % span + span) % span - span / 2; const x = (c - 2) * (cw + gap), X = (x * Math.cos(rot) - y * Math.sin(rot)) * z, Y = (x * Math.sin(rot) + y * Math.cos(rot)) * z; if (Math.abs(X) > 540 + cw * z * .7 || Math.abs(Y) > 960 + ch * z * .8) continue; const img = await card(slug, t + .3); g.save(); g.beginPath(); g.roundRect(x - cw / 2, y - ch / 2, cw, ch, 26); g.clip(); g.drawImage(img, x - cw / 2, y - ch / 2, cw, ch); g.restore(); }
+  g.restore(); const k = prog(t, .3, .4), V = g.createLinearGradient(0, 180, 0, 1700); V.addColorStop(0, `rgba(15,8,26,${.25 * k})`); V.addColorStop(.2, `rgba(15,8,26,${.9 * k})`); V.addColorStop(.76, `rgba(15,8,26,${.92 * k})`); V.addColorStop(1, `rgba(15,8,26,${.3 * k})`); g.fillStyle = V; g.fillRect(0, 0, W, H);
+  const pop = (at, y, paint) => { const p = prog(t, at, .32); if (!p) return; const s = mix(.6, 1, back(p)); g.save(); g.globalAlpha = clamp(p * 3); g.translate(540, y); g.scale(s, s); paint(); g.restore(); };
+  icon ||= await pic2("/icons/trickle.svg", 420, 420); logo ||= await pic2("/home/logo-dark.svg", 864, 312);
+  pop(.38, 585, () => { g.shadowColor = "rgba(0,0,0,.6)"; g.shadowBlur = 50; g.shadowOffsetY = 18; g.drawImage(icon, -104, -104, 208, 208); });
+  say(TEXT.end[0], t, { at: .52, y: 800, size: 128, rot: 0, step: .06 }); say(TEXT.end[1], t, { at: .95, y: 925, size: 82, rot: 0, step: .05, font: "Fredoka" });
+  pop(1.3, 1080, () => { const press = t > 2.0 ? Math.exp(-(t - 2.0) * 9) * .06 : 0; g.scale(1 - press, 1 - press); g.shadowColor = "rgba(0,0,0,.5)"; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = "#fff"; g.beginPath(); g.roundRect(-330, -76, 660, 152, 76); g.fill(); g.shadowColor = "transparent"; g.lineWidth = 8; g.strokeStyle = "#ffd23f"; g.stroke(); g.font = "700 96px Fredoka"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#1c1030"; const shown = "oolo.live".slice(0, Math.ceil(prog(t, 1.36, .5) * 9)); g.fillText(shown, 0, 6); });
+  if (t > 2.0) { const p = prog(t, 2.0, .5); g.save(); g.translate(540, 1080); g.globalAlpha = 1 - p; g.lineWidth = 10; g.strokeStyle = "#ffd23f"; const e = out3(p) * 60; g.beginPath(); g.roundRect(-330 - e, -76 - e, 660 + 2 * e, 152 + 2 * e, 76 + e); g.stroke(); g.restore(); }
+  say(TEXT.end[2], t, { at: 1.75, y: 1245, size: 52, rot: 0, step: .04, font: "Fredoka", hot: "#fff" }); pop(.3, 372, () => g.drawImage(logo, -190, -69, 380, 137));
+}
+async function pic2(url, w, h) { const im = new Image(w, h); im.src = url; await im.decode(); const o = document.createElement("canvas"); o.width = w; o.height = h; o.getContext("2d").drawImage(im, 0, 0, w, h); return o; }
+
+window.draw = async (n) => {
+  const t = n / FPS + 1e-6, [name, a, b] = CUT.find((c) => t < c[2]) ?? CUT.at(-1); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.imageSmoothingQuality = "high"; g.textAlign = "left"; await S[name](t - a, Math.round((t - a) * FPS));
+  if (n > LENGTH * FPS - 4) { g.fillStyle = "rgba(0,0,0,0)"; g.fillRect(0, 0, W, H); } // it stops on the address: no fade, so a loop starts clean
+};
+window.shoot = async (list, dir, w = W) => { const small = w === W ? null : new OffscreenCanvas(w, w * 16 / 9), sent = []; for (const n of list) { await draw(n); let c = cv; if (small) { const q = small.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(cv, 0, 0, small.width, small.height); c = small; } const body = await (c === cv ? new Promise((r) => cv.toBlob(r, "image/jpeg", .96)) : c.convertToBlob({ type: "image/jpeg", quality: .9 })); sent.push(fetch(`/${dir}/${String(n).padStart(4, "0")}.jpg`, { method: "POST", body })); if (sent.length > 5) await sent.shift(); } await Promise.all(sent); };
+await Promise.all(["400 90px Caprasimo", "800 40px Figtree", "700 90px Fredoka"].map((f) => document.fonts.load(f))); window.ready = true;
+</script></body></html>

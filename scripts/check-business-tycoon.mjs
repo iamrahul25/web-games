@@ -160,6 +160,52 @@ const kinds = (ev) => ev.map((e) => e.t);
   assert.ok(E.answer(h, cheap, 0).yes, "an easy bot sells for a little over the price");
   assert.ok(!E.answer(h, cheap, 3).yes, "an elite bot knows what the region is worth");
 }
+// ---------- changing an offer ----------
+{
+  const g = game(2), tiles = [at("Patna"), at("Goa")];
+  give(g, 0, "Patna"); give(g, 1, "Goa");
+  const from = (a, cash) => ({ a, b: 1 - a, give: [tiles[a]], get: [tiles[1 - a]], cash });
+  assert.ok(!E.canCounter(g), "nothing to change yet");
+  E.act(g, { do: "offer", deal: from(0, 0) });
+  for (const wrong of [from(0, 100), { ...from(1, -900), a: 0 }, { ...from(1, 0), cash: 1e6 }]) {
+    const before = JSON.stringify(g);
+    assert.throws(() => E.act(g, { do: "counter", deal: wrong }));
+    assert.equal(JSON.stringify(g), before, "a wrong change leaves everything as it was");
+  }
+  for (let i = 0; i < E.HAGGLE; i++) {
+    const me = E.actor(g);
+    assert.deepEqual(kinds(E.act(g, { do: "counter", deal: from(me, me ? -900 : 500) })), ["counter"]);
+    assert.equal(E.actor(g), 1 - me, "the other one is asked");
+  }
+  assert.ok(!E.canCounter(g), "not for ever");
+  assert.throws(() => E.act(g, { do: "counter", deal: from(E.actor(g), 0) }));
+  E.act(g, { do: "yes" }); // the last change came from Goa's owner, who wants 900
+  assert.equal(g.own[tiles[1]], 0);
+  assert.equal(g.players[1].cash, E.START_CASH + 900);
+  assert.equal(E.actor(g), 0, "back to the player whose turn it is");
+  assert.equal(g.phase, "roll");
+  // a bot that says no names its price, and takes it
+  const h = game(2);
+  give(h, 1, "Goa");
+  E.act(h, { do: "offer", deal: { a: 0, b: 1, give: [], get: [at("Goa")], cash: 100 } });
+  const back = E.haggle(h, 2);
+  assert.ok(back.deal.cash < -100 && back.deal.a === 1);
+  assert.ok(E.answer(h, { a: 0, b: 1, give: [], get: [at("Goa")], cash: -back.deal.cash }, 2).yes, "it means it");
+}
+// ---------- three cities to begin with ----------
+for (let seed = 1; seed <= 200; seed++) for (const n of [2, 3, 4]) {
+  E.setRandom(seeded(seed));
+  const g = game(n, { limit: 15, cities: true });
+  g.players.forEach((p, i) => {
+    const mine = E.DEEDS.filter((t) => g.own[t] === i), paid = mine.reduce((sum, t) => sum + E.TILES[t].price, 0);
+    assert.equal(mine.length, 3);
+    assert.equal(p.cash, E.START_CASH - paid, "everybody pays for theirs");
+    const pair = E.GROUPS.filter((x) => x.tiles.filter((t) => mine.includes(t)).length === 2);
+    assert.equal(pair.length, 1, "two of one region");
+    assert.equal(pair[0].tiles.filter((t) => g.own[t] < 0).length, 1, "and the third is for sale");
+  });
+  assert.deepEqual(E.DEEDS.filter((t) => game(n).own[t] >= 0), [], "only when asked for");
+}
 
 // ---------- whole games ----------
 /** Plays a game between bots of these skills (a number, or a function of the game) and returns it. */
