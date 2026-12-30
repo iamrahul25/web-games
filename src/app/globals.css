@@ -329,7 +329,7 @@ html[data-size="small"] { --ui: 0.9; }
 html[data-size="large"] { --ui: 1.1; }
 html[data-size="xlarge"] { --ui: 1.2; }
 .home, .ui-zoom { zoom: var(--ui); --ui-here: var(--ui); }
-.home, .ui-page { min-height: calc(100dvh / var(--ui)); }
+.home { min-height: calc(100dvh / var(--ui)); }
 .home .home-header { zoom: calc(1 / var(--ui)); --ui-here: 1; }
 
 /* Home page: light theme by default, dark when the device prefers it or the toggle picks it. */

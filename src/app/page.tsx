@@ -1,6 +1,6 @@
 import { Figtree } from "next/font/google";
-import CategoryLinks from "@/components/CategoryLinks";
 import HomeView from "@/components/home/HomeView";
+import SiteFooter from "@/components/SiteFooter";
 import { inHomeOrder } from "@/games/categories";
 import { ROW_PAGES } from "@/games/category-pages";
 import { homeLayout } from "@/games/home-layout";
@@ -67,7 +67,8 @@ export default async function Home() {
   };
 
   return (
-    <HomeView fontClass={figtree.className} layout={layout} rowPages={ROW_PAGES} categoryLinks={<CategoryLinks />}>
+    <HomeView fontClass={figtree.className} layout={layout} rowPages={ROW_PAGES}>
+      <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </HomeView>
   );

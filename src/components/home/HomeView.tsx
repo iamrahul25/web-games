@@ -60,12 +60,11 @@ interface Props {
   layout: HomeLayout;
   /** The category page of each row that has one, by the row's id. */
   rowPages: Record<string, string>;
-  /** Links to the category pages, for the footer. */
-  categoryLinks: React.ReactNode;
+  /** What goes under the page: the footer. */
   children?: React.ReactNode;
 }
 
-export default function HomeView({ fontClass, layout, rowPages, categoryLinks, children }: Props) {
+export default function HomeView({ fontClass, layout, rowPages, children }: Props) {
   const categories = useMemo(() => toCategories(layout), [layout]);
   const allGames = useMemo(() => inHomeOrder(layout), [layout]);
   const newGames = useMemo(() => new Set(categories.find((c) => c.id === "new")?.games.map((g) => g.slug)), [categories]);
@@ -327,27 +326,6 @@ export default function HomeView({ fontClass, layout, rowPages, categoryLinks, c
         </section>
       </main>
 
-      <footer className="home-line home-sub border-t py-8 text-center text-sm">
-        © {SITE.name} · oolo.live · {SITE.tagline}
-        {categoryLinks}
-        <nav className="mt-2 flex justify-center gap-4">
-          <a href="#about" className="hover:underline">
-            About
-          </a>
-          <Link href="/games" className="hover:underline">
-            All games
-          </Link>
-          <Link href="/feedback" className="hover:underline">
-            Feedback
-          </Link>
-          <Link href="/privacy" className="hover:underline">
-            Privacy
-          </Link>
-          <Link href="/terms" className="hover:underline">
-            Terms
-          </Link>
-        </nav>
-      </footer>
       {children}
     </div>
   );

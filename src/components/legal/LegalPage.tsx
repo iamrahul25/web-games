@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import SettingsButton from "@/components/settings/SettingsButton";
+import SiteFooter from "@/components/SiteFooter";
 
 /** Plain reading layout for the privacy policy and terms. */
 export default function LegalPage({ title, updated, children }: { title: string; updated: string; children: ReactNode }) {
   return (
-    <div className="ui-zoom ui-page bg-(--s-bg) text-(--s-text)">
-      <main className="mx-auto max-w-2xl px-5 py-8">
+    <div className="home">
+      <main className="mx-auto max-w-2xl px-5 pt-8 pb-16 text-(--s-text)">
         <div className="flex items-center justify-between">
           <Link href="/" className="text-sm text-(--s-sub) hover:text-(--s-text)">
             ← Oolo Games
@@ -19,6 +20,7 @@ export default function LegalPage({ title, updated, children }: { title: string;
           {children}
         </div>
       </main>
+      <SiteFooter />
     </div>
   );
 }

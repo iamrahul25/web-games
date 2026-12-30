@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import LeaderboardView from "@/components/player/LeaderboardView";
 import HomeHeader from "@/components/home/HomeHeader";
+import SiteFooter from "@/components/SiteFooter";
 import WeeklyChallenge from "@/components/player/WeeklyChallenge";
 import JsonLd from "@/components/seo/JsonLd";
 import { pageLd, pageMetadata, type SitePage } from "@/lib/pageMeta";
@@ -24,6 +25,7 @@ export default function LeaderboardPage() {
       <HomeHeader />
       <LeaderboardView />
       <WeeklyChallenge />
+      <SiteFooter />
       <JsonLd graph={pageLd(PAGE)} />
     </div>
   );

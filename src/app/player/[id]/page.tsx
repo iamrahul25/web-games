@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google";
 import { Suspense } from "react";
 import { PlayerProfileView } from "@/components/player/ProfileView";
 import HomeHeader from "@/components/home/HomeHeader";
+import SiteFooter from "@/components/SiteFooter";
 
 const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
@@ -34,6 +35,7 @@ export default function PlayerPage({ params }: PageProps<"/player/[id]">) {
       >
         <Profile params={params} />
       </Suspense>
+      <SiteFooter />
     </div>
   );
 }

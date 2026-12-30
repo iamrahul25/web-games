@@ -1,10 +1,13 @@
 import { cacheLife } from "next/cache";
+import { Figtree } from "next/font/google";
 import Link from "next/link";
 import GameIcon from "@/components/GameIcon";
 import SocialLinks, { ProductHuntLink } from "@/components/SocialLinks";
 import { CATEGORY_PAGES, categoryPath } from "@/games/category-pages";
 import { gamePath, popularGames } from "@/games/links";
 import { SITE } from "@/lib/site";
+
+const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"] });
 
 const SITE_LINKS = [
   ["/", "Home"],
@@ -25,10 +28,13 @@ async function Year() {
 const HEAD = "text-[15px] font-bold text-(--h-text)";
 const LINK = "inline-flex items-center gap-2 py-1 hover:text-(--h-link-hover) hover:underline";
 
-/** The footer of the guide pages, the category pages, the all-games page and the feedback page. */
+/**
+ * The one footer of the site, on every page except the games themselves and /developer. It goes last inside the page's
+ * `.home` element, which has its colours. On a page shorter than the window it stays at the bottom (the sticky top).
+ */
 export default function SiteFooter() {
   return (
-    <footer className="home-line home-sub border-t bg-[color-mix(in_srgb,var(--h-chip)_55%,var(--h-bg))] px-4 pt-9 pb-6 text-sm sm:px-8 lg:px-[60px]">
+    <footer className={`${figtree.className} home-line home-sub sticky top-[100vh] border-t bg-[color-mix(in_srgb,var(--h-chip)_55%,var(--h-bg))] px-4 pt-9 pb-6 text-sm sm:px-8 lg:px-[60px]`}>
       <div className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:grid-cols-[minmax(0,1.7fr)_repeat(3,minmax(0,1fr))]">
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Link href="/" aria-label={`${SITE.name} home`} className="inline-flex">
