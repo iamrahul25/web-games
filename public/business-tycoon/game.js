@@ -208,9 +208,9 @@
   // ---------- the pieces ----------
   // A piece covers the picture of its square, never the name above it or the price below.
   let rooms = [];
-  /** The free part of every square between its name and its price, in parts of a hundred of the board: its middle, width and height. */
+  /** The free part of every square between its name and its price, in parts of a hundred of the board's height: its middle, width and height. */
   function measure() {
-    const size = 100 / $('board').clientWidth, all = $('tiles');
+    const size = 100 / $('board').clientHeight, all = $('tiles');
     rooms = tileEls.map((el) => {
       const css = getComputedStyle(el), pad = (side) => parseFloat(css['padding' + side]), name = el.querySelector('.nm'), price = el.querySelector('.pr');
       const left = pad('Left'), right = el.clientWidth - pad('Right'), top = name.offsetTop + name.offsetHeight, gap = parseFloat(css.rowGap);
@@ -218,7 +218,7 @@
       return { x: (all.offsetLeft + el.offsetLeft + (left + right) / 2) * size, y: (all.offsetTop + el.offsetTop + (top + end) / 2) * size, w: (right - left) * size, h: (end - top) * size - 0.4 };
     });
   }
-  /** Where a piece stands and how wide it is, in parts of a hundred of the board. Several on one square share its room: in a row or in two, whichever makes them bigger. */
+  /** Where a piece stands and how wide it is, in parts of a hundred of the board's height. Several on one square share its room: in a row or in two, whichever makes them bigger. */
   function standing(s) {
     if (!rooms.length) measure();
     const at = shown.pos[s], { x, y, w, h } = rooms[at], here = shown.pos.map((_, i) => i).filter((i) => shown.pos[i] === at && !G.g.players[i].out), n = Math.max(1, here.length), k = Math.max(0, here.indexOf(s));
@@ -235,7 +235,7 @@
   document.fonts?.ready.then(again);
   /** Moves a piece to a square and shows the way there as a hop of this height (a part of the board). */
   async function hop(s, to, ms, high, grow) {
-    const size = $('board').clientWidth / 100, a = standing(s);
+    const size = $('board').clientHeight / 100, a = standing(s);
     shown.pos[s] = to;
     place();
     const b = standing(s), dx = (a[0] - b[0]) * size, dy = (a[1] - b[1]) * size;
@@ -243,7 +243,7 @@
   }
   /** From square to square in one movement, so that it runs evenly whatever else the page does. */
   async function walk(s, from, steps) {
-    const n = Math.abs(steps), ms = n > 12 ? 80 : 155, size = $('board').clientWidth / 100, before = pieceEls.map((_, i) => standing(i)), to = (((from + steps) % E.N) + E.N) % E.N, mine = life;
+    const n = Math.abs(steps), ms = n > 12 ? 80 : 155, size = $('board').clientHeight / 100, before = pieceEls.map((_, i) => standing(i)), to = (((from + steps) % E.N) + E.N) % E.N, mine = life;
     const path = Array.from({ length: n - 1 }, (_, k) => rooms[(((from + Math.sign(steps) * (k + 1)) % E.N) + E.N) % E.N]);
     shown.pos[s] = to;
     place();
@@ -384,7 +384,7 @@
       el.classList.toggle('still', /class="bids"/.test(html) && /class="bids"/.test(drawnPanel || ''));
       el.innerHTML = drawnPanel = html;
     }
-    $('hub').classList.toggle('full', full === 2 || (full === 1 && $('mid').clientWidth < 420));
+    $('hub').classList.toggle('full', full === 2 || (full === 1 && $('mid').clientHeight < 420));
   }
   const btn = (key, label, small = '', cls = 'plain', off = false) => `<button type="button" class="${cls}" data-key="${key}"${off ? ' disabled' : ''}>${label}${small ? `<small>${small}</small>` : ''}</button>`;
   const acts = (...b) => `<div class="acts">${b.join('')}</div>`;

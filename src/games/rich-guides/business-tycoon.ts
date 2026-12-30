@@ -7,10 +7,8 @@ const city = (name: string, price: string) => ({ art: name, name, note: price })
 export const businessTycoon: RichGuide = {
   art: "/business-tycoon/guide-art.svg",
   hero: ["#8a1450", "#3a0726"],
-  players: { min: 2, max: 4, faces: ["Meera", "Bunty", "Lalita", "Kabir"], note: "People, bots or both" },
-  single: "You against 1 to 3 bots",
-  multi: "Online or on one device",
-  levels: { label: "Bot levels", value: "5 levels", note: "Easy to Adaptive" },
+  screen: "#7b1348",
+  players: { min: 2, max: 4, faces: ["Meera", "Bunty", "Lalita", "Kabir"] },
   types: [
     { name: "Board", href: categoryPath("board-games") },
     { name: "Strategy", href: "/?category=strategy#games" },

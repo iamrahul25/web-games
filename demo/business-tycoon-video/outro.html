@@ -1,0 +1,211 @@
+<!doctype html>
+<!-- Copy of ../end-outro/scene.html with this game's name on the card and local fonts.
+     The end-of-video outro, 1080x1920. window.seek(seconds) draws any moment exactly; render.mjs steps through it.
+     The second half is the site's own /video-ad card: same stylesheet, same markup, driven from here. -->
+<html lang="en"><head><meta charset="utf-8"><title>oolo outro</title>
+<style>@font-face{font-family:Fredoka;font-weight:500 600;src:url(/jelly-stack/fonts/fredoka-600.woff2)}@font-face{font-family:Fredoka;font-weight:700;src:url(/jelly-stack/fonts/fredoka-700.woff2)}</style>
+<link rel="stylesheet" href="/video-ad/style.css">
+<style>
+  html, body { width: 1080px; height: 1920px; background: #0c0818; }
+  #film { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0c0818; }
+  .stage { position: absolute; inset: 0; background: none; }
+  .layer { position: absolute; inset: 0; }
+  .card { position: absolute; left: 0; top: 0; border-radius: 26px; will-change: transform; box-shadow: 0 10px 26px rgba(0,0,0,.45); }
+  #scrim { background: linear-gradient(180deg, rgba(12,8,24,0) 22%, rgba(12,8,24,.86) 41%, rgba(12,8,24,.9) 57%, rgba(12,8,24,0) 77%); }
+  #count { display: grid; place-content: center; text-align: center; transform-origin: 50% 50%; line-height: 1; }
+  #num { font-size: 400px; font-weight: 700; letter-spacing: -8px; color: var(--yellow); font-variant-numeric: tabular-nums; text-shadow: 0 14px 50px rgba(0,0,0,.6); }
+  #num b { display: inline-block; font-weight: 700; }
+  #free { margin-top: 4px; font-size: 138px; font-weight: 700; color: #fff; text-shadow: 0 8px 34px rgba(0,0,0,.7); }
+  #flash { background: radial-gradient(circle at 50% var(--cy), rgba(255,255,255,.95), rgba(120,170,255,.55) 18%, rgba(47,128,237,0) 52%); }
+  .ring { position: absolute; left: 540px; width: 400px; height: 400px; margin: -200px 0 0 -200px; border-radius: 50%; border: 22px solid #fff; }
+  /* two of the card's drifting dots would sit on the logo and the text in this shape */
+  .dots-bg span:nth-child(5), .dots-bg span:nth-child(6) { display: none; }
+  #rowsShade { background: linear-gradient(180deg, rgba(12,8,24,0) 4%, rgba(12,8,24,.55) 17%, rgba(12,8,24,1) 29%, rgba(12,8,24,1) 71%, rgba(12,8,24,.55) 83%, rgba(12,8,24,0) 96%); }
+</style></head>
+<body>
+<div id="film">
+  <div class="layer" id="rows"></div>
+  <div class="layer" id="rowsShade"></div>
+  <div class="stage" id="stage">
+    <div class="glow"></div>
+    <div class="dots-bg"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="logo" id="logo"></div>
+    <p class="lead">Play <span class="count">Business Tycoon</span> free at</p>
+    <div class="bar" id="bar">
+      <svg class="bar-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <span class="url"><span id="typed"></span><span class="caret"></span></span>
+      <span class="enter"><svg viewBox="0 0 24 24"><path d="M19 5v7a3 3 0 0 1-3 3H6m0 0l4-4m-4 4l4 4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="burst"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </div>
+    <ul class="chips"><li>Free</li><li>No download</li><li>No sign-up</li></ul>
+  </div>
+  <div class="layer" id="wall"></div>
+  <div class="layer" id="scrim"></div>
+  <div class="layer" id="count"><div id="num"></div><div id="free">free games</div></div>
+  <div class="layer" id="flash"></div>
+  <div class="ring" id="ring1"></div><div class="ring" id="ring2" style="border-color:#2f80ed;border-width:14px"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const prog = (t, from, dur) => clamp((t - from) / dur);
+const outCubic = (p) => 1 - (1 - p) ** 3, outQuint = (p) => 1 - (1 - p) ** 5, inCubic = (p) => p ** 3;
+const outBack = (p, s = 1.7) => 1 + (s + 1) * (p - 1) ** 3 + s * (p - 1) ** 2;
+const mix = (a, b, p) => a + (b - a) * p;
+const CARD_FPS = 20, CARD_FRAMES = 64;
+
+// Opening card first, then an order that mixes light, dark, 2D and 3D games. Every live game appears once.
+const FIRST = "farwheel";
+const FRONT = ["hill-hopper","ludo","full-send-racing","neon-link","dead-on-delivery","solitaire","knuckle-riot","pipe-bloom","corner-pocket","last-bite","2048","fuseline","beasts-vs-aliens","chess","gulpington","tile-tales","crowd-surge","orbital-pinball","still-bug","hedgerow-run","ronin-rush","carrom","lumo-leap","water-sort","low-fuel"];
+// End rows: only games that read well small.
+const ROWS = [
+  ["full-send-racing","ludo","gulpington","neon-link","hill-hopper","chess","ronin-rush"],
+  ["pipe-bloom","knuckle-riot","2048","farwheel","solitaire","beasts-vs-aliens","corner-pocket"],
+  ["dead-on-delivery","carrom","orbital-pinball","last-bite","snakes-and-ladders","hedgerow-run","water-sort"],
+  ["lumo-leap","tile-tales","crowd-surge","sunpane","low-fuel","fuseline","deedhaven"],
+];
+const ROW_Y = [92, 352, 1568, 1828], ROW_W = 312, ROW_H = 240, ROW_GAP = 22;
+const W = 290, H = 223, G = 18, COLS = 6;
+
+let T, wall = [], rows = [], logoY = 700;
+function makeCard(parent, slug, w, h) {
+  const c = document.createElement("canvas");
+  c.className = "card"; c.width = 468; c.height = 360; c.style.width = w + "px"; c.style.height = h + "px";
+  parent.appendChild(c);
+  return { el: c, g: c.getContext("2d"), slug, w, h, shown: -1 };
+}
+async function paint(card, t) {
+  const f = Math.floor(t * CARD_FPS) % CARD_FRAMES;
+  if (card.shown === f) return;
+  const bmp = await createImageBitmap(await (await fetch(`/cards/${card.slug}/${f}.jpg`)).blob());
+  card.g.drawImage(bmp, 0, 0); bmp.close(); card.shown = f;
+}
+function place(card, x, y, rot, s, alpha = 1) {
+  const st = card.el.style;
+  const r = Math.hypot(card.w, card.h) / 2 * s;
+  const on = alpha > 0 && s > 0.01 && x > -r && x < 1080 + r && y > -r && y < 1920 + r;
+  st.visibility = on ? "visible" : "hidden";
+  if (on) { st.opacity = alpha; st.transform = `translate(${x - card.w / 2}px, ${y - card.h / 2}px) rotate(${rot}deg) scale(${s})`; }
+  return on;
+}
+
+async function setup() {
+  T = { duration: 6, countFrom: .35, countTo: 1.25, gather: 2, adStart: 2.5, adRate: 1.35 };
+  const names = await (await fetch("/cards.json")).json();
+  const rest = names.filter((n) => n !== FIRST && !FRONT.includes(n));
+  const cols = Array.from({ length: COLS }, () => []);
+  const sizes = cols.map((_, i) => Math.floor(names.length / COLS) + (i < names.length % COLS ? 1 : 0));
+  // Rank slots by distance from the opening card, so the best-looking games surround it.
+  const slots = [];
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < sizes[c]; r++) slots.push({ c, r, d: Math.hypot((c - 2) * (W + G), (r - 7) * (H + G)) });
+  slots.sort((a, b) => a.d - b.d);
+  [FIRST, ...FRONT.filter((n) => names.includes(n)), ...rest].forEach((slug, i) => {
+    const s = slots[i]; wall.push(Object.assign(makeCard($("wall"), slug, W, H), { c: s.c, r: s.r, n: sizes[s.c] }));
+  });
+  ROWS.forEach((list, i) => list.forEach((slug, k) => rows.push(Object.assign(makeCard($("rows"), slug, ROW_W, ROW_H), { row: i, k, n: list.length }))));
+
+  // The logo's parts, named the way /video-ad/ad.js names them.
+  $("logo").innerHTML = await (await fetch("/home/logo-dark.svg")).text();
+  const svg = $("logo").querySelector("svg"); svg.removeAttribute("width"); svg.removeAttribute("height");
+  const p = svg.querySelectorAll("path"), ci = svg.querySelectorAll("circle");
+  p[0].classList.add("p-loop"); p[0].setAttribute("pathLength", "1"); p[2].classList.add("p-pad"); ci[0].classList.add("p-ring");
+  ["b1", "b2", "b3"].forEach((c, i) => ci[i + 1].classList.add("p-btn", c));
+  const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("class", "p-l");
+  p[1].parentNode.insertBefore(g, p[1]); g.appendChild(p[1]);
+
+  await Promise.all([500, 600, 700].map((w) => document.fonts.load(`${w} 100px Fredoka`)));
+  await document.fonts.ready;
+  if (!document.fonts.check("700 100px Fredoka")) throw new Error("Fredoka did not load");
+  const r = $("logo").getBoundingClientRect(); logoY = r.top + r.height / 2;
+  $("film").style.setProperty("--cy", logoY + "px");
+  $("ring1").style.top = $("ring2").style.top = logoY + "px";
+}
+
+function wallAt(t) {
+  const pull = outQuint(prog(t, 0, 0.95));
+  const zoom = mix(3.72, 1.0, pull) * mix(1, 0.95, prog(t, 0.6, 1.6));
+  const rot = mix(0, -11, pull), a = rot * Math.PI / 180;
+  const panX = mix(0, 0.5 * (W + G), pull); // from the opening card's column to the middle of the wall
+  const travel = 90 * t + 640 * Math.max(0, t - 0.1) ** 1.15;
+  const jobs = [];
+  for (const k of wall) {
+    const colH = k.n * (H + G), dir = k.c % 2 ? -1 : 1;
+    const base = (k.r - 7) * (H + G) + (k.c % 2 ? (H + G) / 2 : 0) + dir * travel;
+    const y0 = ((base + colH / 2) % colH + colH) % colH - colH / 2;
+    const x0 = (k.c - 2) * (W + G) - panX;
+    let x = 540 + zoom * (x0 * Math.cos(a) - y0 * Math.sin(a)), y = 960 + zoom * (x0 * Math.sin(a) + y0 * Math.cos(a));
+    // Gather: every card flies into the point where the logo appears, nearest first.
+    const dist = Math.hypot(x - 540, y - logoY);
+    const g = inCubic(prog(t, T.gather + Math.min(dist / 1900, 1) * 0.12, 0.42));
+    const swirl = g * 1.1, dx = (x - 540) * (1 - g), dy = (y - logoY) * (1 - g);
+    if (g > 0) { x = 540 + dx * Math.cos(swirl) - dy * Math.sin(swirl); y = logoY + dx * Math.sin(swirl) + dy * Math.cos(swirl); }
+    if (place(k, x, y, rot + g * 63, zoom * (1 - 0.94 * g), g >= 1 ? 0 : 1)) jobs.push(paint(k, t));
+  }
+  return jobs;
+}
+
+const URL_TEXT = "oolo.live", TYPE_START = 1300, TYPE_STEP = 110, ENTER_AT = 2450;
+const ON_ENTER = new Set(["enter-press", "bar-bump", "burst", "dot-flash", "wiggle"]);
+function adAt(t) {
+  const ms = (t - T.adStart) * 1000 * T.adRate, stage = $("stage");
+  stage.style.visibility = ms >= 0 ? "visible" : "hidden";
+  stage.classList.toggle("play", ms >= 0);
+  stage.classList.toggle("entered", ms >= ENTER_AT);
+  // Once drawn, drop the dash that draws the loop: it leaves a hairline seam where the loop closes.
+  document.querySelector(".p-loop").style.strokeDasharray = ms >= 660 ? "none" : "";
+  const s = URL_TEXT.slice(0, clamp(Math.floor((ms - TYPE_START) / TYPE_STEP) + 1, 0, 9));
+  $("typed").innerHTML = s.replace(".", '<span class="dot">.</span>');
+  for (const a of document.getAnimations()) {
+    const late = ON_ENTER.has(a.animationName) || a.effect.target.closest(".chips");
+    a.pause(); a.currentTime = Math.max(0, late ? ms - ENTER_AT : ms);
+  }
+}
+
+function rowsAt(t) {
+  const enter = T.adStart + ENTER_AT / 1000 / T.adRate, jobs = [];
+  $("rowsShade").style.visibility = t >= enter ? "visible" : "hidden";
+  for (const k of rows) {
+    const inner = k.row === 1 || k.row === 2, top = k.row < 2;
+    const p = prog(t, enter + (inner ? 0 : 0.07), 0.55), e = p > 0 ? outBack(p, 1.2) : 0;
+    const span = k.n * (ROW_W + ROW_GAP), dir = k.row % 2 ? -1 : 1;
+    const slide = dir * (150 * (t - enter) - 520 * (1 - outCubic(p)));
+    const x = ((k.k * (ROW_W + ROW_GAP) + slide + k.row * 90) % span + span) % span - (span - 1080) / 2;
+    const y = ROW_Y[k.row] + (top ? -1 : 1) * 720 * (1 - e) + (x - 540) * -0.07;
+    if (place(k, x, y, -4, 1, p > 0 ? 1 : 0)) jobs.push(paint(k, t));
+  }
+  return jobs;
+}
+
+window.seek = async (t) => {
+  const g = T.gather, hit = T.adStart - 0.02;
+  const jobs = [...wallAt(t), ...rowsAt(t)];
+  adAt(t);
+  // Count-up
+  const c = prog(t, T.countFrom, T.countTo - T.countFrom), n = Math.max(1, Math.round(100 * outCubic(c)));
+  const plus = prog(t, T.countTo - 0.04, 0.3), inn = prog(t, 0.22, 0.35), out = inCubic(prog(t, g + 0.02, 0.36));
+  $("num").innerHTML = `${n}${plus > 0 ? `<b style="transform:scale(${outBack(plus, 3).toFixed(3)})">+</b>` : ""}`;
+  $("count").style.opacity = clamp(inn * 2) * (1 - clamp(out * 1.4 - 0.4));
+  $("count").style.transform = `translateY(${(logoY - 960) * out}px) scale(${mix(0.6, 1, inn > 0 ? outBack(inn) : 0) * (1 - 0.9 * out) * (1 + 0.05 * Math.sin(Math.PI * prog(t, T.countTo, 0.3)))})`;
+  const fr = prog(t, 0.55, 0.35);
+  $("free").style.opacity = fr; $("free").style.transform = `translateY(${40 * (1 - outBack(fr))}px)`;
+  $("scrim").style.opacity = prog(t, 0.12, 0.35) * (1 - prog(t, g + 0.05, 0.3));
+  // The hit where the games become the logo
+  const f = prog(t, hit - 0.1, 0.1) * (1 - outCubic(prog(t, hit, 0.4)));
+  $("flash").style.opacity = f * 0.9;
+  [["ring1", 0], ["ring2", 0.08]].forEach(([id, d]) => {
+    const r = prog(t, hit + d, 0.6); $(id).style.opacity = r > 0 ? (1 - r) * 0.8 : 0; $(id).style.transform = `scale(${mix(0.2, 4.6, outCubic(r))})`;
+  });
+  await Promise.all(jobs);
+};
+window.ready = setup().then(async () => {
+  await window.seek(0);
+  if (!new URLSearchParams(location.search).has("render")) { // opened by hand: just play, click to replay
+    let start = performance.now(), busy = false;
+    addEventListener("click", () => (start = performance.now()));
+    const tick = async (now) => { if (!busy) { busy = true; await window.seek(clamp((now - start) / 1000, 0, T.duration - 0.001)); busy = false; } requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+  return true;
+});
+</script>
+</body></html>

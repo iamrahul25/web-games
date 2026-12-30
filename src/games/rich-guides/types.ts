@@ -9,14 +9,11 @@ export type GuideIconName = string;
 export interface RichGuide {
   /** An SVG file with a <symbol> for every drawing. */
   art?: string;
-  /** The hero's two background colours. */
+  /** The two background colours of the "Ready to play" banner. */
   hero: [from: string, to: string];
-  players: { min: number; max: number; /** Drawings of the players. */ faces?: string[]; note: string };
-  /** What the facts row says about playing alone and together. */
-  single: string;
-  multi: string;
-  /** Replaces "Levels" in the facts row. */
-  levels?: { label: string; value: string; note?: string };
+  /** The colour the gameplay picture at the top fades into: the main colour of the game's own screen. */
+  screen: string;
+  players: { min: number; max: number; /** Drawings of the players. */ faces?: string[] };
   /** The game's kinds, each with a page to go to. */
   types: { name: string; href: string }[];
   /** The ways to play, as cards. */

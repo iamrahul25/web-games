@@ -715,20 +715,45 @@ html[data-theme="dark"] .home .home-tile { filter: drop-shadow(0 14px 16px rgba(
 .home .guide-title { color: color-mix(in srgb, var(--tone) 78%, var(--h-text)); }
 .home .guide-tile { display: grid; flex: none; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--tone) 14%, var(--h-card)); color: color-mix(in srgb, var(--tone) 78%, var(--h-text)); }
 .home .guide-tile.is-solid { border-radius: 10px; background: var(--tone); color: #ffffff; }
-.home .guide-tile.is-art { background: #fffdf8; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 40%, #fffdf8); }
+.home .guide-tile.is-art { background: #fffdf8; }
 .home .guide-band { background: color-mix(in srgb, var(--tone) 18%, var(--h-card)); color: color-mix(in srgb, var(--tone) 55%, var(--h-text)); border-bottom: 3px solid var(--tone); }
 .home .guide-type { background: color-mix(in srgb, var(--tone) 13%, var(--h-card)); color: color-mix(in srgb, var(--tone) 78%, var(--h-text)); }
-.home .guide-type:hover { background: var(--tone); color: #ffffff; }
 /* One closed row: the cells touch, with only a line between them. */
+/* The links to the page's sections: under the banner, or at the right end of the breadcrumb line where both fit. */
+@media (min-width: 82rem) {
+  .home .guide-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 24px; }
+  .home .guide-banner { grid-area: 2 / 1 / auto / span 2; }
+  .home .guide-jumps { grid-area: 1 / 2; margin-top: 0; }
+  .home .guide-jumps ul { justify-content: flex-end; gap: 6px; }
+}
+@media (min-width: 82rem) and (max-width: 93.99rem) { .home .guide-jumps a { gap: 4px; padding: 4px 10px 4px 8px; font-size: 13px; } }
 .home .guide-facts { gap: 1px; background: var(--h-line); }
+/* In wide windows the cells are loose, tilted cards on the right end of the banner; GuideHero leaves the room for them. */
+@media (min-width: 94rem) {
+  .home .guide-facts { position: absolute; inset: 0 0 0 auto; z-index: 20; width: 280px; height: fit-content; margin-block: auto; grid-template-columns: 1fr 1fr; gap: 12px; overflow: visible; border: 0; border-radius: 0; background: none; }
+  .home .guide-fact { padding-block: 10px; border: 1px solid color-mix(in srgb, var(--tone) 24%, var(--h-card)); border-radius: 14px; rotate: 2.5deg; }
+  .home .guide-fact.is-wide { grid-column: span 2; width: 84%; }
+  .home .guide-fact:nth-child(1) { rotate: -3deg; }
+  .home .guide-fact:nth-child(3) { rotate: -3deg; translate: 0 8px; }
+  .home .guide-fact:nth-child(4) { rotate: -2deg; justify-self: end; translate: 0 4px; }
+}
+@media (min-width: 113rem) { .home .guide-facts { width: 320px; } }
 .home .guide-fact { background: color-mix(in srgb, var(--tone) 5%, var(--h-card)); }
 .home .guide-hero { background: linear-gradient(to top, var(--from), var(--to)); }
 @media (min-width: 768px) { .home .guide-hero { background: linear-gradient(to right, var(--from), var(--to) 54%); } }
+/* The top banner has the page's own colour: white, or near black in the dark theme. */
+.home .guide-hero-top { background: var(--h-bg); }
 .home .guide-hero:has(.guide-play:focus-visible) { outline: 3px solid #1072ed; outline-offset: 3px; }
-.home .guide-hero-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--to), transparent 22%); }
-@media (min-width: 768px) { .home .guide-hero-screen::after { background: linear-gradient(to right, var(--to), transparent 26%); } }
-.home .guide-play { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55); transition: background-color 0.2s ease; }
-.home .guide-play:hover, .home .guide-hero:hover .guide-play { background: #ffe45c; }
+.home .guide-hero-top:has(.guide-play:focus-visible) { outline-offset: -3px; }
+/* The picture itself fades out towards the text, into the game's own colour behind it. A layer over it left a thin line where its edge falls between two pixels. */
+.home .guide-hero-screen > span { mask-image: linear-gradient(to top, transparent 2px, #000 22%); }
+@media (min-width: 768px) { .home .guide-hero-screen > span { mask-image: linear-gradient(to left, transparent 2px, #000 26%); } }
+/* The visual guide page is flat: no shadows, also not from the shared header and game cards, and nothing lifts or zooms
+   under the pointer. Popups keep theirs, to stand out from the page. The outline for keyboard users stays. */
+.home:has(.guide-flat) :not(dialog, dialog *), .home:has(.guide-flat) :not(dialog, dialog *)::before, .home:has(.guide-flat) :not(dialog, dialog *)::after { box-shadow: none !important; }
+.home:has(.guide-flat) .home-press:hover { translate: none; }
+.home .guide-flat .home-gamecard:hover { translate: none; border-color: var(--h-line); }
+.home .guide-flat .home-gamecard:hover .group-hover\:scale-\[1\.06\] { scale: none; }
 .home .guide-play:focus-visible { outline: 3px solid #1072ed; outline-offset: 3px; }
 .home .guide-play-icon::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #0b0b0f; animation: guide-ring 1.8s ease-out infinite; }
 .home .guide-play-icon svg { animation: guide-beat 1.8s ease-in-out infinite; }

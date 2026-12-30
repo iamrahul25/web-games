@@ -44,23 +44,27 @@ export default function RichGameGuide({ slug, rich }: { slug: string; rich: Rich
   ];
 
   return (
-    <main className="px-4 pt-3 pb-12 sm:px-8 sm:pb-16 lg:px-[60px]">
-      <Breadcrumbs items={gameCrumbs(slug)} icons={["home", "games", "dice", <GameIcon key="game" slug={slug} size={18} />]} />
-      <GuideHero slug={slug} name={page.name} kind={seo?.kind} text={page.short} play={play} rich={rich} />
-      <GuideFacts rich={rich} />
+    <main className="guide-flat px-4 pt-3 pb-12 sm:px-8 sm:pb-16 lg:px-[60px]">
+      <div className="guide-top">
+        <Breadcrumbs items={gameCrumbs(slug)} icons={["home", "games", "dice", <GameIcon key="game" slug={slug} size={18} />]} />
+        <div className="guide-banner relative mt-3">
+          <GuideHero slug={slug} name={page.name} kind={seo?.kind} text={page.short} play={play} rich={rich} />
+          <GuideFacts rich={rich} />
+        </div>
 
-      <nav aria-label="On this page" className="mt-4">
-        <ul className="flex flex-wrap gap-2 text-sm font-semibold">
-          {jumps.map(([id, label, icon]) => (
-            <li key={id}>
-              <a href={`#${id}`} className="home-chip flex items-center gap-1.5 rounded-full py-1.5 pr-3.5 pl-2.5 hover:underline">
-                <GuideIcon name={icon} size={16} />
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+        <nav aria-label="On this page" className="guide-jumps mt-4">
+          <ul className="flex flex-wrap gap-2 text-sm font-semibold">
+            {jumps.map(([id, label, icon]) => (
+              <li key={id}>
+                <a href={`#${id}`} className="home-chip flex items-center gap-1.5 rounded-full py-1.5 pr-3.5 pl-2.5 hover:underline">
+                  <GuideIcon name={icon} size={16} />
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
       <GuideSection id="ways-to-play" icon="play" color="#1072ed" title={`Play ${page.name}`}>
         <GuideModes modes={rich.modes} play={play} art={art} />
