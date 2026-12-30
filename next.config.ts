@@ -34,7 +34,11 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       // Renamed games. Before the /games rule, so that old links make one jump.
-      ...Object.entries(RENAMED).map(([slug, name]) => ({ source: `/:base(game|games)/${slug}/:path*`, destination: `/game/${name}/:path*`, permanent: true })),
+      // Two rules each: with one `:path*` rule, Vercel sends the guide's old address to the new one with a slash at the end.
+      ...Object.entries(RENAMED).flatMap(([slug, name]) => [
+        { source: `/:base(game|games)/${slug}`, destination: `/game/${name}`, permanent: true },
+        { source: `/:base(game|games)/${slug}/:path+`, destination: `/game/${name}/:path+`, permanent: true },
+      ]),
       // Game pages moved from /games/<slug> to /game/<slug> (the guide) and /game/<slug>/play (the game).
       // /games itself is the all-games page.
       { source: "/games/:path+", destination: "/game/:path+", permanent: true },
