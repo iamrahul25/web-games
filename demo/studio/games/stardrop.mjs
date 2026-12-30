@@ -5,7 +5,7 @@ import { rnd, sleep } from "../kit.mjs";
  * state, window.__g.world its physics.
  */
 const pilot = {
-  url: "/game/stardrop/play", seconds: (m) => (m === "rescue" ? 14 : 18), settle: 2500,
+  url: "/game/veggie-drop/play", seconds: (m) => (m === "rescue" ? 14 : 18), settle: 2500,
   script: () => `try { localStorage.setItem("oolo.sound.muted", "0"); localStorage.setItem("oolo.stardrop.scores.v1", JSON.stringify([{ score: 18420, highest: 14, at: Date.now() - 864e5 }])); } catch {}`,
   async setup(p, run) {
     await p.addStyleTag({ content: "nextjs-portal, header:not(.gshell-head), .gshell-tip, .gshell-ctrl{display:none!important}" });

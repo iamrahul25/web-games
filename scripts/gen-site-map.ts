@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE_FLOW, allNodes, treeText } from "../src/app/developer/site-map";
+import { addressOf } from "../src/games/addresses";
 import { REACT_GAMES } from "../src/games/saves";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -35,7 +36,7 @@ const own = readdirSync(join(ROOT, "src/app/game"), { withFileTypes: true })
   .filter((e) => e.isDirectory() && !e.name.startsWith("[") && existsSync(join(ROOT, "src/app/game", e.name, "play/page.tsx")))
   .map((e) => e.name)
   .sort();
-if (own.join() !== [...REACT_GAMES].sort().join()) problems.push(`REACT_GAMES should be: ${own.join(", ")}`);
+if (own.join() !== REACT_GAMES.map(addressOf).sort().join()) problems.push(`the play pages of REACT_GAMES should be: ${own.join(", ")}`);
 
 // Every API router mounted in the backend is in the map.
 const app = readFileSync(join(ROOT, "backend/src/app.js"), "utf8");

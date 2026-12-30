@@ -56,6 +56,3 @@ export function savePerfSettings(patch: Partial<PerfSettings>): PerfSettings {
 
 /** True when `key` (from a storage event) is the settings key. */
 export const isPerfKey = (key: string | null) => key === KEY;
-
-/** The game a path belongs to: /game/water-sort/play → "water-sort". Other pages → null. */
-export const gameOfPath = (path: string) => path.match(/^\/game\/([a-z0-9-]+)\/play/)?.[1] ?? null;

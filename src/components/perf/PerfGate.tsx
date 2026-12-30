@@ -6,7 +6,8 @@ import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { installProbe } from "@/lib/perf/probe";
-import { gameOfPath, isPerfKey, loadPerfSettings, PERF_EVENT, type PerfSettings } from "@/lib/perf/settings";
+import { gameOfPath } from "@/games/addresses";
+import { isPerfKey, loadPerfSettings, PERF_EVENT, type PerfSettings } from "@/lib/perf/settings";
 
 // Draw counting must be in place before games create their canvases, so it starts as this module loads, ahead of
 // any page's effects. A page framed by the developer recording frame is measured from the top page instead.
@@ -38,5 +39,5 @@ export default function PerfGate() {
   }, []);
 
   if (!settings?.on) return null;
-  return <PerfHud settings={settings} visible={!settings.gamesOnly || !!gameOfPath(path ?? "")} />;
+  return <PerfHud settings={settings} visible={!settings.gamesOnly || !!gameOfPath(path)} />;
 }

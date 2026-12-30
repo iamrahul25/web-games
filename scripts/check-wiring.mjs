@@ -7,6 +7,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { addressOf } from "../src/games/addresses.ts";
 import { GAMES } from "../src/games/registry.ts";
 import { SEARCH_WORDS } from "../src/games/generated/search.ts";
 import { GAMEPLAY_VIDEOS } from "../src/components/home/gameplay-videos.ts";
@@ -37,7 +38,7 @@ for (const { slug, title, status, react } of GAMES.filter((g) => g.status !== "s
     need(readme.includes(`**${title}**`), "not in README.md");
     need(scripts[`check:${slug}`], `no check:${slug} in package.json`);
   }
-  if (react) { need(existsSync(`src/app/game/${slug}/play/page.tsx`), "no play page"); continue; }
+  if (react) { need(existsSync(`src/app/game/${addressOf(slug)}/play/page.tsx`), "no play page"); continue; }
   const page = `public/${slug}/index.html`;
   need(existsSync(page), `no ${page}`);
   if (!existsSync(page)) continue;

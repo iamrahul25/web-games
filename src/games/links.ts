@@ -1,11 +1,12 @@
 /** A game's two URLs, and which other games a page links to. */
+import { addressOf } from "./addresses";
 import { LIVE_GAMES, type GameEntry } from "./registry";
 
 /** The guide page: what search engines index, and where discovery links lead. */
-export const gamePath = (slug: string) => `/game/${slug}`;
+export const gamePath = (slug: string) => `/game/${addressOf(slug)}`;
 
 /** The game itself. */
-export const playPath = (slug: string) => `/game/${slug}/play`;
+export const playPath = (slug: string) => `/game/${addressOf(slug)}/play`;
 
 /** Hand-picked favourites, most prominent first. */
 const POPULAR = [

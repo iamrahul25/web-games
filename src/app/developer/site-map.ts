@@ -5,6 +5,7 @@
  */
 import { LIVE_GAMES } from "@/games/registry";
 import { CATEGORY_PAGES, categoryPath } from "@/games/category-pages";
+import { gamePath, playPath } from "@/games/links";
 import { REACT_GAMES } from "@/games/saves";
 
 export type NodeKind = "group" | "page" | "file" | "hash" | "redirect" | "rewrite" | "static" | "api";
@@ -65,10 +66,10 @@ export const SITE_TREE: SiteNode = {
               file: "src/app/game/[slug]/play/page.tsx",
               note: "The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.",
               children: REACT_GAMES.map((slug) => ({
-                path: `/game/${slug}/play`,
+                path: playPath(slug),
                 kind: "page" as const,
-                href: `/game/${slug}/play`,
-                file: `src/app/game/${slug}/play/page.tsx`,
+                href: playPath(slug),
+                file: `src/app${playPath(slug)}/page.tsx`,
                 note: `React game (src/games/${slug}/), its own play page.`,
               })),
             },
@@ -80,9 +81,9 @@ export const SITE_TREE: SiteNode = {
               folded: true,
               note: "Every guide page, from src/games/entries/.",
               children: LIVE_GAMES.toSorted((a, b) => a.title.localeCompare(b.title)).map((g) => ({
-                path: `/game/${g.slug}`,
+                path: gamePath(g.slug),
                 kind: "page" as const,
-                href: `/game/${g.slug}`,
+                href: gamePath(g.slug),
                 indexed: true,
                 note: `${g.title}: ${g.tagline}${REACT_GAMES.includes(g.slug) ? " (React)" : ""}`,
               })),
@@ -150,6 +151,7 @@ export const SITE_TREE: SiteNode = {
       children: [
         { path: "www.oolo.live/* → oolo.live/*", kind: "redirect", file: "next.config.ts", note: "308. One host for search engines." },
         { path: "/games/<slug> → /game/<slug>", kind: "redirect", file: "next.config.ts", note: "308. Game pages used to live under /games." },
+        { path: "/game/<old name> → /game/<new name>", kind: "redirect", file: "next.config.ts", note: "308. Games that were renamed (src/games/addresses.ts), such as stardrop → veggie-drop." },
         { path: "/game → /games", kind: "redirect", file: "next.config.ts", note: "308." },
         { path: "/suggestion(s) · /bug(s) · /contact → /feedback", kind: "redirect", file: "next.config.ts", note: "307. Names people may type." },
       ],

@@ -10,7 +10,7 @@
  * API (Chrome) gives the whole computer's CPU pressure.
  */
 import { contextsCreated, drawCounts, installProbe, isOwnCanvas, probeInstalled, removeProbe } from "./probe";
-import { gameOfPath } from "./settings";
+import { gameOfPath } from "@/games/addresses";
 
 export interface Sample {
   /** Epoch ms at the end of the second. */

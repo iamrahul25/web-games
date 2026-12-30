@@ -6,6 +6,7 @@
  *
  * Until the game says it is done, a new answer follows whenever the player signs in or their result has been synced.
  */
+import { gameOfPath } from "@/games/addresses";
 import { fetchBoard, getAccount, subscribeAccount } from "./account";
 import { placeOnBoard } from "./place-on-board";
 import { getProfile } from "./profile";
@@ -53,7 +54,7 @@ function onMessage(e: MessageEvent) {
   const d = e.data;
   if (e.origin !== location.origin || !e.source || d?.oolo !== "board") return;
   // Only the game on screen: one whose page was left is closed (GameFrame).
-  if (d.game !== location.pathname.match(/^\/game\/([a-z0-9-]+)\/play/)?.[1]) return;
+  if (d.game !== gameOfPath(location.pathname)) return;
   const to = e.source as Window;
   if (d.want === "best") reply(to, { want: "best", best: bestOf(d.game) });
   else if (d.want === "open") dispatchEvent(new Event(OPEN_BOARD));

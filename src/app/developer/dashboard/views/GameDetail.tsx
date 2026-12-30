@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { playPath } from "@/games/links";
 import type { ViewProps } from "../DeveloperApp";
 import { type GameDetail, type Histogram, type LevelRow, useAdmin } from "../api";
 import { BarList, Card, ColumnChart, Legend, LineChart, SegBar, Skeleton } from "../charts";
@@ -81,7 +82,7 @@ export function GameDetailView({ slug, days, stamp, setBusy }: ViewProps & { slu
               </p>
             </div>
           </div>
-          <Link href={`/game/${slug}/play`} target="_blank" className="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-(--d-line) hover:bg-(--d-hover)">
+          <Link href={playPath(slug)} target="_blank" className="rounded-lg px-3 py-2 text-sm font-medium ring-1 ring-(--d-line) hover:bg-(--d-hover)">
             Play ↗
           </Link>
         </div>

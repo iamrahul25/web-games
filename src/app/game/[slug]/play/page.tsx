@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { playMetadata } from "@/components/game/metadata";
 import PlayPage from "@/components/game/PlayPage";
 import ThemedFrame from "@/components/game/ThemedFrame";
+import { addressOf, slugOf } from "@/games/addresses";
 import { GAME_PAGES } from "@/games/pages";
 import { LIVE_GAMES } from "@/games/registry";
 
@@ -14,17 +15,17 @@ import { LIVE_GAMES } from "@/games/registry";
 const framed = (slug: string) => (LIVE_GAMES.some((g) => g.slug === slug) ? GAME_PAGES[slug].src : undefined);
 
 export function generateStaticParams() {
-  return LIVE_GAMES.filter((g) => framed(g.slug)).map((g) => ({ slug: g.slug }));
+  return LIVE_GAMES.filter((g) => framed(g.slug)).map((g) => ({ slug: addressOf(g.slug) }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/game/[slug]/play">): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = slugOf((await params).slug);
   return framed(slug) ? playMetadata(slug) : {};
 }
 
 /** The game named in the URL. It is read inside Suspense, so every game shares one prefetched page shell. */
 async function Game({ params }: Pick<PageProps<"/game/[slug]/play">, "params">) {
-  const { slug } = await params;
+  const slug = slugOf((await params).slug);
   const src = framed(slug);
   if (!src) notFound();
   return (

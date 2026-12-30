@@ -156,7 +156,7 @@ export const WORDS = [
   {
     slug: "stardrop",
     length: 6.6,
-    url: "/game/stardrop/play",
+    url: "/game/veggie-drop/play",
     early: NO_TEXT,
     ready: `document.querySelector("canvas")?.width > 300`,
     css: canvasAt("radial-gradient(ellipse at 50% 40%, #fff4e2, #f3c893 95%)", 250, -6, 540, 812),

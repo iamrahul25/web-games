@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { RENAMED } from "./src/games/addresses";
 import { HIDDEN_DRAFTS } from "./src/games/registry";
 
 // Where the API (backend/) runs. The site passes /api/* through to it, so the browser only ever talks to oolo.live and
@@ -32,6 +33,8 @@ const nextConfig: NextConfig = {
         destination: "https://oolo.live/:path*",
         permanent: true,
       },
+      // Renamed games. Before the /games rule, so that old links make one jump.
+      ...Object.entries(RENAMED).map(([slug, name]) => ({ source: `/:base(game|games)/${slug}/:path*`, destination: `/game/${name}/:path*`, permanent: true })),
       // Game pages moved from /games/<slug> to /game/<slug> (the guide) and /game/<slug>/play (the game).
       // /games itself is the all-games page.
       { source: "/games/:path+", destination: "/game/:path+", permanent: true },

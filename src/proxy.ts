@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { addressOf } from "@/games/addresses";
 import { CATEGORY_PAGES } from "@/games/category-pages";
 import { LIVE_GAMES } from "@/games/registry";
 
-const SLUGS = new Set(LIVE_GAMES.map((g) => g.slug));
+const SLUGS = new Set(LIVE_GAMES.map((g) => addressOf(g.slug)));
 const CATEGORY_SLUGS = new Set(CATEGORY_PAGES.map((page) => page.slug));
 
 export const config = { matcher: ["/game/:slug/:path*", "/category/:slug/:path*", "/api/:path*"] };

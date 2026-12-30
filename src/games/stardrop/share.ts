@@ -1,5 +1,6 @@
 "use client";
 
+import { gamePath } from "@/games/links";
 import { writeSave } from "@/lib/player/save-owner";
 import { TIERS } from "./physics";
 import { spriteUrl } from "./sprites";
@@ -38,7 +39,7 @@ export function saveScore(entry: ScoreEntry): ScoreEntry[] {
   return list;
 }
 
-export const gameUrl = () => `${window.location.origin}/game/stardrop`;
+export const gameUrl = () => `${window.location.origin}${gamePath("stardrop")}`;
 
 const loadImg = (src: string) =>
   new Promise<HTMLImageElement>((res, rej) => {

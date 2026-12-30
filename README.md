@@ -44,7 +44,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
 │   │   │   ├── /game/parcel/play  React game (src/games/parcel/), its own play page.
-│   │   │   ├── /game/stardrop/play  React game (src/games/stardrop/), its own play page.
+│   │   │   ├── /game/veggie-drop/play  React game (src/games/stardrop/), its own play page.
 │   │   │   ├── /game/trail/play  React game (src/games/trail/), its own play page.
 │   │   │   ├── /game/twofold/play  React game (src/games/twofold/), its own play page.
 │   │   │   └── /game/wordwind/play  React game (src/games/wordwind/), its own play page.
@@ -85,6 +85,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Redirects (next.config.ts)  Old and alternative URLs.
 │   ├── www.oolo.live/* → oolo.live/* [redirect]  308. One host for search engines.
 │   ├── /games/<slug> → /game/<slug> [redirect]  308. Game pages used to live under /games.
+│   ├── /game/<old name> → /game/<new name> [redirect]  308. Games that were renamed (src/games/addresses.ts), such as stardrop → veggie-drop.
 │   ├── /game → /games [redirect]  308.
 │   └── /suggestion(s) · /bug(s) · /contact → /feedback [redirect]  307. Names people may type.
 ├── Pass-through (next.config.ts)  Requests the site forwards elsewhere, so the browser only talks to oolo.live.

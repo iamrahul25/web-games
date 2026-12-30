@@ -3,6 +3,7 @@
 // The performance monitor's switch and settings, this browser's graphics check, and the per-game load report the
 // monitor builds up in this browser. Works without the backend.
 import { useEffect, useState } from "react";
+import { playPath } from "@/games/links";
 import { getGpuInfo, type GpuInfo } from "@/lib/perf/gpu";
 import { clearReport, type GameReport, loadReport, monitor, OTHER_PAGES } from "@/lib/perf/monitor";
 import { loadPerfSettings, PERF_DEFAULTS, PERF_EVENT, type PerfCorner, type PerfSettings, type PerfWindow, savePerfSettings } from "@/lib/perf/settings";
@@ -187,7 +188,7 @@ export function PerformanceView() {
                         {r.key === OTHER_PAGES ? (
                           <span className="text-(--d-sub)">Site pages (not a game)</span>
                         ) : (
-                          <a href={`/game/${r.key}/play`} className="inline-flex items-center gap-2 font-medium hover:text-(--d-accent)">
+                          <a href={playPath(r.key)} className="inline-flex items-center gap-2 font-medium hover:text-(--d-accent)">
                             <GameIcon slug={r.key} size={22} />
                             <span className="truncate">{gameTitle(r.key)}</span>
                           </a>

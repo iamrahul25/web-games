@@ -14,6 +14,7 @@ import { isLocalTesting } from "@/lib/testing";
 import { savedStars } from "@/lib/resume";
 import { recordEvent } from "@/lib/player/profile";
 import { pageIsStale } from "@/lib/player/save-owner";
+import { gameOfPath } from "@/games/addresses";
 import { GAMES } from "@/games/registry";
 
 const API = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ?? "";
@@ -285,8 +286,8 @@ function heartbeat() {
   heartbeatMs = 0;
 }
 
-/** The game being played on screen, from the URL (/game/<slug>/play), or null on every other page. */
-const pageGame = () => location.pathname.match(/^\/game\/([a-z0-9-]+)\/play/)?.[1] ?? null;
+/** The game being played on screen, from the URL, or null on every other page. */
+const pageGame = () => gameOfPath(location.pathname);
 
 /**
  * Messages from the standalone games (gshell.js). Only frames from this site are listened to, and only the game on
