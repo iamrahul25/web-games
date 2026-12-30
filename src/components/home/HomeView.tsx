@@ -54,7 +54,18 @@ function levelNotes(games: GameEntry[]): Record<string, string> {
 const PILL =
   "inline-flex h-10 flex-none cursor-pointer items-center gap-1.5 rounded-full border border-(--h-field-line) bg-(--h-field) pr-3 pl-1.5 text-sm font-semibold whitespace-nowrap transition-colors sm:h-9 hover:border-(--h-link-hover) focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#1072ED] aria-pressed:border-(--h-text) aria-pressed:bg-(--h-text) aria-pressed:text-(--h-bg)";
 
-export default function HomeView({ fontClass, layout, children }: { fontClass: string; /** The rows and their games. */ layout: HomeLayout; children?: React.ReactNode }) {
+interface Props {
+  fontClass: string;
+  /** The rows and their games. */
+  layout: HomeLayout;
+  /** The category page of each row that has one, by the row's id. */
+  rowPages: Record<string, string>;
+  /** Links to the category pages, for the footer. */
+  categoryLinks: React.ReactNode;
+  children?: React.ReactNode;
+}
+
+export default function HomeView({ fontClass, layout, rowPages, categoryLinks, children }: Props) {
   const categories = useMemo(() => toCategories(layout), [layout]);
   const allGames = useMemo(() => inHomeOrder(layout), [layout]);
   const newGames = useMemo(() => new Set(categories.find((c) => c.id === "new")?.games.map((g) => g.slug)), [categories]);
@@ -284,7 +295,7 @@ export default function HomeView({ fontClass, layout, children }: { fontClass: s
             <div className="flex flex-col gap-4 px-4 sm:gap-[18px] sm:px-8 lg:px-[60px]">
               {recent.length > 0 && <GameRow id="recent" title="Recently played" icon="clock" color="#64748B" games={recent} newGames={newGames} notes={notes} collapsed />}
               {categories.map((c, i) => (
-                <GameRow key={c.id} {...c} newGames={newGames} eager={i === 0} collapsed={collapsed.has(c.id)} onToggle={() => toggle(c.id)} />
+                <GameRow key={c.id} {...c} href={rowPages[c.id]} newGames={newGames} eager={i === 0} collapsed={collapsed.has(c.id)} onToggle={() => toggle(c.id)} />
               ))}
               <Link href="/games" className="home-outline home-press mt-2 self-center rounded-[10px] border-2 px-5 py-2 text-base font-semibold">
                 See all {LIVE_GAMES.length} games
@@ -318,6 +329,7 @@ export default function HomeView({ fontClass, layout, children }: { fontClass: s
 
       <footer className="home-line home-sub border-t py-8 text-center text-sm">
         © {SITE.name} · oolo.live · {SITE.tagline}
+        {categoryLinks}
         <nav className="mt-2 flex justify-center gap-4">
           <a href="#about" className="hover:underline">
             About

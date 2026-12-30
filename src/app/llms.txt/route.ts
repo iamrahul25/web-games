@@ -1,3 +1,4 @@
+import { CATEGORY_PAGES, categoryPath } from "@/games/category-pages";
 import { gamePath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
 import { FAQ, SITE } from "@/lib/site";
@@ -10,6 +11,10 @@ export function GET() {
     `> ${SITE.summary}`,
     "",
     `${SITE.name} is also known as ${SITE.alternateNames.join(", ")}. It is a games website only: it does not offer video chat, random chat or calls.`,
+    "",
+    "## Categories",
+    "",
+    ...CATEGORY_PAGES.map((page) => `- [${page.name}](${SITE.url}${categoryPath(page.slug)}): ${page.description}`),
     "",
     "## Games",
     "",

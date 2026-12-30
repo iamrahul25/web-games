@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { CATEGORY_PAGES, categoryPath } from "@/games/category-pages";
 import { gamePath } from "@/games/links";
 import { LIVE_GAMES } from "@/games/registry";
 import { SITE } from "@/lib/site";
@@ -21,6 +22,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly" as const,
       priority: 0.9,
     },
+    ...CATEGORY_PAGES.map((page) => ({
+      url: `${SITE.url}${categoryPath(page.slug)}`,
+      lastModified: new Date("2026-12-30"),
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
     // Guide pages only: the /play pages are noindex.
     ...LIVE_GAMES.map((g) => ({
       url: `${SITE.url}${gamePath(g.slug)}`,
