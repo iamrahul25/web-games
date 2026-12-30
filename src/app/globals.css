@@ -711,6 +711,32 @@ html[data-theme="dark"] .home .home-tile { filter: drop-shadow(0 14px 16px rgba(
 .home .home-swap { animation: home-swap 0.35s ease both; }
 .home .home-faq[open] .home-faq-a { animation: home-rise 0.35s ease both; }
 
+/* ---------- The visual guide page (components/game/guide). --tone: the colour of a section or card ---------- */
+.home .guide-title { color: color-mix(in srgb, var(--tone) 78%, var(--h-text)); }
+.home .guide-tile { display: grid; flex: none; place-items: center; border-radius: 12px; background: color-mix(in srgb, var(--tone) 14%, var(--h-card)); color: color-mix(in srgb, var(--tone) 78%, var(--h-text)); }
+.home .guide-tile.is-solid { border-radius: 10px; background: var(--tone); color: #ffffff; }
+.home .guide-tile.is-art { background: #fffdf8; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tone) 40%, #fffdf8); }
+.home .guide-band { background: color-mix(in srgb, var(--tone) 18%, var(--h-card)); color: color-mix(in srgb, var(--tone) 55%, var(--h-text)); border-bottom: 3px solid var(--tone); }
+.home .guide-type { background: color-mix(in srgb, var(--tone) 13%, var(--h-card)); color: color-mix(in srgb, var(--tone) 78%, var(--h-text)); }
+.home .guide-type:hover { background: var(--tone); color: #ffffff; }
+/* One closed row: the cells touch, with only a line between them. */
+.home .guide-facts { gap: 1px; background: var(--h-line); }
+.home .guide-fact { background: color-mix(in srgb, var(--tone) 5%, var(--h-card)); }
+.home .guide-hero { background: linear-gradient(to top, var(--from), var(--to)); }
+@media (min-width: 768px) { .home .guide-hero { background: linear-gradient(to right, var(--from), var(--to) 54%); } }
+.home .guide-hero:has(.guide-play:focus-visible) { outline: 3px solid #1072ed; outline-offset: 3px; }
+.home .guide-hero-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--to), transparent 22%); }
+@media (min-width: 768px) { .home .guide-hero-screen::after { background: linear-gradient(to right, var(--to), transparent 26%); } }
+.home .guide-play { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55); transition: background-color 0.2s ease; }
+.home .guide-play:hover, .home .guide-hero:hover .guide-play { background: #ffe45c; }
+.home .guide-play:focus-visible { outline: 3px solid #1072ed; outline-offset: 3px; }
+.home .guide-play-icon::before { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid #0b0b0f; animation: guide-ring 1.8s ease-out infinite; }
+.home .guide-play-icon svg { animation: guide-beat 1.8s ease-in-out infinite; }
+@keyframes guide-ring { from { transform: scale(1); opacity: 0.7; } 70%, to { transform: scale(1.55); opacity: 0; } }
+@keyframes guide-beat { 0%, 45%, 100% { transform: none; } 15% { transform: scale(1.28); } 30% { transform: scale(0.94) translateX(1px); } }
+@media (prefers-reduced-motion: reduce) { .home .guide-play-icon::before, .home .guide-play-icon svg { animation: none; } }
+.home .home-social { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 999px; border: 1px solid var(--h-field-line); background: var(--h-card); }
+
 /* Scroll reveal, where the browser supports scroll-driven animations (elsewhere everything simply shows). */
 @supports (animation-timeline: view()) {
   .home .home-reveal {

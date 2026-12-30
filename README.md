@@ -33,6 +33,13 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 ├── Pages  What people open in the browser.
 │   ├── / [indexed]  Home: search, recently played, then a row of games per category (set on /developer#order, originally src/games/categories.json).
 │   ├── /games [indexed]  Every game, filtered by tag and sorted.
+│   ├── /category/[slug] [indexed]  One kind of game: how to choose, and a line on each. Written in src/games/category-pages.ts, apart from the home page's rows.
+│   │   ├── /category/board-games [indexed]  Board games and card games online
+│   │   ├── /category/word-and-number-games [indexed]  Word games and number games online
+│   │   ├── /category/brain-games [indexed]  Brain games: logic puzzles, memory and focus
+│   │   ├── /category/puzzle-games [indexed]  Puzzle games to play in your browser
+│   │   ├── /category/racing-and-sports-games [indexed]  Racing and sports games in your browser
+│   │   └── /category/two-player-games [indexed]  2 player games: on one screen or online
 │   ├── /game/[slug] [indexed]  Guide page of each live game (97): how to play, tips and FAQ. The URL search engines index.
 │   │   ├── /game/[slug]/play  The game itself, full screen. Standalone games load public/<slug>/index.html in a frame. Not indexed.
 │   │   │   ├── /game/dig-drop/play  React game (src/games/dig-drop/), its own play page.
@@ -63,7 +70,7 @@ oolo.live  The Next.js site (src/app). The API in backend/ runs at oolo.cloud an
 │   │   └── #site [admin, view]  This site map.
 │   └── (any other URL)  The 404 page.
 ├── Generated files  Built by Next.js from files in src/app.
-│   ├── /sitemap.xml [generated]  Home, /games, every guide page, leaderboard, feedback, privacy, terms.
+│   ├── /sitemap.xml [generated]  Home, /games, the category pages, every guide page, leaderboard, feedback, privacy, terms.
 │   ├── /robots.txt [generated]  Rules for crawlers and the sitemap's address.
 │   ├── /llms.txt [generated]  Plain-text summary of the site for AI assistants.
 │   ├── /developer/studio/[...path] [admin, generated]  The Studio's recorder. Answers only on a computer running `npm run dev`; a 404 on the live site.

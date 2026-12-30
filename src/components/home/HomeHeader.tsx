@@ -30,8 +30,10 @@ export default function HomeHeader() {
   const section = (id: string) => (home ? `#${id}` : `/#${id}`);
 
   const onBoard = path === "/leaderboard";
-  // The list of all games and every game's guide belong to "Games".
-  const inGames = path === "/games" || path.startsWith("/game/");
+  // The list of all games, the category pages and every game's guide belong to "Games".
+  const inGames = path === "/games" || path.startsWith("/game/") || path.startsWith("/category/");
+  // Being tried on the new guide page (games/rich-guides) before every page gets it.
+  const showHome = path === "/game/business-tycoon";
   const ICON = "home-iconbtn grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-lg";
 
   return (
@@ -51,6 +53,14 @@ export default function HomeHeader() {
         aria-label="Main"
         className="home-line order-3 mt-2 flex w-full justify-between border-t py-1 font-semibold whitespace-nowrap sm:justify-start sm:gap-1.5 xl:order-none xl:mt-0 xl:w-auto xl:gap-0.5 xl:border-0 xl:py-0"
       >
+        {showHome && (
+          <Link href="/" className="home-navlink">
+            <NavIcon color="#0F9D74">
+              <path d="M12 3 2.500 11h2.700v8.500A1.500 1.500 0 0 0 6.700 21h3.600v-5.500h3.400V21h3.600a1.500 1.500 0 0 0 1.500-1.500V11h2.700z" />
+            </NavIcon>
+            Home
+          </Link>
+        )}
         <a href={section("games")} className={`home-navlink ${inGames ? "is-active" : ""}`}>
           <NavIcon color="#1072ED">
             <path d="M7.5 6.5h9A5.5 5.5 0 0 1 22 12v2.8a3.2 3.2 0 0 1-5.8 1.9L14.8 15H9.2l-1.4 1.7A3.2 3.2 0 0 1 2 14.8V12a5.5 5.5 0 0 1 5.5-5.5zM7.2 9v1.3H5.9v1.6h1.3v1.3h1.6v-1.3h1.3v-1.6H8.8V9zM16.3 9.8a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z" />

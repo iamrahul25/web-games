@@ -59,6 +59,7 @@
     "check:chess": "node scripts/check-chess.mjs",
     "check:last-card": "node scripts/check-last-card.mjs",
     "check:carrom": "node scripts/check-carrom.mjs",
+    "gen:business-tycoon-art": "node scripts/gen-business-tycoon-guide-art.mjs",
     "check:business-tycoon": "node scripts/check-business-tycoon.mjs",
     "check:deedhaven": "node scripts/check-deedhaven.mjs",
     "check:moon-market": "node scripts/check-moon-market.mjs",
