@@ -1,0 +1,5 @@
+# working files and older versions; only the current one, trickle-42s-hinglish.mp4, is kept in git
+build/
+trickle.mp4
+trickle-for-voice.mp4
+trickle-30s*.mp4
