@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics";
 import { boosterUsed, levelStart, scoreEnd } from "@/lib/telemetry";
 import { sfx } from "./audio";
 import { JAR_H, nextTier, rng, TIERS, World } from "./physics";
+import { forgetRun, keepRun, keptRun } from "./run";
 import { loadScores, makeScoreCard, type ScoreEntry, saveScore, shareScore } from "./share";
 import { SPRITES, spriteUrl, VB } from "./sprites";
 import { PADB, PADT, PADX, Renderer, toWorld } from "./renderer";
@@ -62,6 +63,10 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     endAt: 0,
     warned: false,
     hammer: false,
+    /** Brought back after the phone closed the page, and not played since. */
+    resumed: false,
+    /** The page is being left for good, so its run is over. */
+    left: false,
   });
 
   useEffect(() => {
@@ -73,44 +78,69 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
   // Start / restart a run.
   useEffect(() => {
     const st = g.current;
-    st.world = new World(width);
+    const kept = runId === 0 ? keptRun(width) : null;
+    st.world = kept?.world ?? new World(width);
     st.pieces = rng((Date.now() ^ (Math.random() * 1e9)) >>> 0);
-    st.cur = nextTier(st.pieces, 2, 0);
-    st.next = nextTier(st.pieces, MAX_SPAWN, 0);
+    st.cur = kept?.cur ?? nextTier(st.pieces, 2, 0);
+    st.next = kept?.next ?? nextTier(st.pieces, MAX_SPAWN, 0);
+    st.resumed = !!kept;
+    st.left = false;
     st.aimX = width / 2;
     st.readyAt = 0;
-    st.used = 0;
+    st.used = kept?.used ?? 0;
     st.status = "play";
     st.endAt = 0;
     st.warned = false;
     st.hammer = false;
     cardRef.current = null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset HUD when a run starts
-    setScore(0);
-    setHighest(0);
-    setUsed(0);
+    setScore(st.world.score);
+    setHighest(st.world.highest);
+    setUsed(st.used);
     setNext(st.next);
     setStatus("play");
     setShareMsg("");
     setDanger(false);
-    setHammers(HAMMERS);
-    setSwaps(SWAPS);
+    setHammers(kept?.hammers ?? HAMMERS);
+    setSwaps(kept?.swaps ?? SWAPS);
     setHammerOn(false);
     levelStart("stardrop", 0);
 
     // Restarted or left before the jar was full: the score so far counts.
+    // A run that was brought back but not touched stays where it is instead.
     const { world } = st;
     const bank = () => {
-      if (st.world !== world || st.status === "over" || !world.score) return;
+      if (st.world !== world || st.resumed) return;
+      forgetRun();
+      if (st.status === "over" || !world.score) return;
       setScores(saveScore({ score: world.score, highest: world.highest, at: Date.now() }));
       scoreEnd("stardrop", world.score, { drops: st.used, left: true });
     };
-    addEventListener("pagehide", bank);
+    const leave = () => {
+      st.left = true;
+      bank();
+    };
+    const back = () => {
+      st.left = false;
+    };
+    addEventListener("pagehide", leave);
+    addEventListener("pageshow", back);
     return () => {
-      removeEventListener("pagehide", bank);
+      removeEventListener("pagehide", leave);
+      removeEventListener("pageshow", back);
       bank();
     };
   }, [runId, width]);
+
+  // The player switched to another app or tab. The loop below stands still meanwhile; keep the run in case the page is closed.
+  useEffect(() => {
+    const keep = () => {
+      const st = g.current;
+      if (!document.hidden || st.left || st.status === "over" || !st.used) return;
+      keepRun({ world: st.world.save(), cur: st.cur, next: st.next, used: st.used, hammers, swaps });
+    };
+    document.addEventListener("visibilitychange", keep);
+    return () => document.removeEventListener("visibilitychange", keep);
+  }, [hammers, swaps]);
 
   // Background music while the tab is visible and sound is on.
   useEffect(() => {
@@ -149,8 +179,9 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
       const st = g.current;
       const w = st.world;
       // The jar freezes once the game is over, so the score on the result sheet is final.
+      // It stands still while the player is in another app or tab.
       // It also waits behind the popups of the game bar, which can't freeze it as they do the games in a frame (freeze.ts).
-      if (st.status !== "over" && !canvas.closest("main")?.querySelector("dialog[open]")) w.update(dt);
+      if (st.status !== "over" && !document.hidden && !canvas.closest("main")?.querySelector("dialog[open]")) w.update(dt);
 
       if (w.events.length) {
         for (const e of w.events) {
@@ -187,6 +218,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
 
       if (st.status === "ending" && now >= st.endAt) {
         st.status = "over";
+        forgetRun();
         const at = Date.now();
         // Freeze the jar as it ended for the share card.
         const snap = document.createElement("canvas");
@@ -208,6 +240,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      ren.dispose();
     };
   }, [width, runId]);
 
@@ -216,6 +249,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     const now = performance.now();
     if (st.status !== "play" || st.hammer || now < st.readyAt || st.aimX === null) return;
     sfx.unlock();
+    st.resumed = false;
     st.world.drop(st.aimX, st.cur);
     st.used++;
     st.cur = st.next;
@@ -255,6 +289,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
       }
     }
     if (!hit) return;
+    st.resumed = false;
     st.world.remove(hit.id);
     rendererRef.current?.smash(hit.x, hit.y, hit.tier);
     sfx.merge(Math.max(3, hit.tier), 0);
@@ -268,6 +303,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
     const st = g.current;
     if (st.status !== "play" || swaps <= 0 || st.hammer) return;
     sfx.click();
+    st.resumed = false;
     [st.cur, st.next] = [st.next, st.cur];
     setNext(st.next);
     setSwaps((n) => n - 1);
@@ -295,6 +331,7 @@ export default function StardropGame({ muted, onToggleMute }: Props) {
 
   const restart = () => {
     sfx.click();
+    g.current.resumed = false;
     setRunId((n) => n + 1);
   };
 

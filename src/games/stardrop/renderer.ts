@@ -74,7 +74,20 @@ export class Renderer {
     this.ctx = canvas.getContext("2d")!;
     const fam = getComputedStyle(document.documentElement).getPropertyValue("--font-fredoka").trim();
     if (fam) this.font = `${fam}, ${this.font}`;
+    canvas.addEventListener("contextrestored", this.redrawSprites);
+    document.addEventListener("visibilitychange", this.redrawSprites);
   }
+
+  dispose() {
+    this.canvas.removeEventListener("contextrestored", this.redrawSprites);
+    document.removeEventListener("visibilitychange", this.redrawSprites);
+  }
+
+  /**
+   * A phone may take back the graphics memory of a browser in the background. The jar is drawn anew every frame, but
+   * the cached sprites come back empty, so every veggie would stay invisible: rasterise them again.
+   */
+  private redrawSprites = () => this.cache.clear();
 
   resize(cssW: number, cssH: number) {
     this.dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -95,6 +108,10 @@ export class Renderer {
     const c = document.createElement("canvas");
     c.width = c.height = Math.max(4, size);
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    // Only if it is still the one in use: an old sprite must not throw out its replacement.
+    const lost = () => this.cache.get(tier) === c && this.cache.delete(tier);
+    c.addEventListener("contextlost", lost);
+    c.addEventListener("contextrestored", lost);
     this.cache.set(tier, c);
     return c;
   }

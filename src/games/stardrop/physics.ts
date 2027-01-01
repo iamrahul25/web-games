@@ -68,6 +68,9 @@ export interface MergeEvent {
   combo: number;
 }
 
+/** A jar as plain data, to store it and carry on later. */
+export type WorldSave = Pick<World, "bodies" | "score" | "made" | "highest" | "danger"> & { nextId: number };
+
 interface Contact {
   a: Body;
   b: Body | null;
@@ -374,6 +377,14 @@ export class World {
     w.danger = this.danger;
     w.nextId = this.nextId;
     return w;
+  }
+
+  save(): WorldSave {
+    return { bodies: this.bodies, score: this.score, made: this.made, highest: this.highest, danger: this.danger, nextId: this.nextId };
+  }
+
+  static load(width: number, save: WorldSave): World {
+    return Object.assign(new World(width), save);
   }
 
   /** True when nothing is moving much (used by the bot and for the final check). */
