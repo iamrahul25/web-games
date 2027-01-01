@@ -2,6 +2,7 @@ import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import GameIcon from "@/components/GameIcon";
 import GameTiles from "@/components/GameTiles";
+import { pageOfGame } from "@/games/category-pages";
 import { GAME_GUIDES } from "@/games/generated/guides";
 import { GAME_SEO } from "@/games/generated/seo";
 import { gamePath, playPath, popularGames, relatedGames } from "@/games/links";
@@ -19,6 +20,16 @@ import GuideWorld from "./GuideWorld";
 import GuideIcon from "./icons";
 import PlayButton from "./PlayButton";
 
+/** An icon for each category page (games/category-pages.ts). */
+const CATEGORY_ICONS: Record<string, string> = {
+  "board-games": "dice",
+  "word-and-number-games": "letters",
+  "brain-games": "bulb",
+  "puzzle-games": "jigsaw",
+  "racing-and-sports-games": "flag",
+  "two-player-games": "players",
+};
+
 /** The visual guide page of one game (src/games/rich-guides/). The other games still have GameGuide. */
 export default function RichGameGuide({ slug, rich }: { slug: string; rich: RichGuide }) {
   const page = GAME_PAGES[slug];
@@ -26,6 +37,7 @@ export default function RichGameGuide({ slug, rich }: { slug: string; rich: Rich
   const guide = GAME_GUIDES[slug];
   const play = playPath(slug);
   const { art, world } = rich;
+  const category = pageOfGame(slug);
   const related = relatedGames(slug);
   const popular = popularGames(slug, related);
   const listed = new Set([...related, ...popular].map((g) => g.slug));
@@ -37,8 +49,8 @@ export default function RichGameGuide({ slug, rich }: { slug: string; rich: Rich
     ["ways-to-play", "Ways to play", "play"],
     ["how-to-play", "How to play", "question"],
     ["about", "About", "info"],
-    ...(world ? [["world", "Cities", "map"]] : []),
-    ...(guide ? [["guide", "How to win", "trophy"]] : []),
+    ...(world ? [["world", world.label, "map"]] : []),
+    ...(guide ? [["guide", rich.guideLabel ?? "Guide", "trophy"]] : []),
     ...(seo ? [["features", "Features", "sparkle"], ["tips", "Tips", "bulb"]] : []),
     ["faq", "FAQ", "chat"],
   ];
@@ -46,7 +58,7 @@ export default function RichGameGuide({ slug, rich }: { slug: string; rich: Rich
   return (
     <main className="guide-flat px-4 pt-3 pb-12 sm:px-8 sm:pb-16 lg:px-[60px]">
       <div className="guide-top">
-        <Breadcrumbs items={gameCrumbs(slug)} icons={["home", "games", "dice", <GameIcon key="game" slug={slug} size={18} />]} />
+        <Breadcrumbs items={gameCrumbs(slug)} icons={["home", "games", ...(category ? [CATEGORY_ICONS[category.slug] ?? "games"] : []), <GameIcon key="game" slug={slug} size={18} />]} />
         <div className="guide-banner relative mt-3">
           <GuideHero slug={slug} name={page.name} kind={seo?.kind} text={page.short} play={play} rich={rich} />
           <GuideFacts rich={rich} />

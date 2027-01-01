@@ -85,7 +85,7 @@ export const page: GamePage = {
 };
 
 export const seo: GameSeo = {
-  kind: "Jetpack arena shooter",
+  kind: "jetpack arena shooter",
   intro: [
     "Low Fuel is a side-on shooter where everybody flies. You are a small robot with a jetpack, a gun and a tank that empties faster than you would like, and up to eleven bots want you out of the sky. The whole game sits in that fuel dial: height wins fights, and every second up there has to be paid for on the ground.",
     "The six arenas play differently. The ground in Coldharbor is ice, Glowmere is half under water, Cloudrig has low gravity and nothing below it, and the floor of Kiln is lava. The bots only use the buttons you have. They take cover, lead their shots, pick up better guns and run home when they are hurt."

@@ -1,0 +1,2 @@
+/** How wide each of `n` cards is: two in a row on tablets, and three or four on wide screens, so that the last row is not left with a single card. Four cards with five pictures in one of them stay two by two. */
+export const cardWidth = (n: number, pictures = 0) => `sm:basis-[calc(50%-12px)] ${n === 2 || (n === 4 && pictures > 4) ? "" : n % 4 === 0 || (n % 4 === 3 && n > 3) ? "xl:basis-[calc(25%-12px)]" : "xl:basis-[calc(33.333%-12px)]"}`;

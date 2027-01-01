@@ -20,9 +20,11 @@ export const businessTycoon: RichGuide = {
     { icon: "device", color: "#0f766e", title: "Share one device", players: "2 to 4 players", text: "Pass one phone, tablet or laptop round the table. Bots can join in as well." },
   ],
   stepIcons: ["play", "dice", "art:Jaipur", "hotel", "trade", "crown"],
-  featureIcons: ["globe", "friends", "bot", "art:Mumbai", "gavel", "trade", "art:Kismat", "clock", "star", "save"],
+  featureIcons: ["globe", "chat", "friends", "bot", "art:Mumbai", "gavel", "trade", "art:Kismat", "clock", "star", "save"],
   tipIcons: ["art:Patna", "search", "hotel", "art:Jail", "gavel"],
+  guideLabel: "How to win",
   world: {
+    label: "Cities",
     title: "The 20 cities on the board",
     text: "Seven regions, from the cheapest to the dearest. Own every city of a region to double its rent and start building. The four transport lines are for sale too.",
     groups: [

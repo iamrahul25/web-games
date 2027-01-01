@@ -83,7 +83,7 @@ export const page: GamePage = {
 };
 
 export const seo: GameSeo = {
-  kind: "board game for one to four players",
+  kind: "board game for two to four players",
   intro: [
     "Ludo is the board game of four colours, four tokens each and one die. A six brings a token out of your yard. It then runs once round the board and up its own coloured column to the middle. Land on someone else's token and it has to start again from its yard. The first player with all four tokens home wins.",
     "Here you can play alone against one, two or three computer players, or with up to four people: online, each on their own device in a room you create, or round one phone, tablet or laptop. You can also mix the two and let bots fill the empty seats. The die moves to whoever's turn it is, and every token carries a heart, a clover, a sun or a diamond, so you can tell the players apart without seeing the colours.",

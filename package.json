@@ -24,6 +24,7 @@
     "look": "node scripts/look.mjs",
     "look:online": "node scripts/look-online.mjs",
     "check:wiring": "tsx scripts/check-wiring.mjs",
+    "check:guides": "tsx scripts/check-guides.ts",
     "check:categories": "tsx scripts/check-categories.mjs",
     "check:game-save": "tsx scripts/check-game-save.ts",
     "gen:sitemap": "tsx scripts/gen-site-map.ts",

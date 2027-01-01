@@ -82,7 +82,7 @@ export const page: GamePage = {
 };
 
 export const seo: GameSeo = {
-  kind: "Retro snake game",
+  kind: "retro snake game",
   intro: [
     "Loopjaw is the snake you know, drawn in chunky pixels, on ten boards that don't leave you alone. On one every bite drops another brick. On the next a wall splits the board in two and portals are the only way across. There is ice you can't steer on, a sawmill that shortens your tail, and a board where the lights are out.",
     "Runs are short and each board keeps its own best score. Levels come every five bites and make the snake faster, so points grow quickly for anyone who stays alive. Coins and missions unlock new snakes, from a fox to a dragon."

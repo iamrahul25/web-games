@@ -13,6 +13,7 @@ export interface RichGuide {
   hero: [from: string, to: string];
   /** The colour the gameplay picture at the top fades into: the main colour of the game's own screen. */
   screen: string;
+  /** People at one game: 1 to 1 for a game that is only played alone. */
   players: { min: number; max: number; /** Drawings of the players. */ faces?: string[] };
   /** The game's kinds, each with a page to go to. */
   types: { name: string; href: string }[];
@@ -22,6 +23,8 @@ export interface RichGuide {
   stepIcons: GuideIconName[];
   featureIcons: GuideIconName[];
   tipIcons: GuideIconName[];
-  /** A picture of what is in the game: groups of drawings, each in its colour. */
-  world?: { title: string; text: string; groups: { name: string; color: string; note?: string; items: { art: string; name: string; note?: string }[] }[] };
+  /** What the link to the `guide` text says at the top of the page. "Guide" if left out. */
+  guideLabel?: string;
+  /** A picture of what is in the game: groups of drawings, each in its colour. `label`: its link at the top of the page. */
+  world?: { label: string; title: string; text: string; groups: { name: string; color: string; note?: string; items: { art: string; name: string; note?: string }[] }[] };
 }

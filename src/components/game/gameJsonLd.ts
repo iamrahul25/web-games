@@ -29,7 +29,8 @@ export function gameJsonLd(slug: string): string {
   const game = GAME_PAGES[slug];
   const url = `${SITE.url}${gamePath(slug)}`;
   const seo = GAME_SEO[slug];
-  const players = Object.hasOwn(RICH_GUIDES, slug) ? RICH_GUIDES[slug].players : null;
+  const people = Object.hasOwn(RICH_GUIDES, slug) ? RICH_GUIDES[slug].players : null;
+  const players = people && people.max > 1 ? people : null;
   const image = `${url}/opengraph-image`;
   const data = {
     "@context": "https://schema.org",

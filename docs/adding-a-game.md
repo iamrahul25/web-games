@@ -181,6 +181,14 @@ Only facts in the texts: count the levels and the characters in the code before 
 There is nothing to add to the database itself. Scores, ratings and progress of a new slug start by themselves once the backend with the new list is live.
 **Site and backend are both deployed by a push to `main`.**
 
+### The visual guide page
+
+A game gets the guide page with icons and drawings through a file in `src/games/rich-guides/`, listed in its `index.ts`; without one it has a plain
+page. It gives an icon to every step, feature and tip (names are in `components/game/guide/icons.tsx`), the ways to play, and if the game has things
+worth showing, a `world` of drawings. Those are `<symbol>`s in `public/<slug>/guide-art.svg`, in plain colours: gradients don't show there. Use the
+names and numbers from the game's own code. `npm run check:guides` finds missing icons, wrong counts and dead links. Change a text's list and its
+icons together.
+
 ### The home page's rows
 
 Admins arrange the rows on `/developer#order`: drag games and categories, or tick games and pick a category. The eye on a game hides it

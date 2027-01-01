@@ -32,8 +32,8 @@ export default function HomeHeader() {
   const onBoard = path === "/leaderboard";
   // The list of all games, the category pages and every game's guide belong to "Games".
   const inGames = path === "/games" || path.startsWith("/game/") || path.startsWith("/category/");
-  // Being tried on the new guide page (games/rich-guides) before every page gets it.
-  const showHome = path === "/game/business-tycoon";
+  // On the games' guide pages, where many people arrive from a search.
+  const showHome = path.startsWith("/game/");
   const ICON = "home-iconbtn grid h-9 w-9 flex-none cursor-pointer place-items-center rounded-lg";
 
   return (

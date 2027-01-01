@@ -27,7 +27,7 @@ export default function GuideFacts({ rich }: { rich: RichGuide }) {
     <dl className="home-card guide-facts mt-4 grid grid-cols-2 overflow-hidden rounded-2xl border sm:grid-cols-6 lg:grid-cols-5">
       <Fact label="Players" icon="friends" color="#c2255c" className={`${THIRD} ${WIDE}`}>
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          {players.min}–{players.max} players
+          {players.max === 1 ? "1 player" : `${players.min}–${players.max} players`}
           {players.faces && (
             <span className="flex -space-x-2" aria-hidden>
               {players.faces.map((f) => (
@@ -41,7 +41,7 @@ export default function GuideFacts({ rich }: { rich: RichGuide }) {
         Yes
       </Fact>
       <Fact label="Multiplayer" icon="globe" color="#1072ed" className={THIRD}>
-        Yes
+        {players.max > 1 ? "Yes" : "No"}
       </Fact>
       <Fact label="Plays on" icon="pc" color="#0f766e" className={`${HALF} ${WIDE}`}>
         <span className="flex gap-4 text-xs font-bold">

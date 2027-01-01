@@ -82,7 +82,7 @@ export const page: GamePage = {
 };
 
 export const seo: GameSeo = {
-  kind: "Paint the maze puzzle",
+  kind: "paint-the-maze puzzle",
   intro: [
     "Rollsplash is a maze puzzle with one rule. The ball doesn't stop where you want, it stops where it has to: at a wall, a hedge or a tile with studs. On its way it paints every tile, and the level is done when no dry tile is left.",
     "That makes every swipe a small question. The nearest dry tile is often the one you can't stop on, so you look for the wall that sends you there. It is calm, there is no clock, and the floor fills with glossy lava, honey or liquid gold while you think."

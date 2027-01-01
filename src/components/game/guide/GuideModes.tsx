@@ -2,13 +2,14 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { RichGuide } from "@/games/rich-guides/types";
 import GuideIcon, { IconTile } from "./icons";
+import { cardWidth } from "./widths";
 
 /** The ways to play, each a card that opens the game. */
 export default function GuideModes({ modes, play, art }: { modes: RichGuide["modes"]; play: string; art?: string }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <ul className="flex flex-wrap gap-3">
       {modes.map((m) => (
-        <li key={m.title} className="home-card guide-card home-gamecard relative flex flex-col rounded-2xl border p-4" style={{ "--tone": m.color } as CSSProperties}>
+        <li key={m.title} className={`home-card guide-card home-gamecard relative flex grow basis-full flex-col rounded-2xl border p-4 ${cardWidth(modes.length)}`} style={{ "--tone": m.color } as CSSProperties}>
           <div className="flex items-center gap-3">
             <IconTile name={m.icon} color={m.color} art={art} />
             <div className="min-w-0">

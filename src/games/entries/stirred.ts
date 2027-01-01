@@ -78,7 +78,7 @@ export const page: GamePage = {
 };
 
 export const seo: GameSeo = {
-  kind: "Paint mixing puzzle",
+  kind: "paint mixing puzzle",
   intro: [
     "Stirred gives you a clean tin, a few tubes of paint and a color to match. You pour, you stir, and you watch streaks of yellow and blue turn into a green that is either exactly right or a little too dark. Then you get a score, a short hint and as many new tries as you want.",
     "The colors aren't mixed like light on a screen. Every tube absorbs and scatters light the way a real pigment does, so what you know about paint works here, and what you learn here works with real paint. A drop of black goes a long way, magenta and white make orchid, and white doesn't only make a color lighter: it makes it cooler too."
