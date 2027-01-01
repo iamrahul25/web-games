@@ -46,8 +46,10 @@ test("nothing that isn't allowed gets through, and the cards to come stay secret
   const all = await startAll(await table(at, 2, { game }));
   for (const v of all) assert.doesNotMatch(JSON.stringify([v.match, v.room]), /"(kismat|khazana)":\[\d|"skill"/);
   const on = all.find(mine), off = all.find((v) => !mine(v)), n = 0;
+  // Short games hand out cities at random: one that the other player doesn't have.
+  const notTheirs = E.DEEDS.find((t) => on.match.state.own[t] !== 1 - on.match.me);
   const wrong = [null, 1, "roll", {}, { do: "buy" }, { do: "end" }, { do: "bid", amount: 100 }, { do: "build", at: 3 }, { do: "build", at: "3" }, { do: "build", at: 99 }, { do: "mortgage", at: -1 }, { do: "redeem" }, { do: "quit" }, { do: "auto" }, { do: "yes" }, { do: "constructor" },
-    { do: "offer" }, { do: "offer", deal: { b: 5, give: [], get: [], cash: 0 } }, { do: "offer", deal: { b: 1 - on.match.me, give: [], get: [3], cash: 100 } }, { do: "offer", deal: { b: 1 - on.match.me, give: "33", get: [], cash: 0 } }, { do: "offer", deal: { b: 1 - on.match.me, give: [1], get: [], cash: 1e99 } }];
+    { do: "offer" }, { do: "offer", deal: { b: 5, give: [], get: [], cash: 0 } }, { do: "offer", deal: { b: 1 - on.match.me, give: [], get: [notTheirs], cash: 100 } }, { do: "offer", deal: { b: 1 - on.match.me, give: "33", get: [], cash: 0 } }, { do: "offer", deal: { b: 1 - on.match.me, give: [1], get: [], cash: 1e99 } }];
   for (const move of wrong) assert.equal((await on.call("act", { n, move })).error, "illegal", JSON.stringify(move));
   assert.equal((await off.call("act", { n, move: { do: "roll" } })).error, "illegal", "not out of turn");
   assert.ok((await on.call("act", { n, move: { do: "roll", dice: [6, 6] } })).ok);

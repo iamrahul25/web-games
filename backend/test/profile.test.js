@@ -212,11 +212,12 @@ test("every board can be limited to today, this week or this month", async () =>
 });
 
 test("finished runs and repeated wins give points once a day, and endless boards show the scores of their period", async () => {
-  const month = dayOf(P.monthStart(now)), before = addDays(month, -1);
+  // The day before both this month and this week: the last day of a month can still be in this week.
+  const start = Math.min(P.monthStart(now), P.weekStart(now)), before = addDays(dayOf(start), -1);
   const gil = await makeUser(660, "Gil Runner");
   const hal = await makeUser(661, "Hal Runner");
   const sync = async (user, games) => (await put(cookieFor(user), { games })).json();
-  await sync(gil, { skyfin: { best: 90, d: { [before]: 90, [today]: 12 }, p: now }, patchlands: { l: { 1: [2, 0, 0, P.monthStart(now) - 1] }, d: { [today]: 0 }, p: now } });
+  await sync(gil, { skyfin: { best: 90, d: { [before]: 90, [today]: 12 }, p: now }, patchlands: { l: { 1: [2, 0, 0, start - 1] }, d: { [today]: 0 }, p: now } });
   await sync(hal, { skyfin: { best: 40, d: { [today]: 40 }, p: now } });
   const values = async (query) => (await board(query)).rows.filter((r) => /^(Gil|Hal) R/.test(r.name)).map((r) => [r.name, r.value]);
 
