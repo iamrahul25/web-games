@@ -10,7 +10,9 @@ class View {
     const gl = this.gl = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFShadowMap; gl.toneMapping = THREE.NeutralToneMapping; gl.toneMappingExposure = .96;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(FOV * 180 / PI, 1, 5, 900); this.q = 0; this.T = 0; this.shake = 0; this.shift = [0, 0]; this.shiftTo = [0, 0];
-    const pm = new THREE.PMREMGenerator(gl); this.scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture; this.scene.environmentIntensity = .34;
+    // Lit once into the graphics memory, so again when a phone took that back.
+    const room = () => { const pm = new THREE.PMREMGenerator(gl); this.scene.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture; pm.dispose(); this._ts = null; };
+    room(); this.scene.environmentIntensity = .34; canvas.addEventListener('webglcontextrestored', room);
     this.sun = new THREE.DirectionalLight('#fff', 2.75); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.radius = 3; this.hemi = new THREE.HemisphereLight('#fff', '#888', .95); this.scene.add(this.sun, this.sun.target, this.hemi);
     this.uH = { value: Array.from({ length: MAXH }, () => new THREE.Vector3(0, 0, 0)) }; this.uT = { value: 0 }; this.geos = {}; this.thumbs = {}; this.batches = [];
 

@@ -198,7 +198,7 @@
 
   /** One tile of earth covers 8 x 8 metres. */
   function makeSoil() {
-    const n = 512; soil = canvas(n, n); const g = soil.getContext('2d'); g.fillStyle = L.soil[1]; g.fillRect(0, 0, n, n);
+    const n = 512; soil = canvas(n, n); soil.addEventListener('contextrestored', () => { pat = null; }); const g = soil.getContext('2d'); g.fillStyle = L.soil[1]; g.fillRect(0, 0, n, n);
     const wrap = (x, y, r, f) => { for (const dx of [-n, 0, n]) for (const dy of [-n, 0, n]) if (x + dx > -r && x + dx < n + r && y + dy > -r && y + dy < n + r) { g.save(); g.translate(x + dx, y + dy); f(); g.restore(); } };
     const oval = (x, y, a, b, f) => { g.fillStyle = f; g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); g.fill(); };
     for (let i = 0; i < 70; i++) { const r = 14 + 36 * hash(i, 1); wrap(hash(i, 2) * n, hash(i, 3) * n, r * 2, () => { g.rotate(hash(i, 4) * .5 - .25); oval(0, 0, r * 1.7, r * .5, `rgba(${L.blots[i % 2 ? 0 : 1]},.15)`); }); }

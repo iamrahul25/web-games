@@ -33,14 +33,17 @@ export class GL {
     const opt = { alpha: false, antialias: true, powerPreference: 'high-performance', stencil: false, desynchronized: false };
     const gl = this.gl = canvas.getContext('webgl', opt) || canvas.getContext('experimental-webgl', opt); if (!gl) throw new Error('WebGL is not available');
     canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
-    canvas.addEventListener('webglcontextrestored', () => location.reload()); // progress lives in localStorage, so a reload is safe
-    const P = (v, f, at) => this.prog(v, f, at);
-    this.W = P(VS_W, FS_W, ['p', 'c']); this.C = P(VS_C, FS_C, ['p', 'n', 'c', 'w']); this.D = P(VS_D, FS_D, ['p', 'c']); this.P = P(VS_P, FS_P, ['p', 's', 'c']); this.S = P(VS_S, FS_S, ['p']);
-    this.dyn = gl.createBuffer(); this.pts = gl.createBuffer(); this.tri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    this.init();
     const N = 9000; this.batch = ['solid', 'decal', 'glow', 'screen'].reduce((o, k) => { o[k] = { a: new Float32Array(N * 7), n: 0, max: N }; return o; }, {});
     this.pa = new Float32Array(1400 * 8); this.pn = 0;
     this.proj = new Float32Array(16); this.view = new Float32Array(16); this.vp = new Float32Array(16); this.vp0 = new Float32Array(16); this.id = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
-    this.statics = {}; this.w = this.h = 1; this.draws = 0; this.verts = 0;
+    this.w = this.h = 1; this.draws = 0; this.verts = 0;
+  }
+  /** Everything that lives on the graphics card. Also run when the phone took its memory back; the meshes are then sent again by View.restore. */
+  init() {
+    const gl = this.gl, P = (v, f, at) => this.prog(v, f, at); this.statics = {};
+    this.W = P(VS_W, FS_W, ['p', 'c']); this.C = P(VS_C, FS_C, ['p', 'n', 'c', 'w']); this.D = P(VS_D, FS_D, ['p', 'c']); this.P = P(VS_P, FS_P, ['p', 's', 'c']); this.S = P(VS_S, FS_S, ['p']);
+    this.dyn = gl.createBuffer(); this.pts = gl.createBuffer(); this.tri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.tri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
   }
   prog(vs, fs, attrs) {

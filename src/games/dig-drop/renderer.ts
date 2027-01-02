@@ -84,6 +84,11 @@ export class Renderer {
     if (this.w) this.build(game);
   }
 
+  /** A phone took back the graphics memory while the browser was in the background: every layer came back empty. */
+  rebuild() {
+    if (this.game && this.w) this.build(this.game);
+  }
+
   private build(game: Game) {
     const { w, h } = this;
     this.sand = this.buildSand(game.level.id);

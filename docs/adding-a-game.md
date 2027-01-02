@@ -32,6 +32,10 @@ A standalone page in `public/<slug>/index.html`, plain HTML and JavaScript, no b
 own; new games don't need that.)
 
 - **Load the shell before the game's own scripts**: `<script src="/shared/gshell.js"></script>`. It gives the game `GS`.
+- **Switching to another app wipes the graphics memory on phones.** The shell copies every 2D canvas when the player leaves and paints it
+  back, also the ones used as 3D textures. WebGL is the game's own job: answer `webglcontextlost` with `preventDefault()` and build
+  everything again on `webglcontextrestored`, without reloading the page (three.js does it by itself, except for what was rendered into a
+  texture once, such as `scene.environment`). A kept `createPattern` is lost too: make it again on the canvas's `contextrestored`. To try it, lose the memory in the middle of a round: `Browser.crashGpuProcess` over Chrome's debugging port.
 - **No links to other sites**: fonts, libraries and pictures all go in the folder. Use only the parts of a library the game needs
   (`public/lumo-leap/three.min.js` is an esbuild bundle of the classes that game uses).
 - **Take out what a game of its own has**: service worker, web app manifest, "are you sure you want to leave" prompts, analytics,

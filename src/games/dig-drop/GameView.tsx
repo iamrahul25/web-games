@@ -123,7 +123,12 @@ export default function GameView({ level, total, bestStars, muted, paused, onTog
       renderer.resize(r.width, r.height, Math.min(2, window.devicePixelRatio || 1));
     });
     ro.observe(canvas);
-    return () => ro.disconnect();
+    const rebuild = () => renderer.rebuild();
+    canvas.addEventListener("contextrestored", rebuild);
+    return () => {
+      ro.disconnect();
+      canvas.removeEventListener("contextrestored", rebuild);
+    };
   }, []);
 
   // Main loop

@@ -33,6 +33,8 @@ export class Stage {
     this.scene = new THREE.Scene();
     this.cam = new THREE.OrthographicCamera(-5, 5, 5, -5, .1, 100);
     light(this.scene, r);
+    // Lit once into the graphics memory, so again when a phone took that back.
+    canvas.addEventListener('webglcontextrestored', () => { this.scene.environment = studio(r); });
     const sun = this.sun = new THREE.DirectionalLight(0xfff4e6, 2.1);
     sun.position.set(-7, 13, 5.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 4; sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
     this.scene.add(sun, sun.target);

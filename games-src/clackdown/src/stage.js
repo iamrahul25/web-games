@@ -19,7 +19,9 @@ export class Stage {
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' })); r.debug.checkShaderErrors = false;
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
     this.scene = new THREE.Scene();
-    const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose();
+    // Lit once into the graphics memory, so again when a phone took that back.
+    const room = () => { const pm = new THREE.PMREMGenerator(r); this.scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; pm.dispose(); };
+    room(); canvas.addEventListener('webglcontextrestored', room);
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.5, 90);
     this.hemi = new THREE.HemisphereLight('#ffffff', '#998877', 0.9);
     this.sun = new THREE.DirectionalLight('#ffffff', 2.2);

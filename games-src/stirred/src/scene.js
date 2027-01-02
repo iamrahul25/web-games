@@ -35,6 +35,8 @@ export class Scene {
     this.rect = { x: 0, y: 0, w: 1, h: 1 }; this.active = 1; this.slow = 0; this.wasActive = true;
     this.pouring = null; this.stirring = null; this.slide = null;
     this.setTubes([0, 1, 2, 3]);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.paint.keep(); });
+    canvas.addEventListener('webglcontextrestored', () => { this.paint.restored(this.volume); this.wake(1); });
   }
 
   mat(vertexShader, fragmentShader, uniforms = {}, extra = {}) {
@@ -240,6 +242,7 @@ export class Scene {
   }
 
   update(dt) {
+    if (document.hidden || this.renderer.getContext().isContextLost()) return false; // the paint stays as keep() read it
     this.time += dt;
     const pouringNow = this.streams.some((s) => s.live), busy = pouringNow || this.stirring || this.slide || this.pose !== this.poseTo;
     if (busy) this.wake();

@@ -30,6 +30,8 @@ export class View {
   constructor(canvas, table, image, { top, calm = false } = {}) {
     Object.assign(this, { canvas, table, image, top, calm });
     this.ctx = canvas.getContext('2d', { alpha: false });
+    // A phone may empty the graphics memory while another app is open, and patterns keep their picture there.
+    canvas.oncontextrestored = () => { this.pattern = this.linen = null; this.stale = true; };
     this.back = canvasOf(1, 1); this.bctx = this.back.getContext('2d', { alpha: false });
     this.cam = { x: table.B.w / 2, y: table.B.h / 2, s: 0.5 }; this.inset = { l: 0, r: 0, t: 0, b: 0 };
     this.w = this.h = 1; this.dpr = 1; this.stale = true; this.lastActive = ''; this.res = 0; this.queue = [];

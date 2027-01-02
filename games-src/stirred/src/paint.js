@@ -179,12 +179,37 @@ export class Paint {
     return true;
   }
 
+  // The paint is only in the graphics memory, which a phone may take back while another app is open. So it is read out
+  // when the player leaves, with the tins that undo needs, and painted back if it was wiped.
+  keep() {
+    const gl = this.r.getContext(), n = this.size; this.kept = null; if (gl.isContextLost()) return;
+    while (gl.getError()); // errors from before
+    const read = (t) => {
+      this.r.setRenderTarget(t);
+      const out = [0, 1].map((i) => { const d = new Float32Array(n * n * 4); gl.readBuffer(gl.COLOR_ATTACHMENT0 + i); gl.readPixels(0, 0, n, n, gl.RGBA, gl.FLOAT, d); return d; });
+      gl.readBuffer(gl.COLOR_ATTACHMENT0); return out;
+    };
+    const tin = read(this.c[0]), shots = this.shots.map((s) => read(s.t)); this.r.setRenderTarget(null);
+    if (!gl.getError()) this.kept = { tin, shots };
+  }
+  restored(vol) {
+    const n = this.size, put = (data, target) => {
+      const t = data.map((d) => { const x = new THREE.DataTexture(d, n, n, THREE.RGBAFormat, THREE.FloatType); x.needsUpdate = true; return x; });
+      this.bind(this.mCopy, { textures: t }); this.pass(this.mCopy, target); t.forEach((x) => x.dispose());
+    };
+    this.setMean(vol);
+    if (this.kept) { put(this.kept.tin, this.c[0]); this.shots.forEach((s, i) => put(this.kept.shots[i], s.t)); }
+    else for (const t of [this.c[0], ...this.shots.map((s) => s.t)]) this.pass(this.mFill, t); // not read in time: evenly mixed
+    this.refresh();
+  }
+
   surface() { this.field.texture(); this.hTex.needsUpdate = true; this.pass(this.mSurface, this.s); }
   color() { this.bind(this.mColor, this.c[0]); this.pass(this.mColor, this.col); }
   refresh() { this.surface(); this.color(); }
 
   // sources: [{x, z, radius, ml, slot}], stir: null or {omega, relax, amount}
   step(dt, sources, stir, time) {
+    this.kept = null;
     const a = this.mAdvect.uniforms, mobility = MOBILITY * (stir ? 6 : 1);
     for (const s of sources) this.field.add(s.x, s.z, s.radius, s.ml);
     this.field.step(dt, mobility);

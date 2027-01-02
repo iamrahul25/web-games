@@ -17,6 +17,7 @@ const starsOf = (t, n) => stars(save, t, n), isOpen = (t, n) => open(save, t, n)
 const levelOf = (t, n) => LEVELS[t * PER + n - 1];
 
 let gfx; try { gfx = new Renderer($('sand')); } catch (e) { console.error(e); $('nogl').hidden = false; throw e; }
+$('sand').addEventListener('webglcontextrestored', () => { G.redraw = true; }); // a box at rest is not drawn again by itself
 // Graphics settings. Low is the start for everyone; the physics is the same on all three.
 // dpr: sharpness, taps: shadow detail, grains: loose sand on screen, tools: how often a second the tools are redrawn (0: every frame).
 const QUALITY = {

@@ -5,6 +5,104 @@
 
   const GAME = location.pathname.split('/')[1] || '';
 
+  // ---------- drawings survive a switch to another app ----------
+  // A phone may take back the graphics memory of a browser in the background. Every canvas then comes back empty, and
+  // nothing draws the sprites a game prepared once, or a board that is only drawn after a move, a second time. So when
+  // the player leaves, each 2D canvas is copied to ordinary memory, and painted back if it was wiped. No work during play.
+  try {
+    const MOST = 24e6; // pixels copied at most, 4 bytes each: a phone short of memory would close the page instead
+    const STATE = ['globalAlpha', 'globalCompositeOperation', 'fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'miterLimit', 'lineDashOffset', 'font', 'textAlign', 'textBaseline', 'direction', 'letterSpacing', 'filter', 'shadowBlur', 'shadowColor', 'shadowOffsetX', 'shadowOffsetY', 'imageSmoothingEnabled', 'imageSmoothingQuality'];
+    const known = new WeakMap(), copies = new Map(); // canvas -> its context; context -> what it held
+    let all = [], tidyAt = 200, timer = 0, held = [];
+    for (const Kind of [window.HTMLCanvasElement, window.OffscreenCanvas]) {
+      if (!Kind) continue;
+      const get = Kind.prototype.getContext;
+      Kind.prototype.getContext = function (type, options) {
+        const ctx = get.call(this, type, options);
+        if (ctx && type === '2d' && !known.has(this)) {
+          known.set(this, ctx);
+          all.push(new WeakRef(this));
+          if (all.length > tidyAt) { all = all.filter((r) => r.deref()); tidyAt = all.length * 2 + 200; }
+        }
+        return ctx;
+      };
+    }
+    // The site tells a game it is hidden while a popup covers it (src/components/game/freeze.ts); this asks the browser.
+    const away = () => Object.getOwnPropertyDescriptor(Document.prototype, 'hidden').get.call(document);
+    const inMemory = (ctx) => { const a = ctx.getContextAttributes && ctx.getContextAttributes(); return !!a && a.willReadFrequently === true; };
+    const lost = (ctx) => !!ctx.isContextLost && ctx.isContextLost();
+    const copy = () => {
+      if (!away()) return;
+      const list = all.map((r) => known.get(r.deref())).filter((ctx) => ctx && ctx.canvas.width && ctx.canvas.height && !inMemory(ctx) && !lost(ctx));
+      // What is on the page first, then the small ones, in case there is too much to keep.
+      const rank = (c) => (c.isConnected ? 0 : 1e9) + c.width * c.height;
+      list.sort((a, b) => rank(a.canvas) - rank(b.canvas));
+      for (const ctx of [...copies.keys()]) if (!lost(ctx)) forget(ctx);
+      let pixels = 0;
+      const chosen = list.filter(({ canvas: c }) => pixels + c.width * c.height <= MOST && (pixels += c.width * c.height));
+      // Reading from the graphics memory is slow however little is read, so the small ones are put on a sheet together.
+      const SIDE = 2048, sheets = [];
+      const small = (c) => c.width <= SIDE && c.width * c.height < 1e6;
+      let sheet = null, x = 0, y = 0, row = 0;
+      for (const ctx of chosen.sort((a, b) => b.canvas.height - a.canvas.height)) {
+        const { width, height } = ctx.canvas;
+        if (!small(ctx.canvas)) { sheets.push({ width, height, parts: [{ ctx, x: 0, y: 0 }] }); continue; }
+        if (sheet && x + width > SIDE) { x = 0; y += row; row = 0; }
+        if (!sheet || y + height > SIDE) { sheets.push(sheet = { width: 0, height: 0, parts: [] }); x = y = row = 0; }
+        sheet.parts.push({ ctx, x, y });
+        x += width; row = Math.max(row, height);
+        sheet.width = Math.max(sheet.width, x); sheet.height = Math.max(sheet.height, y + row);
+      }
+      for (const { width, height, parts } of sheets) {
+        // Plain pixels: a second canvas would be wiped as well.
+        const paper = document.createElement('canvas').getContext('2d');
+        paper.canvas.width = width; paper.canvas.height = height;
+        let data;
+        try {
+          for (const p of parts) paper.drawImage(p.ctx.canvas, p.x, p.y);
+          data = paper.getImageData(0, 0, width, height);
+        } catch (e) { continue; /* holds a picture of another site */ }
+        for (const { ctx, x, y } of parts) {
+          const state = {};
+          for (const k of STATE) if (k in ctx) state[k] = ctx[k];
+          copies.set(ctx, { data, x, y, width: ctx.canvas.width, height: ctx.canvas.height, state, dash: ctx.getLineDash(), at: ctx.getTransform() });
+          ctx.canvas.addEventListener('contextrestored', back);
+        }
+        paper.canvas.width = paper.canvas.height = 0;
+      }
+    };
+    const forget = (ctx) => { copies.delete(ctx); ctx.canvas.removeEventListener('contextrestored', back); if (held.length && !waiting()) release(); };
+    const back = (e) => {
+      const ctx = e.target.getContext('2d'), kept = copies.get(ctx);
+      if (!kept) return;
+      // Resized since: the game has drawn it again.
+      if (ctx.canvas.width === kept.width && ctx.canvas.height === kept.height) {
+        ctx.putImageData(kept.data, -kept.x, -kept.y, kept.x, kept.y, kept.width, kept.height);
+        ctx.setTransform(kept.at);
+        ctx.setLineDash(kept.dash);
+        for (const k in kept.state) ctx[k] = kept.state[k];
+      }
+      // Still away: it may be wiped again.
+      if (!away()) forget(ctx);
+      else { kept.done = true; if (held.length && !waiting()) release(); }
+    };
+    const waiting = () => { for (const kept of copies.values()) if (!kept.done) return true; return false; };
+    // A 3D scene takes its textures from canvases, so it is rebuilt after they are back.
+    const release = () => { const list = held; held = []; for (const canvas of list) { const e = new Event('webglcontextrestored'); e.passed = true; canvas.dispatchEvent(e); } };
+    addEventListener('webglcontextrestored', (e) => {
+      if (e.passed || !waiting()) return;
+      e.stopImmediatePropagation();
+      held.push(e.target);
+      setTimeout(release, 1500);
+    }, true);
+    document.addEventListener('visibilitychange', () => {
+      clearTimeout(timer);
+      // After the game's own answer to being left, such as drawing its pause screen.
+      if (away()) timer = setTimeout(() => { try { copy(); } catch (e) { /* no memory for it */ } }, 0);
+      else timer = setTimeout(() => { for (const ctx of [...copies.keys()]) if (!lost(ctx)) forget(ctx); }, 5000);
+    });
+  } catch (e) { /* an old browser: as before */ }
+
   // ---------- stars that arrive while the game is open ----------
   // The site puts the account's stars into the game's save (writeGameStars in src/lib/player/game-saves.ts), and so does
   // the same game in another tab. The open game doesn't know them and saves its own older copy, so they are kept here

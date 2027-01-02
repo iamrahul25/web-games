@@ -115,8 +115,14 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 420);
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+// Lit once into the graphics memory, so again when a phone took that back.
+function lightRoom() {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+  pmrem.dispose();
+}
+lightRoom();
+renderer.domElement.addEventListener('webglcontextrestored', lightRoom);
 scene.environmentIntensity = 0.55;
 scene.fog = new THREE.Fog('#c6efff', 50, 175);
 

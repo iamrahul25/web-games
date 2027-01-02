@@ -45,6 +45,8 @@ export class Stage {
     if (this.venue) this.setVenue(this.venue, true);
     if (this.w) this.resize(this.w, this.h, this.inset);
   }
+  /** The phone took back the graphics memory: three.js sends everything again, except for what was drawn on the card itself. */
+  restored() { this.#env(); this.still = null; }
   setVenue(id, force) {
     if (this.venue === id && !force) return;
     const P = PALETTES[id], old = this.table?.bulbShow.mode; this.venue = id; this.P = P;

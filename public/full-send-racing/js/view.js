@@ -15,9 +15,16 @@ const CHARGE = [[0.5, 0.5, 0.55], [0.3, 0.65, 1], [1, 0.55, 0.12], [1, 0.3, 0.85
 
 export class View {
   constructor(canvas) {
-    this.gl = new GL(canvas); this.canvas = canvas; this.fx = new Fx(); this.studio = buildStudio(); this.gl.setStatic('wall', this.studio.wall); this.gl.setStatic('floor', this.studio.floor); this.coinM = this.gl.mesh(coinMesh()); this.canM = this.gl.mesh(canMesh()); this.shots = {}; this.gold = { amb: [0.72, 0.7, 0.66], key: [1, 0.95, 0.85], top: [0.75, 0.85, 1], hor: [1, 0.96, 0.88] };
+    this.gl = new GL(canvas); this.canvas = canvas; this.fx = new Fx(); this.studio = buildStudio(); this.stock(); canvas.addEventListener('webglcontextrestored', () => this.restore()); this.shots = {}; this.gold = { amb: [0.72, 0.7, 0.66], key: [1, 0.95, 0.85], top: [0.75, 0.85, 1], hor: [1, 0.96, 0.88] };
     this.cam = { pos: [0, 2, 8], at: [0, 1, 0], fov: 1, roll: 0, ox: 0, oy: 0 }; this.o = {}; this.o2 = {}; this.m = new Float32Array(16); this.cm = new Float32Array(16); this.shake = 0; this.spin = 0; this.cx = 0; this.ch = 0; this.kick = 0; this.sr = 0; this.time = 0; this.env = {};
     this.ema = 16; this.bad = 0; this.good = 0; this.fps = 60; this.initQuality(); this.traffic = null; this.fov = 1; this.sx = 0; this.sy = 0; this.yaw = 0.6;
+  }
+  stock() { const g = this.gl; g.setStatic('wall', this.studio.wall); g.setStatic('floor', this.studio.floor); this.coinM = g.mesh(coinMesh()); this.canM = g.mesh(canMesh()); }
+  /** The phone took back the graphics memory while the player was in another app: build it all again, and the race goes on. */
+  restore() {
+    const g = this.gl; g.init(); this.stock(); if (this.def) { const t = this.track; this.trackKey = ''; this.loadTrack(this.def); this.track = t; }
+    if (this.race) { this.meshes = []; this.dress(this.race, this.style); } if (this.stand0) { this.stK = ''; this.stM = null; this.showCar(...this.stand0); }
+    g.lost = false; if (this.race) this.frame(0.001, 0.001); // behind the pause screen nothing else draws
   }
   // ---- quality
   initQuality() {
@@ -36,16 +43,20 @@ export class View {
 
   // ---- scene setup
   loadTrack(def) {
-    const key = def.id + def.seed + def.theme + this.tier; if (this.trackKey === key) return this.track; this.trackKey = key; this.track = new Track(def); this.track.at(0, 0, 0, this.o);
+    const key = def.id + def.seed + def.theme + this.tier; if (this.trackKey === key) return this.track; this.trackKey = key; this.def = def; this.track = new Track(def); this.track.at(0, 0, 0, this.o);
     this.world = buildWorld(this.track, this.tier); const g = this.gl; g.setStatic('world', this.world); g.setStatic('back', this.world.back); for (const k of ['shade', 'light']) { g.setStatic(k, this.world[k]); this.world[k].buf = null; } g.setStatic('plane', this.world.plane); this.world.buf = this.world.back.buf = this.world.plane.buf = null; return this.track;
   }
   setRace(race, style) {
     const g = this.gl; for (const m of this.meshes || []) g.free(m); this.meshes = []; this.race = race; this.style = style; this.fx.clear(); this.flame = hex(style.flame); this.glow = style.glow && hex(style.glow);
-    const add = (a) => { const m = g.mesh(a); this.meshes.push(m); return m; }; const lod = this.tier ? 1 : 0; race.p.mesh = add(carMesh(race.o.car.id, style, this.tier === 2 ? 2 : 1));
+    this.dress(race, style);
+    this.cx = race.p.x; this.ch = 0; this.kick = 0; this.shake = 0; this.finT = 0; this.sr = 0; this.cam.roll = 0; this.cam.ox = 0;
+  }
+  /** The cars on the track. */
+  dress(race, style) {
+    const g = this.gl, add = (a) => { const m = g.mesh(a); this.meshes.push(m); return m; }; const lod = this.tier ? 1 : 0; race.p.mesh = add(carMesh(race.o.car.id, style, this.tier === 2 ? 2 : 1));
     let i = 0; for (const c of race.cars) if (c.ai && c !== race.p) { i++; c.mesh = add(carMesh(c.body, { paint: c.col, accent: i & 1 ? '#f4efe2' : '#17181c', stripe: ['none', 'centre', 'twin', 'tone', 'split'][i % 5], spoiler: ['none', 'lip', 'wing', 'gt'][i % 4], rim: RIM[i % 3] }, lod)); }
     if (race.traffic) { const L = []; ['comet', 'ronin', 'vento', 'comet', 'brawler', 'comet'].forEach((id, k) => L.push(add(carMesh(id, { paint: PAINTS[(k * 5 + 3) % PAINTS.length] }, 0)))); this.traffic = [L, [add(vanMesh('#f3efe4')), add(vanMesh('#1c62e0'))], [add(truckMesh('#d8152f', '#e8e4da')), add(truckMesh('#0e8f83', '#ffc21a'))]]; }
     this.ghostMesh = race.mode === 'time' ? add(carMesh(race.o.car.id, { ...style, paint: '#8fd0ff', accent: '#e8f6ff', stripe: 'none' }, 0)) : null;
-    this.cx = race.p.x; this.ch = 0; this.kick = 0; this.shake = 0; this.finT = 0; this.sr = 0; this.cam.roll = 0; this.cam.ox = 0;
   }
 
   mat(o, yaw, roll) { // car matrix from a track frame
@@ -122,7 +133,7 @@ export class View {
   }
 
   // ---- garage
-  showCar(id, style) { const k = id + JSON.stringify(style); if (this.stK === k) return; this.stK = k; this.gl.free(this.stM); this.stM = this.gl.mesh(carMesh(id, style, 2)); if (this.stId !== id) { this.pop = 1; this.stId = id; } this.stGlow = style.glow && hex(style.glow); }
+  showCar(id, style) { this.stand0 = [id, style]; const k = id + JSON.stringify(style); if (this.stK === k) return; this.stK = k; this.gl.free(this.stM); this.stM = this.gl.mesh(carMesh(id, style, 2)); if (this.stId !== id) { this.pop = 1; this.stId = id; } this.stGlow = style.glow && hex(style.glow); }
   /** Matrix for a car standing on the turntable. flip mirrors it under the floor. */
   stand(yaw, y, flip) { const o = this.o2; o.x = 0; o.y = y; o.z = 0; o.slope = o.bank = 0; o.tx = Math.sin(yaw); o.tz = Math.cos(yaw); const m = this.mat(o, 0, 0); if (flip) { m[5] = -1; m[13] = -y - 0.02; } return m; }
   garage(dt, off, drag) {

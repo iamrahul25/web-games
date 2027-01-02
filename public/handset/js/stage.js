@@ -16,6 +16,8 @@ export class Stage {
     const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = 1.05;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(40, 1, .05, 200); this.eye = { at: new THREE.Vector3(0, 2, 5), look: new THREE.Vector3(), fov: 40 }; this.goal = null; this.look = new THREE.Vector3(); this.shaking = 0; this.bits = []; this.slow = 0;
     this.hemi = new THREE.HemisphereLight('#fff4e0', '#5a3550', 1.1); this.sun = new THREE.DirectionalLight('#fff0d8', 2.3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -.0004; this.sun.shadow.normalBias = .02; this.scene.add(this.hemi, this.sun, this.sun.target); this.scene.environment = this.studio();
+    // Lit once into the graphics memory, so again when a phone took that back.
+    canvas.addEventListener('webglcontextrestored', () => { this.scene.environment = this.studio(); this.r.shadowMap.needsUpdate = true; });
     new ResizeObserver(() => this.size()).observe(canvas.parentElement); this.size(); this.root = null;
   }
   studio() { // a few soft boxes to reflect, so plastic looks like plastic

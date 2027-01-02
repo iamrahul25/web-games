@@ -188,6 +188,9 @@
     if (hexPat.setTransform) hexPat.setTransform(new DOMMatrix().scale(1 / k));
   }
 
+  // A pattern keeps its own picture in the graphics memory, which a phone may take back while another app is open.
+  cv.addEventListener('contextrestored', buildHex);
+
   /* ---------- audio ---------- */
   const AU = (() => {
     let ac = null, sfx, mus, delay, noise, boostG, boostF, musNext = 0, bar = 0, musTimer = 0;
