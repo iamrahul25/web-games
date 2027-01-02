@@ -43,7 +43,7 @@ when its "Done when" line is true.
 
 **Small fixes**
 - [ ] **8.** [Correct the number of players](#8-correct-the-number-of-players) (code)
-- [ ] **9.** [Real dates in the sitemap](#9-real-dates-in-the-sitemap) (code)
+- [x] **9.** [Real dates in the sitemap](#9-real-dates-in-the-sitemap) (code; 2 Jan)
 - [ ] **10.** [Rename "People also search for"](#10-rename-people-also-search-for) (code)
 - [ ] **11.** [Tell Bing about the new addresses](#11-tell-bing-about-the-new-addresses) (one command)
 
@@ -207,7 +207,8 @@ look mass-produced.
 **Problem:** the sitemap gives 14 December as the last change of every game, also of games added later. Google ignores dates
 that are not reliable.
 
-**Do:** in `src/app/sitemap.ts`, use the date on which each game's entry was last changed.
+**Do:** each page has its own date in `src/app/page-dates.json`, with a fingerprint of its content. `npm run gen:page-dates` gives a page
+that changed today's date, and the build fails when that was forgotten.
 
 **Done when:** a new or changed game shows its own date in the sitemap.
 

@@ -30,4 +30,5 @@ if (fresh?.games.includes(slug)) {
   writeCategories(data);
 }
 if (!run("npm run -s gen:sitemap")) stop("The page counts could not be updated: npm run gen:sitemap");
+if (!run("npm run -s gen:page-dates")) stop("The dates in sitemap.xml could not be updated: npm run gen:page-dates");
 console.log(`${slug} is live in the code. Run npm run check and commit: the next push to main puts it on the site.`);

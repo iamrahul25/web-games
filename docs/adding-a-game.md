@@ -176,6 +176,9 @@ Three things are kept outside the file, and `new:game` writes them too:
 
 The page counts in the README and `docs/site-flow.mmd` change when the game goes live (`publish:game` runs `npm run gen:sitemap`).
 
+**After a change to the texts, the visual guide or its drawings of a live game, run `npm run gen:page-dates`.** It gives the changed pages today's
+date in `sitemap.xml`, so Google knows what to read again. The build fails when it was forgotten. For a typo, add `-- --keep`: the date stays.
+
 Only facts in the texts: count the levels and the characters in the code before you write them down.
 
 There is nothing to add to the database itself. Scores, ratings and progress of a new slug start by themselves once the backend with the new list is live.
@@ -266,7 +269,7 @@ npm run publish:game -- <slug>
 npm run check
 ```
 
-The first command refuses while something is missing. Then it sets the game to `"live"`, makes room in "New" and updates the page counts. Commit
+The first command refuses while something is missing. Then it sets the game to `"live"`, makes room in "New" and updates the page counts and the dates in `sitemap.xml`. Commit
 that, and the next push to `main` puts the game on the site.
 
 By ear and on a real phone is still worth a try after that:
