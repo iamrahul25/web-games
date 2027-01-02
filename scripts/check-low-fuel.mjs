@@ -54,7 +54,7 @@ function arena(id) {
 }
 function rules() {
   test('pressing take swaps the found weapon, holding it does not swap twice', () => {
-    const w = make('mosswork', { mode: 'ffa', bots: 1 }), [a, b] = w.fighters; b.brain = null; b.in.fire = false;
+    const w = make('mosswork', { mode: 'ffa', bots: 1 }), a = w.me; w.fighters = [a]; // a bot that starts beside the weapon would take it
     const it = w.items.find((i) => i.kind === 'weapon'); w.items = [it]; it.item = 'postman'; it.ready = true; a.slots[1] = w.newSlot('tacker');
     const hold = (n) => { for (let i = 0; i < n; i++) { Object.assign(a, { x: it.x, y: it.y - 4, vx: 0, vy: 0 }); w.update(1 / 60); w.ev.length = 0; } };
     hold(20); assert.equal(a.slots[1].id, 'tacker', 'never swaps by itself'); assert.equal(a.near, it, 'offers the weapon');
